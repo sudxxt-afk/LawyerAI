@@ -15,7 +15,8 @@ from .. import llm
 from ..db import get_db
 from ..deps import bump_counter, check_limit, get_current_user
 from ..models import Chat, Message, User
-from ..rag import check_citations, get_kb, strip_invented_citations
+from ..rag import (KnowledgeBase, check_citations, get_kb,
+                   strip_invented_citations)
 
 router = APIRouter(tags=["chats"])
 
@@ -64,6 +65,39 @@ def _sources_for(chunks) -> list:
     return out
 
 
+def _web_chunks_for_gaps(query: str, kb) -> list:
+    """Fetch whitelisted official texts for (act, article) pairs named in the
+    query that the local KB does NOT cover (V-22 wiring). Best-effort: any
+    failure means no web chunks and the answer falls back to local RAG /
+    the no-source text. The real provider is only called when there is an
+    actual gap, so plain questions never touch the network."""
+    from ..search import get_provider, parse_article_refs
+
+    _code_acts = {
+        "гк": "Гражданский кодекс", "тк": "Трудовой кодекс",
+        "зозпп": "О защите прав потребителей",
+        "гпк": "Гражданский процессуальный",
+        "коап": "об административных правонарушениях",
+        "жк": "Жилищный кодекс", "ск": "Семейный кодекс",
+        "нк": "Налоговый кодекс",
+    }
+    refs = parse_article_refs(query)
+    if not refs:
+        return []
+    missing = [(code, art) for code, art in refs
+               if kb.find_article(_code_acts.get(code, ""), art) is None]
+    if not missing:
+        return []
+    try:
+        results = get_provider().search(query, limit=3)
+    except Exception:
+        return []
+    return [{"act": r.get("act"), "article": r.get("article"),
+             "part": r.get("part", ""), "edition_date": r.get("date", ""),
+             "text": r.get("snippet", ""), "source_url": r.get("url", ""),
+             "tags": []} for r in results]
+
+
 def _lawyer_answer(query: str, kb, user: User, depth: str):
     """Build lawyer answer: RAG -> LLM or mock -> post-check (retry once).
 
@@ -74,6 +108,16 @@ def _lawyer_answer(query: str, kb, user: User, depth: str):
 
     top_k = 5 if depth == "deep" else 3
     chunks = kb.search(query, top_k=top_k)
+    web_chunks = _web_chunks_for_gaps(query, kb)
+    if web_chunks:
+        seen = {(c.get("act"), str(c.get("article"))) for c in chunks}
+        extra = [c for c in web_chunks
+                 if (c.get("act"), str(c.get("article"))) not in seen]
+        chunks = (chunks + extra)[:top_k + 2]
+    # Post-check verifies citations against RAG + fetched web fragments,
+    # so a web-sourced article the KB lacks is not stripped as invented.
+    check_kb = (KnowledgeBase(chunks=list(kb.chunks) + web_chunks)
+                if web_chunks else kb)
     sources = _sources_for(chunks)
     usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
     if llm.is_mock_mode():
@@ -97,13 +141,13 @@ def _lawyer_answer(query: str, kb, user: User, depth: str):
         except Exception:
             answer = llm.mock_lawyer_answer(query, chunks)
     # post-check: strip invented citations, regenerate once
-    invented = check_citations(answer, kb)
+    invented = check_citations(answer, check_kb)
     if invented:
-        answer = strip_invented_citations(answer, kb)
+        answer = strip_invented_citations(answer, check_kb)
         if llm.is_mock_mode():
             answer = llm.mock_lawyer_answer(query, chunks)
-            if check_citations(answer, kb):
-                answer = strip_invented_citations(answer, kb)
+            if check_citations(answer, check_kb):
+                answer = strip_invented_citations(answer, check_kb)
     if not usage.get("total_tokens"):
         usage = {"prompt_tokens": len(query.split()) * 2,
                  "completion_tokens": len(answer.split()),

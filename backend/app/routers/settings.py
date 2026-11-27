@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from ..db import get_db
 from ..deps import audit, get_current_user, require_admin
 from ..models import PromptVersion, Setting, User
+from ..search import WHITELIST
 from ..tariffs import TARIFFS
 
 router = APIRouter(tags=["settings"])
@@ -30,8 +31,7 @@ DEFAULT_ADMIN_SETTINGS = {
     "models": {"lawyer_model": "deepseek/deepseek-chat-v3.1",
                "cheap_model": "deepseek/deepseek-chat-v3.1",
                "lawyer_temperature": 0.25, "general_temperature": 0.7},
-    "search": {"whitelist": ["pravo.gov.ru", "vsrf.ru", "sudact.ru",
-                             "consultant.ru", "base.garant.ru"],
+    "search": {"whitelist": list(WHITELIST),
                "web_search_enabled": True, "max_sources": 5,
                # P3 sources (open sections only, paywall never bypassed):
                "consultant_enabled": True, "garant_enabled": True},
