@@ -13,122 +13,88 @@
   ],
   "fields": [
     {
-      "key": "city",
+      "key": "doc_city",
       "label": "Город составления",
       "type": "text",
       "required": true,
       "placeholder": "Москва"
     },
     {
-      "key": "date",
+      "key": "doc_date",
       "label": "Дата документа",
       "type": "date",
-      "required": true
-    },
-    {
-      "key": "party_a",
-      "label": "Сторона 1 — ФИО / наименование",
-      "type": "text",
       "required": true,
-      "placeholder": "Иванов Иван Иванович"
-    },
-    {
-      "key": "party_a_details",
-      "label": "Сторона 1 — реквизиты",
-      "type": "textarea",
-      "required": true,
-      "placeholder": "Паспорт / ИНН, адрес"
-    },
-    {
-      "key": "party_b",
-      "label": "Сторона 2 — ФИО / наименование",
-      "type": "text",
-      "required": true,
-      "placeholder": "Петров Пётр Петрович"
-    },
-    {
-      "key": "party_b_details",
-      "label": "Сторона 2 — реквизиты",
-      "type": "textarea",
-      "required": true,
-      "placeholder": "Паспорт / ИНН, адрес"
-    },
-    {
-      "key": "subject",
-      "label": "Предмет договора",
-      "type": "textarea",
-      "required": true,
-      "placeholder": "Что именно является предметом договора"
-    },
-    {
-      "key": "amount",
-      "label": "Сумма / цена",
-      "type": "sum",
-      "required": false,
-      "placeholder": "100000",
-      "validation": "sum"
-    },
-    {
-      "key": "term",
-      "label": "Срок",
-      "type": "text",
-      "required": false,
-      "placeholder": "12 месяцев"
-    },
-    {
-      "key": "req_1",
-      "label": "Работник и работодатель",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_2",
-      "label": "Дата расторжения",
-      "type": "date",
-      "required": true,
-      "hint": "Укажите данные по этому пункту",
       "validation": "date"
     },
     {
-      "key": "req_3",
-      "label": "Выплаты при увольнении",
+      "key": "employee_name",
+      "label": "Работник — ФИО / наименование",
       "type": "text",
+      "required": true
+    },
+    {
+      "key": "employee_details",
+      "label": "Работник — реквизиты",
+      "type": "textarea",
       "required": true,
-      "hint": "Укажите данные по этому пункту"
+      "placeholder": "Паспорт / ИНН, адрес"
     },
     {
-      "key": "opt_1",
+      "key": "employer_name",
+      "label": "Работодатель — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "employer_details",
+      "label": "Работодатель — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "termination_date",
+      "label": "Дата расторжения",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "severance_payments",
+      "label": "Выплаты при увольнении",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "agreement_compensation",
       "label": "Компенсация по соглашению",
-      "type": "text",
+      "type": "sum",
       "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "validation": "sum"
     },
     {
-      "key": "opt_2",
+      "key": "return_terms",
       "label": "Возврат имущества",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     }
   ],
   "clauses": [
     {
       "id": "subject",
-      "title": "Предмет договора",
-      "text": "{party_a} и {party_b} заключили настоящий договор о следующем: {subject}."
+      "title": "Стороны",
+      "text": "{employee_name} и {employer_name} заключили настоящий договор."
     },
     {
       "id": "price",
-      "title": "Цена и порядок расчётов",
-      "text": "Цена договора составляет {amount} рублей ({amount_words}). Оплата производится в порядке, согласованном сторонами.",
-      "condition": "{amount}"
+      "title": "Компенсация по соглашению",
+      "text": "Компенсация по соглашению составляет {agreement_compensation} рублей ({agreement_compensation_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "agreement_compensation"
     },
     {
-      "id": "term",
-      "title": "Срок действия договора",
-      "text": "Настоящий договор вступает в силу с момента его подписания сторонами и действует в течение срока: {term}.",
-      "condition": "{term}"
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Работник — реквизиты: {employee_details}\nРаботодатель — реквизиты: {employer_details}\nДата расторжения: {termination_date}\nВыплаты при увольнении: {severance_payments}\nВозврат имущества: {return_terms}"
     },
     {
       "id": "liability",
@@ -146,33 +112,31 @@
       "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
     },
     {
-      "id": "details",
-      "title": "Сведения по анкете",
-      "text": "Работник и работодатель: {req_1}\nДата расторжения: {req_2}\nВыплаты при увольнении: {req_3}\nКомпенсация по соглашению: {opt_1}\nВозврат имущества: {opt_2}"
-    },
-    {
       "id": "final",
       "title": "Заключительные положения",
       "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
     }
   ],
   "variables": [
-    "city",
-    "date",
-    "party_a",
-    "party_a_details",
-    "party_b",
-    "party_b_details",
-    "subject",
-    "amount",
-    "term",
-    "req_1",
-    "req_2",
-    "req_3",
-    "opt_1",
-    "opt_2"
+    "doc_city",
+    "doc_date",
+    "employee_name",
+    "employee_details",
+    "employer_name",
+    "employer_details",
+    "termination_date",
+    "severance_payments",
+    "agreement_compensation",
+    "return_terms"
   ],
   "popularity": 37,
   "created_at": "2026-11-27",
-  "source_url": "https://ru.wikisource.org/wiki/%D0%A2%D1%80%D1%83%D0%B4%D0%BE%D0%B2%D0%BE%D0%B9_%D0%BA%D0%BE%D0%B4%D0%B5%D0%BA%D1%81_%D0%A0%D0%A4/%D0%93%D0%BB%D0%B0%D0%B2%D0%B0_13"
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
 }

@@ -13,121 +13,80 @@
   ],
   "fields": [
     {
-      "key": "city",
+      "key": "doc_city",
       "label": "Город составления",
       "type": "text",
       "required": true,
       "placeholder": "Москва"
     },
     {
-      "key": "date",
+      "key": "doc_date",
       "label": "Дата документа",
       "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "partner_one_name",
+      "label": "Товарищ 1 — ФИО / наименование",
+      "type": "text",
       "required": true
     },
     {
-      "key": "party_a",
-      "label": "Сторона 1 — ФИО / наименование",
-      "type": "text",
-      "required": true,
-      "placeholder": "Иванов Иван Иванович"
-    },
-    {
-      "key": "party_a_details",
-      "label": "Сторона 1 — реквизиты",
+      "key": "partner_one_details",
+      "label": "Товарищ 1 — реквизиты",
       "type": "textarea",
       "required": true,
       "placeholder": "Паспорт / ИНН, адрес"
     },
     {
-      "key": "party_b",
-      "label": "Сторона 2 — ФИО / наименование",
+      "key": "partner_two_name",
+      "label": "Товарищ 2 — ФИО / наименование",
       "type": "text",
-      "required": true,
-      "placeholder": "Петров Пётр Петрович"
+      "required": true
     },
     {
-      "key": "party_b_details",
-      "label": "Сторона 2 — реквизиты",
+      "key": "partner_two_details",
+      "label": "Товарищ 2 — реквизиты",
       "type": "textarea",
       "required": true,
       "placeholder": "Паспорт / ИНН, адрес"
     },
     {
-      "key": "subject",
-      "label": "Предмет договора",
-      "type": "textarea",
-      "required": true,
-      "placeholder": "Что именно является предметом договора"
-    },
-    {
-      "key": "amount",
-      "label": "Сумма / цена",
-      "type": "sum",
-      "required": false,
-      "placeholder": "100000",
-      "validation": "sum"
-    },
-    {
-      "key": "term",
-      "label": "Срок",
-      "type": "text",
-      "required": false,
-      "placeholder": "12 месяцев"
-    },
-    {
-      "key": "req_1",
-      "label": "Товарищи и их вклады",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_2",
+      "key": "purpose",
       "label": "Общая цель",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": true
     },
     {
-      "key": "req_3",
+      "key": "management_procedure",
       "label": "Порядок ведения дел",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": true
     },
     {
-      "key": "opt_1",
+      "key": "profit_distribution",
       "label": "Распределение прибыли и убытков",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     },
     {
-      "key": "opt_2",
+      "key": "exit_terms",
       "label": "Выход из товарищества",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     }
   ],
   "clauses": [
     {
       "id": "subject",
-      "title": "Предмет договора",
-      "text": "{party_a} и {party_b} заключили настоящий договор о следующем: {subject}."
+      "title": "Стороны",
+      "text": "{partner_one_name} и {partner_two_name} заключили настоящий договор."
     },
     {
-      "id": "price",
-      "title": "Цена и порядок расчётов",
-      "text": "Цена договора составляет {amount} рублей ({amount_words}). Оплата производится в порядке, согласованном сторонами.",
-      "condition": "{amount}"
-    },
-    {
-      "id": "term",
-      "title": "Срок действия договора",
-      "text": "Настоящий договор вступает в силу с момента его подписания сторонами и действует в течение срока: {term}.",
-      "condition": "{term}"
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Товарищ 1 — реквизиты: {partner_one_details}\nТоварищ 2 — реквизиты: {partner_two_details}\nОбщая цель: {purpose}\nПорядок ведения дел: {management_procedure}\nРаспределение прибыли и убытков: {profit_distribution}\nВыход из товарищества: {exit_terms}"
     },
     {
       "id": "liability",
@@ -145,33 +104,31 @@
       "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
     },
     {
-      "id": "details",
-      "title": "Сведения по анкете",
-      "text": "Товарищи и их вклады: {req_1}\nОбщая цель: {req_2}\nПорядок ведения дел: {req_3}\nРаспределение прибыли и убытков: {opt_1}\nВыход из товарищества: {opt_2}"
-    },
-    {
       "id": "final",
       "title": "Заключительные положения",
       "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
     }
   ],
   "variables": [
-    "city",
-    "date",
-    "party_a",
-    "party_a_details",
-    "party_b",
-    "party_b_details",
-    "subject",
-    "amount",
-    "term",
-    "req_1",
-    "req_2",
-    "req_3",
-    "opt_1",
-    "opt_2"
+    "doc_city",
+    "doc_date",
+    "partner_one_name",
+    "partner_one_details",
+    "partner_two_name",
+    "partner_two_details",
+    "purpose",
+    "management_procedure",
+    "profit_distribution",
+    "exit_terms"
   ],
   "popularity": 43,
   "created_at": "2026-11-27",
-  "source_url": "https://logos-Pravo.ru/articles/konsensualnyy-dogovor-eto-otlichiya-ot-realnogo-dogovora-primery-konsensualnyh-dogovorov-v"
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
 }

@@ -17,135 +17,105 @@
   ],
   "fields": [
     {
-      "key": "city",
+      "key": "doc_city",
       "label": "Город составления",
       "type": "text",
       "required": true,
       "placeholder": "Москва"
     },
     {
-      "key": "date",
+      "key": "doc_date",
       "label": "Дата документа",
       "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "landlord_name",
+      "label": "Арендодатель — ФИО / наименование",
+      "type": "text",
       "required": true
     },
     {
-      "key": "party_a",
-      "label": "Сторона 1 — ФИО / наименование",
-      "type": "text",
-      "required": true,
-      "placeholder": "Иванов Иван Иванович"
-    },
-    {
-      "key": "party_a_details",
-      "label": "Сторона 1 — реквизиты",
+      "key": "landlord_details",
+      "label": "Арендодатель — реквизиты",
       "type": "textarea",
       "required": true,
       "placeholder": "Паспорт / ИНН, адрес"
     },
     {
-      "key": "party_b",
-      "label": "Сторона 2 — ФИО / наименование",
+      "key": "tenant_name",
+      "label": "Арендатор — ФИО / наименование",
       "type": "text",
-      "required": true,
-      "placeholder": "Петров Пётр Петрович"
+      "required": true
     },
     {
-      "key": "party_b_details",
-      "label": "Сторона 2 — реквизиты",
+      "key": "tenant_details",
+      "label": "Арендатор — реквизиты",
       "type": "textarea",
       "required": true,
       "placeholder": "Паспорт / ИНН, адрес"
     },
     {
-      "key": "subject",
-      "label": "Предмет договора",
+      "key": "equipment",
+      "label": "Оборудование: наименование, состояние",
       "type": "textarea",
-      "required": true,
-      "placeholder": "Что именно является предметом договора"
-    },
-    {
-      "key": "amount",
-      "label": "Сумма / цена",
-      "type": "sum",
-      "required": false,
-      "placeholder": "100000",
-      "validation": "sum"
+      "required": true
     },
     {
       "key": "term",
       "label": "Срок",
       "type": "text",
-      "required": false,
-      "placeholder": "12 месяцев"
+      "required": true
     },
     {
-      "key": "req_1",
-      "label": "Арендодатель и арендатор",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_2",
-      "label": "Оборудование: наименование, состояние",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_3",
-      "label": "Срок",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_4",
+      "key": "rent_amount",
       "label": "Арендная плата",
-      "type": "text",
+      "type": "sum",
       "required": true,
-      "hint": "Укажите данные по этому пункту"
+      "validation": "sum"
     },
     {
-      "key": "opt_1",
+      "key": "repair_terms",
       "label": "Ремонт и обслуживание",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     },
     {
-      "key": "opt_2",
+      "key": "liability_terms",
       "label": "Ответственность за повреждение",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     },
     {
-      "key": "opt_3",
+      "key": "return_terms",
       "label": "Возврат",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     }
   ],
   "clauses": [
     {
       "id": "subject",
-      "title": "Предмет договора",
-      "text": "{party_a} и {party_b} заключили настоящий договор о следующем: {subject}."
+      "title": "Стороны",
+      "text": "{landlord_name} и {tenant_name} заключили настоящий договор."
     },
     {
       "id": "price",
-      "title": "Цена и порядок расчётов",
-      "text": "Цена договора составляет {amount} рублей ({amount_words}). Оплата производится в порядке, согласованном сторонами.",
-      "condition": "{amount}"
+      "title": "Арендная плата",
+      "text": "Арендная плата составляет {rent_amount} рублей ({rent_amount_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "rent_amount"
     },
     {
       "id": "term",
       "title": "Срок действия договора",
       "text": "Настоящий договор вступает в силу с момента его подписания сторонами и действует в течение срока: {term}.",
-      "condition": "{term}"
+      "condition": "term"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Арендодатель — реквизиты: {landlord_details}\nАрендатор — реквизиты: {tenant_details}\nОборудование: наименование, состояние: {equipment}\nРемонт и обслуживание: {repair_terms}\nОтветственность за повреждение: {liability_terms}\nВозврат: {return_terms}"
     },
     {
       "id": "liability",
@@ -163,35 +133,33 @@
       "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
     },
     {
-      "id": "details",
-      "title": "Сведения по анкете",
-      "text": "Арендодатель и арендатор: {req_1}\nОборудование: наименование, состояние: {req_2}\nСрок: {req_3}\nАрендная плата: {req_4}\nРемонт и обслуживание: {opt_1}\nОтветственность за повреждение: {opt_2}\nВозврат: {opt_3}"
-    },
-    {
       "id": "final",
       "title": "Заключительные положения",
       "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
     }
   ],
   "variables": [
-    "city",
-    "date",
-    "party_a",
-    "party_a_details",
-    "party_b",
-    "party_b_details",
-    "subject",
-    "amount",
+    "doc_city",
+    "doc_date",
+    "landlord_name",
+    "landlord_details",
+    "tenant_name",
+    "tenant_details",
+    "equipment",
     "term",
-    "req_1",
-    "req_2",
-    "req_3",
-    "req_4",
-    "opt_1",
-    "opt_2",
-    "opt_3"
+    "rent_amount",
+    "repair_terms",
+    "liability_terms",
+    "return_terms"
   ],
   "popularity": 53,
   "created_at": "2026-11-27",
-  "source_url": "https://www.klerk.ru/cdoc/view/grazdanskij-kodeks-rossijskoj-federacii-gk-rf/razdel-iv-otdelnye-vidy-obazatelstv-st-454-1109/"
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
 }

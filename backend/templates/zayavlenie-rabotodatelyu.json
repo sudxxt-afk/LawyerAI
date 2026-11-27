@@ -21,17 +21,18 @@
   ],
   "fields": [
     {
-      "key": "city",
+      "key": "doc_city",
       "label": "Город составления",
       "type": "text",
       "required": true,
       "placeholder": "Москва"
     },
     {
-      "key": "date",
+      "key": "doc_date",
       "label": "Дата документа",
       "type": "date",
-      "required": true
+      "required": true,
+      "validation": "date"
     },
     {
       "key": "applicant",
@@ -66,33 +67,10 @@
       "required": false
     },
     {
-      "key": "req_1",
-      "label": "Работник и работодатель",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_2",
-      "label": "Суть просьбы",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_3",
-      "label": "Дата и подпись",
-      "type": "date",
-      "required": true,
-      "hint": "Укажите данные по этому пункту",
-      "validation": "date"
-    },
-    {
-      "key": "opt_1",
+      "key": "attachments",
       "label": "Приложения: документы",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     }
   ],
   "clauses": [
@@ -104,34 +82,38 @@
     {
       "id": "request",
       "title": "Просьба",
-      "text": "Прошу: {request}. Прошу рассмотреть настоящее заявление в установленный законом срок."
+      "text": "Просьба заявителя: {request}."
     },
     {
       "id": "basis",
       "title": "Основание",
-      "text": "Основание: {basis}. К заявлению прилагаются подтверждающие документы.",
-      "condition": "{basis}"
+      "text": "Основание заявления: {basis}.",
+      "condition": "basis"
     },
     {
       "id": "details",
-      "title": "Сведения по анкете",
-      "text": "Работник и работодатель: {req_1}\nСуть просьбы: {req_2}\nДата и подпись: {req_3}\nПриложения: документы: {opt_1}"
+      "title": "Сведения по заявлению",
+      "text": "Приложения: документы: {attachments}"
     }
   ],
   "variables": [
-    "city",
-    "date",
+    "doc_city",
+    "doc_date",
     "applicant",
     "applicant_address",
     "addressee",
     "request",
     "basis",
-    "req_1",
-    "req_2",
-    "req_3",
-    "opt_1"
+    "attachments"
   ],
   "popularity": 7,
   "created_at": "2026-11-27",
-  "source_url": "https://work-wolf.ru/trudovoj-dogovor-obyazatelnye-usloviya"
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
 }
