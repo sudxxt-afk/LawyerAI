@@ -32,11 +32,19 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   Max 2 clarifying questions. Post-check: every cited article must exist in the
   knowledge base — invented numbers are stripped and regeneration is attempted once.
 - Search: `POST /api/lawyer/search {query, region?, depth?}` returns
-  `{results:[{title, act, article, snippet, url, source, date}]}` from local RAG first,
-  then whitelist web search (provider interface; mock provider returns KB hits).
-  Whitelist: pravo.gov.ru, publication.pravo.gov.ru, vsrf.ru, ksrf.ru, sudact.ru,
-  kad.arbitr.ru, nalog.gov.ru, rostrud.gov.ru, rospotrebnadzor.ru, cbr.ru, mintrud.gov.ru,
-  duma.gov.ru, government.ru. Blacklist: forums, blogs, news retellings, aggregators.
+  `{results:[{title, act, article, snippet, url, source, date, priority,
+  needs_primary_verification}], whitelist, provider: "real", p3}` from local RAG first,
+  then REAL whitelist web search: the provider resolves an (act, article) pair named
+  in the query to its canonical official text (pravo.gov.ru first, ConsultantPlus open
+  section as fallback, schedule-gated) and extracts the article body. No paid key.
+  Mock provider exists only for tests (`get_provider("mock")`).
+  Whitelist (23 domains, single source of truth in `backend/app/search.py`):
+  pravo.gov.ru, publication.pravo.gov.ru, minjust.gov.ru, rg.ru, kremlin.ru,
+  government.ru, duma.gov.ru, council.gov.ru, vsrf.ru, ksrf.ru, sudact.ru, sudrf.ru,
+  kad.arbitr.ru, ras.arbitr.ru, nalog.gov.ru, rostrud.gov.ru, cbr.ru, rospotrebnadzor.ru,
+  fssp.gov.ru, mintrud.gov.ru, minfin.gov.ru, consultant.ru, base.garant.ru.
+  Blacklist: forums, blogs, news retellings, aggregators, судебныерешения.рф.
+  Court acts from sudact.ru must be verified against the primary source.
 - Knowledge: `backend/data/knowledge/*.json`, each chunk
   `{id, act, article, part, edition_date, text, source_url, tags}`. Search = TF-IDF/keyword
   over chunks (no paid embeddings). Seed real texts: ГК ст. 309, 310, 421, 450.1, 782;
