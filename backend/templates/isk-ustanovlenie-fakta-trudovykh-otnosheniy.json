@@ -1,0 +1,156 @@
+{
+  "slug": "isk-ustanovlenie-fakta-trudovykh-otnosheniy",
+  "title": "Иск об установлении факта трудовых отношений",
+  "category": "lawsuits",
+  "version": 1,
+  "description": "Трудовые отношения без письменного договора признаются судом по факту допуска к работе (ст. 19.1, 67 ТК). Бремя доказывания — на работодателе.",
+  "subcategory": "Суд",
+  "legal_basis": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "19.1"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "67"
+    }
+  ],
+  "fields": [
+    {
+      "key": "court",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "Мировой судья судебного участка № 1"
+    },
+    {
+      "key": "plaintiff",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant",
+      "label": "Ответчик — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "circumstances",
+      "label": "Обстоятельства дела",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Исковые требования",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Цена иска",
+      "type": "sum",
+      "required": false,
+      "placeholder": "0",
+      "validation": "sum"
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "Копия паспорта, чеки, договор, претензия с ответом"
+    },
+    {
+      "key": "period",
+      "label": "Период фактической работы",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства: переписка, пропуска, свидетели",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "collection_terms",
+      "label": "Взыскание зарплаты",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "contract_conclusion",
+      "label": "Заключение трудового договора",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Истец: {plaintiff}, {plaintiff_address}. Ответчик: {defendant}, {defendant_address}. Цена иска: {amount} рублей."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства дела",
+      "text": "Обстоятельства дела: {circumstances}"
+    },
+    {
+      "id": "demand",
+      "title": "Исковые требования",
+      "text": "Прошу суд удовлетворить следующие требования: {demand}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К исковому заявлению прилагаются: {attachments}.",
+      "condition": "attachments"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по иску",
+      "text": "Суд: {court}\nПериод фактической работы: {period}\nДоказательства: переписка, пропуска, свидетели: {evidence}\nВзыскание зарплаты: {collection_terms}\nЗаключение трудового договора: {contract_conclusion}"
+    }
+  ],
+  "variables": [
+    "court",
+    "plaintiff",
+    "plaintiff_address",
+    "defendant",
+    "defendant_address",
+    "circumstances",
+    "demand",
+    "amount",
+    "attachments",
+    "period",
+    "evidence",
+    "collection_terms",
+    "contract_conclusion"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

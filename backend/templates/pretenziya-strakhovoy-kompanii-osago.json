@@ -1,0 +1,178 @@
+{
+  "slug": "pretenziya-strakhovoy-kompanii-osago",
+  "title": "Претензия в страховую компанию по ОСАГО",
+  "category": "claims",
+  "version": 1,
+  "description": "Претензия страховщику обязательна до обращения в суд (ст. 16.1 Закона об ОСАГО). Страховщик рассматривает претензию в течение 10 календарных дней.",
+  "subcategory": "Страхование",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "article": "12"
+    },
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "article": "16.1"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "claimant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "claimant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "respondent",
+      "label": "Ответчик / адресат — наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "ООО «Пример»"
+    },
+    {
+      "key": "respondent_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "subject",
+      "label": "Суть нарушения / обстоятельства",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Сумма требования",
+      "type": "sum",
+      "required": false,
+      "placeholder": "0",
+      "validation": "sum"
+    },
+    {
+      "key": "term_days",
+      "label": "Срок ответа, дней",
+      "type": "text",
+      "required": false,
+      "placeholder": "10"
+    },
+    {
+      "key": "property_address",
+      "label": "Страховщик: наименование, адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "place",
+      "label": "ДТП: дата, место",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "strakhovoy_polis",
+      "label": "Страховой полис",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "nezavisimaya_ekspertiza",
+      "label": "Независимая экспертиза",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "penalty",
+      "label": "Неустойка за просрочку выплаты",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Претензия",
+      "text": "Я, {claimant}, {claimant_address}, обращаюсь к {respondent}, {respondent_address}, в связи со следующим: {subject}."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "На основании изложенного требую: {demand}."
+    },
+    {
+      "id": "amount",
+      "title": "Сумма требования",
+      "text": "Сумма требования: {amount} рублей ({amount_words}).",
+      "condition": "amount"
+    },
+    {
+      "id": "deadline",
+      "title": "Срок рассмотрения",
+      "text": "Прошу рассмотреть настоящую претензию и удовлетворить требование в течение {term_days} дней с момента её получения.",
+      "condition": "term_days"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по претензии",
+      "text": "Страховщик: наименование, адрес: {property_address}\nДТП: дата, место: {place}\nСтраховой полис: {strakhovoy_polis}\nНезависимая экспертиза: {nezavisimaya_ekspertiza}\nНеустойка за просрочку выплаты: {penalty}"
+    },
+    {
+      "id": "court",
+      "title": "Последствия неудовлетворения",
+      "text": "В случае неудовлетворения требования в добровольном порядке я буду вынужден обратиться в суд с исковым заявлением, а также в контролирующие органы."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "claimant",
+    "claimant_address",
+    "respondent",
+    "respondent_address",
+    "subject",
+    "demand",
+    "amount",
+    "term_days",
+    "property_address",
+    "place",
+    "strakhovoy_polis",
+    "nezavisimaya_ekspertiza",
+    "penalty"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "http://www.kremlin.ru/acts/bank/18025/print",
+  "sources": [
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "url": "http://www.kremlin.ru/acts/bank/18025/print"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

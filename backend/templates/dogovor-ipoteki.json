@@ -1,0 +1,160 @@
+{
+  "slug": "dogovor-ipoteki",
+  "title": "Договор об ипотеке (залоге недвижимости)",
+  "category": "real_estate",
+  "version": 1,
+  "description": "В договоре об ипотеке обязательны предмет, его оценка, существо, размер и срок обязательства (ст. 9 Закона об ипотеке). Договор подлежит госрегистрации.",
+  "subcategory": "Недвижимость",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 16.07.1998 № 102-ФЗ «Об ипотеке (залоге недвижимости)»",
+      "article": "9"
+    },
+    {
+      "act": "Федеральный закон от 16.07.1998 № 102-ФЗ «Об ипотеке (залоге недвижимости)»",
+      "article": "10"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "334"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "mortgagor_name",
+      "label": "Залогодатель — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "mortgagor_details",
+      "label": "Залогодатель — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "mortgagee_name",
+      "label": "Залогодержатель — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "mortgagee_details",
+      "label": "Залогодержатель — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "mortgage_object",
+      "label": "Предмет ипотеки: адрес, кадастровый номер, оценка",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "obligation_details",
+      "label": "Существо, размер и срок обязательства",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "foreclosure",
+      "label": "Порядок обращения взыскания",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "insurance_terms",
+      "label": "Страхование предмета ипотеки",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "out_of_court_procedure",
+      "label": "Внесудебный порядок взыскания",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "mortgage_note",
+      "label": "Закладная",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Стороны",
+      "text": "{mortgagor_name} и {mortgagee_name} заключили настоящий договор."
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Залогодатель — реквизиты: {mortgagor_details}\nЗалогодержатель — реквизиты: {mortgagee_details}\nПредмет ипотеки: адрес, кадастровый номер, оценка: {mortgage_object}\nСущество, размер и срок обязательства: {obligation_details}\nПорядок обращения взыскания: {foreclosure}\nСтрахование предмета ипотеки: {insurance_terms}\nВнесудебный порядок взыскания: {out_of_court_procedure}\nЗакладная: {mortgage_note}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "mortgagor_name",
+    "mortgagor_details",
+    "mortgagee_name",
+    "mortgagee_details",
+    "mortgage_object",
+    "obligation_details",
+    "foreclosure",
+    "insurance_terms",
+    "out_of_court_procedure",
+    "mortgage_note"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "http://www.kremlin.ru/acts/bank/12649/page/14",
+  "sources": [
+    {
+      "act": "Федеральный закон от 16.07.1998 № 102-ФЗ «Об ипотеке (залоге недвижимости)»",
+      "url": "http://www.kremlin.ru/acts/bank/12649/page/14"
+    },
+    {
+      "act": "Гражданский кодекс РФ (часть 1)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

@@ -1,0 +1,176 @@
+{
+  "slug": "dogovor-doveritelnogo-upravleniya",
+  "title": "Договор доверительного управления имуществом",
+  "category": "business",
+  "version": 1,
+  "description": "Имущество передаётся управляющему на срок, право собственности не переходит (ст. 1012). Договор — в письменной форме (ст. 1017).",
+  "subcategory": "Управление имуществом",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1012"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1013"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1017"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "founder_name",
+      "label": "Учредитель управления — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "founder_details",
+      "label": "Учредитель управления — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "trustee_name",
+      "label": "Доверительный управляющий — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "trustee_details",
+      "label": "Доверительный управляющий — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "managed_property",
+      "label": "Имущество в управление",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "term",
+      "label": "Срок договора",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "manager_fee",
+      "label": "Вознаграждение управляющего",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "manager_report",
+      "label": "Отчёт управляющего",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "beneficiary",
+      "label": "Выгодоприобретатель",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "powers",
+      "label": "Полномочия управляющего",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "liability_terms",
+      "label": "Ответственность за убытки",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Предмет доверенности",
+      "text": "Доверитель {founder_name} уполномочивает поверенного {trustee_name} на совершение следующих действий: {powers}."
+    },
+    {
+      "id": "price",
+      "title": "Вознаграждение управляющего",
+      "text": "Вознаграждение управляющего составляет {manager_fee} рублей ({manager_fee_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "manager_fee"
+    },
+    {
+      "id": "term",
+      "title": "Срок действия договора",
+      "text": "Настоящий договор вступает в силу с момента его подписания сторонами и действует в течение срока: {term}.",
+      "condition": "term"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Учредитель управления — реквизиты: {founder_details}\nДоверительный управляющий — реквизиты: {trustee_details}\nИмущество в управление: {managed_property}\nОтчёт управляющего: {manager_report}\nВыгодоприобретатель: {beneficiary}\nОтветственность за убытки: {liability_terms}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "founder_name",
+    "founder_details",
+    "trustee_name",
+    "trustee_details",
+    "managed_property",
+    "term",
+    "manager_fee",
+    "manager_report",
+    "beneficiary",
+    "powers",
+    "liability_terms"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

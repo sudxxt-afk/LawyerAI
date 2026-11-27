@@ -1,0 +1,154 @@
+{
+  "slug": "zayavlenie-rastorzhenie-braka-zags",
+  "title": "Заявление о расторжении брака в ЗАГСе",
+  "category": "family",
+  "version": 1,
+  "description": "Развод в ЗАГСе — при взаимном согласии супругов без общих несовершеннолетних детей (ст. 19 СК). Брак расторгается через месяц после подачи заявления.",
+  "subcategory": "Семья",
+  "legal_basis": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "19"
+    },
+    {
+      "act": "Федеральный закон от 15.11.1997 № 143-ФЗ «Об актах гражданского состояния»",
+      "article": "33"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "addressee",
+      "label": "Адресат",
+      "type": "text",
+      "required": true,
+      "placeholder": "Директору ООО «Пример»"
+    },
+    {
+      "key": "request",
+      "label": "Просьба / суть заявления",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "basis",
+      "label": "Основание",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "passport",
+      "label": "Супруги: ФИО, паспорта",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "certificate",
+      "label": "Свидетельство о браке",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "no_minor_children",
+      "label": "Отсутствие общих несовершеннолетних детей",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "soglasie_oboikh_suprugov",
+      "label": "Согласие обоих супругов",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "podpisi",
+      "label": "Подписи",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "property_division_note",
+      "label": "Раздел имущества — отдельно",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, {applicant_address}. Адресат: {addressee}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Просьба заявителя: {request}."
+    },
+    {
+      "id": "basis",
+      "title": "Основание",
+      "text": "Основание заявления: {basis}.",
+      "condition": "basis"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по заявлению",
+      "text": "Супруги: ФИО, паспорта: {passport}\nСвидетельство о браке: {certificate}\nОтсутствие общих несовершеннолетних детей: {no_minor_children}\nСогласие обоих супругов: {soglasie_oboikh_suprugov}\nПодписи: {podpisi}\nРаздел имущества — отдельно: {property_division_note}"
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant",
+    "applicant_address",
+    "addressee",
+    "request",
+    "basis",
+    "passport",
+    "certificate",
+    "no_minor_children",
+    "soglasie_oboikh_suprugov",
+    "podpisi",
+    "property_division_note"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_8982/",
+  "sources": [
+    {
+      "act": "Семейный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+    },
+    {
+      "act": "Федеральный закон от 15.11.1997 № 143-ФЗ «Об актах гражданского состояния»",
+      "url": "http://www.kremlin.ru/acts/bank/11681/print"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

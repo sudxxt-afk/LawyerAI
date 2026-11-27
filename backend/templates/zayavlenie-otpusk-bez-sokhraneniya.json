@@ -1,0 +1,134 @@
+{
+  "slug": "zayavlenie-otpusk-bez-sokhraneniya",
+  "title": "Заявление на отпуск без сохранения заработной платы",
+  "category": "work",
+  "version": 1,
+  "description": "Отпуск без сохранения зарплаты — по семейным обстоятельствам и уважительным причинам (ст. 128). Ряд категорий работодатель отпустить обязан.",
+  "subcategory": "Отпуск",
+  "legal_basis": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "128"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "addressee",
+      "label": "Адресат",
+      "type": "text",
+      "required": true,
+      "placeholder": "Директору ООО «Пример»"
+    },
+    {
+      "key": "request",
+      "label": "Просьба / суть заявления",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "basis",
+      "label": "Основание",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "return_reason",
+      "label": "Причина отпуска",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "start_date",
+      "label": "Дата начала",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "end_date",
+      "label": "Дата окончания",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "mandatory_cases",
+      "label": "Обязательные случаи по ч. 2 ст. 128: рождение ребёнка, брак, смерть близких — до 5 дней",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, {applicant_address}. Адресат: {addressee}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Просьба заявителя: {request}."
+    },
+    {
+      "id": "basis",
+      "title": "Основание",
+      "text": "Основание заявления: {basis}.",
+      "condition": "basis"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по заявлению",
+      "text": "Причина отпуска: {return_reason}\nДата начала: {start_date}\nДата окончания: {end_date}\nОбязательные случаи по ч. 2 ст. 128: рождение ребёнка, брак, смерть близких — до 5 дней: {mandatory_cases}"
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant",
+    "applicant_address",
+    "addressee",
+    "request",
+    "basis",
+    "return_reason",
+    "start_date",
+    "end_date",
+    "mandatory_cases"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

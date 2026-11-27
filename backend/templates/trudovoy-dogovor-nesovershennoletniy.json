@@ -1,0 +1,167 @@
+{
+  "slug": "trudovoy-dogovor-nesovershennoletniy",
+  "title": "Трудовой договор с несовершеннолетним",
+  "category": "work",
+  "version": 1,
+  "description": "Приём на работу с 16 лет, с 14 лет — с согласия родителя и органа опеки (ст. 63). Запрещён труд во вредных условиях и в ночное время (ст. 265).",
+  "subcategory": "Трудоустройство",
+  "legal_basis": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "63"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "265"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "266"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "267"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "employee_name",
+      "label": "Работник — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "employee_details",
+      "label": "Работник — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "employer_name",
+      "label": "Работодатель — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "employer_details",
+      "label": "Работодатель — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "parental_consent",
+      "label": "Согласие родителя и органа опеки для 14-15 лет",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "job_title",
+      "label": "Должность без вредных условий",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "reduced_hours",
+      "label": "Сокращённое рабочее время по ст. 92",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "oplata_truda",
+      "label": "Оплата труда",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "medosmotr",
+      "label": "Медосмотр по ст. 266",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "ezhegodnyy_otpusk_31_den",
+      "label": "Ежегодный отпуск 31 день по ст. 267",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "zapret_na_komandirovki_i",
+      "label": "Запрет на командировки и сверхурочные",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Стороны",
+      "text": "{employee_name} и {employer_name} заключили настоящий договор."
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Работник — реквизиты: {employee_details}\nРаботодатель — реквизиты: {employer_details}\nСогласие родителя и органа опеки для 14-15 лет: {parental_consent}\nДолжность без вредных условий: {job_title}\nСокращённое рабочее время по ст. 92: {reduced_hours}\nОплата труда: {oplata_truda}\nМедосмотр по ст. 266: {medosmotr}\nЕжегодный отпуск 31 день по ст. 267: {ezhegodnyy_otpusk_31_den}\nЗапрет на командировки и сверхурочные: {zapret_na_komandirovki_i}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "employee_name",
+    "employee_details",
+    "employer_name",
+    "employer_details",
+    "parental_consent",
+    "job_title",
+    "reduced_hours",
+    "oplata_truda",
+    "medosmotr",
+    "ezhegodnyy_otpusk_31_den",
+    "zapret_na_komandirovki_i"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

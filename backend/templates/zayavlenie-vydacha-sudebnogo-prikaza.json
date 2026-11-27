@@ -1,0 +1,152 @@
+{
+  "slug": "zayavlenie-vydacha-sudebnogo-prikaza",
+  "title": "Заявление о вынесении судебного приказа",
+  "category": "lawsuits",
+  "version": 1,
+  "description": "Судебный приказ выносится без вызова сторон по бесспорным требованиям (ст. 121, 122 ГПК). Должник вправе отменить приказ возражением в течение 10 дней (ст. 129).",
+  "subcategory": "Суд",
+  "legal_basis": [
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "121"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "122"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "123"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "129"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "addressee",
+      "label": "Адресат",
+      "type": "text",
+      "required": true,
+      "placeholder": "Директору ООО «Пример»"
+    },
+    {
+      "key": "request",
+      "label": "Просьба / суть заявления",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "basis",
+      "label": "Основание",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "vzyskatel_i_dolzhnik",
+      "label": "Взыскатель и должник",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "collection_terms",
+      "label": "Требование: взыскание денег или движимого имущества",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "calculation",
+      "label": "Расчёт суммы",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "state_fee",
+      "label": "Госпошлина — 50% от исковой",
+      "type": "sum",
+      "required": false,
+      "validation": "sum"
+    },
+    {
+      "key": "vozrazhenie_dolzhnika",
+      "label": "Возражение должника по ст. 129 ГПК",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, {applicant_address}. Адресат: {addressee}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Просьба заявителя: {request}."
+    },
+    {
+      "id": "basis",
+      "title": "Основание",
+      "text": "Основание заявления: {basis}.",
+      "condition": "basis"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по заявлению",
+      "text": "Взыскатель и должник: {vzyskatel_i_dolzhnik}\nТребование: взыскание денег или движимого имущества: {collection_terms}\nРасчёт суммы: {calculation}\nГоспошлина — 50% от исковой: {state_fee}\nВозражение должника по ст. 129 ГПК: {vozrazhenie_dolzhnika}"
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant",
+    "applicant_address",
+    "addressee",
+    "request",
+    "basis",
+    "vzyskatel_i_dolzhnik",
+    "collection_terms",
+    "calculation",
+    "state_fee",
+    "vozrazhenie_dolzhnika"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_39570/",
+  "sources": [
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

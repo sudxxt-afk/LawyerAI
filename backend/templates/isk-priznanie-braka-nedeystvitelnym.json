@@ -1,0 +1,160 @@
+{
+  "slug": "isk-priznanie-braka-nedeystvitelnym",
+  "title": "Иск о признании брака недействительным",
+  "category": "family",
+  "version": 1,
+  "description": "Брак признаётся недействительным при нарушении условий заключения (ст. 27 СК). Недействительный брак не создаёт прав супругов, но дети сохраняют права.",
+  "subcategory": "Суд",
+  "legal_basis": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "27"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "28"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "29"
+    }
+  ],
+  "fields": [
+    {
+      "key": "court",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "Мировой судья судебного участка № 1"
+    },
+    {
+      "key": "plaintiff",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant",
+      "label": "Ответчик — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "circumstances",
+      "label": "Обстоятельства дела",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Исковые требования",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Цена иска",
+      "type": "sum",
+      "required": false,
+      "placeholder": "0",
+      "validation": "sum"
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "Копия паспорта, чеки, договор, претензия с ответом"
+    },
+    {
+      "key": "brak_data_zags",
+      "label": "Брак: дата, ЗАГС",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "basis",
+      "label": "Основание из ст. 27: фиктивность, принуждение, несовершеннолетний возраст",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "recognition_terms",
+      "label": "Признание брака действительным при отпадении обстоятельств по ст. 29",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Истец: {plaintiff}, {plaintiff_address}. Ответчик: {defendant}, {defendant_address}. Цена иска: {amount} рублей."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства дела",
+      "text": "Обстоятельства дела: {circumstances}"
+    },
+    {
+      "id": "demand",
+      "title": "Исковые требования",
+      "text": "Прошу суд удовлетворить следующие требования: {demand}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К исковому заявлению прилагаются: {attachments}.",
+      "condition": "attachments"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по иску",
+      "text": "Суд: {court}\nБрак: дата, ЗАГС: {brak_data_zags}\nОснование из ст. 27: фиктивность, принуждение, несовершеннолетний возраст: {basis}\nДоказательства: {evidence}\nПризнание брака действительным при отпадении обстоятельств по ст. 29: {recognition_terms}"
+    }
+  ],
+  "variables": [
+    "court",
+    "plaintiff",
+    "plaintiff_address",
+    "defendant",
+    "defendant_address",
+    "circumstances",
+    "demand",
+    "amount",
+    "attachments",
+    "brak_data_zags",
+    "basis",
+    "evidence",
+    "recognition_terms"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_8982/",
+  "sources": [
+    {
+      "act": "Семейный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

@@ -1,0 +1,155 @@
+{
+  "slug": "prikaz-priem-na-rabotu",
+  "title": "Приказ о приёме на работу",
+  "category": "work",
+  "version": 1,
+  "description": "Приём на работу оформляется приказом работодателя на основании трудового договора (ст. 68). Работника знакомят с приказом под роспись в течение 3 дней.",
+  "subcategory": "Документы",
+  "legal_basis": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "68"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "employee_name",
+      "label": "Работник — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "employee_details",
+      "label": "Работник — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "employer_name",
+      "label": "Работодатель — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "employer_details",
+      "label": "Работодатель — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "start_date",
+      "label": "Дата начала работы",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "salary",
+      "label": "Условия оплаты",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "basis",
+      "label": "Основание: трудовой договор",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "term",
+      "label": "Испытательный срок",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "department",
+      "label": "Структурное подразделение",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Стороны",
+      "text": "{employee_name} и {employer_name} заключили настоящий договор."
+    },
+    {
+      "id": "price",
+      "title": "Условия оплаты",
+      "text": "Условия оплаты составляет {salary} рублей ({salary_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "salary"
+    },
+    {
+      "id": "term",
+      "title": "Срок действия договора",
+      "text": "Настоящий договор вступает в силу с момента его подписания сторонами и действует в течение срока: {term}.",
+      "condition": "term"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Работник — реквизиты: {employee_details}\nРаботодатель — реквизиты: {employer_details}\nДата начала работы: {start_date}\nОснование: трудовой договор: {basis}\nСтруктурное подразделение: {department}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "employee_name",
+    "employee_details",
+    "employer_name",
+    "employer_details",
+    "start_date",
+    "salary",
+    "basis",
+    "term",
+    "department"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

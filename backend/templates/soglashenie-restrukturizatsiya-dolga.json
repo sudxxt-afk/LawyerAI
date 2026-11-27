@@ -1,0 +1,151 @@
+{
+  "slug": "soglashenie-restrukturizatsiya-dolga",
+  "title": "Соглашение о реструктуризации долга",
+  "category": "money",
+  "version": 1,
+  "description": "Изменение условий долга — по соглашению сторон (ст. 450 ГК). Соглашение фиксирует новый график и освобождает от старых неустоек, если это указано.",
+  "subcategory": "Долги",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "450"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "414"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "creditor_name",
+      "label": "Кредитор — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "creditor_details",
+      "label": "Кредитор — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "debtor_name",
+      "label": "Должник — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "debtor_details",
+      "label": "Должник — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "interest_rate",
+      "label": "Основной долг и проценты",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "novyy_grafik_platezhey",
+      "label": "Новый график платежей",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "term",
+      "label": "Новый срок",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "proshchenie_chasti_dolga",
+      "label": "Прощение части долга",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "collateral",
+      "label": "Обеспечение",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Стороны",
+      "text": "{creditor_name} и {debtor_name} заключили настоящий договор."
+    },
+    {
+      "id": "term",
+      "title": "Срок действия договора",
+      "text": "Настоящий договор вступает в силу с момента его подписания сторонами и действует в течение срока: {term}.",
+      "condition": "term"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Кредитор — реквизиты: {creditor_details}\nДолжник — реквизиты: {debtor_details}\nОсновной долг и проценты: {interest_rate}\nНовый график платежей: {novyy_grafik_platezhey}\nПрощение части долга: {proshchenie_chasti_dolga}\nОбеспечение: {collateral}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "creditor_name",
+    "creditor_details",
+    "debtor_name",
+    "debtor_details",
+    "interest_rate",
+    "novyy_grafik_platezhey",
+    "term",
+    "proshchenie_chasti_dolga",
+    "collateral"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_5142/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 1)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

@@ -1,0 +1,187 @@
+{
+  "slug": "pretenziya-vozvrat-dolga",
+  "title": "Претензия о возврате долга по договору займа",
+  "category": "money",
+  "version": 1,
+  "description": "Если срок возврата не установлен, заём возвращается в течение 30 дней после требования (ст. 810). За просрочку — проценты по ст. 811.",
+  "subcategory": "Долги",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "807"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "808"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "810"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "811"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "claimant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "claimant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "respondent",
+      "label": "Ответчик / адресат — наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "ООО «Пример»"
+    },
+    {
+      "key": "respondent_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "subject",
+      "label": "Суть нарушения / обстоятельства",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Сумма требования",
+      "type": "sum",
+      "required": false,
+      "placeholder": "0",
+      "validation": "sum"
+    },
+    {
+      "key": "term_days",
+      "label": "Срок ответа, дней",
+      "type": "text",
+      "required": false,
+      "placeholder": "10"
+    },
+    {
+      "key": "zaymodavets_i_zaemshchik",
+      "label": "Займодавец и заёмщик",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "repayment_deadline",
+      "label": "Срок возврата по ст. 810",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "interest_rate",
+      "label": "Требование вернуть долг с процентами",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "term",
+      "label": "Срок ответа",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "obrashchenie_v_sud",
+      "label": "Обращение в суд",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Претензия",
+      "text": "Я, {claimant}, {claimant_address}, обращаюсь к {respondent}, {respondent_address}, в связи со следующим: {subject}."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "На основании изложенного требую: {demand}."
+    },
+    {
+      "id": "amount",
+      "title": "Сумма требования",
+      "text": "Сумма требования: {amount} рублей ({amount_words}).",
+      "condition": "amount"
+    },
+    {
+      "id": "deadline",
+      "title": "Срок рассмотрения",
+      "text": "Прошу рассмотреть настоящую претензию и удовлетворить требование в течение {term_days} дней с момента её получения.",
+      "condition": "term_days"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по претензии",
+      "text": "Займодавец и заёмщик: {zaymodavets_i_zaemshchik}\nСрок возврата по ст. 810: {repayment_deadline}\nТребование вернуть долг с процентами: {interest_rate}\nСрок ответа: {term}\nОбращение в суд: {obrashchenie_v_sud}"
+    },
+    {
+      "id": "court",
+      "title": "Последствия неудовлетворения",
+      "text": "В случае неудовлетворения требования в добровольном порядке я буду вынужден обратиться в суд с исковым заявлением, а также в контролирующие органы."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "claimant",
+    "claimant_address",
+    "respondent",
+    "respondent_address",
+    "subject",
+    "demand",
+    "amount",
+    "term_days",
+    "zaymodavets_i_zaemshchik",
+    "repayment_deadline",
+    "interest_rate",
+    "term",
+    "obrashchenie_v_sud"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

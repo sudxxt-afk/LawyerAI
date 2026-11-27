@@ -1,0 +1,159 @@
+{
+  "slug": "dogovor-otchuzhdeniya-isklyuchitelnogo-prava",
+  "title": "Договор об отчуждении исключительного права",
+  "category": "business",
+  "version": 1,
+  "description": "Исключительное право передаётся приобретателю в полном объёме (ст. 1234). Договор заключается в письменной форме, несоблюдение формы — недействительность.",
+  "subcategory": "Интеллектуальная собственность",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1234"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1285"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "rightholder_name",
+      "label": "Правообладатель — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "rightholder_details",
+      "label": "Правообладатель — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "acquirer_name",
+      "label": "Приобретатель — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "acquirer_details",
+      "label": "Приобретатель — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "ip_object",
+      "label": "Объект: произведение, товарный знак, патент",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "full_transfer",
+      "label": "Передача права в полном объёме",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "fee",
+      "label": "Вознаграждение",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "rightholder_warranties",
+      "label": "Гарантии правообладателя",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "ownership_registration",
+      "label": "Регистрация перехода права",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "liability_terms",
+      "label": "Ответственность за нарушение",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Стороны",
+      "text": "{rightholder_name} и {acquirer_name} заключили настоящий договор."
+    },
+    {
+      "id": "price",
+      "title": "Вознаграждение",
+      "text": "Вознаграждение составляет {fee} рублей ({fee_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "fee"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Правообладатель — реквизиты: {rightholder_details}\nПриобретатель — реквизиты: {acquirer_details}\nОбъект: произведение, товарный знак, патент: {ip_object}\nПередача права в полном объёме: {full_transfer}\nГарантии правообладателя: {rightholder_warranties}\nРегистрация перехода права: {ownership_registration}\nОтветственность за нарушение: {liability_terms}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "rightholder_name",
+    "rightholder_details",
+    "acquirer_name",
+    "acquirer_details",
+    "ip_object",
+    "full_transfer",
+    "fee",
+    "rightholder_warranties",
+    "ownership_registration",
+    "liability_terms"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_64629/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 4)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_64629/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

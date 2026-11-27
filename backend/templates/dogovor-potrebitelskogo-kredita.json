@@ -1,0 +1,184 @@
+{
+  "slug": "dogovor-potrebitelskogo-kredita",
+  "title": "Договор потребительского кредита (займа)",
+  "category": "money",
+  "version": 1,
+  "description": "Условия договора — общие и индивидуальные (ст. 5 Закона № 353-ФЗ). Полная стоимость кредита указывается на первой странице договора (ст. 6).",
+  "subcategory": "Кредиты",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 21.12.2013 № 353-ФЗ «О потребительском кредите (займе)»",
+      "article": "5"
+    },
+    {
+      "act": "Федеральный закон от 21.12.2013 № 353-ФЗ «О потребительском кредите (займе)»",
+      "article": "6"
+    },
+    {
+      "act": "Федеральный закон от 21.12.2013 № 353-ФЗ «О потребительском кредите (займе)»",
+      "article": "7"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "lender_name",
+      "label": "Кредитор — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "lender_details",
+      "label": "Кредитор — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "borrower_name",
+      "label": "Заёмщик — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "borrower_details",
+      "label": "Заёмщик — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "loan_amount",
+      "label": "Сумма кредита",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "total_loan_cost",
+      "label": "Полная стоимость кредита",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "term",
+      "label": "Срок",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "payment_schedule",
+      "label": "График платежей",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "interest_rate",
+      "label": "Процентная ставка",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "insurance_terms",
+      "label": "Страхование заёмщика",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "early_repayment",
+      "label": "Досрочное погашение",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "late_liability",
+      "label": "Ответственность за просрочку",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Стороны",
+      "text": "{lender_name} и {borrower_name} заключили настоящий договор."
+    },
+    {
+      "id": "price",
+      "title": "Сумма кредита",
+      "text": "Сумма кредита составляет {loan_amount} рублей ({loan_amount_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "loan_amount"
+    },
+    {
+      "id": "term",
+      "title": "Срок действия договора",
+      "text": "Настоящий договор вступает в силу с момента его подписания сторонами и действует в течение срока: {term}.",
+      "condition": "term"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Кредитор — реквизиты: {lender_details}\nЗаёмщик — реквизиты: {borrower_details}\nПолная стоимость кредита: {total_loan_cost}\nГрафик платежей: {payment_schedule}\nПроцентная ставка: {interest_rate}\nСтрахование заёмщика: {insurance_terms}\nДосрочное погашение: {early_repayment}\nОтветственность за просрочку: {late_liability}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "lender_name",
+    "lender_details",
+    "borrower_name",
+    "borrower_details",
+    "loan_amount",
+    "total_loan_cost",
+    "term",
+    "payment_schedule",
+    "interest_rate",
+    "insurance_terms",
+    "early_repayment",
+    "late_liability"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://deminform.ru/media/npa/70544866.pdf",
+  "sources": [
+    {
+      "act": "Федеральный закон от 21.12.2013 № 353-ФЗ «О потребительском кредите (займе)»",
+      "url": "https://deminform.ru/media/npa/70544866.pdf"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

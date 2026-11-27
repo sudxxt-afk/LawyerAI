@@ -1,0 +1,159 @@
+{
+  "slug": "doverennost-generalnaya",
+  "title": "Генеральная доверенность",
+  "category": "private",
+  "version": 1,
+  "description": "Генеральная доверенность даёт право совершать любые сделки от имени доверителя, кроме личных. Для сделок с недвижимостью и регистрации — нотариальная форма (ст. 185.1).",
+  "subcategory": "Представительство",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "185"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "185.1"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "186"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "188"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "principal_name",
+      "label": "Доверитель — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "principal_details",
+      "label": "Доверитель — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "attorney_name",
+      "label": "Поверенный — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "attorney_details",
+      "label": "Поверенный — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "powers",
+      "label": "Максимально широкий круг полномочий",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "term",
+      "label": "Срок — до 3 лет",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "subdelegation",
+      "label": "Передоверие",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "cancellation_terms",
+      "label": "Отмена доверенности",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "notarization",
+      "label": "Нотариальное удостоверение",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Предмет доверенности",
+      "text": "Доверитель {principal_name} уполномочивает поверенного {attorney_name} на совершение следующих действий: {powers}."
+    },
+    {
+      "id": "term",
+      "title": "Срок действия договора",
+      "text": "Настоящий договор вступает в силу с момента его подписания сторонами и действует в течение срока: {term}.",
+      "condition": "term"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Доверитель — реквизиты: {principal_details}\nПоверенный — реквизиты: {attorney_details}\nПередоверие: {subdelegation}\nОтмена доверенности: {cancellation_terms}\nНотариальное удостоверение: {notarization}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "principal_name",
+    "principal_details",
+    "attorney_name",
+    "attorney_details",
+    "powers",
+    "term",
+    "subdelegation",
+    "cancellation_terms",
+    "notarization"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_5142/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 1)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

@@ -1,0 +1,136 @@
+{
+  "slug": "zayavlenie-vydacha-trudovoy-knizhki",
+  "title": "Заявление о выдаче документов, связанных с работой",
+  "category": "work",
+  "version": 1,
+  "description": "Работодатель обязан выдать копии документов, связанных с работой, в течение 3 рабочих дней (ст. 62). При увольнении — трудовую книжку в день увольнения (ст. 84.1).",
+  "subcategory": "Документы",
+  "legal_basis": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "62"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "84.1"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "addressee",
+      "label": "Адресат",
+      "type": "text",
+      "required": true,
+      "placeholder": "Директору ООО «Пример»"
+    },
+    {
+      "key": "request",
+      "label": "Просьба / суть заявления",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "basis",
+      "label": "Основание",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "attachments",
+      "label": "Перечень документов: копии приказов, справки, выписки",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "term",
+      "label": "Срок выдачи",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "work_book_issue",
+      "label": "Выдача трудовой книжки при увольнении по ст. 84.1",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "receipt_method",
+      "label": "Форма получения: лично или почтой",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, {applicant_address}. Адресат: {addressee}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Просьба заявителя: {request}."
+    },
+    {
+      "id": "basis",
+      "title": "Основание",
+      "text": "Основание заявления: {basis}.",
+      "condition": "basis"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по заявлению",
+      "text": "Перечень документов: копии приказов, справки, выписки: {attachments}\nСрок выдачи: {term}\nВыдача трудовой книжки при увольнении по ст. 84.1: {work_book_issue}\nФорма получения: лично или почтой: {receipt_method}"
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant",
+    "applicant_address",
+    "addressee",
+    "request",
+    "basis",
+    "attachments",
+    "term",
+    "work_book_issue",
+    "receipt_method"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

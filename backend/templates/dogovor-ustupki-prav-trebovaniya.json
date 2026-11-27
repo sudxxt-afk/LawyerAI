@@ -1,0 +1,156 @@
+{
+  "slug": "dogovor-ustupki-prav-trebovaniya",
+  "title": "Договор уступки права требования (цессия)",
+  "category": "real_estate",
+  "version": 1,
+  "description": "Право требования переходит к цессионарию по сделке (ст. 382). Уступка — в той же форме, что и основная сделка (ст. 389). Должника нужно уведомить письменно.",
+  "subcategory": "Сделки",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "382"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "388"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "389"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "assignor_name",
+      "label": "Цедент — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "assignor_details",
+      "label": "Цедент — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "assignee_name",
+      "label": "Цессионарий — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "assignee_details",
+      "label": "Цессионарий — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "claim_details",
+      "label": "Требование: основание, должник, сумма",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "assignment_price",
+      "label": "Цена уступки",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "notification",
+      "label": "Уведомление должника",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "liability_terms",
+      "label": "Ответственность цедента по ст. 390",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "future_assignment",
+      "label": "Уступка будущего требования по ст. 388.1",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Стороны",
+      "text": "{assignor_name} и {assignee_name} заключили настоящий договор."
+    },
+    {
+      "id": "price",
+      "title": "Цена уступки",
+      "text": "Цена уступки составляет {assignment_price} рублей ({assignment_price_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "assignment_price"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Цедент — реквизиты: {assignor_details}\nЦессионарий — реквизиты: {assignee_details}\nТребование: основание, должник, сумма: {claim_details}\nУведомление должника: {notification}\nОтветственность цедента по ст. 390: {liability_terms}\nУступка будущего требования по ст. 388.1: {future_assignment}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "assignor_name",
+    "assignor_details",
+    "assignee_name",
+    "assignee_details",
+    "claim_details",
+    "assignment_price",
+    "notification",
+    "liability_terms",
+    "future_assignment"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_5142/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 1)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

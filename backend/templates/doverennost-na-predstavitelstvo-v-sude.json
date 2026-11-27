@@ -1,0 +1,152 @@
+{
+  "slug": "doverennost-na-predstavitelstvo-v-sude",
+  "title": "Доверенность на представление интересов в суде",
+  "category": "private",
+  "version": 1,
+  "description": "Полномочия представителя в суде — по доверенности (ст. 53 ГПК). Отдельно указываются специальные полномочия из ст. 54: подписание иска, признание иска, мировое соглашение, обжалование.",
+  "subcategory": "Представительство",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "185"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "53"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "54"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "principal_name",
+      "label": "Доверитель — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "principal_details",
+      "label": "Доверитель — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "representative_name",
+      "label": "Представитель — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "representative_details",
+      "label": "Представитель — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "court_case",
+      "label": "Суд и дело",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "powers",
+      "label": "Полномочия по ст. 54 ГПК: иск, признание, мировое соглашение",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "term",
+      "label": "Срок",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "subdelegation",
+      "label": "Передоверие",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Предмет доверенности",
+      "text": "Доверитель {principal_name} уполномочивает поверенного {representative_name} на совершение следующих действий: {powers}."
+    },
+    {
+      "id": "term",
+      "title": "Срок действия договора",
+      "text": "Настоящий договор вступает в силу с момента его подписания сторонами и действует в течение срока: {term}.",
+      "condition": "term"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Доверитель — реквизиты: {principal_details}\nПредставитель — реквизиты: {representative_details}\nСуд и дело: {court_case}\nПередоверие: {subdelegation}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "principal_name",
+    "principal_details",
+    "representative_name",
+    "representative_details",
+    "court_case",
+    "powers",
+    "term",
+    "subdelegation"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_5142/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 1)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

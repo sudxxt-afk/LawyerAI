@@ -1,0 +1,151 @@
+{
+  "slug": "zayavlenie-vydacha-svidetelstva-nasledstvo",
+  "title": "Заявление о выдаче свидетельства о праве на наследство",
+  "category": "inheritance",
+  "version": 1,
+  "description": "Свидетельство выдаётся нотариусом по истечении 6 месяцев со дня открытия наследства (ст. 1162, 1163). По заявлению наследников может быть выдано раньше, если нет других наследников.",
+  "subcategory": "Наследство",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1162"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1163"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "addressee",
+      "label": "Адресат",
+      "type": "text",
+      "required": true,
+      "placeholder": "Директору ООО «Пример»"
+    },
+    {
+      "key": "request",
+      "label": "Просьба / суть заявления",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "basis",
+      "label": "Основание",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Паспорт наследника",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "testator_name",
+      "label": "Наследодатель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "death_date",
+      "label": "Дата смерти наследодателя",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "imushchestvo",
+      "label": "Имущество",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "will_details",
+      "label": "Основание: завещание или закон",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "certificate",
+      "label": "Свидетельство на часть наследства",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, {applicant_address}. Адресат: {addressee}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Просьба заявителя: {request}."
+    },
+    {
+      "id": "basis",
+      "title": "Основание",
+      "text": "Основание заявления: {basis}.",
+      "condition": "basis"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по заявлению",
+      "text": "Паспорт наследника: {applicant_passport}\nНаследодатель — ФИО: {testator_name}\nДата смерти наследодателя: {death_date}\nИмущество: {imushchestvo}\nОснование: завещание или закон: {will_details}\nСвидетельство на часть наследства: {certificate}"
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant",
+    "applicant_address",
+    "addressee",
+    "request",
+    "basis",
+    "applicant_passport",
+    "testator_name",
+    "death_date",
+    "imushchestvo",
+    "will_details",
+    "certificate"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34154/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 3)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

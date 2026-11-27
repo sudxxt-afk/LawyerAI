@@ -1,0 +1,173 @@
+{
+  "slug": "dogovor-arendy-ts-bez-ekipazha",
+  "title": "Договор аренды транспортного средства без экипажа",
+  "category": "business",
+  "version": 1,
+  "description": "По ст. 642 арендатор сам управляет транспортом и несёт расходы на его содержание (ст. 644). Ответственность за вред третьим лицам — на арендаторе (ст. 648).",
+  "subcategory": "Аренда",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "642"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "643"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "644"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "648"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "landlord_name",
+      "label": "Арендодатель — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "landlord_details",
+      "label": "Арендодатель — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "tenant_name",
+      "label": "Арендатор — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "tenant_details",
+      "label": "Арендатор — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "transportnoe_sredstvo",
+      "label": "Транспортное средство",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "term",
+      "label": "Срок аренды",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "rent_amount",
+      "label": "Арендная плата",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "bank_details",
+      "label": "Техническое обслуживание за счёт арендатора",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "liability_terms",
+      "label": "Ответственность за вред по ст. 648",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "insurance_terms",
+      "label": "Страхование",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Стороны",
+      "text": "{landlord_name} и {tenant_name} заключили настоящий договор."
+    },
+    {
+      "id": "price",
+      "title": "Арендная плата",
+      "text": "Арендная плата составляет {rent_amount} рублей ({rent_amount_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "rent_amount"
+    },
+    {
+      "id": "term",
+      "title": "Срок действия договора",
+      "text": "Настоящий договор вступает в силу с момента его подписания сторонами и действует в течение срока: {term}.",
+      "condition": "term"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Арендодатель — реквизиты: {landlord_details}\nАрендатор — реквизиты: {tenant_details}\nТранспортное средство: {transportnoe_sredstvo}\nТехническое обслуживание за счёт арендатора: {bank_details}\nОтветственность за вред по ст. 648: {liability_terms}\nСтрахование: {insurance_terms}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "landlord_name",
+    "landlord_details",
+    "tenant_name",
+    "tenant_details",
+    "transportnoe_sredstvo",
+    "term",
+    "rent_amount",
+    "bank_details",
+    "liability_terms",
+    "insurance_terms"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

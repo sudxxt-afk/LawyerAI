@@ -1,0 +1,149 @@
+{
+  "slug": "zayavlenie-vyplata-zarplaty",
+  "title": "Заявление о выплате задержанной заработной платы",
+  "category": "work",
+  "version": 1,
+  "description": "При задержке зарплаты свыше 15 дней работник вправе приостановить работу, письменно известив работодателя (ст. 142). Компенсация — не ниже 1/150 ключевой ставки ЦБ за каждый день (ст. 236).",
+  "subcategory": "Оплата труда",
+  "legal_basis": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "136"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "142"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "236"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "addressee",
+      "label": "Адресат",
+      "type": "text",
+      "required": true,
+      "placeholder": "Директору ООО «Пример»"
+    },
+    {
+      "key": "request",
+      "label": "Просьба / суть заявления",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "basis",
+      "label": "Основание",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "period",
+      "label": "Период задержки",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Сумма задолженности",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "compensation",
+      "label": "Требование выплатить с компенсацией",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "work_suspension",
+      "label": "Приостановка работы при задержке свыше 15 дней по ст. 142",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "zhaloba_v_git",
+      "label": "Жалоба в ГИТ",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, {applicant_address}. Адресат: {addressee}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Просьба заявителя: {request}."
+    },
+    {
+      "id": "basis",
+      "title": "Основание",
+      "text": "Основание заявления: {basis}.",
+      "condition": "basis"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по заявлению",
+      "text": "Период задержки: {period}\nСумма задолженности: {amount}\nТребование выплатить с компенсацией: {compensation}\nПриостановка работы при задержке свыше 15 дней по ст. 142: {work_suspension}\nЖалоба в ГИТ: {zhaloba_v_git}"
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant",
+    "applicant_address",
+    "addressee",
+    "request",
+    "basis",
+    "period",
+    "amount",
+    "compensation",
+    "work_suspension",
+    "zhaloba_v_git"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

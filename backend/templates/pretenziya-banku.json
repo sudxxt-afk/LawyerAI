@@ -1,0 +1,212 @@
+{
+  "slug": "pretenziya-banku",
+  "title": "Претензия банку",
+  "category": "money",
+  "version": 1,
+  "description": "Банк отвечает за необоснованное списание и задержку зачисления средств (ст. 856 ГК). Претензия — обязательный досудебный этап перед обращением в суд.",
+  "subcategory": "Финансы",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "845"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "856"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "4"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "29"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "claimant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "claimant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "respondent",
+      "label": "Ответчик / адресат — наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "ООО «Пример»"
+    },
+    {
+      "key": "respondent_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "subject",
+      "label": "Суть нарушения / обстоятельства",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Сумма требования",
+      "type": "sum",
+      "required": false,
+      "placeholder": "0",
+      "validation": "sum"
+    },
+    {
+      "key": "term_days",
+      "label": "Срок ответа, дней",
+      "type": "text",
+      "required": false,
+      "placeholder": "10"
+    },
+    {
+      "key": "passport",
+      "label": "Клиент: ФИО, паспорт",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Банк: наименование, адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "bank_details",
+      "label": "Счёт или карта",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "violation_description",
+      "label": "Описание нарушения: списание, блокировка",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "term",
+      "label": "Требование и срок ответа",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "return_terms",
+      "label": "Возврат комиссии",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "compensation",
+      "label": "Компенсация убытков",
+      "type": "sum",
+      "required": false,
+      "validation": "sum"
+    },
+    {
+      "key": "obrashchenie_v_tsb",
+      "label": "Обращение в ЦБ",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Претензия",
+      "text": "Я, {claimant}, {claimant_address}, обращаюсь к {respondent}, {respondent_address}, в связи со следующим: {subject}."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "На основании изложенного требую: {demand}."
+    },
+    {
+      "id": "amount",
+      "title": "Сумма требования",
+      "text": "Сумма требования: {amount} рублей ({amount_words}).",
+      "condition": "amount"
+    },
+    {
+      "id": "deadline",
+      "title": "Срок рассмотрения",
+      "text": "Прошу рассмотреть настоящую претензию и удовлетворить требование в течение {term_days} дней с момента её получения.",
+      "condition": "term_days"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по претензии",
+      "text": "Клиент: ФИО, паспорт: {passport}\nБанк: наименование, адрес: {property_address}\nСчёт или карта: {bank_details}\nОписание нарушения: списание, блокировка: {violation_description}\nТребование и срок ответа: {term}\nВозврат комиссии: {return_terms}\nКомпенсация убытков: {compensation}\nОбращение в ЦБ: {obrashchenie_v_tsb}"
+    },
+    {
+      "id": "court",
+      "title": "Последствия неудовлетворения",
+      "text": "В случае неудовлетворения требования в добровольном порядке я буду вынужден обратиться в суд с исковым заявлением, а также в контролирующие органы."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "claimant",
+    "claimant_address",
+    "respondent",
+    "respondent_address",
+    "subject",
+    "demand",
+    "amount",
+    "term_days",
+    "passport",
+    "property_address",
+    "bank_details",
+    "violation_description",
+    "term",
+    "return_terms",
+    "compensation",
+    "obrashchenie_v_tsb"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102010731"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

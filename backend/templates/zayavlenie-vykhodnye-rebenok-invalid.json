@@ -1,0 +1,140 @@
+{
+  "slug": "zayavlenie-vykhodnye-rebenok-invalid",
+  "title": "Заявление на дополнительные выходные дни по уходу за ребёнком-инвалидом",
+  "category": "work",
+  "version": 1,
+  "description": "Одному из родителей ребёнка-инвалида предоставляются 4 дополнительных оплачиваемых выходных дня в месяц (ст. 262). Дни оплачиваются по среднему заработку.",
+  "subcategory": "Отпуск",
+  "legal_basis": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "262"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "addressee",
+      "label": "Адресат",
+      "type": "text",
+      "required": true,
+      "placeholder": "Директору ООО «Пример»"
+    },
+    {
+      "key": "request",
+      "label": "Просьба / суть заявления",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "basis",
+      "label": "Основание",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "birth_date",
+      "label": "Ребёнок-инвалид: ФИО, дата рождения",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "daty_vykhodnykh_dney",
+      "label": "Даты выходных дней",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "spravka_ob_invalidnosti",
+      "label": "Справка об инвалидности",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "days_use",
+      "label": "Использование дней другим родителем",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "oplata_dney_iz_sredstv",
+      "label": "Оплата дней из средств СФР",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, {applicant_address}. Адресат: {addressee}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Просьба заявителя: {request}."
+    },
+    {
+      "id": "basis",
+      "title": "Основание",
+      "text": "Основание заявления: {basis}.",
+      "condition": "basis"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по заявлению",
+      "text": "Ребёнок-инвалид: ФИО, дата рождения: {birth_date}\nДаты выходных дней: {daty_vykhodnykh_dney}\nСправка об инвалидности: {spravka_ob_invalidnosti}\nИспользование дней другим родителем: {days_use}\nОплата дней из средств СФР: {oplata_dney_iz_sredstv}"
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant",
+    "applicant_address",
+    "addressee",
+    "request",
+    "basis",
+    "birth_date",
+    "daty_vykhodnykh_dney",
+    "spravka_ob_invalidnosti",
+    "days_use",
+    "oplata_dney_iz_sredstv"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

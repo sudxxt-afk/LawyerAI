@@ -1,0 +1,134 @@
+{
+  "slug": "soglasie-supruga-na-sdelku",
+  "title": "Согласие супруга на сделку с недвижимостью",
+  "category": "private",
+  "version": 1,
+  "description": "Для сделки с недвижимостью и сделки, требующей нотариального удостоверения или регистрации, нужно нотариально удостоверенное согласие супруга (п. 3 ст. 35 СК). Без него сделка оспорима.",
+  "subcategory": "Семья",
+  "legal_basis": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "35"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "consenting_spouse_name",
+      "label": "Супруг, дающий согласие — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "consenting_spouse_details",
+      "label": "Супруг, дающий согласие — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "acting_spouse_name",
+      "label": "Супруг, совершающий сделку — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "acting_spouse_details",
+      "label": "Супруг, совершающий сделку — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "deal_object",
+      "label": "Объект сделки: адрес, кадастровый номер",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "deal_type",
+      "label": "Вид сделки",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "notarization",
+      "label": "Нотариальное удостоверение",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "consent_term",
+      "label": "Срок действия согласия",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Стороны",
+      "text": "{consenting_spouse_name} и {acting_spouse_name} заключили настоящий договор."
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Супруг, дающий согласие — реквизиты: {consenting_spouse_details}\nСупруг, совершающий сделку — реквизиты: {acting_spouse_details}\nОбъект сделки: адрес, кадастровый номер: {deal_object}\nВид сделки: {deal_type}\nНотариальное удостоверение: {notarization}\nСрок действия согласия: {consent_term}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "consenting_spouse_name",
+    "consenting_spouse_details",
+    "acting_spouse_name",
+    "acting_spouse_details",
+    "deal_object",
+    "deal_type",
+    "notarization",
+    "consent_term"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_8982/",
+  "sources": [
+    {
+      "act": "Семейный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

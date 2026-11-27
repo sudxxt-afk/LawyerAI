@@ -1,0 +1,155 @@
+{
+  "slug": "doverennost-na-avto",
+  "title": "Доверенность на управление и распоряжение автомобилем",
+  "category": "private",
+  "version": 1,
+  "description": "Доверенность на распоряжение автомобилем требует нотариального удостоверения для регистрационных действий (ст. 185.1). Для управления доверенность не нужна — достаточно полиса ОСАГО.",
+  "subcategory": "Представительство",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "185"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "185.1"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "186"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "principal_name",
+      "label": "Доверитель — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "principal_details",
+      "label": "Доверитель — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "attorney_name",
+      "label": "Поверенный — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "attorney_details",
+      "label": "Поверенный — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "car_details",
+      "label": "Автомобиль: марка, VIN, госномер",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "powers",
+      "label": "Полномочия: управление, продажа, регистрация в ГИБДД",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "poa_term",
+      "label": "Срок доверенности",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "subdelegation",
+      "label": "Передоверие по ст. 187",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "cancellation_terms",
+      "label": "Отмена по ст. 188",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Предмет доверенности",
+      "text": "Доверитель {principal_name} уполномочивает поверенного {attorney_name} на совершение следующих действий: {powers}."
+    },
+    {
+      "id": "term",
+      "title": "Срок действия договора",
+      "text": "Настоящий договор вступает в силу с момента его подписания сторонами и действует в течение срока: {poa_term}.",
+      "condition": "poa_term"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Доверитель — реквизиты: {principal_details}\nПоверенный — реквизиты: {attorney_details}\nАвтомобиль: марка, VIN, госномер: {car_details}\nПередоверие по ст. 187: {subdelegation}\nОтмена по ст. 188: {cancellation_terms}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "principal_name",
+    "principal_details",
+    "attorney_name",
+    "attorney_details",
+    "car_details",
+    "powers",
+    "poa_term",
+    "subdelegation",
+    "cancellation_terms"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_5142/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 1)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

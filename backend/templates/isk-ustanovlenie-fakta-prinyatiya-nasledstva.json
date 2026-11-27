@@ -1,0 +1,179 @@
+{
+  "slug": "isk-ustanovlenie-fakta-prinyatiya-nasledstva",
+  "title": "Иск об установлении факта принятия наследства",
+  "category": "inheritance",
+  "version": 1,
+  "description": "Фактическое принятие наследства — действия по владению и управлению имуществом (ст. 1153 ГК). Факт устанавливается судом в порядке особого производства (ст. 264 ГПК).",
+  "subcategory": "Суд",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1153"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "264"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "265"
+    }
+  ],
+  "fields": [
+    {
+      "key": "court",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "Мировой судья судебного участка № 1"
+    },
+    {
+      "key": "plaintiff",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant",
+      "label": "Ответчик — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "circumstances",
+      "label": "Обстоятельства дела",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Исковые требования",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Цена иска",
+      "type": "sum",
+      "required": false,
+      "placeholder": "0",
+      "validation": "sum"
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "Копия паспорта, чеки, договор, претензия с ответом"
+    },
+    {
+      "key": "zayavitel_naslednik",
+      "label": "Заявитель — наследник",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "testator_name",
+      "label": "Наследодатель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "death_date",
+      "label": "Дата смерти наследодателя",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "repair_terms",
+      "label": "Фактические действия: оплата долгов, ремонт, пользование имуществом",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "witnesses",
+      "label": "Свидетели",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Истец: {plaintiff}, {plaintiff_address}. Ответчик: {defendant}, {defendant_address}. Цена иска: {amount} рублей."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства дела",
+      "text": "Обстоятельства дела: {circumstances}"
+    },
+    {
+      "id": "demand",
+      "title": "Исковые требования",
+      "text": "Прошу суд удовлетворить следующие требования: {demand}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К исковому заявлению прилагаются: {attachments}.",
+      "condition": "attachments"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по иску",
+      "text": "Суд: {court}\nЗаявитель — наследник: {zayavitel_naslednik}\nНаследодатель — ФИО: {testator_name}\nДата смерти наследодателя: {death_date}\nФактические действия: оплата долгов, ремонт, пользование имуществом: {repair_terms}\nДоказательства: {evidence}\nСвидетели: {witnesses}"
+    }
+  ],
+  "variables": [
+    "court",
+    "plaintiff",
+    "plaintiff_address",
+    "defendant",
+    "defendant_address",
+    "circumstances",
+    "demand",
+    "amount",
+    "attachments",
+    "zayavitel_naslednik",
+    "testator_name",
+    "death_date",
+    "repair_terms",
+    "evidence",
+    "witnesses"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34154/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 3)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

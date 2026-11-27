@@ -1,0 +1,133 @@
+{
+  "slug": "zayavlenie-nalogovyy-vychet-rebenok",
+  "title": "Заявление на стандартный налоговый вычет на ребёнка",
+  "category": "applications",
+  "version": 1,
+  "description": "Стандартный вычет на ребёнка с 01.01.2025 — 1 400 ₽ на первого, 2 800 ₽ на второго, 6 000 ₽ на третьего и последующих детей в месяц (пп. 4 п. 1 ст. 218 НК). Действует до дохода 450 000 ₽ с начала года.",
+  "subcategory": "Налоги",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "218"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "addressee",
+      "label": "Адресат",
+      "type": "text",
+      "required": true,
+      "placeholder": "Директору ООО «Пример»"
+    },
+    {
+      "key": "request",
+      "label": "Просьба / суть заявления",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "basis",
+      "label": "Основание",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "employee_inn",
+      "label": "Работник: ФИО, ИНН",
+      "type": "inn",
+      "required": true,
+      "validation": "inn"
+    },
+    {
+      "key": "birth_certificate",
+      "label": "Ребёнок: ФИО, дата рождения, свидетельство о рождении",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "disabled_child_deduction",
+      "label": "Вычет на ребёнка-инвалида",
+      "type": "checkbox",
+      "required": false
+    },
+    {
+      "key": "double_deduction",
+      "label": "Двойной вычет единственному родителю",
+      "type": "checkbox",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, {applicant_address}. Адресат: {addressee}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Просьба заявителя: {request}."
+    },
+    {
+      "id": "basis",
+      "title": "Основание",
+      "text": "Основание заявления: {basis}.",
+      "condition": "basis"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по заявлению",
+      "text": "Работник: ФИО, ИНН: {employee_inn}\nРебёнок: ФИО, дата рождения, свидетельство о рождении: {birth_certificate}\nВычет на ребёнка-инвалида: {disabled_child_deduction}\nДвойной вычет единственному родителю: {double_deduction}"
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant",
+    "applicant_address",
+    "addressee",
+    "request",
+    "basis",
+    "employee_inn",
+    "birth_certificate",
+    "disabled_child_deduction",
+    "double_deduction"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102071208"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

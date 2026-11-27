@@ -1,0 +1,166 @@
+{
+  "slug": "zayavlenie-ustanovlenie-opeki",
+  "title": "Заявление об установлении опеки над ребёнком",
+  "category": "family",
+  "version": 1,
+  "description": "Опека устанавливается над детьми до 14 лет, оставшимися без попечения родителей (ст. 145 СК). Опекун назначается органом опеки (ст. 146 СК, ст. 10 Закона об опеке).",
+  "subcategory": "Семья",
+  "legal_basis": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "145"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "146"
+    },
+    {
+      "act": "Федеральный закон от 24.04.2008 № 48-ФЗ «Об опеке и попечительстве»",
+      "article": "10"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "addressee",
+      "label": "Адресат",
+      "type": "text",
+      "required": true,
+      "placeholder": "Директору ООО «Пример»"
+    },
+    {
+      "key": "request",
+      "label": "Просьба / суть заявления",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "basis",
+      "label": "Основание",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель: ФИО, паспорт",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "child_name",
+      "label": "Ребёнок — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "birth_date",
+      "label": "Дата рождения ребёнка",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "return_reason",
+      "label": "Причина: родители отсутствуют или лишены прав",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "attachments",
+      "label": "Документы: справки, характеристики",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "soglasie_rebenka_s_10",
+      "label": "Согласие ребёнка с 10 лет",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "zaklyuchenie_organa_opeki",
+      "label": "Заключение органа опеки",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, {applicant_address}. Адресат: {addressee}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Просьба заявителя: {request}."
+    },
+    {
+      "id": "basis",
+      "title": "Основание",
+      "text": "Основание заявления: {basis}.",
+      "condition": "basis"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по заявлению",
+      "text": "Заявитель: ФИО, паспорт: {applicant_passport}\nРебёнок — ФИО: {child_name}\nДата рождения ребёнка: {birth_date}\nПричина: родители отсутствуют или лишены прав: {return_reason}\nДокументы: справки, характеристики: {attachments}\nСогласие ребёнка с 10 лет: {soglasie_rebenka_s_10}\nЗаключение органа опеки: {zaklyuchenie_organa_opeki}"
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant",
+    "applicant_address",
+    "addressee",
+    "request",
+    "basis",
+    "applicant_passport",
+    "child_name",
+    "birth_date",
+    "return_reason",
+    "attachments",
+    "soglasie_rebenka_s_10",
+    "zaklyuchenie_organa_opeki"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_8982/",
+  "sources": [
+    {
+      "act": "Семейный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+    },
+    {
+      "act": "Федеральный закон от 24.04.2008 № 48-ФЗ «Об опеке и попечительстве»",
+      "url": "https://ds16-krasnoyarsk-r04.gosweb.gosuslugi.ru/netcat_files/57/119/Zakon_FZ_48_ob_opeke.pdf"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

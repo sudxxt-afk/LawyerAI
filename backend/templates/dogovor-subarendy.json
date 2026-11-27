@@ -1,0 +1,165 @@
+{
+  "slug": "dogovor-subarendy",
+  "title": "Договор субаренды",
+  "category": "real_estate",
+  "version": 1,
+  "description": "Субаренда — только с согласия арендодателя (ст. 615). При досрочном прекращении аренды прекращается и субаренда (ст. 618).",
+  "subcategory": "Аренда",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "615"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "618"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "tenant_name",
+      "label": "Арендатор (субарендодатель) — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "tenant_details",
+      "label": "Арендатор (субарендодатель) — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "sublessee_name",
+      "label": "Субарендатор — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "sublessee_details",
+      "label": "Субарендатор — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "sublease_object",
+      "label": "Объект субаренды",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "term",
+      "label": "Срок — не больше срока аренды",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "rent_amount",
+      "label": "Плата",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "landlord_consent",
+      "label": "Согласие арендодателя",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "liability_terms",
+      "label": "Ответственность арендатора перед арендодателем",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "early_termination",
+      "label": "Досрочное прекращение",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Стороны",
+      "text": "{tenant_name} и {sublessee_name} заключили настоящий договор."
+    },
+    {
+      "id": "price",
+      "title": "Плата",
+      "text": "Плата составляет {rent_amount} рублей ({rent_amount_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "rent_amount"
+    },
+    {
+      "id": "term",
+      "title": "Срок действия договора",
+      "text": "Настоящий договор вступает в силу с момента его подписания сторонами и действует в течение срока: {term}.",
+      "condition": "term"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Арендатор (субарендодатель) — реквизиты: {tenant_details}\nСубарендатор — реквизиты: {sublessee_details}\nОбъект субаренды: {sublease_object}\nСогласие арендодателя: {landlord_consent}\nОтветственность арендатора перед арендодателем: {liability_terms}\nДосрочное прекращение: {early_termination}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tenant_name",
+    "tenant_details",
+    "sublessee_name",
+    "sublessee_details",
+    "sublease_object",
+    "term",
+    "rent_amount",
+    "landlord_consent",
+    "liability_terms",
+    "early_termination"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

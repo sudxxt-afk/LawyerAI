@@ -1,0 +1,175 @@
+{
+  "slug": "dogovor-zaema-s-zalogom",
+  "title": "Договор займа с залогом",
+  "category": "money",
+  "version": 1,
+  "description": "Заём с обеспечением залогом: при невозврате займодавец получает удовлетворение из стоимости заложенного имущества (ст. 334). Договор залога — в письменной форме.",
+  "subcategory": "Долги",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "807"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "808"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "334"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "lender_name",
+      "label": "Займодавец — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "lender_details",
+      "label": "Займодавец — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "borrower_name",
+      "label": "Заёмщик — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "borrower_details",
+      "label": "Заёмщик — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "loan_amount",
+      "label": "Сумма займа",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "subject",
+      "label": "Предмет залога и его оценка",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "repayment_deadline",
+      "label": "Срок возврата",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "interest_rate",
+      "label": "Проценты",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "foreclosure",
+      "label": "Обращение взыскания на залог",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "penalty",
+      "label": "Неустойка",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "grafik_platezhey",
+      "label": "График платежей",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Предмет договора",
+      "text": "{lender_name} и {borrower_name} заключили настоящий договор о следующем: {subject}."
+    },
+    {
+      "id": "price",
+      "title": "Сумма займа",
+      "text": "Сумма займа составляет {loan_amount} рублей ({loan_amount_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "loan_amount"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Займодавец — реквизиты: {lender_details}\nЗаёмщик — реквизиты: {borrower_details}\nСрок возврата: {repayment_deadline}\nПроценты: {interest_rate}\nОбращение взыскания на залог: {foreclosure}\nНеустойка: {penalty}\nГрафик платежей: {grafik_platezhey}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "lender_name",
+    "lender_details",
+    "borrower_name",
+    "borrower_details",
+    "loan_amount",
+    "subject",
+    "repayment_deadline",
+    "interest_rate",
+    "foreclosure",
+    "penalty",
+    "grafik_platezhey"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_5142/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 1)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

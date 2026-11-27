@@ -1,0 +1,167 @@
+{
+  "slug": "isk-priznanie-zaveshchaniya-nedeystvitelnym",
+  "title": "Иск о признании завещания недействительным",
+  "category": "inheritance",
+  "version": 1,
+  "description": "Завещание оспаривается только после открытия наследства (ст. 1131). Недействительность завещания не лишает наследников права наследовать по закону.",
+  "subcategory": "Суд",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1131"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1130"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1124"
+    }
+  ],
+  "fields": [
+    {
+      "key": "court",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "Мировой судья судебного участка № 1"
+    },
+    {
+      "key": "plaintiff",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant",
+      "label": "Ответчик — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "circumstances",
+      "label": "Обстоятельства дела",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Исковые требования",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Цена иска",
+      "type": "sum",
+      "required": false,
+      "placeholder": "0",
+      "validation": "sum"
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "Копия паспорта, чеки, договор, претензия с ответом"
+    },
+    {
+      "key": "will_details",
+      "label": "Завещание: дата, нотариус",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "basis",
+      "label": "Основание: нарушение формы, порок воли, недееспособность",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "naznachenie_ekspertizy",
+      "label": "Назначение экспертизы",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "contest_terms",
+      "label": "Оспаривание после открытия наследства",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Истец: {plaintiff}, {plaintiff_address}. Ответчик: {defendant}, {defendant_address}. Цена иска: {amount} рублей."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства дела",
+      "text": "Обстоятельства дела: {circumstances}"
+    },
+    {
+      "id": "demand",
+      "title": "Исковые требования",
+      "text": "Прошу суд удовлетворить следующие требования: {demand}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К исковому заявлению прилагаются: {attachments}.",
+      "condition": "attachments"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по иску",
+      "text": "Суд: {court}\nЗавещание: дата, нотариус: {will_details}\nОснование: нарушение формы, порок воли, недееспособность: {basis}\nДоказательства: {evidence}\nНазначение экспертизы: {naznachenie_ekspertizy}\nОспаривание после открытия наследства: {contest_terms}"
+    }
+  ],
+  "variables": [
+    "court",
+    "plaintiff",
+    "plaintiff_address",
+    "defendant",
+    "defendant_address",
+    "circumstances",
+    "demand",
+    "amount",
+    "attachments",
+    "will_details",
+    "basis",
+    "evidence",
+    "naznachenie_ekspertizy",
+    "contest_terms"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34154/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 3)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}
