@@ -1,0 +1,54 @@
+# LawyerAI — локальный запуск через Docker Compose.
+# Перед первым запуском: cp backend/.env.example backend/.env
+# и заполнить секреты. OPENROUTER_API_KEY можно оставить пустым —
+# тогда бэкенд работает в демо-режиме (mock).
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: lawyerai-backend
+    env_file:
+      - ./backend/.env
+    environment:
+      # SQLite по умолчанию живёт внутри контейнера. Для постоянной базы
+      # задайте в backend/.env DATABASE_URL с внешним Postgres (профиль db).
+      - DATABASE_URL=${DATABASE_URL:-sqlite:///./lawyerai.db}
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    image: node:22-alpine
+    container_name: lawyerai-frontend
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 5173"
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # Внешний Postgres. Запуск: docker compose --profile postgres up
+  # Тогда в backend/.env: DATABASE_URL=postgresql+psycopg2://lawyerai:lawyerai@db:5432/lawyerai
+  db:
+    profiles:
+      - postgres
+    image: postgres:16-alpine
+    container_name: lawyerai-db
+    environment:
+      - POSTGRES_USER=lawyerai
+      - POSTGRES_PASSWORD=lawyerai
+      - POSTGRES_DB=lawyerai
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  pgdata:
