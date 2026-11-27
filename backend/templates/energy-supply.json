@@ -146,7 +146,7 @@
       "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу."
     }
   ],
-  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073575",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
   "popularity": 30,
   "created_at": "2026-11-27",
   "variables": [
@@ -160,5 +160,11 @@
     "capacity",
     "amount",
     "term"
+  ],
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
   ]
 }

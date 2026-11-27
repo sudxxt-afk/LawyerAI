@@ -219,5 +219,19 @@
   ],
   "popularity": 68,
   "created_at": "2026-11-27",
-  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073596"
+  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073596",
+  "sources": [
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073596"
+    },
+    {
+      "act": "Федеральный закон от 07.02.2011 № 3-ФЗ «О полиции»",
+      "url": "https://sh31-enakievo-r897.gosweb.gosuslugi.ru/netcat_files/30/41/Federal_nyy_zakon_ot_07.02.2011_N_3_FZ_O_politsii.pdf"
+    },
+    {
+      "act": "Уголовный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102041891"
+    }
+  ]
 }

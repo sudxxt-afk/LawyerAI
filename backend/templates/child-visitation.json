@@ -1,7 +1,7 @@
 {
   "slug": "child-visitation",
   "title": "Соглашение о порядке общения с ребёнком",
-  "category": "family",
+  "category": "private",
   "version": 1,
   "description": "Соглашение о порядке общения с ребёнком. Правовое основание: Семейный кодекс РФ ст. 61, Семейный кодекс РФ ст. 63, Семейный кодекс РФ ст. 65, Семейный кодекс РФ ст. 66, Семейный кодекс РФ ст. 67.",
   "legal_basis": [
@@ -24,6 +24,10 @@
     {
       "act": "Семейный кодекс РФ",
       "article": "67"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "57"
     }
   ],
   "fields": [
@@ -235,5 +239,11 @@
   ],
   "popularity": 96,
   "created_at": "2026-11-27",
-  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473",
+  "sources": [
+    {
+      "act": "Семейный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+    }
+  ]
 }

@@ -187,5 +187,19 @@
   ],
   "popularity": 70,
   "created_at": "2026-11-27",
-  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073575"
+  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073575",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 1)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Федеральный закон от 29.07.2004 № 98-ФЗ «О коммерческой тайне»",
+      "url": "https://ds109-gorlovka-r897.gosweb.gosuslugi.ru/netcat_files/19/8/Federal_nyy_zakon_ot_29_iyulya_2004_g._N_98_FZ_O_kommercheskoy_tayne.pdf"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+    }
+  ]
 }
