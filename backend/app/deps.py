@@ -38,7 +38,7 @@ def get_current_user(request: Request,
     if not payload:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
                             detail="Недействительный токен")
-    user = db.query(User).get(int(payload["sub"]))
+    user = db.get(User, int(payload["sub"]))
     if not user or not user.is_active or user.deleted_at:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
                             detail="Пользователь не найден")

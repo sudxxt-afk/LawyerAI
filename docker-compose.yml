@@ -20,7 +20,7 @@ services:
     restart: unless-stopped
 
   frontend:
-    image: node:22-alpine
+    image: node:24-alpine
     container_name: lawyerai-frontend
     working_dir: /app
     volumes:
@@ -38,7 +38,7 @@ services:
   db:
     profiles:
       - postgres
-    image: postgres:16-alpine
+    image: postgres:18-alpine  # major upgrade: existing pgdata from PG16 needs dump/restore, fresh deploys unaffected
     container_name: lawyerai-db
     environment:
       - POSTGRES_USER=lawyerai

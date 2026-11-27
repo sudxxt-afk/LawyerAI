@@ -2,7 +2,7 @@
 import io
 import json
 import zipfile
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
@@ -27,7 +27,7 @@ def export_data(user: User = Depends(get_current_user),
         "documents": [{"id": d.id, "title": d.title,
                        "template_slug": d.template_slug,
                        "status": d.status} for d in docs],
-        "exported_at": datetime.utcnow().isoformat(),
+        "exported_at": datetime.now(timezone.utc).replace(tzinfo=None).isoformat(),
     }
     for c in chats:
         msgs = db.query(Message).filter_by(chat_id=c.id).order_by(Message.id).all()
@@ -49,7 +49,7 @@ def export_data(user: User = Depends(get_current_user),
 @router.delete("/account")
 def delete_account(user: User = Depends(get_current_user),
                    db: Session = Depends(get_db)):
-    user.deleted_at = datetime.utcnow()
+    user.deleted_at = datetime.now(timezone.utc).replace(tzinfo=None)
     user.is_active = False
     user.email = f"deleted_{user.id}@deleted.local"
     db.commit()

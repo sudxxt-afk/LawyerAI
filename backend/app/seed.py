@@ -29,7 +29,7 @@ def seed():
             with open(path, encoding="utf-8") as f:
                 chunks = json.load(f)
             for ch in chunks:
-                if not db.query(KnowledgeChunk).get(ch["id"]):
+                if not db.get(KnowledgeChunk, ch["id"]):
                     db.add(KnowledgeChunk(
                         id=ch["id"], act=ch.get("act", ""),
                         article=str(ch.get("article", "")),

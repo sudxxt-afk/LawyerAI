@@ -1,7 +1,7 @@
 """Documents: create from template, versions, download DOCX/PDF, trash."""
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
@@ -156,7 +156,7 @@ def patch_document(doc_id: int, data: DocumentPatch,
     doc.current_version += 1
     if data.title:
         doc.title = data.title
-    doc.updated_at = datetime.utcnow()
+    doc.updated_at = datetime.now(timezone.utc).replace(tzinfo=None)
     docx_path, pdf_path = _generate_files(template, answers, doc.id, doc.current_version)
     db.add(DocumentVersion(document_id=doc.id, version=doc.current_version,
                            answers_json=json.dumps(answers, ensure_ascii=False),
