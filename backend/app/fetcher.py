@@ -1,13 +1,35 @@
 """SSRF-safe fetcher for the whitelist (H-02).
 
 - Only https (http allowed only for pravo.gov.ru, fixed list).
-- Host must be exactly in the whitelist (no sub-domain tricks).
+- Host must be in the whitelist. Subdomains of a whitelisted domain are
+  DELIBERATELY allowed (e.g. publication.pravo.gov.ru, bsr.sudrf.ru) —
+  the old docstring said "exactly in the whitelist", the code always
+  allowed subdomains; the docstring now matches the code (V-25).
 - DNS is resolved first; private / loopback / link-local / reserved IPs
   are blocked (prevents 169.254.169.254, localhost, LAN).
 - Timeout 10 s, body max 2 MB, max 5 URLs per request, no redirects
   outside the whitelist.
+
+Known residual risk (V-25, TOCTOU / DNS rebinding): the host IP is checked
+once in resolve_host_is_public, then httpx resolves the hostname again when
+connecting, so a hostile DNS could in theory return a different (private)
+address on the second lookup. Mitigations in place: the whitelist only
+contains well-known public domains, redirects are re-validated, and the
+connection goes through the environment egress proxy when one is set
+(HTTPS_PROXY/HTTP_PROXY, honoured explicitly with trust_env=False so a
+malformed NO_PROXY entry cannot break proxy parsing). Fully pinning the
+connection to the checked IP would require a custom transport; that is
+documented here as an accepted residual risk, not silently fixed.
+
+HTTP client: httpx with trust_env=False and the proxy taken explicitly from
+the environment (never logged — the proxy URL may contain credentials),
+verifying TLS against the system CA bundle when present (the sandbox
+egress proxy terminates TLS with a locally-trusted CA that certifi does
+not know). Without a proxy in the environment the client connects
+directly with the default verification.
 """
 import ipaddress
+import os
 import socket
 
 import httpx
@@ -18,6 +40,29 @@ HTTP_ALLOWED_HOSTS = {"pravo.gov.ru", "publication.pravo.gov.ru"}
 MAX_BODY_BYTES = 2 * 1024 * 1024
 TIMEOUT_SECONDS = 10
 MAX_URLS_PER_REQUEST = 5
+SYSTEM_CA_BUNDLE = "/etc/ssl/certs/ca-certificates.crt"
+
+# Deployments whose DNS is intercepted (this sandbox's resolver answers the
+# egress-gateway address 198.18.x.x for EVERY host) can never pass the
+# public-IP check, even for public hosts. When an egress proxy is configured
+# AND the operator explicitly opts in with LAWYERAI_FETCHER_TRUST_PROXY_DNS=1,
+# the DNS check is skipped: our process then connects only to the configured
+# proxy (a trusted endpoint), which resolves the target itself. The whitelist
+# and scheme checks still apply. Default: off — direct connections are
+# always DNS-checked.
+TRUST_PROXY_DNS = os.environ.get("LAWYERAI_FETCHER_TRUST_PROXY_DNS") == "1"
+
+
+def _proxy_configured() -> bool:
+    return bool(os.environ.get("HTTPS_PROXY") or os.environ.get("HTTP_PROXY"))
+
+
+def _client(timeout: float) -> httpx.Client:
+    proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("HTTP_PROXY") or None
+    verify = SYSTEM_CA_BUNDLE if os.path.exists(SYSTEM_CA_BUNDLE) else True
+    return httpx.Client(timeout=timeout, follow_redirects=False,
+                        headers={"User-Agent": "LawyerAI-bot/1.0"},
+                        trust_env=False, proxy=proxy, verify=verify)
 
 
 def _is_public_ip(ip_str: str) -> bool:
@@ -57,15 +102,18 @@ def is_fetchable(url: str) -> bool:
         return False
     if not any(host == d or host.endswith("." + d) for d in WHITELIST):
         return False
+    if TRUST_PROXY_DNS and _proxy_configured():
+        # Proxied deployment with operator opt-in (see above): the proxy,
+        # not this process, resolves the target host.
+        return True
     return resolve_host_is_public(host)
 
 
-def fetch_url(url: str) -> str:
+def fetch_url(url: str, timeout: float = TIMEOUT_SECONDS) -> str:
     """Fetch one whitelisted URL, return text (max 2 MB). Raises on failure."""
     if not is_fetchable(url):
         raise ValueError(f"URL not allowed: {url}")
-    with httpx.Client(timeout=TIMEOUT_SECONDS, follow_redirects=False,
-                      headers={"User-Agent": "LawyerAI-bot/1.0"}) as client:
+    with _client(timeout) as client:
         resp = client.get(url)
         if resp.status_code in (301, 302, 307, 308):
             location = resp.headers.get("location", "")
@@ -77,12 +125,12 @@ def fetch_url(url: str) -> str:
         return content.decode(resp.encoding or "utf-8", errors="ignore")
 
 
-def fetch_many(urls: list) -> list:
+def fetch_many(urls: list, timeout: float = TIMEOUT_SECONDS) -> list:
     """Fetch up to MAX_URLS_PER_REQUEST whitelisted URLs; failures skipped."""
     out = []
     for url in urls[:MAX_URLS_PER_REQUEST]:
         try:
-            out.append({"url": url, "text": fetch_url(url)})
+            out.append({"url": url, "text": fetch_url(url, timeout=timeout)})
         except Exception:
             continue
     return out
