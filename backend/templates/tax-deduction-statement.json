@@ -1,0 +1,119 @@
+{
+  "slug": "tax-deduction-statement",
+  "title": "Заявление на имущественный налоговый вычет",
+  "category": "applications",
+  "version": 1,
+  "description": "Заявление в налоговый орган о предоставлении имущественного налогового вычета при покупке жилья. Правовое основание: НК РФ ст. 220.",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "220"
+    }
+  ],
+  "fields": [
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000",
+      "validation": "inn"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Адрес приобретённого жилья",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "purchase_price",
+      "label": "Стоимость жилья по договору",
+      "type": "sum",
+      "required": true,
+      "placeholder": "3000000",
+      "validation": "sum"
+    },
+    {
+      "key": "deduction_amount",
+      "label": "Сумма вычета",
+      "type": "sum",
+      "required": true,
+      "placeholder": "2000000",
+      "validation": "sum"
+    },
+    {
+      "key": "tax_year",
+      "label": "Налоговый период (год)",
+      "type": "text",
+      "required": true,
+      "placeholder": "2025"
+    },
+    {
+      "key": "bank_details",
+      "label": "Банковские реквизиты для возврата",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Прошу предоставить мне имущественный налоговый вычет по налогу на доходы физических лиц за {tax_year} год в связи с приобретением жилого помещения по адресу: {property_address}."
+    },
+    {
+      "id": "amount",
+      "title": "Сумма вычета",
+      "text": "Стоимость приобретённого жилья составила {purchase_price} рублей ({purchase_price_words}). Сумма заявляемого вычета: {deduction_amount} рублей ({deduction_amount_words})."
+    },
+    {
+      "id": "refund",
+      "title": "Возврат налога",
+      "text": "Прошу возвратить излишне уплаченный налог на доходы физических лиц на счёт: {bank_details}.",
+      "condition": "{bank_details}"
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К заявлению прилагаются: договор купли-продажи, акт приёма-передачи, платёжные документы, выписка из ЕГРН, справка 2-НДФЛ."
+    }
+  ],
+  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102071208",
+  "popularity": 30,
+  "created_at": "2026-11-27",
+  "variables": [
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "property_address",
+    "purchase_price",
+    "deduction_amount",
+    "tax_year",
+    "bank_details"
+  ]
+}

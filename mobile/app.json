@@ -1,0 +1,34 @@
+{
+    "expo": {
+        "android": {
+            "adaptiveIcon": {
+                "backgroundColor": "#FFFFFF",
+                "foregroundImage": "./assets/icon.png"
+            },
+            "package": "ru.lawyerai.app",
+            "predictiveBackGestureEnabled": false
+        },
+        "icon": "./assets/icon.png",
+        "ios": {
+            "bundleIdentifier": "ru.lawyerai.app",
+            "supportsTablet": true
+        },
+        "name": "LawyerAI",
+        "orientation": "portrait",
+        "plugins": [
+            "expo-secure-store",
+            "expo-sharing"
+        ],
+        "slug": "lawyerai",
+        "splash": {
+            "backgroundColor": "#FFFFFF",
+            "image": "./assets/splash.png",
+            "resizeMode": "contain"
+        },
+        "userInterfaceStyle": "light",
+        "version": "1.0.0",
+        "web": {
+            "favicon": "./assets/favicon.png"
+        }
+    }
+}

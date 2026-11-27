@@ -1,0 +1,223 @@
+{
+  "slug": "police-report",
+  "title": "Заявление в полицию о преступлении",
+  "category": "applications",
+  "version": 1,
+  "description": "Заявление в полицию о преступлении. Правовое основание: Уголовно-процессуальный кодекс РФ ст. 141, Уголовно-процессуальный кодекс РФ ст. 144, Уголовно-процессуальный кодекс РФ ст. 145, Федеральный закон от 07.02.2011 № 3-ФЗ «О полиции» ст. 12, Уголовный кодекс РФ ст. 158, Уголовный кодекс РФ ст. 159.",
+  "legal_basis": [
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "141"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "144"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "145"
+    },
+    {
+      "act": "Федеральный закон от 07.02.2011 № 3-ФЗ «О полиции»",
+      "article": "12"
+    },
+    {
+      "act": "Уголовный кодекс РФ",
+      "article": "158"
+    },
+    {
+      "act": "Уголовный кодекс РФ",
+      "article": "159"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва",
+      "hint": "Город, где подписывается документ"
+    },
+    {
+      "key": "applicant_fio",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель — паспорт",
+      "type": "text",
+      "required": true,
+      "placeholder": "00 00 000000, выдан ...",
+      "hint": "Серия, номер, кем и когда выдан",
+      "validation": "passport"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес регистрации",
+      "type": "text",
+      "required": true,
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1"
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false,
+      "placeholder": "+7 900 000-00-00",
+      "validation": "phone"
+    },
+    {
+      "key": "police_department",
+      "label": "Отдел полиции — наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "ОМВД России по району ... г. Москвы"
+    },
+    {
+      "key": "police_head",
+      "label": "Начальник отдела — ФИО (если известно)",
+      "type": "text",
+      "required": false,
+      "placeholder": "Иванову И. И."
+    },
+    {
+      "key": "crime_type",
+      "label": "Характер преступления",
+      "type": "select",
+      "required": true,
+      "hint": "Выберите наиболее подходящую квалификацию; окончательную квалификацию определяет полиция",
+      "validation": "theft|кража (ст. 158 УК РФ);fraud|мошенничество (ст. 159 УК РФ);robbery|грабёж (ст. 161 УК РФ);damage|умышленное повреждение имущества (ст. 167 УК РФ);threat|угроза убийством (ст. 119 УК РФ);other|иное преступление"
+    },
+    {
+      "key": "crime_date",
+      "label": "Дата и время преступления",
+      "type": "text",
+      "required": true,
+      "placeholder": "27 ноября 2026 года, около 14:00"
+    },
+    {
+      "key": "crime_place",
+      "label": "Место совершения преступления",
+      "type": "text",
+      "required": true,
+      "placeholder": "г. Москва, ул. ..., д. 1"
+    },
+    {
+      "key": "circumstances",
+      "label": "Обстоятельства преступления",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Подробно опишите, что произошло: кто, что, когда, где, как",
+      "hint": "Изложите факты последовательно, без оценок и предположений"
+    },
+    {
+      "key": "damage_amount",
+      "label": "Размер ущерба",
+      "type": "sum",
+      "required": false,
+      "placeholder": "0",
+      "hint": "Стоимость похищенного или повреждённого имущества",
+      "validation": "sum"
+    },
+    {
+      "key": "suspect",
+      "label": "Сведения о подозреваемом лице",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "Неизвестное лицо / ФИО, приметы, ...",
+      "hint": "ФИО, приметы, одежда, транспорт — всё, что известно"
+    },
+    {
+      "key": "witnesses",
+      "label": "Свидетели",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "ФИО, телефон свидетелей",
+      "hint": "Лица, которые могут подтвердить обстоятельства"
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "Видеозапись с камеры, чек, переписка, ...",
+      "hint": "Документы, записи, предметы, подтверждающие преступление"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Начальнику {police_department}: {police_head}. От заявителя: {applicant_fio}, паспорт {applicant_passport}, адрес регистрации: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "statement",
+      "title": "Заявление о преступлении",
+      "text": "Заявляю о совершении в отношении меня преступления: {crime_type}. Преступление совершено {crime_date} по адресу: {crime_place}."
+    },
+    {
+      "id": "circumstances_clause",
+      "title": "Обстоятельства",
+      "text": "{circumstances}. В результате преступления мне причинён материальный ущерб в размере {damage_amount} рублей."
+    },
+    {
+      "id": "suspect_clause",
+      "title": "Сведения о лице, совершившем преступление",
+      "text": "Сведения о лице, совершившем преступление: {suspect}.",
+      "condition": "{suspect}"
+    },
+    {
+      "id": "witnesses_clause",
+      "title": "Свидетели",
+      "text": "Свидетелями преступления являются: {witnesses}.",
+      "condition": "{witnesses}"
+    },
+    {
+      "id": "evidence_clause",
+      "title": "Доказательства",
+      "text": "В подтверждение изложенного прилагаю: {evidence}.",
+      "condition": "{evidence}"
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу: провести проверку по настоящему заявлению в порядке статей 144–145 Уголовно-процессуального кодекса РФ; при наличии оснований возбудить уголовное дело; привлечь виновное лицо к уголовной ответственности; признать меня потерпевшим; о принятом решении уведомить меня письменно в установленный законом срок."
+    },
+    {
+      "id": "warning",
+      "title": "Предупреждение об ответственности",
+      "text": "Об уголовной ответственности за заведомо ложный донос по статье 306 Уголовного кодекса РФ предупреждён(а). Заявление подано добровольно, обстоятельства изложены мной достоверно. Дата: {doc_date}. Подпись заявителя: _____________ / {applicant_fio} /"
+    }
+  ],
+  "variables": [
+    "doc_date",
+    "doc_city",
+    "applicant_fio",
+    "applicant_passport",
+    "applicant_address",
+    "applicant_phone",
+    "police_department",
+    "police_head",
+    "crime_type",
+    "crime_date",
+    "crime_place",
+    "circumstances",
+    "damage_amount",
+    "suspect",
+    "witnesses",
+    "evidence"
+  ],
+  "popularity": 68,
+  "created_at": "2026-11-27",
+  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073596"
+}

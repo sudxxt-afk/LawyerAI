@@ -1,0 +1,86 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { api, type DocItem, type Chat } from '../api'
+
+interface Fav { id: string; title: string; kind: string }
+
+export default function Library() {
+  const [tab, setTab] = useState<'fav' | 'norms' | 'folders'>('fav')
+  const [docs, setDocs] = useState<DocItem[]>([])
+  const [chats, setChats] = useState<Chat[]>([])
+  const [folders, setFolders] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem('lawyerai_folders') || '[]') } catch { return [] }
+  })
+  const [newFolder, setNewFolder] = useState('')
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    api.listDocuments().then(setDocs).catch(() => setError('Документы недоступны: backend не запущен на порту 8000.'))
+    api.listChats().then(setChats).catch(() => {})
+  }, [])
+
+  const favIds: string[] = (() => {
+    try { return JSON.parse(localStorage.getItem('lawyerai_favs') || '[]') } catch { return [] }
+  })()
+  const favs: Fav[] = [
+    ...docs.filter((d) => favIds.includes(d.id)).map((d) => ({ id: d.id, title: d.name, kind: 'Документ' })),
+    ...chats.filter((c) => favIds.includes(c.id)).map((c) => ({ id: c.id, title: c.title || 'Чат без названия', kind: c.mode === 'lawyer' ? 'Чат с юристом' : 'Обычный чат' })),
+  ]
+  const savedNorms = [
+    { act: 'Гражданский кодекс РФ', article: 'ст. 309', note: 'Обязательства должны исполняться надлежащим образом.' },
+    { act: 'Гражданский кодекс РФ', article: 'ст. 421', note: 'Свобода договора.' },
+    { act: 'Трудовой кодекс РФ', article: 'ст. 81', note: 'Расторжение трудового договора по инициативе работодателя.' },
+    { act: 'Закон о защите прав потребителей', article: 'ст. 25', note: 'Право покупателя на обмен товара надлежащего качества.' },
+    { act: 'Гражданский кодекс РФ', article: 'ст. 782', note: 'Односторонний отказ от исполнения договора возмездного оказания услуг.' },
+  ]
+  const addFolder = () => {
+    const name = newFolder.trim()
+    if (!name) return
+    const next = [...folders, name]
+    setFolders(next)
+    localStorage.setItem('lawyerai_folders', JSON.stringify(next))
+    setNewFolder('')
+  }
+  const removeFolder = (name: string) => {
+    const next = folders.filter((f) => f !== name)
+    setFolders(next)
+    localStorage.setItem('lawyerai_folders', JSON.stringify(next))
+  }
+
+  return (
+    <div>
+      <h1>Библиотека</h1>
+      <p className="muted">Избранное, сохранённые нормы и папки.</p>
+      {error && <div className="alert alert-warn">{error}</div>}
+      <div className="tabs">
+        <button className={tab === 'fav' ? 'active' : ''} onClick={() => setTab('fav')}>Избранное</button>
+        <button className={tab === 'norms' ? 'active' : ''} onClick={() => setTab('norms')}>Сохранённые нормы</button>
+        <button className={tab === 'folders' ? 'active' : ''} onClick={() => setTab('folders')}>Папки</button>
+      </div>
+      {tab === 'fav' && (
+        favs.length === 0 ? <div className="card empty"><p><strong>В избранном пока пусто</strong></p><p>Отметьте документ звёздочкой ☆ в разделе «Мои документы» — он появится здесь.</p><p><Link to="/app/documents">Перейти к документам →</Link></p></div>
+        : <div className="grid grid-2">{favs.map((f) => (
+          <div key={f.id} className="card"><span className="badge">{f.kind}</span><h3 style={{ marginTop: '0.5rem' }}>{f.title}</h3></div>
+        ))}</div>
+      )}
+      {tab === 'norms' && (
+        <div className="grid grid-2">{savedNorms.map((n, i) => (
+          <div key={i} className="card"><strong>{n.act}</strong><p style={{ marginTop: '0.5rem' }}>{n.article}</p><p className="small muted">{n.note}</p></div>
+        ))}</div>
+      )}
+      {tab === 'folders' && (
+        <div className="card">
+          <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
+            <input className="input" placeholder="Название новой папки" value={newFolder} onChange={(e) => setNewFolder(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') addFolder() }} />
+            <button className="btn" onClick={addFolder}>Создать</button>
+          </div>
+          {folders.length === 0 ? <p className="muted">Папок пока нет. Создайте первую — например, «Работа» или «Недвижимость».</p>
+          : folders.map((f) => (
+            <p key={f}>📁 {f} <button className="btn btn-ghost btn-sm" onClick={() => removeFolder(f)}>Удалить</button></p>
+          ))}
+          <p className="small muted"><Link to="/app/documents">Перейти к документам →</Link></p>
+        </div>
+      )}
+    </div>
+  )
+}

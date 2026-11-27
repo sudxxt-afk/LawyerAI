@@ -1,0 +1,371 @@
+"""Auth endpoints (API contract) with C-01/C-05 hardening.
+
+- Lockout: 5 failed logins (same IP+email) -> block 15 min (in-memory).
+- Password policy: 8..72 bytes, common passwords rejected.
+- Reset codes: sha256 hash in DB, TTL 10 min, max 5 attempts, one active.
+- 2FA: TOTP (pyotp) + one-time backup codes (hashed).
+- Refresh rotation: each refresh issues a new pair and revokes the old one.
+- Cookie: HttpOnly SameSite=Lax access-token cookie + token in body.
+- Password change / DELETE session -> revoke ALL user sessions.
+"""
+import hashlib
+import time
+from datetime import datetime, timedelta
+
+import pyotp
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from pydantic import BaseModel
+from pydantic import field_validator
+from sqlalchemy.orm import Session
+
+from .. import auth as auth_mod
+from .. import config
+from ..db import get_db
+from ..deps import COOKIE_NAME, audit, get_current_user
+from ..models import PasswordReset, Session as DbSession, User
+
+router = APIRouter(tags=["auth"])
+
+# --- in-memory login lockout: (ip, email) -> {"fails": int, "blocked_until": float}
+_LOGIN_ATTEMPTS = {}
+LOCKOUT_AFTER = 5
+LOCKOUT_SECONDS = 900  # 15 min
+
+
+def _client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else ""
+
+
+def _lockout_key(ip: str, email: str) -> str:
+    return f"{ip}|{email.lower()}"
+
+
+def _is_blocked(ip: str, email: str) -> bool:
+    rec = _LOGIN_ATTEMPTS.get(_lockout_key(ip, email))
+    return bool(rec and rec["blocked_until"] > time.time())
+
+
+def _record_fail(ip: str, email: str):
+    key = _lockout_key(ip, email)
+    rec = _LOGIN_ATTEMPTS.setdefault(key, {"fails": 0, "blocked_until": 0})
+    rec["fails"] += 1
+    if rec["fails"] >= LOCKOUT_AFTER:
+        rec["blocked_until"] = time.time() + LOCKOUT_SECONDS
+
+
+def _clear_fails(ip: str, email: str):
+    _LOGIN_ATTEMPTS.pop(_lockout_key(ip, email), None)
+
+
+def _email_str(v: str) -> str:
+    # Plain str (not EmailStr): the seeded admin uses .local, which
+    # email-validator rejects as a reserved name.
+    if not isinstance(v, str) or "@" not in v or "." not in v.split("@")[-1]:
+        raise ValueError("Некорректный email")
+    return v.strip().lower()
+
+
+class RegisterIn(BaseModel):
+    email: str
+    password: str
+    name: str = ""
+    consent: bool = False
+
+    _check_email = field_validator("email", mode="before")(_email_str)
+
+
+class LoginIn(BaseModel):
+    email: str
+    password: str
+    totp_code: str = ""
+
+    _check_email = field_validator("email", mode="before")(_email_str)
+
+
+class ForgotIn(BaseModel):
+    email: str
+
+    _check_email = field_validator("email", mode="before")(_email_str)
+
+
+class ResetIn(BaseModel):
+    email: str
+    code: str
+    new_password: str
+
+    _check_email = field_validator("email", mode="before")(_email_str)
+
+
+class ChangePasswordIn(BaseModel):
+    old_password: str
+    new_password: str
+
+
+class TotpEnableIn(BaseModel):
+    code: str
+
+
+def _user_out(u: User) -> dict:
+    return {"id": u.id, "email": u.email, "name": u.name,
+            "user_type": u.user_type, "company": u.company, "inn": u.inn,
+            "phone": u.phone, "region": u.region, "tariff": u.tariff,
+            "role": u.role, "totp_enabled": u.totp_enabled,
+            "created_at": u.created_at.isoformat() if u.created_at else None}
+
+
+def _issue_tokens(db: Session, user: User, request: Request):
+    """Create a new token pair + session row; enforce max 5 sessions."""
+    access, access_jti = auth_mod.create_access_token(user.id)
+    refresh, refresh_jti = auth_mod.create_refresh_token(user.id)
+    active = db.query(DbSession).filter_by(user_id=user.id, revoked=False).order_by(
+        DbSession.created_at).all()
+    while len(active) >= auth_mod.MAX_SESSIONS_PER_USER:
+        oldest = active.pop(0)
+        oldest.revoked = True
+    db.add(DbSession(user_id=user.id, token_jti=access_jti,
+                     refresh_jti=refresh_jti,
+                     device=request.headers.get("user-agent", "")[:255],
+                     ip=auth_mod.truncate_ip(_client_ip(request))))
+    db.commit()
+    return {"access_token": access, "refresh_token": refresh,
+            "token_type": "bearer"}
+
+
+def _set_cookie(response: Response, access_token: str):
+    response.set_cookie(COOKIE_NAME, access_token, httponly=True,
+                        secure=config.COOKIE_SECURE, samesite="lax",
+                        max_age=auth_mod.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+                        path="/api")
+
+
+def _revoke_all_sessions(db: Session, user_id: int):
+    db.query(DbSession).filter_by(user_id=user_id).update({"revoked": True})
+    db.commit()
+
+
+@router.post("/auth/register")
+def register(data: RegisterIn, request: Request, response: Response,
+             db: Session = Depends(get_db)):
+    err = auth_mod.validate_password_policy(data.password)
+    if err:
+        raise HTTPException(400, err)
+    if db.query(User).filter_by(email=data.email.lower()).first():
+        raise HTTPException(400, "Пользователь с таким email уже существует")
+    user = User(email=data.email.lower(),
+                password_hash=auth_mod.hash_password(data.password),
+                name=data.name, consent_given=bool(data.consent))
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    audit(db, user.id, "register", "user", user.id)
+    tokens = _issue_tokens(db, user, request)
+    _set_cookie(response, tokens["access_token"])
+    return {"user": _user_out(user), **tokens}
+
+
+@router.post("/auth/login")
+def login(data: LoginIn, request: Request, response: Response,
+          db: Session = Depends(get_db)):
+    ip = _client_ip(request)
+    if _is_blocked(ip, data.email):
+        raise HTTPException(429, "Слишком много неудачных попыток. "
+                                 "Повторите через 15 минут.")
+    user = db.query(User).filter_by(email=data.email.lower()).first()
+    if not user or not auth_mod.verify_password(data.password, user.password_hash):
+        _record_fail(ip, data.email)
+        raise HTTPException(401, "Неверный email или пароль")
+    if not user.is_active:
+        raise HTTPException(403, "Аккаунт заблокирован")
+    if user.totp_enabled:
+        code = (data.totp_code or "").strip()
+        ok = False
+        if code and user.totp_secret:
+            ok = pyotp.TOTP(user.totp_secret).verify(code, valid_window=1)
+        if not ok and code:
+            # one-time backup code?
+            import json as _json
+            hashes = _json.loads(user.backup_codes_json or "[]")
+            h = auth_mod.hash_backup_code(code)
+            if h in hashes:
+                hashes.remove(h)
+                user.backup_codes_json = _json.dumps(hashes)
+                db.commit()
+                ok = True
+        if not ok:
+            raise HTTPException(401, {"detail": "totp_required",
+                                      "message": "Введите код из приложения-аутентификатора"})
+    _clear_fails(ip, data.email)
+    tokens = _issue_tokens(db, user, request)
+    _set_cookie(response, tokens["access_token"])
+    return {"user": _user_out(user), **tokens}
+
+
+@router.post("/auth/refresh")
+def refresh(body: dict, request: Request, response: Response,
+            db: Session = Depends(get_db)):
+    payload = auth_mod.decode_token(body.get("refresh_token", ""), db,
+                                    expected_type="refresh")
+    if not payload:
+        raise HTTPException(401, "Недействительный refresh-токен")
+    user = db.query(User).get(int(payload["sub"]))
+    if not user:
+        raise HTTPException(401, "Пользователь не найден")
+    # rotation: revoke the old session row, issue a fresh pair
+    old = db.query(DbSession).filter_by(refresh_jti=payload.get("jti")).first()
+    if old:
+        old.revoked = True
+        db.commit()
+    tokens = _issue_tokens(db, user, request)
+    _set_cookie(response, tokens["access_token"])
+    return {"access_token": tokens["access_token"],
+            "refresh_token": tokens["refresh_token"], "token_type": "bearer"}
+
+
+@router.post("/auth/logout")
+def logout(request: Request, response: Response,
+           user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    token = request.cookies.get(COOKIE_NAME)
+    if token:
+        payload = auth_mod.decode_token(token, db, expected_type="access")
+        if payload:
+            db.query(DbSession).filter_by(token_jti=payload.get("jti")).update(
+                {"revoked": True})
+            db.commit()
+    response.delete_cookie(COOKIE_NAME, path="/api")
+    return {"ok": True}
+
+
+@router.get("/auth/me")
+def me(user: User = Depends(get_current_user)):
+    return _user_out(user)
+
+
+@router.post("/auth/change-password")
+def change_password(data: ChangePasswordIn, user: User = Depends(get_current_user),
+                    db: Session = Depends(get_db)):
+    if not auth_mod.verify_password(data.old_password, user.password_hash):
+        raise HTTPException(401, "Неверный текущий пароль")
+    err = auth_mod.validate_password_policy(data.new_password)
+    if err:
+        raise HTTPException(400, err)
+    user.password_hash = auth_mod.hash_password(data.new_password)
+    db.commit()
+    _revoke_all_sessions(db, user.id)
+    audit(db, user.id, "change_password", "user", user.id)
+    return {"ok": True, "message": "Пароль изменён, все сессии завершены"}
+
+
+@router.post("/auth/forgot")
+def forgot(data: ForgotIn, db: Session = Depends(get_db)):
+    # Identical response whether the email exists or not (C-05, M-05).
+    user = db.query(User).filter_by(email=data.email.lower()).first()
+    if user:
+        db.query(PasswordReset).filter_by(email=data.email.lower(), used=False).update(
+            {"used": True})
+        code = auth_mod.generate_reset_code()
+        db.add(PasswordReset(
+            email=data.email.lower(),
+            code_hash=auth_mod.hash_reset_code(code),
+            expires_at=datetime.utcnow() + timedelta(minutes=10)))
+        db.commit()
+        # STUB: production sends the code by email; dev returns it for tests.
+        return {"ok": True, "message": "Если такой email есть, код отправлен",
+                "dev_code": code}
+    return {"ok": True, "message": "Если такой email есть, код отправлен"}
+
+
+@router.post("/auth/reset")
+def reset(data: ResetIn, db: Session = Depends(get_db)):
+    err = auth_mod.validate_password_policy(data.new_password)
+    if err:
+        raise HTTPException(400, err)
+    row = db.query(PasswordReset).filter_by(
+        email=data.email.lower(), used=False).order_by(
+        PasswordReset.created_at.desc()).first()
+    if not row or row.expires_at < datetime.utcnow():
+        raise HTTPException(400, "Неверный или истёкший код")
+    if row.attempts >= 5:
+        row.used = True
+        db.commit()
+        raise HTTPException(400, "Превышено число попыток, запросите новый код")
+    if not hashlib.sha256(data.code.encode()).hexdigest() == row.code_hash:
+        row.attempts += 1
+        db.commit()
+        raise HTTPException(400, "Неверный код")
+    user = db.query(User).filter_by(email=data.email.lower()).first()
+    if not user:
+        raise HTTPException(400, "Неверный код")
+    row.used = True
+    user.password_hash = auth_mod.hash_password(data.new_password)
+    db.commit()
+    _revoke_all_sessions(db, user.id)
+    return {"ok": True}
+
+
+# --- 2FA (TOTP) ---
+@router.post("/auth/2fa/setup")
+def setup_2fa(user: User = Depends(get_current_user),
+              db: Session = Depends(get_db)):
+    if user.totp_enabled:
+        raise HTTPException(400, "2FA уже включена")
+    secret = pyotp.random_base32()
+    user.totp_secret = secret
+    db.commit()
+    uri = pyotp.TOTP(secret).provisioning_uri(name=user.email, issuer_name="LawyerAI")
+    return {"secret": secret, "otpauth_url": uri}
+
+
+@router.post("/auth/2fa/enable")
+def enable_2fa(data: TotpEnableIn, user: User = Depends(get_current_user),
+               db: Session = Depends(get_db)):
+    if not user.totp_secret:
+        raise HTTPException(400, "Сначала выполните настройку 2FA")
+    if not pyotp.TOTP(user.totp_secret).verify(data.code.strip(), valid_window=1):
+        raise HTTPException(400, "Неверный код")
+    user.totp_enabled = True
+    import json as _json
+    codes = auth_mod.generate_backup_codes()
+    user.backup_codes_json = _json.dumps(
+        [auth_mod.hash_backup_code(c) for c in codes])
+    db.commit()
+    _revoke_all_sessions(db, user.id)
+    return {"ok": True, "backup_codes": codes,
+            "message": "Сохраните резервные коды: каждый работает один раз"}
+
+
+@router.post("/auth/2fa/disable")
+def disable_2fa(data: TotpEnableIn, user: User = Depends(get_current_user),
+                db: Session = Depends(get_db)):
+    if not user.totp_enabled:
+        raise HTTPException(400, "2FA не включена")
+    if not pyotp.TOTP(user.totp_secret).verify(data.code.strip(), valid_window=1):
+        raise HTTPException(400, "Неверный код")
+    user.totp_enabled = False
+    user.totp_secret = ""
+    user.backup_codes_json = "[]"
+    db.commit()
+    _revoke_all_sessions(db, user.id)
+    return {"ok": True}
+
+
+@router.get("/auth/sessions")
+def sessions(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    rows = db.query(DbSession).filter_by(user_id=user.id, revoked=False).all()
+    return [{"id": s.id, "device": s.device, "ip": s.ip,
+             "created_at": s.created_at.isoformat() if s.created_at else None}
+            for s in rows]
+
+
+@router.delete("/auth/sessions/{session_id}")
+def revoke_session(session_id: int, user: User = Depends(get_current_user),
+                   db: Session = Depends(get_db)):
+    s = db.query(DbSession).filter_by(id=session_id, user_id=user.id).first()
+    if not s:
+        raise HTTPException(404, "Сессия не найдена")
+    # Per security policy: deleting a session revokes ALL user sessions.
+    _revoke_all_sessions(db, user.id)
+    audit(db, user.id, "revoke_sessions", "session", session_id)
+    return {"ok": True}

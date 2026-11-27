@@ -1,0 +1,14 @@
+.env
+.env.local
+*.db
+*.sqlite3
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+dist/
+.expo/
+uploads/
+generated/
+*.log
+.git/

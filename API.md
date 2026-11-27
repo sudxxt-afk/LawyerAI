@@ -1,0 +1,102 @@
+# LawyerAI — shared API contract (READ THIS FIRST, all builders)
+
+Workdir: `~/workspace/lawyerai/`. Repo: `sudxxt-afk/LawyerAI`, branch `main` (empty now).
+Locked design: light bg #FFFFFF / #F8F8FC, text #111827, secondary #4B5563, accent FLAT indigo
+#4338CA (dark #312E81, light bg #EEF0FF), borders #E5E7EB, radius 8-12px, NO gradients anywhere,
+NO word "DeepSeek" anywhere in UI. Logo: `assets/logo.webp` (letter L, column + check).
+NO disclaimer / "not legal advice" text anywhere — user removed it.
+Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
+
+## Backend (Python + FastAPI, `backend/`)
+- Run: `uvicorn app.main:app --reload --port 8000`. Env: `OPENROUTER_API_KEY` (optional —
+  missing = MOCK mode, log "mock mode, no OPENROUTER_API_KEY", return realistic answers),
+  `OPENROUTER_API_BASE=https://openrouter.ai/api/v1`, `OPENROUTER_MODEL` (default
+  `deepseek/deepseek-chat-v3.1`), `OPENROUTER_LAWYER_MODEL` (default same, stronger),
+  `OPENROUTER_CHEAP_MODEL` (default `deepseek/deepseek-chat-v3.1` or cheaper), `DATABASE_URL`
+  (default `sqlite:///./lawyerai.db`), `JWT_SECRET` (dev default, warn), `CORS_ORIGINS`.
+- OpenRouter client: `backend/app/llm.py` — OpenAI-compatible POST /chat/completions,
+  streaming SSE passthrough; if no key, mock generator returns structured legal answer
+  built from local RAG citations. Never hardcode a key.
+- Auth: JWT (python-jose), bcrypt (passlib). `POST /api/auth/register`,
+  `POST /api/auth/login`, `POST /api/auth/refresh`, `GET /api/auth/me`,
+  `POST /api/auth/forgot`, `POST /api/auth/reset`, `GET /api/auth/sessions`,
+  `DELETE /api/auth/sessions/{id}`. All other /api/* require Bearer except /health, /api/tariffs.
+- Chats: `GET/POST /api/chats?mode=general|lawyer`, `GET/PATCH/DELETE /api/chats/{id}`,
+  `POST /api/chats/{id}/pin`, `POST /api/chats/{id}/messages` (SSE stream),
+  `GET /api/chats/{id}/messages`, `POST /api/chats/{id}/messages/{mid}/rate`,
+  `POST /api/chats/{id}/messages/{mid}/retry`. Message object:
+  `{id, role, content, sources:[{act,article,part,edition_date,url,title}], model, tokens, rating, created_at}`.
+- Lawyer answer structure (7 parts, in Russian): 1 short conclusion, 2 what the law says
+  (with act/article/part/edition), 3 what courts say, 4 what to do (steps), 5 risks,
+  6 sources (clickable list), 7 next step (buttons: build document / check contract).
+  Max 2 clarifying questions. Post-check: every cited article must exist in the
+  knowledge base — invented numbers are stripped and regeneration is attempted once.
+- Search: `POST /api/lawyer/search {query, region?, depth?}` returns
+  `{results:[{title, act, article, snippet, url, source, date}]}` from local RAG first,
+  then whitelist web search (provider interface; mock provider returns KB hits).
+  Whitelist: pravo.gov.ru, publication.pravo.gov.ru, vsrf.ru, ksrf.ru, sudact.ru,
+  kad.arbitr.ru, nalog.gov.ru, rostrud.gov.ru, rospotrebnadzor.ru, cbr.ru, mintrud.gov.ru,
+  duma.gov.ru, government.ru. Blacklist: forums, blogs, news retellings, aggregators.
+- Knowledge: `backend/data/knowledge/*.json`, each chunk
+  `{id, act, article, part, edition_date, text, source_url, tags}`. Search = TF-IDF/keyword
+  over chunks (no paid embeddings). Seed real texts: ГК ст. 309, 310, 421, 450.1, 782;
+  ТК ст. 80, 81, 178; ЗоЗПП ст. 17, 25, 28, 32; ГПК ст. 29; КоАП ст. 5.27; НК/ЖК excerpts.
+- Contracts: `GET /api/templates` (12 templates), `GET /api/templates/{slug}`,
+  `POST /api/documents` {template_slug, answers}, `GET /api/documents`,
+  `GET /api/documents/{id}`, `PATCH /api/documents/{id}` (new version),
+  `GET /api/documents/{id}/download?format=docx|pdf`, `DELETE /api/documents/{id}` (trash),
+  `POST /api/documents/{id}/restore`, `POST /api/documents/{id}/duplicate`.
+  Templates in `backend/templates/*.json`: `{slug, title, category, version, fields:[{key,label,type,required,placeholder,hint,validation}], clauses:[{id,title,text,condition?}], variables}`.
+  12 slugs: `services`, `contractor`, `supply`, `sale`, `rent-premises`, `rent-equipment`,
+  `nda`, `agency`, `loan-org`, `employment`, `gph`, `rent-flat`, `loan-individual`,
+  `claim-seller` (14 — fine, ≥12). DOCX via python-docx, PDF via reportlab.
+  Russian sum-in-words: `backend/app/num2words_ru.py` with tests.
+- Review: `POST /api/review/upload` (docx/pdf upload → text extract), `GET /api/review/{id}`
+  returns `{score, risks:[{clause, risk, level, norm:{act,article}, suggestion}]}`.
+- Library/settings/billing/admin:
+  `GET/PUT /api/settings` (profile, chats, documents, notifications, security, data, appearance),
+  `GET/PUT /api/settings/admin` (admin only: models, search whitelist, prompts, tariffs),
+  `GET /api/prompts`, `POST /api/prompts` (versioned), `GET /api/tariffs`,
+  `POST /api/billing/subscribe` (mock provider), `GET /api/billing/invoices`,
+  `POST /api/billing/cancel-autorenew`, `GET /api/admin/stats`, `GET /api/admin/users`,
+  `GET /api/admin/quality`, `GET /api/admin/audit`, `POST /api/export` (user data archive),
+  `DELETE /api/account`.
+- Tariffs: free (10 lawyer req/day, 3 general/day? define: free 10 lawyer + 20 general /day,
+  1 doc/month, 5MB files), standard (unlimited-ish: 200 lawyer/day, 30 docs/mo),
+  pro (1000/day, unlimited docs, review), team (per seat). Enforce in middleware, return
+  402 with upgrade hint when exhausted. Counters in `usage_counters` table.
+- DB: SQLAlchemy, SQLite default, Postgres via DATABASE_URL. Tables per plan §14.
+  `backend/app/models.py`, `backend/app/db.py`, `backend/app/seed.py` (admin user
+  admin@lawyerai.local / Admin123!, demo user, seed KB + templates).
+- Tests: `backend/tests/` pytest — sum-in-words, INN/date validation, template render,
+  DOCX/PDF non-empty + openable, RAG "увольнение ст 81" → ТК ст.81, "возврат товара 14 дней"
+  → ЗоЗПП ст.25, post-check blocks invented article, auth + limits, OpenRouter mock mode.
+  Tests must pass: `cd backend && python -m pytest -q`.
+
+## Frontend web (React + Vite + TypeScript, `frontend/`)
+- `npm run dev` (5173, proxy /api → localhost:8000), `npm run build` must pass.
+- Routes: `/` landing, `/login`, `/register`, `/app` dashboard, `/app/lawyer`,
+  `/app/chat`, `/app/contracts`, `/app/contracts/:slug`, `/app/review`,
+  `/app/documents`, `/app/library`, `/pricing`, `/app/billing`, `/app/settings/*`,
+  `/admin/*`, `/privacy`, `/terms`, `/offer`, `*` 404.
+- Design tokens in `src/theme.css` (colors above). Logo from `public/logo.webp`
+  (copy from ../../assets/logo.webp). Chat UI: sources panel right (lawyer mode),
+  streaming, stop/retry, copy, rating. Constructor: steps + live A4 preview.
+- API client `src/api.ts` hitting same endpoints above; auth token in localStorage.
+
+## Mobile (Expo React Native, `mobile/`) — Flutter toolchain is NOT installed in this VM,
+so Expo React Native is the documented choice (one codebase, same API client, same tokens).
+- `npx expo start`, tabs: Чаты / Договоры / Документы / Профиль. Onboarding, login,
+  both chats, contract catalog + one-question-per-screen questionnaire, document
+  preview/download/share, settings. `src/api.ts` mirrors web client.
+- If you can install Flutter quickly and prove `flutter doctor` passes, Flutter is
+  acceptable instead — but do NOT burn more than 30 min on toolchain; Expo is the default.
+
+## Shared rules for all builders
+- No gradients, no "DeepSeek" string in any UI file, no disclaimer text.
+- Russian UI. All user-facing strings in Russian.
+- Do NOT edit files outside your assigned area (backend / frontend / mobile),
+  except shared `API.md` (read-only) and `README.md` (append your section only).
+- Write real working code, not stubs. If something must be a stub, mark it
+  `STUB:` in code + README and explain why.
+- Run your own build/tests before finishing and report exact results.

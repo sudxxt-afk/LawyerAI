@@ -1,0 +1,289 @@
+// API client — endpoints per ~/workspace/lawyerai/API.md
+// Auth (C-03): HttpOnly Secure SameSite=Lax cookie set by the backend.
+// All requests use credentials:'include'. The token is NEVER stored in
+// browser storage. In dev only, if the backend still returns access_token in
+// the login body, it is kept in module memory as a transitional fallback
+// until cookie auth lands server-side.
+// Chat messages stream via fetch + ReadableStream reader (SSE-style).
+
+export const API_BASE = '/api'
+
+export interface Source {
+  act: string
+  article: string
+  part?: string
+  edition_date?: string
+  url?: string
+  title?: string
+}
+
+export interface ChatMessage {
+  id: string
+  role: 'user' | 'assistant'
+  content: string
+  sources?: Source[]
+  model?: string
+  tokens?: number
+  rating?: number | null
+  created_at?: string
+}
+
+export interface Chat {
+  id: string
+  title: string
+  mode: 'general' | 'lawyer'
+  pinned?: boolean
+  created_at?: string
+  updated_at?: string
+}
+
+export interface TemplateField {
+  key: string
+  label: string
+  type: 'text' | 'date' | 'number' | 'textarea' | 'select'
+  required?: boolean
+  placeholder?: string
+  hint?: string
+  validation?: string
+  options?: string[]
+}
+
+export interface Template {
+  slug: string
+  title: string
+  category: string
+  version: string
+  updated_at?: string
+  popular?: boolean
+  description?: string
+  fields: TemplateField[]
+  clauses: { id: string; title: string; text: string; condition?: string }[]
+}
+
+export interface DocItem {
+  id: string
+  name: string
+  type: string
+  template_slug?: string
+  created_at?: string
+  updated_at?: string
+  version: number
+  status: string
+}
+
+export interface Tariff {
+  id: string
+  name: string
+  price: number
+  lawyer_per_day: number
+  general_per_day: number
+  docs_per_month: number
+  features: string[]
+}
+
+export interface User {
+  id?: string
+  email: string
+  name?: string
+  user_type?: string
+  is_admin?: boolean
+  tariff?: string
+}
+
+export class ApiError extends Error {
+  status: number
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
+// Transitional dev-only in-memory token (never localStorage, never persisted).
+let devToken: string | null = null
+export function getToken(): string | null {
+  return import.meta.env.DEV ? devToken : null
+}
+export function setToken(t: string | null) {
+  if (import.meta.env.DEV) devToken = t
+}
+export function isLoggedIn(): boolean {
+  // Login state is determined by api.me(), not by a stored token.
+  return devToken !== null
+}
+
+async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+  const token = getToken()
+  if (token) headers['Authorization'] = `Bearer ${token}`
+  let res: Response
+  try {
+    res = await fetch(`${API_BASE}${path}`, { ...init, credentials: 'include', headers: { ...headers, ...(init.headers as Record<string, string> | undefined) } })
+  } catch {
+    throw new ApiError(0, 'Сервер недоступен. Проверьте, что backend запущен на порту 8000.')
+  }
+  if (res.status === 401) {
+    setToken(null)
+    throw new ApiError(401, 'Сессия истекла. Войдите снова.')
+  }
+  if (!res.ok) {
+    let msg = `Ошибка ${res.status}`
+    try {
+      const data = await res.json()
+      msg = data.detail || data.message || msg
+    } catch { /* keep default */ }
+    throw new ApiError(res.status, msg)
+  }
+  if (res.status === 204) return undefined as T
+  return res.json() as Promise<T>
+}
+
+export const api = {
+  health: () => req<{ status: string }>('/health'),
+  tariffs: () => req<Tariff[]>('/tariffs'),
+  register: (body: { email: string; password: string; name: string; user_type: string }) =>
+    req<{ access_token: string; user: User }>('/auth/register', { method: 'POST', body: JSON.stringify(body) }),
+  login: (email: string, password: string) =>
+    req<{ access_token: string; user: User }>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
+  me: () => req<User>('/auth/me'),
+  forgot: (email: string) => req<{ ok: boolean }>('/auth/forgot', { method: 'POST', body: JSON.stringify({ email }) }),
+  reset: (token: string, password: string) =>
+    req<{ ok: boolean }>('/auth/reset', { method: 'POST', body: JSON.stringify({ token, password }) }),
+  sessions: () => req<{ id: string; device: string; created_at: string }[]>('/auth/sessions'),
+  deleteSession: (id: string) => req(`/auth/sessions/${id}`, { method: 'DELETE' }),
+  refresh: () => req<{ access_token: string }>('/auth/refresh', { method: 'POST' }),
+  logout: () => req('/auth/logout', { method: 'POST' }).catch(() => undefined),
+
+  listChats: (mode?: string) => req<Chat[]>(`/chats${mode ? `?mode=${mode}` : ''}`),
+  createChat: (mode: 'general' | 'lawyer', title?: string) =>
+    req<Chat>('/chats', { method: 'POST', body: JSON.stringify({ mode, title }) }),
+  getChat: (id: string) => req<Chat>(`/chats/${id}`),
+  patchChat: (id: string, body: Partial<Chat>) => req<Chat>(`/chats/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+  deleteChat: (id: string) => req(`/chats/${id}`, { method: 'DELETE' }),
+  pinChat: (id: string) => req(`/chats/${id}/pin`, { method: 'POST' }),
+  listMessages: (id: string) => req<ChatMessage[]>(`/chats/${id}/messages`),
+  rateMessage: (chatId: string, mid: string, rating: number) =>
+    req(`/chats/${chatId}/messages/${mid}/rate`, { method: 'POST', body: JSON.stringify({ rating }) }),
+  retryMessage: (chatId: string, mid: string) => req<ChatMessage>(`/chats/${chatId}/messages/${mid}/retry`, { method: 'POST' }),
+
+  lawyerSearch: (query: string, region?: string, depth?: string) =>
+    req<{ results: { title: string; act: string; article: string; snippet: string; url: string; source: string; date?: string }[] }>(
+      '/lawyer/search', { method: 'POST', body: JSON.stringify({ query, region, depth }) }),
+
+  listTemplates: (params?: { q?: string; category?: string; sort?: 'popular' | 'new' | 'name' }) => {
+    const qs = new URLSearchParams()
+    if (params?.q) qs.set('q', params.q)
+    if (params?.category) qs.set('category', params.category)
+    if (params?.sort) qs.set('sort', params.sort)
+    const s = qs.toString()
+    return req<Template[]>(`/templates${s ? `?${s}` : ''}`)
+  },
+  getTemplateCategories: () => req<string[]>('/templates/categories'),
+  getTemplate: (slug: string) => req<Template>(`/templates/${slug}`),
+  createDocument: (template_slug: string, answers: Record<string, string>) =>
+    req<DocItem>('/documents', { method: 'POST', body: JSON.stringify({ template_slug, answers }) }),
+  listDocuments: () => req<DocItem[]>('/documents'),
+  getDocument: (id: string) => req<DocItem & { content?: string; answers?: Record<string, string> }>(`/documents/${id}`),
+  patchDocument: (id: string, body: Record<string, unknown>) =>
+    req<DocItem>(`/documents/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+  deleteDocument: (id: string) => req(`/documents/${id}`, { method: 'DELETE' }),
+  restoreDocument: (id: string) => req(`/documents/${id}/restore`, { method: 'POST' }),
+  duplicateDocument: (id: string) => req<DocItem>(`/documents/${id}/duplicate`, { method: 'POST' }),
+  downloadUrl: (id: string, format: 'docx' | 'pdf') => `${API_BASE}/documents/${id}/download?format=${format}`,
+
+  uploadReview: async (file: File) => {
+    const fd = new FormData()
+    fd.append('file', file)
+    const headers: Record<string, string> = { 'X-Requested-With': 'XMLHttpRequest' }
+    const token = getToken()
+    if (token) headers['Authorization'] = `Bearer ${token}`
+    const res = await fetch(`${API_BASE}/review/upload`, { method: 'POST', headers, body: fd, credentials: 'include' })
+    if (!res.ok) throw new ApiError(res.status, 'Не удалось загрузить файл для проверки')
+    return res.json() as Promise<{ id: string }>
+  },
+  getReview: (id: string) =>
+    req<{ id: string; score: number; risks: { clause: string; risk: string; level: 'high' | 'medium' | 'low'; norm: { act: string; article: string }; suggestion: string }[] }>(`/review/${id}`),
+
+  getSettings: () => req<Record<string, unknown>>('/settings'),
+  putSettings: (body: Record<string, unknown>) => req('/settings', { method: 'PUT', body: JSON.stringify(body) }),
+  getAdminSettings: () => req<Record<string, unknown>>('/settings/admin'),
+  getPrompts: () => req<{ id: string; name: string; version: number; text: string }[]>('/prompts'),
+  createPrompt: (body: { name: string; text: string }) => req('/prompts', { method: 'POST', body: JSON.stringify(body) }),
+  getInvoices: () => req<{ id: string; date: string; amount: number; tariff: string; status: string }[]>('/billing/invoices'),
+  subscribe: (tariff_id: string) => req<{ ok: boolean }>('/billing/subscribe', { method: 'POST', body: JSON.stringify({ tariff_id }) }),
+  cancelAutorenew: () => req<{ ok: boolean }>('/billing/cancel-autorenew', { method: 'POST' }),
+  adminStats: () => req<{ users: number; chats_today: number; documents: number; reviews: number }>('/admin/stats'),
+  adminUsers: () => req<User[]>('/admin/users'),
+  adminQuality: () => req<{ id: string; question: string; answer: string; rating: number | null; created_at: string }[]>('/admin/quality'),
+  adminAudit: () => req<{ id: string; action: string; user: string; created_at: string }[]>('/admin/audit'),
+  exportData: () => req<{ url?: string }>('/export', { method: 'POST' }),
+  deleteAccount: () => req('/account', { method: 'DELETE' }),
+}
+
+/** Stream a chat message. Calls onDelta with each text chunk, onSources with
+ *  the sources array when the server sends it, returns the final message. */
+export async function streamChatMessage(
+  chatId: string,
+  content: string,
+  opts: { depth?: string; area?: string; region?: string; file?: File | null },
+  onDelta: (text: string) => void,
+  onSources: (s: Source[]) => void,
+  signal: AbortSignal,
+): Promise<ChatMessage> {
+  const token = getToken()
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  if (token) headers['Authorization'] = `Bearer ${token}`
+  let res: Response
+  try {
+    res = await fetch(`${API_BASE}/chats/${chatId}/messages`, {
+      method: 'POST',
+      headers: { ...headers, 'X-Requested-With': 'XMLHttpRequest' },
+      body: JSON.stringify({ content, depth: opts.depth, area: opts.area, region: opts.region }),
+      signal,
+      credentials: 'include',
+    })
+  } catch {
+    throw new ApiError(0, 'Сервер недоступен. Проверьте, что backend запущен на порту 8000.')
+  }
+  if (!res.ok) {
+    let msg = `Ошибка ${res.status}`
+    try { const d = await res.json(); msg = d.detail || d.message || msg } catch { /* noop */ }
+    throw new ApiError(res.status, msg)
+  }
+  const reader = res.body?.getReader()
+  if (!reader) throw new ApiError(0, 'Поток ответа недоступен')
+  const decoder = new TextDecoder()
+  let full = ''
+  let sources: Source[] = []
+  let buffer = ''
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    buffer += decoder.decode(value, { stream: true })
+    const parts = buffer.split('\n\n')
+    buffer = parts.pop() || ''
+    for (const part of parts) {
+      const line = part.trim()
+      if (!line.startsWith('data:')) continue
+      const payload = line.slice(5).trim()
+      if (payload === '[DONE]') continue
+      try {
+        const obj = JSON.parse(payload)
+        if (typeof obj === 'string') { full += obj; onDelta(obj) }
+        else if (obj.delta) { full += obj.delta; onDelta(obj.delta) }
+        else if (obj.content) { full += obj.content; onDelta(obj.content) }
+        else if (obj.sources) { sources = obj.sources; onSources(sources) }
+        else if (obj.choices?.[0]?.delta?.content) {
+          const t = obj.choices[0].delta.content
+          full += t; onDelta(t)
+        }
+      } catch {
+        full += payload; onDelta(payload)
+      }
+    }
+  }
+  return { id: `msg-${Date.now()}`, role: 'assistant', content: full, sources }
+}
+
+export function backendDownMessage(): string {
+  return 'Backend не запущен на порту 8000. Запустите backend (uvicorn app.main:app --port 8000), затем обновите страницу.'
+}

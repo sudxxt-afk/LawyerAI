@@ -1,0 +1,54 @@
+"""Upload validation (H-01): magic bytes, size by tariff, uuid file names,
+page/character limits. Never trust the extension or the client filename.
+"""
+import io
+import os
+import uuid
+import zipfile
+
+from fastapi import HTTPException
+
+MAX_PAGES = 200
+MAX_CHARS = 500_000
+UPLOAD_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                          "uploads")
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+
+def validate_upload(filename: str, data: bytes, max_bytes: int) -> str:
+    """Return the safe extension ('pdf'|'docx'|'txt') or raise 400/413."""
+    if len(data) > max_bytes:
+        raise HTTPException(413, "Файл превышает лимит тарифа")
+    if not data:
+        raise HTTPException(400, "Пустой файл")
+    lower = (filename or "").lower()
+    if data[:4] == b"%PDF":
+        return "pdf"
+    if data[:4] == b"PK\x03\x04":
+        # DOCX must contain word/document.xml inside the zip
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                if "word/document.xml" not in z.namelist():
+                    raise HTTPException(400, "Файл не является документом DOCX")
+        except zipfile.BadZipFile:
+            raise HTTPException(400, "Повреждённый архив DOCX")
+        return "docx"
+    if lower.endswith(".txt"):
+        try:
+            data.decode("utf-8")
+        except UnicodeDecodeError:
+            raise HTTPException(400, "Текстовый файл должен быть в UTF-8")
+        return "txt"
+    raise HTTPException(400, "Недопустимый тип файла: принимаются PDF, DOCX, TXT")
+
+
+def safe_upload_path(ext: str) -> str:
+    """UUID-based path; the original filename is stored in the DB only."""
+    return os.path.join(UPLOAD_DIR, f"{uuid.uuid4().hex}.{ext}")
+
+
+def check_text_limits(text: str, pages: int = 0):
+    if pages > MAX_PAGES:
+        raise HTTPException(400, f"Документ превышает лимит {MAX_PAGES} страниц")
+    if len(text) > MAX_CHARS:
+        raise HTTPException(400, f"Текст превышает лимит {MAX_CHARS} символов")

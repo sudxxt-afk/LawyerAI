@@ -1,0 +1,216 @@
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { api, streamChatMessage, backendDownMessage, ApiError, type Chat, type ChatMessage, type Source } from '../api'
+import { ChatMessageView, SourcesPanel } from '../components/chat'
+import { Modal } from '../components/ui'
+
+type Props = { mode: 'lawyer' | 'general' }
+
+export default function ChatPage({ mode }: Props) {
+  const nav = useNavigate()
+  const [chats, setChats] = useState<Chat[]>([])
+  const [chatId, setChatId] = useState<string | null>(null)
+  const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [sources, setSources] = useState<Source[]>([])
+  const [input, setInput] = useState('')
+  const [streaming, setStreaming] = useState(false)
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [depth, setDepth] = useState('deep')
+  const [area, setArea] = useState('all')
+  const [region, setRegion] = useState('')
+  const [file, setFile] = useState<File | null>(null)
+  const [chatQuery, setChatQuery] = useState('')
+  const [confirmDelete, setConfirmDelete] = useState<Chat | null>(null)
+  const abortRef = useRef<AbortController | null>(null)
+  const bottomRef = useRef<HTMLDivElement | null>(null)
+  const isLawyer = mode === 'lawyer'
+
+  const loadChats = async () => {
+    try {
+      const list = await api.listChats(mode)
+      setChats(list)
+      if (list.length > 0 && !chatId) { setChatId(list[0].id) }
+    } catch (err) {
+      setError(err instanceof ApiError && err.status === 0 ? backendDownMessage() : 'Не удалось загрузить список чатов.')
+    } finally { setLoading(false) }
+  }
+  useEffect(() => { loadChats() }, [mode])
+
+  useEffect(() => {
+    if (!chatId) { setMessages([]); setSources([]); return }
+    api.listMessages(chatId)
+      .then((m) => { setMessages(m); setSources(m.flatMap((x) => x.sources || [])) })
+      .catch(() => setMessages([]))
+  }, [chatId])
+
+  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages])
+
+  const newChat = async () => {
+    try {
+      const c = await api.createChat(mode)
+      setChats((prev) => [c, ...prev]); setChatId(c.id); setMessages([]); setSources([])
+    } catch {
+      // Backend недоступен — локальный черновик чата
+      const id = `local-${Date.now()}`
+      setChats((prev) => [{ id, title: 'Новый чат', mode }, ...prev])
+      setChatId(id); setMessages([]); setSources([])
+      setError(backendDownMessage())
+    }
+  }
+
+  const send = async () => {
+    const text = input.trim()
+    if (!text || streaming) return
+    setError('')
+    let id = chatId
+    if (!id) {
+      try { const c = await api.createChat(mode, text.slice(0, 60)); id = c.id; setChats((p) => [c, ...p]); setChatId(id) }
+      catch { setError(backendDownMessage()); return }
+    }
+    const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: 'user', content: text }
+    setMessages((prev) => [...prev, userMsg])
+    setInput(''); setFile(null); setStreaming(true)
+    const assistantId = `a-${Date.now()}`
+    setMessages((prev) => [...prev, { id: assistantId, role: 'assistant', content: '' }])
+    const ctrl = new AbortController()
+    abortRef.current = ctrl
+    try {
+      const final = await streamChatMessage(id, text, { depth, area, region, file }, (delta) => {
+        setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, content: m.content + delta } : m)))
+      }, (s) => setSources(s), ctrl.signal)
+      setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, ...final, id: assistantId } : m)))
+      if (final.sources) setSources(final.sources)
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : 'Ответ не получен. Попробуйте ещё раз.'
+      setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, content: m.content || msg } : m)))
+      setError(msg)
+    } finally { setStreaming(false); abortRef.current = null }
+  }
+
+  const retry = async (mid: string) => {
+    if (!chatId || streaming) return
+    try {
+      const m = await api.retryMessage(chatId, mid)
+      setMessages((prev) => prev.map((x) => (x.id === mid ? m : x)))
+    } catch { setError('Не удалось повторить ответ. Попробуйте отправить вопрос ещё раз.') }
+  }
+
+  const deleteChat = async (c: Chat) => {
+    try { await api.deleteChat(c.id) } catch { /* локально удаляем в любом случае */ }
+    setChats((prev) => prev.filter((x) => x.id !== c.id))
+    if (chatId === c.id) { setChatId(null); setMessages([]) }
+    setConfirmDelete(null)
+  }
+
+  const lastAssistant = [...messages].reverse().find((m) => m.role === 'assistant')
+
+  return (
+    <div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+        <h1 style={{ margin: 0 }}>{isLawyer ? 'Чат с юристом' : 'Обычный чат'}</h1>
+        <button className="btn btn-sm" onClick={newChat}>+ Новый чат</button>
+      </div>
+      {error && <div className="alert alert-warn">{error}</div>}
+      <div className={`chat-layout${isLawyer ? '' : ' no-sources'}`}>
+        <div className="chat-list">
+          <div style={{ padding: '0.75rem 0.75rem 0.25rem' }}>
+            <input className="input" placeholder="Поиск по чатам" value={chatQuery} onChange={(e) => setChatQuery(e.target.value)} aria-label="Поиск по чатам" />
+          </div>
+          <div className="chat-list-items">
+            {loading ? (
+              <p className="muted small" style={{ padding: '0.5rem' }}>Загрузка чатов…</p>
+            ) : chats.length === 0 ? (
+              <div className="empty">Чатов пока нет.<br />Нажмите «Новый чат».</div>
+            ) : chats.filter((c) => !chatQuery || (c.title || '').toLowerCase().includes(chatQuery.toLowerCase())).length === 0 ? (
+              <div className="empty">По запросу «{chatQuery}» ничего не найдено.</div>
+            ) : chats.filter((c) => !chatQuery || (c.title || '').toLowerCase().includes(chatQuery.toLowerCase())).map((c) => (
+              <div key={c.id} style={{ display: 'flex', alignItems: 'center' }}>
+                <button className={`chat-list-item${c.id === chatId ? ' active' : ''}`} onClick={() => setChatId(c.id)}>
+                  {c.pinned ? '📌 ' : ''}{c.title || 'Чат без названия'}
+                </button>
+                <button className="btn btn-ghost btn-sm" title="Удалить чат" onClick={() => setConfirmDelete(c)}>✕</button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="chat-main">
+          <div className="chat-messages">
+            {messages.length === 0 && (
+              <div className="empty">
+                <p><strong>{isLawyer ? 'Задайте вопрос юристу' : 'Задайте вопрос'}</strong></p>
+                <p>Например: «Могут ли меня уволить во время отпуска?» или «Как вернуть деньги за некачественный товар?»</p>
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+                  <button className="chip" onClick={() => setInput('Могут ли меня уволить во время отпуска?')}>Увольнение в отпуске</button>
+                  <button className="chip" onClick={() => setInput('Как вернуть товар, если он не подошёл по размеру?')}>Возврат товара</button>
+                  <button className="chip" onClick={() => setInput('Работодатель задерживает зарплату. Что делать?')}>Задержка зарплаты</button>
+                </div>
+              </div>
+            )}
+            {messages.map((m) => (
+              <div key={m.id}>
+                <ChatMessageView msg={m} chatId={chatId || ''} />
+                {m.role === 'assistant' && m.content && (
+                  <button className="btn btn-ghost btn-sm" style={{ marginTop: '0.25rem' }} onClick={() => retry(m.id)} disabled={streaming}>↻ Повторить ответ</button>
+                )}
+              </div>
+            ))}
+            {streaming && <p className="typing">Печатает…</p>}
+            <div ref={bottomRef} />
+          </div>
+          <div className="chat-input-bar">
+            {isLawyer && (
+              <div className="chat-toolbar">
+                <span><label>Глубина: </label>
+                  <span className="toggle-group">
+                    <button className={depth === 'fast' ? 'active' : ''} onClick={() => setDepth('fast')}>Быстрый</button>
+                    <button className={depth === 'deep' ? 'active' : ''} onClick={() => setDepth('deep')}>Глубокий</button>
+                  </span></span>
+                <span><label>Область: </label>
+                  <select className="select" style={{ width: 'auto', padding: '0.4rem 0.6rem' }} value={area} onChange={(e) => setArea(e.target.value)}>
+                    <option value="all">Все</option><option value="norms">Нормы</option><option value="practice">Практика</option>
+                  </select></span>
+                <span><label>Регион: </label>
+                  <input className="input" style={{ width: '160px', padding: '0.4rem 0.6rem' }} placeholder="Например, Москва" value={region} onChange={(e) => setRegion(e.target.value)} /></span>
+              </div>
+            )}
+            <div className="chat-input-row">
+              <label className="btn btn-ghost btn-sm" title="Прикрепить файл">
+                📎 <input type="file" hidden onChange={(e) => setFile(e.target.files?.[0] || null)} />
+              </label>
+              {file && <span className="small">{file.name} <button className="btn btn-ghost btn-sm" onClick={() => setFile(null)}>✕</button></span>}
+              <textarea
+                className="textarea" rows={2} placeholder="Напишите вопрос… (Enter — отправить, Shift+Enter — новая строка)"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }}
+              />
+              {streaming ? (
+                <button className="btn btn-danger" onClick={() => abortRef.current?.abort()}>Стоп</button>
+              ) : (
+                <button className="btn" onClick={send} disabled={!input.trim()}>Отправить</button>
+              )}
+            </div>
+            <p className="small muted" style={{ margin: '0.5rem 0 0' }}>
+              {isLawyer ? 'Ответ формируется по базе норм и судебной практики с указанием источников.' : 'Короткий ответ на общий юридический вопрос.'}
+              {' '}<button className="btn btn-ghost btn-sm" onClick={() => nav('/app/contracts')}>Составить документ →</button>
+            </p>
+          </div>
+        </div>
+
+        {isLawyer && <SourcesPanel sources={sources.length ? sources : (lastAssistant?.sources || [])} />}
+      </div>
+
+      {confirmDelete && (
+        <Modal title="Удалить чат?" onClose={() => setConfirmDelete(null)}>
+          <p>Чат «{confirmDelete.title || 'без названия'}» будет удалён без возможности восстановления.</p>
+          <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
+            <button className="btn btn-ghost" onClick={() => setConfirmDelete(null)}>Отмена</button>
+            <button className="btn btn-danger" onClick={() => deleteChat(confirmDelete)}>Удалить</button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,253 @@
+"""Documents: create from template, versions, download DOCX/PDF, trash."""
+import json
+import os
+from datetime import datetime
+
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import FileResponse
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+from ..contracts import GENERATED_DIR, build_docx, build_pdf, render_template
+from ..db import get_db
+from ..deps import bump_counter, check_limit, get_current_user
+from ..models import Document, DocumentVersion, Template, User
+from ..num2words_ru import sum_to_words
+from ..validation import validate_date, validate_inn, validate_sum
+
+router = APIRouter(tags=["documents"])
+
+
+class DocumentCreate(BaseModel):
+    template_slug: str
+    title: str = ""
+    answers: dict = {}
+
+
+class DocumentPatch(BaseModel):
+    answers: dict = {}
+    title: str = None
+
+
+def _load_template(db: Session, slug: str) -> dict:
+    t = db.query(Template).filter_by(slug=slug, published=True).first()
+    if not t:
+        raise HTTPException(404, "Шаблон не найден")
+    return json.loads(t.schema_json or "{}")
+
+
+def _validate_answers(template: dict, answers: dict):
+    """On-the-fly validation (plan 9): required, INN, dates, sums."""
+    errors = {}
+    for field in template.get("fields", []):
+        key = field["key"]
+        value = answers.get(key, "")
+        if field.get("required") and (value is None or str(value).strip() == ""):
+            errors[key] = "Обязательное поле"
+            continue
+        if value in (None, ""):
+            continue
+        validation = field.get("validation") or field.get("type", "")
+        if validation == "inn" and not validate_inn(str(value)):
+            errors[key] = "Некорректный ИНН"
+        elif validation == "date" and not validate_date(str(value)):
+            errors[key] = "Некорректная дата (ДД.ММ.ГГГГ)"
+        elif validation == "sum" and not validate_sum(value):
+            errors[key] = "Некорректная сумма"
+    if errors:
+        raise HTTPException(422, {"errors": errors})
+
+
+def _enrich_answers(template: dict, answers: dict) -> dict:
+    """Auto-fill derived values: sum in words, date defaults."""
+    out = dict(answers)
+    for field in template.get("fields", []):
+        if (field.get("validation") == "sum" or field.get("type") == "sum") \
+                and out.get(field["key"]):
+            try:
+                out[field["key"] + "_words"] = sum_to_words(out[field["key"]])
+            except Exception:
+                pass
+    if not out.get("date"):
+        out["date"] = out.get("doc_date") or datetime.now().strftime("%d.%m.%Y")
+    if not out.get("city"):
+        out["city"] = out.get("doc_city") or "г. Москва"
+    return out
+
+
+def _doc_out(d: Document) -> dict:
+    return {"id": d.id, "template_slug": d.template_slug, "title": d.title,
+            "status": d.status, "current_version": d.current_version,
+            "favorite": d.favorite,
+            "created_at": d.created_at.isoformat() if d.created_at else None,
+            "updated_at": d.updated_at.isoformat() if d.updated_at else None}
+
+
+def _generate_files(template: dict, answers: dict, doc_id: int, version: int):
+    base = f"doc_{doc_id}_v{version}"
+    docx_path = os.path.join(GENERATED_DIR, base + ".docx")
+    pdf_path = os.path.join(GENERATED_DIR, base + ".pdf")
+    build_docx(template, answers, docx_path)
+    build_pdf(template, answers, pdf_path)
+    return docx_path, pdf_path
+
+
+@router.get("/documents")
+def list_documents(status: str = "active", q: str = None,
+                   user: User = Depends(get_current_user),
+                   db: Session = Depends(get_db)):
+    query = db.query(Document).filter_by(user_id=user.id)
+    if status in ("active", "trash"):
+        query = query.filter_by(status=status)
+    if q:
+        query = query.filter(Document.title.contains(q))
+    return [_doc_out(d) for d in query.order_by(Document.updated_at.desc()).all()]
+
+
+@router.post("/documents", status_code=201)
+def create_document(data: DocumentCreate, user: User = Depends(get_current_user),
+                    db: Session = Depends(get_db)):
+    template = _load_template(db, data.template_slug)
+    _validate_answers(template, data.answers)
+    check_limit(db, user, "docs")
+    answers = _enrich_answers(template, data.answers)
+    doc = Document(user_id=user.id, template_slug=data.template_slug,
+                   title=data.title or template.get("title", "Документ"))
+    db.add(doc)
+    db.commit()
+    db.refresh(doc)
+    docx_path, pdf_path = _generate_files(template, answers, doc.id, 1)
+    db.add(DocumentVersion(document_id=doc.id, version=1,
+                           answers_json=json.dumps(answers, ensure_ascii=False),
+                           docx_path=docx_path, pdf_path=pdf_path))
+    db.commit()
+    bump_counter(db, user.id, "docs")
+    return {**_doc_out(doc), "preview": render_template(template, answers)}
+
+
+@router.get("/documents/{doc_id}")
+def get_document(doc_id: int, user: User = Depends(get_current_user),
+                 db: Session = Depends(get_db)):
+    doc = db.query(Document).filter_by(id=doc_id, user_id=user.id).first()
+    if not doc:
+        raise HTTPException(404, "Документ не найден")
+    versions = db.query(DocumentVersion).filter_by(document_id=doc.id).order_by(
+        DocumentVersion.version).all()
+    out = _doc_out(doc)
+    out["versions"] = [{"version": v.version,
+                        "created_at": v.created_at.isoformat() if v.created_at else None,
+                        "answers": json.loads(v.answers_json or "{}")}
+                       for v in versions]
+    if versions:
+        out["answers"] = json.loads(versions[-1].answers_json or "{}")
+    return out
+
+
+@router.patch("/documents/{doc_id}")
+def patch_document(doc_id: int, data: DocumentPatch,
+                   user: User = Depends(get_current_user),
+                   db: Session = Depends(get_db)):
+    doc = db.query(Document).filter_by(id=doc_id, user_id=user.id).first()
+    if not doc:
+        raise HTTPException(404, "Документ не найден")
+    template = _load_template(db, doc.template_slug)
+    _validate_answers(template, data.answers)
+    answers = _enrich_answers(template, data.answers)
+    doc.current_version += 1
+    if data.title:
+        doc.title = data.title
+    doc.updated_at = datetime.utcnow()
+    docx_path, pdf_path = _generate_files(template, answers, doc.id, doc.current_version)
+    db.add(DocumentVersion(document_id=doc.id, version=doc.current_version,
+                           answers_json=json.dumps(answers, ensure_ascii=False),
+                           docx_path=docx_path, pdf_path=pdf_path))
+    db.commit()
+    return _doc_out(doc)
+
+
+@router.post("/documents/{doc_id}/download-link")
+def download_link(doc_id: int, format: str = "docx",
+                  user: User = Depends(get_current_user),
+                  db: Session = Depends(get_db)):
+    from ..deps import get_owned_document
+    from ..downloads import signed_url
+
+    doc = get_owned_document(db, doc_id, user)
+    if format not in ("docx", "pdf"):
+        raise HTTPException(400, "format должен быть docx или pdf")
+    return {"url": signed_url(doc.id, user.id, format), "expires_in": 900}
+
+
+@router.get("/documents/{doc_id}/download")
+def download_document(doc_id: int, format: str = "docx", version: int = None,
+                      exp: int = 0, sig: str = "",
+                      user: User = Depends(get_current_user),
+                      db: Session = Depends(get_db)):
+    from ..deps import get_owned_document
+    from ..downloads import verify_download
+
+    doc = get_owned_document(db, doc_id, user)
+    if format not in ("docx", "pdf"):
+        raise HTTPException(400, "format должен быть docx или pdf")
+    # Signed link: signature + owner + TTL 15 min (C-07)
+    verify_download(doc.id, user.id, format, exp, sig)
+    v = version or doc.current_version
+    ver = db.query(DocumentVersion).filter_by(document_id=doc.id, version=v).first()
+    if not ver:
+        raise HTTPException(404, "Версия не найдена")
+    path = ver.docx_path if format == "docx" else ver.pdf_path
+    if not path or not os.path.exists(path):
+        raise HTTPException(404, "Файл не найден")
+    media = ("application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+             if format == "docx" else "application/pdf")
+    # ASCII-only filename: Cyrillic in Content-Disposition breaks latin-1
+    safe_name = f"document_{doc.id}_v{v}.{format}"
+    return FileResponse(path, media_type=media, filename=safe_name,
+                        headers={"Content-Disposition":
+                                 f'attachment; filename="{safe_name}"',
+                                 "X-Content-Type-Options": "nosniff"})
+
+
+@router.delete("/documents/{doc_id}")
+def trash_document(doc_id: int, user: User = Depends(get_current_user),
+                   db: Session = Depends(get_db)):
+    doc = db.query(Document).filter_by(id=doc_id, user_id=user.id).first()
+    if not doc:
+        raise HTTPException(404, "Документ не найден")
+    doc.status = "trash"
+    db.commit()
+    return {"ok": True}
+
+
+@router.post("/documents/{doc_id}/restore")
+def restore_document(doc_id: int, user: User = Depends(get_current_user),
+                     db: Session = Depends(get_db)):
+    doc = db.query(Document).filter_by(id=doc_id, user_id=user.id).first()
+    if not doc:
+        raise HTTPException(404, "Документ не найден")
+    doc.status = "active"
+    db.commit()
+    return _doc_out(doc)
+
+
+@router.post("/documents/{doc_id}/duplicate")
+def duplicate_document(doc_id: int, user: User = Depends(get_current_user),
+                       db: Session = Depends(get_db)):
+    doc = db.query(Document).filter_by(id=doc_id, user_id=user.id).first()
+    if not doc:
+        raise HTTPException(404, "Документ не найден")
+    template = _load_template(db, doc.template_slug)
+    latest = db.query(DocumentVersion).filter_by(
+        document_id=doc.id).order_by(DocumentVersion.version.desc()).first()
+    answers = json.loads(latest.answers_json) if latest else {}
+    new = Document(user_id=user.id, template_slug=doc.template_slug,
+                   title=doc.title + " (копия)")
+    db.add(new)
+    db.commit()
+    db.refresh(new)
+    docx_path, pdf_path = _generate_files(template, answers, new.id, 1)
+    db.add(DocumentVersion(document_id=new.id, version=1,
+                           answers_json=json.dumps(answers, ensure_ascii=False),
+                           docx_path=docx_path, pdf_path=pdf_path))
+    db.commit()
+    return _doc_out(new)

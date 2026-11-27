@@ -1,0 +1,154 @@
+{
+  "slug": "lawsuit-reinstatement",
+  "title": "Исковое заявление о восстановлении на работе",
+  "category": "lawsuits",
+  "version": 1,
+  "description": "Иск о восстановлении на работе и взыскании среднего заработка за время вынужденного прогула. Правовое основание: ТК РФ ст. 391, 392, 394; ГПК РФ ст. 131, 132.",
+  "legal_basis": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "391"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "392"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "394"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132"
+    }
+  ],
+  "fields": [
+    {
+      "key": "court",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "Районный суд г. Махачкалы"
+    },
+    {
+      "key": "plaintiff",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant",
+      "label": "Ответчик — наименование работодателя",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "position",
+      "label": "Должность истца",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "dismissal_date",
+      "label": "Дата увольнения",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "dismissal_order",
+      "label": "Приказ об увольнении — номер и дата",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "circumstances",
+      "label": "Обстоятельства дела",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Укажите, почему увольнение незаконно"
+    },
+    {
+      "key": "demand",
+      "label": "Исковые требования",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Восстановить на работе, взыскать средний заработок за время вынужденного прогула, компенсировать моральный вред"
+    },
+    {
+      "key": "amount",
+      "label": "Цена иска (средний заработок)",
+      "type": "sum",
+      "required": false,
+      "placeholder": "0",
+      "validation": "sum"
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "Трудовой договор, приказ об увольнении, трудовая книжка, расчёт среднего заработка"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Истец: {plaintiff}, {plaintiff_address}. Ответчик: {defendant}, {defendant_address}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства дела",
+      "text": "Истец работал у ответчика в должности {position}. Приказом {dismissal_order} истец был уволен {dismissal_date}. Обстоятельства дела: {circumstances}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое обоснование",
+      "text": "В соответствии со ст. 394 Трудового кодекса РФ в случае признания увольнения незаконным работник должен быть восстановлен на прежней работе органом, рассматривающим индивидуальный трудовой спор. Орган, рассматривающий спор, принимает решение о выплате работнику среднего заработка за всё время вынужденного прогула."
+    },
+    {
+      "id": "demand",
+      "title": "Исковые требования",
+      "text": "Прошу суд: {demand}. Восстановить истца на работе и взыскать средний заработок за время вынужденного прогула."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К исковому заявлению прилагаются: {attachments}.",
+      "condition": "{attachments}"
+    }
+  ],
+  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695",
+  "popularity": 30,
+  "created_at": "2026-11-27",
+  "variables": [
+    "court",
+    "plaintiff",
+    "plaintiff_address",
+    "defendant",
+    "defendant_address",
+    "position",
+    "dismissal_date",
+    "dismissal_order",
+    "circumstances",
+    "demand",
+    "amount",
+    "attachments"
+  ]
+}

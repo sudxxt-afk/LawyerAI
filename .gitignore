@@ -1,0 +1,27 @@
+# Secrets, local databases, virtualenvs, build output — never commit these.
+.env
+.env.local
+.env.*.local
+*.db
+*.sqlite3
+*.sqlite
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+node_modules/
+dist/
+build/
+.expo/
+uploads/
+generated/
+storage/
+*.log
+.DS_Store
+# Mobile / Expo
+.expo-shared/
+# IDE
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,126 @@
+"""LawyerAI API entrypoint.
+
+Security: CSP + security headers (C-03), exact-origin CORS (H-03),
+in-memory rate limits (C-08): 100 req/min per IP, 5 logins/min, 3
+registrations/hour. RAG index is warmed once at startup (lifespan, P0),
+never rebuilt per request.
+"""
+import logging
+import os
+import time
+from collections import defaultdict, deque
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from .db import Base, engine
+from .logging_config import setup_logging
+from .routers import (admin, auth, billing, chats, documents, export, review,
+                      search, settings, templates)
+
+setup_logging()
+logger = logging.getLogger("lawyerai")
+
+ALLOWED_METHODS = ["GET", "POST", "PATCH", "DELETE"]
+ALLOWED_HEADERS = ["Authorization", "Content-Type", "X-Requested-With"]
+
+# --- rate limiting (in-memory; Redis in production) ---
+_RATE = defaultdict(deque)  # key -> deque of timestamps
+GLOBAL_LIMIT = (int(os.environ.get("RATE_GLOBAL_N", "100")), 60)  # req/min/IP
+LOGIN_LIMIT = (int(os.environ.get("RATE_LOGIN_N", "5")), 60)      # logins/min/IP
+REGISTER_LIMIT = (int(os.environ.get("RATE_REGISTER_N", "3")), 3600)  # reg/hour/IP
+
+
+def _hit(key: str, limit: int, window: int) -> bool:
+    """True if the request is within the limit."""
+    now = time.time()
+    q = _RATE[key]
+    while q and q[0] <= now - window:
+        q.popleft()
+    if len(q) >= limit:
+        return False
+    q.append(now)
+    return True
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Warm the RAG index once at startup (P0) — never per request.
+    from .rag import get_kb
+    kb = get_kb()
+    logger.info("rag index warmed: %d chunks", len(kb.chunks))
+    # First run: seed admin/demo users, KB and templates if tables are empty.
+    from .db import SessionLocal
+    from .models import Template
+    db = SessionLocal()
+    try:
+        if db.query(Template).count() == 0:
+            from .seed import seed
+            seed()
+            logger.info("database seeded")
+    finally:
+        db.close()
+    yield
+
+
+app = FastAPI(title="LawyerAI API", version="1.0.0", lifespan=lifespan)
+
+origins = [o.strip() for o in os.environ.get(
+    "CORS_ORIGINS", "http://localhost:5173,http://localhost:19006").split(",") if o.strip()]
+# Never ["*"] with credentials (H-03).
+app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True,
+                   allow_methods=ALLOWED_METHODS, allow_headers=ALLOWED_HEADERS,
+                   max_age=600)
+
+Base.metadata.create_all(bind=engine)
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    resp = await call_next(request)
+    resp.headers["Content-Security-Policy"] = (
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; "
+        "base-uri 'self'")
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    resp.headers["X-Frame-Options"] = "DENY"
+    resp.headers["Referrer-Policy"] = "no-referrer"
+    resp.headers["Strict-Transport-Security"] = (
+        "max-age=31536000; includeSubDomains")
+    return resp
+
+
+@app.middleware("http")
+async def rate_limit(request: Request, call_next):
+    ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or \
+        (request.client.host if request.client else "unknown")
+    path = request.url.path
+    if path == "/api/auth/login" and request.method == "POST":
+        if not _hit(f"login:{ip}", *LOGIN_LIMIT):
+            return JSONResponse({"detail": "Слишком много попыток входа"},
+                                status_code=429,
+                                headers={"Retry-After": "60"})
+    elif path == "/api/auth/register" and request.method == "POST":
+        if not _hit(f"register:{ip}", *REGISTER_LIMIT):
+            return JSONResponse({"detail": "Слишком много регистраций"},
+                                status_code=429,
+                                headers={"Retry-After": "3600"})
+    elif path.startswith("/api/"):
+        if not _hit(f"global:{ip}", *GLOBAL_LIMIT):
+            return JSONResponse({"detail": "Слишком много запросов"},
+                                status_code=429,
+                                headers={"Retry-After": "60"})
+    return await call_next(request)
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "mock_mode": not bool(os.environ.get("OPENROUTER_API_KEY"))}
+
+
+for router in (auth.router, chats.router, search.router, templates.router,
+               documents.router, review.router, settings.router,
+               billing.router, admin.router, export.router):
+    app.include_router(router, prefix="/api")

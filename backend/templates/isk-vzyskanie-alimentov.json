@@ -1,0 +1,177 @@
+{
+  "slug": "isk-vzyskanie-alimentov",
+  "title": "Исковое заявление о взыскании алиментов",
+  "category": "lawsuits",
+  "version": 1,
+  "description": "Обязанность родителей содержать детей — ст. 80 СК. Размер в судебном порядке — ст. 81 СК.",
+  "subcategory": "Суд",
+  "legal_basis": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "80"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "81"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132"
+    }
+  ],
+  "fields": [
+    {
+      "key": "court",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "Мировой судья судебного участка № 1"
+    },
+    {
+      "key": "plaintiff",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant",
+      "label": "Ответчик — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "circumstances",
+      "label": "Обстоятельства дела",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Исковые требования",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Цена иска",
+      "type": "sum",
+      "required": false,
+      "placeholder": "0",
+      "validation": "sum"
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "Копия паспорта, чеки, договор, претензия с ответом"
+    },
+    {
+      "key": "req_1",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "hint": "Укажите данные по этому пункту"
+    },
+    {
+      "key": "req_2",
+      "label": "Истец и ответчик",
+      "type": "text",
+      "required": true,
+      "hint": "Укажите данные по этому пункту"
+    },
+    {
+      "key": "req_3",
+      "label": "Дети: ФИО, даты рождения",
+      "type": "text",
+      "required": true,
+      "hint": "Укажите данные по этому пункту"
+    },
+    {
+      "key": "req_4",
+      "label": "Размер алиментов",
+      "type": "text",
+      "required": true,
+      "hint": "Укажите данные по этому пункту"
+    },
+    {
+      "key": "req_5",
+      "label": "Расчёт",
+      "type": "text",
+      "required": true,
+      "hint": "Укажите данные по этому пункту"
+    },
+    {
+      "key": "opt_1",
+      "label": "Госпошлина: истец освобождён",
+      "type": "text",
+      "required": false,
+      "hint": "Укажите данные по этому пункту"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Истец: {plaintiff}, {plaintiff_address}. Ответчик: {defendant}, {defendant_address}. Цена иска: {amount} рублей."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства дела",
+      "text": "Обстоятельства дела: {circumstances}. Ответчик не исполняет обязанность по содержанию несовершеннолетних детей."
+    },
+    {
+      "id": "demand",
+      "title": "Исковые требования",
+      "text": "Прошу суд: {demand}. Взыскать с ответчика алименты на содержание детей в размере, установленном законом."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К исковому заявлению прилагаются: {attachments}.",
+      "condition": "{attachments}"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по анкете",
+      "text": "Суд: {req_1}\nИстец и ответчик: {req_2}\nДети: ФИО, даты рождения: {req_3}\nРазмер алиментов: {req_4}\nРасчёт: {req_5}\nГоспошлина: истец освобождён: {opt_1}"
+    }
+  ],
+  "variables": [
+    "court",
+    "plaintiff",
+    "plaintiff_address",
+    "defendant",
+    "defendant_address",
+    "circumstances",
+    "demand",
+    "amount",
+    "attachments",
+    "req_1",
+    "req_2",
+    "req_3",
+    "req_4",
+    "req_5",
+    "opt_1"
+  ],
+  "popularity": 9,
+  "created_at": "2026-11-27",
+  "source_url": "https://ot-media.ru/document/10105807"
+}
