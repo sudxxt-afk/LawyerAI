@@ -1,6 +1,6 @@
 """Settings (user + admin), prompts, tariffs (plan 13)."""
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -43,7 +43,7 @@ DEFAULT_ADMIN_SETTINGS = {
 
 
 def _get_setting(db: Session, key: str, default: dict) -> dict:
-    row = db.query(Setting).get(key)
+    row = db.get(Setting, key)
     if row:
         try:
             return json.loads(row.value_json or "{}")
@@ -53,12 +53,12 @@ def _get_setting(db: Session, key: str, default: dict) -> dict:
 
 
 def _set_setting(db: Session, key: str, value: dict, user_id: int):
-    row = db.query(Setting).get(key)
+    row = db.get(Setting, key)
     payload = json.dumps(value, ensure_ascii=False)
     if row:
         row.value_json = payload
         row.updated_by = user_id
-        row.updated_at = datetime.utcnow()
+        row.updated_at = datetime.now(timezone.utc)
     else:
         db.add(Setting(key=key, value_json=payload, updated_by=user_id))
     db.commit()

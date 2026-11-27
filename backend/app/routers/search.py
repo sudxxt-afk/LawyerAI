@@ -26,7 +26,7 @@ class SearchIn(BaseModel):
 
 
 def _search_flags(db: Session) -> dict:
-    row = db.query(Setting).get("admin")
+    row = db.get(Setting, "admin")
     if row:
         try:
             cfg = json.loads(row.value_json or "{}").get("search", {})

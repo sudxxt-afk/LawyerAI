@@ -25,13 +25,13 @@
 ### Поиск по проверенным источникам
 
 Ответы строятся на локальной базе знаний и на реальном поиске только по белому
-списку официальных источников (23 домена, единый список — `backend/app/search.py`):
+списку официальных источников (24 домена, единый список — `backend/app/search.py`):
 
 - `pravo.gov.ru`, `publication.pravo.gov.ru`, `minjust.gov.ru`, `rg.ru` — официальное опубликование законов
 - `kremlin.ru`, `government.ru`, `duma.gov.ru`, `council.gov.ru` — органы власти
 - `vsrf.ru`, `ksrf.ru`, `sudact.ru`, `sudrf.ru`, `kad.arbitr.ru`, `ras.arbitr.ru` — суды и судебная практика
 - `nalog.gov.ru`, `rostrud.gov.ru`, `cbr.ru`, `rospotrebnadzor.ru`, `fssp.gov.ru`, `mintrud.gov.ru`, `minfin.gov.ru` — ведомства
-- `consultant.ru`, `base.garant.ru` — открытые разделы справочных систем (P3)
+- `consultant.ru`, `base.garant.ru`, `garant.ru` — открытые разделы справочных систем (P3)
 
 Веб-поиск — реальный: по названной в вопросе статье (`ТК ст. 81`, `НК ст. 333.19`)
 провайдер качает официальный текст (сначала `pravo.gov.ru`, затем открытый раздел

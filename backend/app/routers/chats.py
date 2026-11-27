@@ -4,7 +4,7 @@ Lawyer mode: 7-part answer (plan 7), RAG-first, post-check strips invented
 citations and regenerates once (plan 12).
 """
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
@@ -226,7 +226,7 @@ def patch_chat(chat_id: int, data: ChatPatch, user: User = Depends(get_current_u
         chat.title = data.title
     if data.pinned is not None:
         chat.pinned = data.pinned
-    chat.updated_at = datetime.utcnow()
+    chat.updated_at = datetime.now(timezone.utc)
     db.commit()
     return _chat_out(chat)
 
@@ -295,7 +295,7 @@ def send_message(chat_id: int, data: MessageIn,
                         sources_json=json.dumps(sources, ensure_ascii=False),
                         model=model, tokens=usage.get("total_tokens", len(answer.split())))
     db.add(assistant)
-    chat.updated_at = datetime.utcnow()
+    chat.updated_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(assistant)
     # increment only after a successful answer (C-08)

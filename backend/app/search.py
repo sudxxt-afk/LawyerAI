@@ -45,7 +45,7 @@ WHITELIST = [
     "nalog.gov.ru", "rostrud.gov.ru", "cbr.ru", "rospotrebnadzor.ru",
     "fssp.gov.ru", "mintrud.gov.ru", "minfin.gov.ru",
     # P3 — reference systems, open sections only
-    "consultant.ru", "base.garant.ru",
+    "consultant.ru", "base.garant.ru", "garant.ru",
 ]
 
 # priority: lower number = higher priority (P0 > P1 > P2 > P3)
@@ -58,10 +58,10 @@ PRIORITY = {
     "nalog.gov.ru": 2, "rostrud.gov.ru": 2, "cbr.ru": 2,
     "rospotrebnadzor.ru": 2, "fssp.gov.ru": 2, "mintrud.gov.ru": 2,
     "minfin.gov.ru": 2,
-    "consultant.ru": 3, "base.garant.ru": 3,
+    "consultant.ru": 3, "base.garant.ru": 3, "garant.ru": 3,
 }
 
-P3_HOSTS = {"consultant.ru", "base.garant.ru"}
+P3_HOSTS = {"consultant.ru", "base.garant.ru", "garant.ru"}
 
 # Blacklist (sources-research §4): never returned, even if a fetch succeeds.
 # судебныерешения.рф is listed here explicitly (V-17): commercial aggregator.

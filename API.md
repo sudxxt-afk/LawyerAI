@@ -38,11 +38,11 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   in the query to its canonical official text (pravo.gov.ru first, ConsultantPlus open
   section as fallback, schedule-gated) and extracts the article body. No paid key.
   Mock provider exists only for tests (`get_provider("mock")`).
-  Whitelist (23 domains, single source of truth in `backend/app/search.py`):
+  Whitelist (24 domains, single source of truth in `backend/app/search.py`):
   pravo.gov.ru, publication.pravo.gov.ru, minjust.gov.ru, rg.ru, kremlin.ru,
   government.ru, duma.gov.ru, council.gov.ru, vsrf.ru, ksrf.ru, sudact.ru, sudrf.ru,
   kad.arbitr.ru, ras.arbitr.ru, nalog.gov.ru, rostrud.gov.ru, cbr.ru, rospotrebnadzor.ru,
-  fssp.gov.ru, mintrud.gov.ru, minfin.gov.ru, consultant.ru, base.garant.ru.
+  fssp.gov.ru, mintrud.gov.ru, minfin.gov.ru, consultant.ru, base.garant.ru, garant.ru.
   Blacklist: forums, blogs, news retellings, aggregators, судебныерешения.рф.
   Court acts from sudact.ru must be verified against the primary source.
 - Knowledge: `backend/data/knowledge/*.json`, each chunk
