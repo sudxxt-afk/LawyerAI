@@ -116,6 +116,14 @@ async def lifespan(app: FastAPI):
     from .rag import get_kb
     kb = get_kb()
     logger.info("rag index warmed: %d chunks", len(kb.chunks))
+    # V-44: прогреть эмбеддинги и реранкер при старте, а не лениво при
+    # первом поиске (~2 мин CPU): иначе первый запрос падает по таймауту
+    # в тихий TF-IDF-fallback. warmup() не роняет старт без моделей.
+    try:
+        kb.warmup()
+        logger.info("rag models warmed")
+    except Exception:
+        logger.warning("rag models warmup failed", exc_info=True)
     # First run: seed admin/demo users, KB and templates if tables are empty.
     from .db import SessionLocal
     from .models import Template

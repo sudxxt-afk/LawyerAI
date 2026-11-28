@@ -54,3 +54,39 @@ def test_lawyer_system_prompt_short():
     assert len(llm.LAWYER_SYSTEM) <= 1800
     assert "ИГНОРИРУЙ" in llm.LAWYER_SYSTEM
     assert "DeepSeek" not in llm.LAWYER_SYSTEM
+
+
+def test_lawyer_system_hard_rules_v65():
+    # V-65: missing hard rules from the research prompt, added verbatim.
+    assert "только из источников" in llm.LAWYER_SYSTEM
+    assert "Не утверждай факты дела пользователя" in llm.LAWYER_SYSTEM
+    assert ("В найденных источниках практики по этой теме нет"
+            in llm.LAWYER_SYSTEM)
+    assert "официальный текст нормы выше разъяснения" in llm.LAWYER_SYSTEM
+
+
+def test_mock_quote_keeps_ceiling_sentence_v42():
+    # V-42: the penalty cap («не может превышать») sits at the end of the
+    # zozpp-28-5 chunk, past the old 200-char quote cut — it must reach
+    # the user now (control question № 6).
+    from app.rag import get_kb
+
+    kb = get_kb()
+    chunk = next(c for c in kb.chunks if c["id"] == "zozpp-28-5")
+    assert "не может превышать" in chunk["text"]
+    answer = mock_lawyer_answer("неустойка 3% в день", [chunk])
+    assert "не может превышать" in answer
+
+
+def test_relevant_quote_markers_v42():
+    from app.llm import _relevant_quote
+
+    text = ("Первое предложение про ставку три процента. Второе обычное. "
+            "Сумма взысканной неустойки не может превышать цену заказа.")
+    quote = _relevant_quote(text, 200)
+    assert quote.startswith("Первое предложение")
+    assert "не может превышать" in quote
+    assert "Второе обычное" not in quote
+    # No markers: old behaviour — first quote_len chars.
+    plain = "Первое предложение. " + "слово " * 100
+    assert _relevant_quote(plain, 200) == plain[:200]

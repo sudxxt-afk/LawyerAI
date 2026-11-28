@@ -451,14 +451,18 @@ def _get_reranker():
     global _reranker, _reranker_tried
     if _reranker_tried:
         return _reranker
-    _reranker_tried = True
-    if os.environ.get("LAWYERAI_DISABLE_RERANKER"):
-        logger.info("rag reranker disabled by LAWYERAI_DISABLE_RERANKER")
-        _reranker = None
-        return None
-    rr = _Reranker()
-    _reranker = rr if rr.available else None
-    return _reranker
+    try:
+        if os.environ.get("LAWYERAI_DISABLE_RERANKER"):
+            logger.info("rag reranker disabled by LAWYERAI_DISABLE_RERANKER")
+            _reranker = None
+            return None
+        rr = _Reranker()
+        _reranker = rr if rr.available else None
+        return _reranker
+    finally:
+        # V-44: помечать tried только после завершения загрузки, а не до:
+        # иначе прерванный первый запрос навсегда оставляет реранкер None.
+        _reranker_tried = True
 
 
 class KnowledgeBase:
@@ -468,9 +472,9 @@ class KnowledgeBase:
         self.chunks = chunks if chunks is not None else _load_chunks_from_files()
         self.use_embeddings = use_embeddings
         self.use_reranker = use_reranker
-        # Фаза 3: векторы чанков — лениво, при первом поиске (см.
-        # _ensure_embeddings). Стартап приложения не трогают: get_kb()
-        # в lifespan греет только TF-IDF-индекс.
+        # Фаза 3: векторы чанков — при первом поиске (см.
+        # _ensure_embeddings) или заранее через warmup() из lifespan
+        # (V-44): get_kb() в lifespan греет TF-IDF-индекс и модели.
         self._embeddings = None
         self._embeddings_tried = False
         self._build_index()
@@ -489,38 +493,57 @@ class KnowledgeBase:
         свой кэш не затирает — имя файла содержит хеш чанков."""
         if self._embeddings_tried:
             return self._embeddings
-        self._embeddings_tried = True
-        if not self.use_embeddings or not self.chunks or np is None:
-            return None
-        embedder = _get_embedder()
-        if embedder is None:
-            return None
+        # V-44: _embeddings_tried ставится в finally — только ПОСЛЕ
+        # завершения вычисления. Раньше флаг ставился до долгого encode
+        # (~2 мин CPU на первом запросе): прерванный по таймауту запрос
+        # оставлял флаг True, и все следующие запросы молча шли чистым
+        # TF-IDF без эмбеддингов и реранкера.
         try:
-            cache = os.path.join(
-                EMBEDDINGS_DIR,
-                f"chunk_embeddings_{_chunks_hash(self.chunks)[:16]}.npy")
-            if os.path.exists(cache):
-                arr = np.load(cache)
-                if arr.shape == (len(self.chunks), EMBEDDING_DIM):
-                    self._embeddings = arr
-                    return arr
-                logger.warning("rag embeddings cache shape mismatch, "
-                               "recomputing: %s", cache)
-            texts = [_chunk_embedding_text(c) for c in self.chunks]
-            arr = embedder.encode(texts, prefix="passage: ")
+            if not self.use_embeddings or not self.chunks or np is None:
+                return None
+            embedder = _get_embedder()
+            if embedder is None:
+                return None
             try:
-                os.makedirs(EMBEDDINGS_DIR, exist_ok=True)
-                np.save(cache, arr)
-                # Устаревшие кэши (другой хеш чанков) НЕ удаляем: каждый
-                # файл ~0.7 МБ, а удаление чужого кэша заставило бы
-                # пересчитывать векторы основной базы (~100 с CPU).
-            except OSError as exc:
-                logger.warning("rag embeddings cache not saved: %s", exc)
-            self._embeddings = arr
-            return arr
-        except Exception as exc:  # noqa: BLE001 — чистый TF-IDF вместо падения
-            logger.warning("rag embeddings unavailable, TF-IDF only: %s", exc)
-            return None
+                cache = os.path.join(
+                    EMBEDDINGS_DIR,
+                    f"chunk_embeddings_{_chunks_hash(self.chunks)[:16]}.npy")
+                if os.path.exists(cache):
+                    arr = np.load(cache)
+                    if arr.shape == (len(self.chunks), EMBEDDING_DIM):
+                        self._embeddings = arr
+                        return arr
+                    logger.warning("rag embeddings cache shape mismatch, "
+                                   "recomputing: %s", cache)
+                texts = [_chunk_embedding_text(c) for c in self.chunks]
+                arr = embedder.encode(texts, prefix="passage: ")
+                try:
+                    os.makedirs(EMBEDDINGS_DIR, exist_ok=True)
+                    np.save(cache, arr)
+                    # Устаревшие кэши (другой хеш чанков) НЕ удаляем: каждый
+                    # файл ~0.7 МБ, а удаление чужого кэша заставило бы
+                    # пересчитывать векторы основной базы (~100 с CPU).
+                except OSError as exc:
+                    logger.warning("rag embeddings cache not saved: %s", exc)
+                self._embeddings = arr
+                return arr
+            except Exception as exc:  # noqa: BLE001 — чистый TF-IDF вместо падения
+                logger.warning("rag embeddings unavailable, TF-IDF only: %s", exc)
+                return None
+        finally:
+            self._embeddings_tried = True
+
+    def warmup(self):
+        """Прогрев моделей при старте (V-44): эмбеддинги чанков и реранкер
+        грузятся в lifespan, а не лениво при первом поиске, чтобы первый
+        запрос не падал в тихий TF-IDF-fallback через 20 с. Не роняет
+        старт, если моделей нет: тогда _ensure_embeddings вернёт None."""
+        self._ensure_embeddings()
+        if self.use_reranker:
+            try:
+                _get_reranker()
+            except Exception as exc:  # noqa: BLE001 — без реранкера поиск жив
+                logger.warning("rag reranker warmup failed: %s", exc)
 
     def _embedding_ranked(self, query, top_n):
         """Top-N индексов чанков по косинусной близости эмбеддингов
@@ -712,7 +735,47 @@ class KnowledgeBase:
 
 
 def _norm_act(act: str) -> str:
-    return " ".join((act or "").strip().lower().split())
+    s = " ".join((act or "").strip().lower().split())
+    # V-41: косвенные падежи названий актов -> именительный падеж, чтобы
+    # «По Гражданскому кодексу РФ (часть первая) ст. 1235» проверялась как
+    # «Гражданский кодекс РФ (часть первая)», а не как голая цитата.
+    # Порядок важен: «гражданский процессуальный» — раньше «гражданский».
+    for pat, repl in _OBLIQUE_ACTS:
+        s = re.sub(pat, repl, s)
+    return s
+
+
+# (stem, nominative) — см. _norm_act (V-41).
+_OBLIQUE_ACTS = [
+    (r"гражданск\w+ процессуальн\w+ кодекс\w*",
+     "гражданский процессуальный кодекс"),
+    (r"гражданск\w+ кодекс\w*", "гражданский кодекс"),
+    (r"трудов\w+ кодекс\w*", "трудовой кодекс"),
+    (r"жилищн\w+ кодекс\w*", "жилищный кодекс"),
+    (r"семейн\w+ кодекс\w*", "семейный кодекс"),
+    (r"налогов\w+ кодекс\w*", "налоговый кодекс"),
+    (r"уголовно-процессуальн\w+ кодекс\w*",
+     "уголовно-процессуальный кодекс"),
+    (r"арбитражн\w+ процессуальн\w+ кодекс\w*",
+     "арбитражный процессуальный кодекс"),
+    (r"кодекс\w* (?:рф|российской федерации) об административных "
+     r"правонарушениях", "кодекс рф об административных правонарушениях"),
+    (r"закон\w* (?:рф|российской федерации) «о защите прав потребителей»",
+     "о защите прав потребителей"),
+    (r"закон\w* (?:рф|российской федерации) о защите прав потребителей",
+     "о защите прав потребителей"),
+]
+
+
+def _canon_act_display(act: str) -> str:
+    """Нормализованное имя акта в именительном падеже для вывода
+    (V-41): «Гражданскому кодексу РФ (часть первая)» ->
+    «Гражданский кодекс РФ (часть первая)»."""
+    s = _norm_act(act)
+    if not s:
+        return s
+    s = s[0].upper() + s[1:]
+    return re.sub(r"\bрф\b", "РФ", s)
 
 
 def _act_matches(query_act: str, chunk_act: str) -> bool:
@@ -768,10 +831,14 @@ def check_citations(text: str, kb: KnowledgeBase = None):
         "апк": "Арбитражный процессуальный",
     }
     _code = r"(ГК|ТК|ЗоЗПП|ГПК|КоАП|ЖК|СК|НК|УПК|АПК)"
-    _full = (r"(Трудовой кодекс|Гражданский процессуальный кодекс|"
-             r"Гражданский кодекс|Жилищный кодекс|Семейный кодекс|"
-             r"Налоговый кодекс|Кодекс РФ об административных правонарушениях|"
-             r"Закон РФ «О защите прав потребителей»|"
+    # V-41: полные названия актов — и в именительном, и в косвенных
+    # падежах («Гражданскому кодексу», «Трудовым кодексом», ...), иначе
+    # неверная часть кодекса в косвенном падеже неотличима от голой цитаты.
+    _full = (r"(Трудов\w+\s+кодекс\w*|Гражданск\w+\s+процессуальн\w+\s+кодекс\w*|"
+             r"Гражданск\w+\s+кодекс\w*|Жилищн\w+\s+кодекс\w*|Семейн\w+\s+кодекс\w*|"
+             r"Налогов\w+\s+кодекс\w*|Кодекс\w*\s+РФ\s+об\s+административных\s+правонарушениях|"
+             r"Кодекс\w*\s+Российской\s+Федерации\s+об\s+административных\s+правонарушениях|"
+             r"Закон\w*\s+РФ\s+«О защите прав потребителей»|"
              r"О защите прав потребителей)"
              r"(?:\s+РФ)?(?:\s*\(часть\s+(?P<partword>первая|вторая|третья|четвёртая)\))?")
     _art = r"(?:ст\.?|статья)\s*(?P<article>\d+(?:\.\d+)?)"
@@ -784,8 +851,9 @@ def check_citations(text: str, kb: KnowledgeBase = None):
         full = m.group(full_group)
         if full:
             # the `full` group already contains an optional " РФ" and
-            # "(часть ...)" suffix when present in the text
-            act = full
+            # "(часть ...)" suffix when present in the text; V-41: привести
+            # косвенный падеж к именительному для проверки и вывода
+            act = _canon_act_display(full)
             if "РФ" not in act and "РФ" in m.group(0):
                 act = act + " РФ"
             return act, full
@@ -856,7 +924,6 @@ def strip_invented_citations(text: str, kb: KnowledgeBase = None) -> str:
     invented = check_citations(text, kb)
     if not invented:
         return text
-    bad_articles = {c["article"] for c in invented}
     # Split into sentences, but not after abbreviations ("ст. 999",
     # "ч. 2", "п. 5"): a real sentence starts with a capital letter
     # (or quote) after the period — never with a digit.
@@ -898,17 +965,123 @@ def strip_invented_citations(text: str, kb: KnowledgeBase = None) -> str:
     kb = kb or get_kb()
     known_articles = {str(ch.get("article", "")).strip() for ch in kb.chunks}
     for s in sentences:
-        m = re.search(r"(?:ст\.?|статья)\s*(\d+)", s, re.IGNORECASE)
-        if m and m.group(1) in bad_articles:
-            # check_citations flags every bare "ст. N" as unverified, but
-            # stripping must not eat real references: a bare citation is
-            # only dropped when its article number exists in NO act of
-            # the KB ("ст. 999"), while a real one ("ст. 25" — ЗоЗПП/ГК)
-            # survives even without an act named next to it.
-            bad = [c for c in invented if c["article"] == m.group(1)]
-            if all(c.get("bare") for c in bad) and m.group(1) in known_articles:
-                kept.append(s)
-                continue
+        mentions = list(_MENTION_RE.finditer(s))
+        bad_spans = []
+        has_good = False
+        for m in mentions:
+            if _mention_is_bad(m, invented, known_articles):
+                bad_spans.append((m.start(), m.end()))
+            else:
+                has_good = True
+        if not bad_spans:
+            kept.append(s)
             continue
-        kept.append(s)
+        if not has_good:
+            # Все упоминания в предложении выдуманные — удалить целиком.
+            continue
+        # V-31: есть и верное, и выдуманное — удалить только фрагменты
+        # с выдуманными цитатами, а не всё предложение.
+        cleaned = _remove_mention_spans(s, bad_spans)
+        if cleaned.strip():
+            kept.append(cleaned)
     return " ".join(kept)
+
+
+# Код -> полное имя акта (для сопоставления упоминаний в strip, V-31).
+_CODE_TO_ACT = {
+    "гк": "Гражданский кодекс", "тк": "Трудовой кодекс",
+    "зозпп": "О защите прав потребителей",
+    "гпк": "Гражданский процессуальный кодекс",
+    "коап": "Кодекс РФ об административных правонарушениях",
+    "жк": "Жилищный кодекс", "ск": "Семейный кодекс",
+    "нк": "Налоговый кодекс", "упк": "Уголовно-процессуальный кодекс",
+    "апк": "Арбитражный процессуальный кодекс",
+}
+
+# Одно упоминание статьи в предложении: необязательный акт до/после,
+# необязательный «п. N» до, «ст. N» (полный номер, V-30: N.N) и
+# необязательные «ч./п. N» после.
+_MENTION_RE = re.compile(
+    r"(?:(?P<act_before>ГК|ТК|ЗоЗПП|ГПК|КоАП|ЖК|СК|НК|УПК|АПК)\s*(?:РФ)?[,\s]*"
+    r"|(?P<full_before>Трудов\w+\s+кодекс\w*|Гражданск\w+\s+процессуальн\w+\s+кодекс\w*|"
+    r"Гражданск\w+\s+кодекс\w*|Жилищн\w+\s+кодекс\w*|Семейн\w+\s+кодекс\w*|"
+    r"Налогов\w+\s+кодекс\w*|Кодекс\w*\s+(?:РФ|Российской Федерации)\s+об\s+административных\s+правонарушениях)"
+    r"(?:\s+РФ)?(?:\s*\(часть\s+(?P<partword>первая|вторая|третья|четвёртая)\))?[,\s]*)?"
+    r"(?:п\.\s*(?P<prepart>\d+)\s+)?"
+    r"(?:ст\.?|статья)\s*(?P<article>\d+(?:\.\d+)?)"
+    r"(?:\s*[, ]*(?:ч\.|п\.)\s*(?P<part>\d+))?"
+    r"(?:\s*(?P<act_after>ГК|ТК|ЗоЗПП|ГПК|КоАП|ЖК|СК|НК|УПК|АПК))?",
+    re.IGNORECASE)
+
+
+def _mention_act(m) -> str:
+    """Нормализованное имя акта упоминания ('' — голое «ст. N»)."""
+    code = m.group("act_before") or m.group("act_after")
+    if code:
+        return _norm_act(_CODE_TO_ACT.get(code.lower(), ""))
+    full = m.group("full_before")
+    if full:
+        act = full
+        if m.group("partword"):
+            act = f"{act} (часть {m.group('partword')})"
+        return _norm_act(act)
+    return ""
+
+
+def _mention_is_bad(m, invented, known_articles) -> bool:
+    """Выдуманное ли это конкретное упоминание (V-30/V-31).
+
+    Сравнивается полный номер статьи (``333.99`` != ``333``), часть/пункт
+    и акт: упоминание «ТК ст. 81 ч. 6» не считается выдуманным из-за
+    выдуманного «ТК ст. 81 ч. 9», а голое «ст. 25» — из-за выдуманного
+    «ст. 25» с другим актом. Голые цитаты реальных статей сохраняются
+    (bare-guard), как раньше.
+    """
+    article = m.group("article")
+    part = m.group("prepart") or m.group("part")
+    act = _mention_act(m)
+    matching = []
+    for c in invented:
+        if c["article"] != article:
+            continue
+        cpart = c.get("part")
+        if cpart is not None and part is None:
+            continue  # ссылка без части — не та, что с неверной частью
+        if cpart is not None and part is not None and str(cpart) != str(part):
+            continue
+        cact = _norm_act(c.get("act") or "")
+        if act and cact and act != cact and not (
+                _act_matches(act, cact) or _act_matches(cact, act)):
+            continue
+        matching.append(c)
+    if not matching:
+        return False
+    if all(c.get("bare") for c in matching) and article in known_articles:
+        return False
+    return True
+
+
+def _remove_mention_spans(s: str, spans) -> str:
+    """Удалить фрагменты с выдуманными цитатами и подчистить связки
+    («…, а также ст. 888.» -> «… .», «ст. 999 и ГК…» -> «ГК…»)."""
+    out = s
+    for start, end in sorted(spans, reverse=True):
+        before, after = out[:start], out[end:]
+        m_before = re.search(r",?\s*(?:а также|а|и)\s*$", before)
+        m_after = re.match(r"\s*,?\s*(?:а также|и)\b", after)
+        if m_before:
+            start = m_before.start()
+            # «…, а также X» в конце: запятая перед связкой не нужна
+            before = out[:start]
+            if before.endswith(","):
+                before = before[:-1]
+            out = before + after
+        elif m_after:
+            out = before + after[m_after.end():]
+        else:
+            out = before + after
+    out = re.sub(r"\s+,", ",", out)
+    out = re.sub(r",\s*([.!?])", r"\1", out)
+    out = re.sub(r"\s{2,}", " ", out)
+    out = re.sub(r"\s+([.!?])", r"\1", out)
+    return out.strip()
