@@ -1,0 +1,183 @@
+{
+  "slug": "soglashenie-zachet-vstrechnyh-trebovaniy",
+  "title": "Соглашение о зачёте встречных однородных требований",
+  "category": "money",
+  "version": 1,
+  "description": "Прекращение встречных однородных требований зачётом. Правовое основание: Гражданский кодекс РФ ст. 410, 411, 412. Обязательство прекращается полностью или частично зачётом встречного однородного требования, срок которого наступил либо не указан или определён моментом востребования. Зачёт не допускается по требованиям о возмещении вреда, причинённого жизни или здоровью, о взыскании алиментов, о пожизненном содержании, а также по требованиям, по которым истёк срок исковой давности (ст. 411 ГК РФ).",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "410"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "411"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "412"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "party1_name",
+      "label": "Сторона 1 — ФИО / наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "party1_details",
+      "label": "Сторона 1 — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "party2_name",
+      "label": "Сторона 2 — ФИО / наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "Петров Пётр Петрович"
+    },
+    {
+      "key": "party2_details",
+      "label": "Сторона 2 — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "claim1",
+      "label": "Требование стороны 1 к стороне 2",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "По договору __ от __: оплата поставленного товара / возврат займа"
+    },
+    {
+      "key": "claim1_amount",
+      "label": "Сумма требования стороны 1",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "claim2",
+      "label": "Требование стороны 2 к стороне 1",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "По договору __ от __: оплата выполненных работ / возврат займа"
+    },
+    {
+      "key": "claim2_amount",
+      "label": "Сумма требования стороны 2",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "offset_amount",
+      "label": "Сумма зачёта",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "remaining_amount",
+      "label": "Остаток к уплате после зачёта",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "remaining_payer",
+      "label": "Кто уплачивает остаток",
+      "type": "text",
+      "required": true,
+      "placeholder": "Сторона 1 / Сторона 2"
+    },
+    {
+      "key": "settlement_deadline",
+      "label": "Срок уплаты остатка",
+      "type": "date",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Стороны",
+      "text": "Сторона 1: {party1_name}, {party1_details}. Сторона 2: {party2_name}, {party2_details}."
+    },
+    {
+      "id": "claims",
+      "title": "Встречные требования",
+      "text": "Требование стороны 1 к стороне 2: {claim1}, сумма {claim1_amount} рублей. Требование стороны 2 к стороне 1: {claim2}, сумма {claim2_amount} рублей. Требования являются встречными и однородными, сроки их исполнения наступили."
+    },
+    {
+      "id": "offset",
+      "title": "Зачёт",
+      "text": "Стороны производят зачёт встречных однородных требований на сумму {offset_amount} рублей. С даты подписания настоящего соглашения обязательства сторон прекращаются в зачтённой части."
+    },
+    {
+      "id": "remainder",
+      "title": "Остаток",
+      "text": "После зачёта остаток задолженности составляет {remaining_amount} рублей. Остаток уплачивает {remaining_payer} в срок до {settlement_deadline}."
+    },
+    {
+      "id": "limits",
+      "title": "Ограничения зачёта",
+      "text": "Стороны подтверждают, что зачёт не производится по требованиям, в отношении которых зачёт не допускается законом (статья 411 Гражданского кодекса РФ): о возмещении вреда жизни или здоровью, о взыскании алиментов, о пожизненном содержании, а также по требованиям с истекшим сроком исковой давности."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящее соглашение составлено в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон, и вступает в силу с момента его подписания."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "party1_name",
+    "party1_details",
+    "party2_name",
+    "party2_details",
+    "claim1",
+    "claim1_amount",
+    "claim2",
+    "claim2_amount",
+    "offset_amount",
+    "remaining_amount",
+    "remaining_payer",
+    "settlement_deadline"
+  ],
+  "popularity": 60,
+  "created_at": "2026-11-28",
+  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073575",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "410",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "411",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "412",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    }
+  ]
+}

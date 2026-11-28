@@ -1,0 +1,168 @@
+{
+  "slug": "uvedomlenie-perehod-prava-trebovaniya",
+  "title": "Уведомление должника о переходе права требования (уступке)",
+  "category": "money",
+  "version": 1,
+  "description": "Уведомление должника о состоявшейся уступке права требования новому кредитору. Правовое основание: Гражданский кодекс РФ ст. 382, 385, 388. Право (требование), принадлежащее кредитору на основании обязательства, может быть передано им другому лицу по сделке. Должник обязан исполнить обязательство новому кредитору только после уведомления о переходе права; исполнение прежнему кредитору до уведомления считается надлежащим исполнением.",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "382"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "385"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "388"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "notifier_name",
+      "label": "Кто направляет уведомление",
+      "type": "text",
+      "required": true,
+      "placeholder": "Новый кредитор / прежний кредитор"
+    },
+    {
+      "key": "debtor_fio",
+      "label": "Должник — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "debtor_address",
+      "label": "Должник — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "old_creditor",
+      "label": "Прежний кредитор — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "new_creditor",
+      "label": "Новый кредитор — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "new_creditor_details",
+      "label": "Новый кредитор — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес, телефон"
+    },
+    {
+      "key": "assignment_contract",
+      "label": "Договор уступки права требования",
+      "type": "text",
+      "required": true,
+      "placeholder": "договор цессии № __ от __"
+    },
+    {
+      "key": "claim_basis",
+      "label": "Основание требования",
+      "type": "text",
+      "required": true,
+      "placeholder": "договор займа № __ от __"
+    },
+    {
+      "key": "claim_amount",
+      "label": "Сумма требования",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "payment_details",
+      "label": "Новые реквизиты для оплаты",
+      "type": "text",
+      "required": true,
+      "placeholder": "счёт № __, банк __, БИК __"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Адресат",
+      "text": "Должник: {debtor_fio}, {debtor_address}. Уведомление направляет: {notifier_name}."
+    },
+    {
+      "id": "assignment",
+      "title": "Переход права требования",
+      "text": "Право требования к должнику перешло от прежнего кредитора {old_creditor} к новому кредитору {new_creditor} на основании: {assignment_contract}."
+    },
+    {
+      "id": "claim",
+      "title": "Требование",
+      "text": "Требование возникло на основании: {claim_basis}. Сумма требования составляет {claim_amount} рублей."
+    },
+    {
+      "id": "instruction",
+      "title": "Порядок исполнения",
+      "text": "С даты получения настоящего уведомления должник обязан исполнять обязательство новому кредитору {new_creditor}, {new_creditor_details}, перечисляя платежи по реквизитам: {payment_details}."
+    },
+    {
+      "id": "note",
+      "title": "Значение уведомления",
+      "text": "До получения уведомления должником исполнение обязательства прежнему кредитору считается надлежащим. Новый кредитор несёт риск неблагоприятных последствий, вызванных неуведомлением должника о переходе права. Уступка требования не допускается, если она противоречит закону, иным правовым актам или договору."
+    },
+    {
+      "id": "final",
+      "title": "Подпись",
+      "text": "Настоящее уведомление составлено в одном экземпляре для должника. К уведомлению прилагается копия договора уступки права требования."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "notifier_name",
+    "debtor_fio",
+    "debtor_address",
+    "old_creditor",
+    "new_creditor",
+    "new_creditor_details",
+    "assignment_contract",
+    "claim_basis",
+    "claim_amount",
+    "payment_details"
+  ],
+  "popularity": 60,
+  "created_at": "2026-11-28",
+  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073575",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "382",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "385",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "388",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    }
+  ]
+}

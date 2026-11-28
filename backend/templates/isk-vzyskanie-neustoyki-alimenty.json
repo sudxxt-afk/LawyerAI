@@ -1,0 +1,199 @@
+{
+  "slug": "isk-vzyskanie-neustoyki-alimenty",
+  "title": "Исковое заявление о взыскании неустойки за несвоевременную уплату алиментов",
+  "category": "family",
+  "version": 1,
+  "description": "Взыскание неустойки за просрочку уплаты алиментов, взысканных по решению суда. Правовое основание: Семейный кодекс РФ ст. 115, 113; Гражданский процессуальный кодекс РФ ст. 131, 132. Если задолженность по алиментам образовалась по вине плательщика, он уплачивает получателю неустойку в размере 0,1% от суммы невыплаченных алиментов за каждый день просрочки. Неустойка рассчитывается по каждому просроченному ежемесячному платежу. Суд вправе уменьшить неустойку, если она явно несоразмерна последствиям нарушения обязательства. При уплате алиментов по соглашению ответственность за просрочку определяется соглашением.",
+  "legal_basis": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "115"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "113"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Мировой судья / районный суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "Мировой судья судебного участка № __ г. ___"
+    },
+    {
+      "key": "plaintiff_fio",
+      "label": "Истец (получатель алиментов) — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванова Мария Сергеевна"
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_fio",
+      "label": "Ответчик (плательщик алиментов) — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "child_fio",
+      "label": "Ребёнок, на которого взысканы алименты — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "court_decision",
+      "label": "Решение суда о взыскании алиментов",
+      "type": "text",
+      "required": true,
+      "placeholder": "решение __ суда от __, взыскано ___ рублей ежемесячно"
+    },
+    {
+      "key": "monthly_amount",
+      "label": "Ежемесячный размер алиментов",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "debt_amount",
+      "label": "Сумма задолженности по алиментам",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "debt_period",
+      "label": "Период задолженности",
+      "type": "text",
+      "required": true,
+      "placeholder": "с __ по __"
+    },
+    {
+      "key": "bailiff_calc",
+      "label": "Постановление пристава о расчёте задолженности",
+      "type": "text",
+      "required": true,
+      "placeholder": "постановление судебного пристава-исполнителя от __ № __"
+    },
+    {
+      "key": "penalty_calculation",
+      "label": "Расчёт неустойки по месяцам",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "За январь 2026: 15 000 × 0,1% × 60 дней = 900 рублей; ..."
+    },
+    {
+      "key": "penalty_amount",
+      "label": "Сумма неустойки к взысканию",
+      "type": "sum",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Стороны",
+      "text": "Истец: {plaintiff_fio}, {plaintiff_address}. Ответчик: {defendant_fio}, {defendant_address}. Суд: {court_name}."
+    },
+    {
+      "id": "decision",
+      "title": "Алименты",
+      "text": "Решением суда о взыскании алиментов установлено: {court_decision}. Алименты взысканы на содержание ребёнка {child_fio} в размере {monthly_amount} рублей ежемесячно."
+    },
+    {
+      "id": "debt",
+      "title": "Задолженность",
+      "text": "За период {debt_period} по вине ответчика образовалась задолженность по уплате алиментов в сумме {debt_amount} рублей. Размер задолженности определён судебным приставом-исполнителем: {bailiff_calc}."
+    },
+    {
+      "id": "calculation",
+      "title": "Расчёт неустойки",
+      "text": "В соответствии с пунктом 2 статьи 115 Семейного кодекса РФ неустойка составляет 0,1% от суммы невыплаченных алиментов за каждый день просрочки и рассчитывается по каждому просроченному ежемесячному платежу. Расчёт неустойки: {penalty_calculation}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании пункта 2 статьи 115 Семейного кодекса РФ прошу взыскать с ответчика {defendant_fio} в пользу истца неустойку за несвоевременную уплату алиментов в сумме {penalty_amount} рублей."
+    },
+    {
+      "id": "note",
+      "title": "Право суда уменьшить неустойку",
+      "text": "Размер неустойки может быть уменьшен судом с учётом материального и семейного положения плательщика, если подлежащая уплате неустойка явно несоразмерна последствиям нарушения обязательства. Получатель алиментов вправе также взыскать убытки, причинённые просрочкой, в части, не покрытой неустойкой."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "court_name",
+    "plaintiff_fio",
+    "plaintiff_address",
+    "defendant_fio",
+    "defendant_address",
+    "child_fio",
+    "court_decision",
+    "monthly_amount",
+    "debt_amount",
+    "debt_period",
+    "bailiff_calc",
+    "penalty_calculation",
+    "penalty_amount"
+  ],
+  "popularity": 80,
+  "created_at": "2026-11-28",
+  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473",
+  "sources": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "115",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "113",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    }
+  ]
+}

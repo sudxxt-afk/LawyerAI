@@ -1,0 +1,212 @@
+{
+  "category": "private",
+  "clauses": [
+    {
+      "id": "receipt",
+      "text": "Я, {seller_fio}, паспорт {seller_passport}, зарегистрированный(ая) по адресу: {seller_address}, получил(а) от {buyer_fio}, паспорт {buyer_passport}, зарегистрированного(ой) по адресу: {buyer_address}, денежные средства в сумме {amount} рублей ({amount_words}) за автомобиль: марка и модель {car_brand}, год выпуска {car_year}, VIN {car_vin}, государственный регистрационный знак {car_reg}. Способ передачи денег: {payment_method}.",
+      "title": "Расписка в получении денег"
+    },
+    {
+      "id": "basis",
+      "text": "Денежные средства получены в оплату по договору купли-продажи автомобиля: {contract_info}. По договору купли-продажи одна сторона (продавец) обязуется передать вещь (товар) в собственность другой стороне (покупателю), а покупатель обязуется принять этот товар и уплатить за него определённую денежную сумму (цену).",
+      "title": "Основание платежа"
+    },
+    {
+      "condition": "{full_payment}",
+      "id": "full_payment",
+      "text": "Расчёт по договору купли-продажи автомобиля произведён полностью, претензий по оплате не имею. Кредитор, принимая исполнение, обязан по требованию должника выдать ему расписку в получении исполнения полностью или в соответствующей части.",
+      "title": "Полный расчёт"
+    },
+    {
+      "id": "final",
+      "text": "Настоящая расписка составлена {doc_date} в городе {doc_city} в одном экземпляре и передана покупателю. Подпись продавца: _____________ / {seller_fio} /",
+      "title": "Подпись"
+    }
+  ],
+  "created_at": "2026-11-28",
+  "description": "Расписка продавца о получении денег за автомобиль — подтверждение оплаты по договору купли-продажи транспортного средства. Правовое основание: Гражданский кодекс РФ ст. 408, Гражданский кодекс РФ ст. 454, Гражданский кодекс РФ ст. 486.",
+  "fields": [
+    {
+      "key": "doc_date",
+      "label": "Дата расписки",
+      "required": true,
+      "type": "date"
+    },
+    {
+      "hint": "Город, где составлена расписка",
+      "key": "doc_city",
+      "label": "Город составления",
+      "placeholder": "Москва",
+      "required": true,
+      "type": "text"
+    },
+    {
+      "key": "seller_fio",
+      "label": "Продавец — ФИО",
+      "placeholder": "Иванов Иван Иванович",
+      "required": true,
+      "type": "text"
+    },
+    {
+      "hint": "Серия, номер, кем и когда выдан",
+      "key": "seller_passport",
+      "label": "Продавец — паспорт",
+      "placeholder": "00 00 000000, выдан ...",
+      "required": true,
+      "type": "text",
+      "validation": "passport"
+    },
+    {
+      "key": "seller_address",
+      "label": "Продавец — адрес регистрации",
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1",
+      "required": true,
+      "type": "text"
+    },
+    {
+      "key": "buyer_fio",
+      "label": "Покупатель — ФИО",
+      "placeholder": "Петров Пётр Петрович",
+      "required": true,
+      "type": "text"
+    },
+    {
+      "hint": "Серия, номер, кем и когда выдан",
+      "key": "buyer_passport",
+      "label": "Покупатель — паспорт",
+      "placeholder": "00 00 000000, выдан ...",
+      "required": true,
+      "type": "text",
+      "validation": "passport"
+    },
+    {
+      "key": "buyer_address",
+      "label": "Покупатель — адрес регистрации",
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1",
+      "required": true,
+      "type": "text"
+    },
+    {
+      "key": "amount",
+      "label": "Полученная сумма (руб.)",
+      "placeholder": "850000",
+      "required": true,
+      "type": "sum",
+      "validation": "sum"
+    },
+    {
+      "key": "car_brand",
+      "label": "Марка и модель автомобиля",
+      "placeholder": "Lada Granta",
+      "required": true,
+      "type": "text"
+    },
+    {
+      "key": "car_year",
+      "label": "Год выпуска автомобиля",
+      "placeholder": "2022",
+      "required": true,
+      "type": "text"
+    },
+    {
+      "key": "car_vin",
+      "label": "VIN автомобиля",
+      "placeholder": "XTA211500N1234567",
+      "required": true,
+      "type": "text"
+    },
+    {
+      "key": "car_reg",
+      "label": "Государственный регистрационный знак",
+      "placeholder": "А123БВ 05",
+      "required": false,
+      "type": "text"
+    },
+    {
+      "hint": "Дата и номер договора купли-продажи автомобиля",
+      "key": "contract_info",
+      "label": "Договор купли-продажи автомобиля",
+      "placeholder": "договор от ... № ...",
+      "required": true,
+      "type": "text"
+    },
+    {
+      "key": "payment_method",
+      "label": "Способ передачи денег",
+      "options": [
+        {
+          "label": "наличными",
+          "value": "cash"
+        },
+        {
+          "label": "банковским переводом",
+          "value": "transfer"
+        }
+      ],
+      "required": true,
+      "type": "select",
+      "validation": "select"
+    },
+    {
+      "key": "full_payment",
+      "label": "Расчёт произведён полностью",
+      "required": false,
+      "type": "checkbox"
+    }
+  ],
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "408"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "454"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "486"
+    }
+  ],
+  "popularity": 61,
+  "slug": "raspiska-poluchenie-deneg-avto",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "408",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "454",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/c715ad796be8dcabecb564bcfa554f539136660d/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "486",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "title": "Расписка о получении денег за автомобиль",
+  "variables": [
+    "doc_date",
+    "doc_city",
+    "seller_fio",
+    "seller_passport",
+    "seller_address",
+    "buyer_fio",
+    "buyer_passport",
+    "buyer_address",
+    "amount",
+    "amount_words",
+    "car_brand",
+    "car_year",
+    "car_vin",
+    "car_reg",
+    "contract_info",
+    "payment_method",
+    "full_payment"
+  ],
+  "version": 1
+}
