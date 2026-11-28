@@ -12,20 +12,30 @@ def _email():
 def test_register_and_login(client):
     email = _email()
     r = client.post("/api/auth/register",
-                    json={"email": email, "password": "StrongPass123"})
+                    json={"email": email, "password": "StrongPass123",
+                    "consent": True})
     assert r.status_code == 200, r.text
     assert r.json()["access_token"]
     r = client.post("/api/auth/login",
-                    json={"email": email, "password": "StrongPass123"})
+                    json={"email": email, "password": "StrongPass123",
+                    "consent": True})
     assert r.status_code == 200
     # cookie is set (HttpOnly)
     assert "lawyerai_token" in r.headers.get("set-cookie", "")
 
 
+def test_register_without_consent_400(client):
+    # 152-ФЗ: registration without explicit consent is refused.
+    r = client.post("/api/auth/register",
+                    json={"email": _email(), "password": "StrongPass123"})
+    assert r.status_code == 400, r.text
+
+
 def test_wrong_password_401(client):
     email = _email()
     client.post("/api/auth/register",
-                json={"email": email, "password": "StrongPass123"})
+                json={"email": email, "password": "StrongPass123",
+                    "consent": True})
     r = client.post("/api/auth/login",
                     json={"email": email, "password": "WrongPass123"})
     assert r.status_code == 401
@@ -33,26 +43,27 @@ def test_wrong_password_401(client):
 
 def test_password_too_long_rejected(client):
     r = client.post("/api/auth/register",
-                    json={"email": _email(), "password": "x" * 100})
+                    json={"email": _email(), "password": "x" * 100, "consent": True})
     assert r.status_code == 400
 
 
 def test_password_too_short_rejected(client):
     r = client.post("/api/auth/register",
-                    json={"email": _email(), "password": "short"})
+                    json={"email": _email(), "password": "short", "consent": True})
     assert r.status_code == 400
 
 
 def test_common_password_rejected(client):
     r = client.post("/api/auth/register",
-                    json={"email": _email(), "password": "password"})
+                    json={"email": _email(), "password": "password", "consent": True})
     assert r.status_code == 400
 
 
 def test_lockout_after_5_failures(client):
     email = _email()
     client.post("/api/auth/register",
-                json={"email": email, "password": "StrongPass123"})
+                json={"email": email, "password": "StrongPass123",
+                    "consent": True})
     for _ in range(5):
         client.post("/api/auth/login",
                     json={"email": email, "password": "WrongPass123"})
@@ -61,7 +72,8 @@ def test_lockout_after_5_failures(client):
     assert r.status_code == 429
     # correct password is also blocked while locked out
     r = client.post("/api/auth/login",
-                    json={"email": email, "password": "StrongPass123"})
+                    json={"email": email, "password": "StrongPass123",
+                    "consent": True})
     assert r.status_code == 429
 
 
@@ -76,7 +88,8 @@ def test_fake_jwt_with_default_secret_401(client):
 def test_refresh_token_as_access_401(client, user_headers):
     headers, email = user_headers
     r = client.post("/api/auth/login",
-                    json={"email": email, "password": "StrongPass123"})
+                    json={"email": email, "password": "StrongPass123",
+                    "consent": True})
     refresh = r.json()["refresh_token"]
     r = client.get("/api/auth/me",
                    headers={"Authorization": f"Bearer {refresh}"})
@@ -86,7 +99,8 @@ def test_refresh_token_as_access_401(client, user_headers):
 def test_refresh_rotation_revokes_old(client, user_headers):
     headers, email = user_headers
     r = client.post("/api/auth/login",
-                    json={"email": email, "password": "StrongPass123"})
+                    json={"email": email, "password": "StrongPass123",
+                    "consent": True})
     refresh1 = r.json()["refresh_token"]
     r = client.post("/api/auth/refresh", json={"refresh_token": refresh1})
     assert r.status_code == 200
@@ -101,7 +115,8 @@ def test_revoked_token_401(client, user_headers):
     headers, email = user_headers
     # create a second session, then delete it -> all sessions revoked
     r = client.post("/api/auth/login",
-                    json={"email": email, "password": "StrongPass123"})
+                    json={"email": email, "password": "StrongPass123",
+                    "consent": True})
     token2 = r.json()["access_token"]
     sessions = client.get("/api/auth/sessions", headers=headers).json()
     assert sessions
@@ -117,18 +132,24 @@ def test_cookie_auth_works(client, user_headers):
     headers, email = user_headers
     # fresh client without Authorization header, but with the login cookie
     r = client.post("/api/auth/login",
-                    json={"email": email, "password": "StrongPass123"})
+                    json={"email": email, "password": "StrongPass123",
+                    "consent": True})
     assert r.status_code == 200
     r = client.get("/api/auth/me")
     assert r.status_code == 200, r.text
 
 
-def test_forgot_reset_flow(client):
+def test_forgot_reset_flow(client, monkeypatch):
     from conftest import make_reset_code
 
+    # SMTP "configured" with a stubbed transport: no real mail is sent.
+    monkeypatch.setattr("app.mail.smtp_configured", lambda: True)
+    monkeypatch.setattr("app.mail.send_reset_code",
+                        lambda email, code: True)
     email = _email()
     client.post("/api/auth/register",
-                json={"email": email, "password": "StrongPass123"})
+                json={"email": email, "password": "StrongPass123",
+                    "consent": True})
     r = client.post("/api/auth/forgot", json={"email": email})
     assert r.status_code == 200
     # C-NEW-1: the code is never returned in the response, even for an
@@ -150,18 +171,32 @@ def test_forgot_reset_flow(client):
     assert r.status_code == 200
 
 
-def test_forgot_unknown_email_same_response(client):
+def test_forgot_unknown_email_same_response(client, monkeypatch):
+    monkeypatch.setattr("app.mail.smtp_configured", lambda: True)
+    monkeypatch.setattr("app.mail.send_reset_code",
+                        lambda email, code: True)
     r = client.post("/api/auth/forgot", json={"email": "nobody@example.com"})
     assert r.status_code == 200
     assert "dev_code" not in r.json()
 
 
-def test_reset_code_max_attempts(client):
+def test_forgot_without_smtp_503(client):
+    # Honest stub: without SMTP the endpoint says so (503) instead of
+    # a fake "код отправлен".
+    r = client.post("/api/auth/forgot", json={"email": "nobody@example.com"})
+    assert r.status_code == 503, r.text
+
+
+def test_reset_code_max_attempts(client, monkeypatch):
     from conftest import make_reset_code
 
+    monkeypatch.setattr("app.mail.smtp_configured", lambda: True)
+    monkeypatch.setattr("app.mail.send_reset_code",
+                        lambda email, code: True)
     email = _email()
     client.post("/api/auth/register",
-                json={"email": email, "password": "StrongPass123"})
+                json={"email": email, "password": "StrongPass123",
+                    "consent": True})
     client.post("/api/auth/forgot", json={"email": email})
     code = make_reset_code(email)
     for _ in range(5):
@@ -177,7 +212,8 @@ def test_reset_code_max_attempts(client):
 def test_2fa_flow(client):
     email = _email()
     r = client.post("/api/auth/register",
-                    json={"email": email, "password": "StrongPass123"})
+                    json={"email": email, "password": "StrongPass123",
+                    "consent": True})
     headers = {"Authorization": f"Bearer {r.json()['access_token']}"}
     r = client.post("/api/auth/2fa/setup", headers=headers)
     assert r.status_code == 200
@@ -189,7 +225,8 @@ def test_2fa_flow(client):
     assert len(backup) == 10
     # login without code -> totp required (old token is revoked after enable)
     r = client.post("/api/auth/login",
-                    json={"email": email, "password": "StrongPass123"})
+                    json={"email": email, "password": "StrongPass123",
+                    "consent": True})
     assert r.status_code == 401
     # login with TOTP code works
     code = pyotp.TOTP(secret).now()

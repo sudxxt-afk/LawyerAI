@@ -11,6 +11,8 @@ os.environ["RATE_GLOBAL_N"] = "10000"
 os.environ["RATE_LOGIN_N"] = "1000"
 os.environ["RATE_REGISTER_N"] = "1000"
 os.environ["OPENROUTER_API_KEY"] = ""
+# The app defaults to ENV=prod (fail closed); tests run in dev mode.
+os.environ["ENV"] = "dev"
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) + "/..")
 # backend/app on sys.path too: the merged QA tests import the pure
@@ -53,7 +55,7 @@ def user_headers(client):
     email = f"user-{uuid.uuid4().hex[:8]}@example.com"
     r = client.post("/api/auth/register",
                     json={"email": email, "password": "StrongPass123",
-                          "name": "Test User"})
+                          "name": "Test User", "consent": True})
     assert r.status_code == 200, r.text
     token = r.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}, email

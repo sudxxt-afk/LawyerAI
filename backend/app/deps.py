@@ -56,18 +56,6 @@ def require_support(user: User = Depends(get_current_user)) -> User:
     if user.role not in ("admin", "support"):
         raise HTTPException(status_code=403, detail="Требуются права поддержки")
     return user
-
-
-def get_owned_chat(db: Session, chat_id: int, user: User):
-    from .models import Chat
-
-    chat = db.query(Chat).filter_by(id=chat_id, user_id=user.id).first()
-    if not chat:
-        # 404, not 403 — do not reveal that someone else's resource exists
-        raise HTTPException(404, "Диалог не найден")
-    return chat
-
-
 def get_owned_document(db: Session, doc_id: int, user: User):
     from .models import Document
 

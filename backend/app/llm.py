@@ -16,7 +16,7 @@ import os
 import httpx
 
 from . import config
-from .anonymize import anonymize_for_llm
+from .anonymize import anonymize_for_llm, contains_personal_data
 
 logger = logging.getLogger("lawyerai.llm")
 
@@ -36,7 +36,76 @@ def route_task(task: str) -> str:
         return CHEAP_MODEL
     if task in ("lawyer_answer", "review", "clause"):
         return LAWYER_MODEL
+    if task == "general":
+        # General chat answers use the cheap model too (see
+        # _general_answer); MODEL is the fallback for unknown tasks.
+        return CHEAP_MODEL
     return MODEL
+
+
+_PROMPT_CONSTANTS = {}
+
+
+def _prompt_constants() -> dict:
+    global _PROMPT_CONSTANTS
+    if not _PROMPT_CONSTANTS:
+        _PROMPT_CONSTANTS = {"lawyer": LAWYER_SYSTEM, "general": GENERAL_SYSTEM,
+                             "review": REVIEW_SYSTEM}
+    return _PROMPT_CONSTANTS
+
+
+def get_system_prompt(kind: str, db=None) -> str:
+    """Active admin prompt for kind, falling back to the built-in text.
+
+    Admin-created PromptVersion rows (settings.py) actually drive the
+    model now: the active version wins, the built-in constant is only
+    the fallback when no version exists or the DB is unreachable.
+    """
+    default = _prompt_constants().get(kind, GENERAL_SYSTEM)
+    if db is None:
+        return default
+    try:
+        from .models import PromptVersion
+        row = db.query(PromptVersion).filter_by(
+            kind=kind, active=True).order_by(
+            PromptVersion.version.desc()).first()
+        if row and row.text and row.text.strip():
+            return row.text
+    except Exception:
+        logger.warning("get_system_prompt: failed to read active prompt "
+                       "for %r, using built-in", kind, exc_info=True)
+    return default
+
+
+def resolve_models(db=None):
+    """(lawyer_model, cheap_model, lawyer_temp, general_temp).
+
+    Admin settings ("models" block) override the env/config values;
+    anything missing falls back to config. Called per request so an
+    admin model change takes effect without a restart.
+    """
+    lawyer_model, cheap_model = LAWYER_MODEL, CHEAP_MODEL
+    lawyer_temp, general_temp = 0.25, 0.7
+    if db is None:
+        return lawyer_model, cheap_model, lawyer_temp, general_temp
+    try:
+        import json
+
+        from .models import Setting
+        row = db.get(Setting, "admin")
+        if row:
+            models = json.loads(row.value_json or "{}").get("models", {})
+            if isinstance(models, dict):
+                lawyer_model = str(models.get("lawyer_model") or lawyer_model)
+                cheap_model = str(models.get("cheap_model") or cheap_model)
+                lawyer_temp = float(models.get("lawyer_temperature",
+                                              lawyer_temp))
+                general_temp = float(models.get("general_temperature",
+                                               general_temp))
+    except Exception:
+        logger.warning("resolve_models: failed to read admin models, "
+                       "using config values", exc_info=True)
+    return lawyer_model, cheap_model, lawyer_temp, general_temp
 
 
 # System prompt for the Lawyer chat, condensed to <= 400 tokens from the
@@ -86,15 +155,16 @@ def _headers():
             "X-Title": "LawyerAI"}
 
 
-def _anonymize_messages(messages, user=None):
-    """Mask personal data in outbound user-role messages (C-06)."""
-    out = []
-    for m in messages:
-        if m.get("role") == "user":
-            out.append({**m, "content": anonymize_for_llm(m.get("content", ""), user)})
-        else:
-            out.append(m)
-    return out
+def _anonymize_messages(messages, user=None, extra_values=None):
+    """Mask personal data in outbound messages of EVERY role (C-06).
+
+    The assistant history can echo names/data from earlier turns, so
+    masking only user-role messages leaks them to the provider.
+    extra_values masks additional known strings (counterparty names).
+    """
+    return [{**m, "content": anonymize_for_llm(m.get("content", ""), user,
+                                               extra_values=extra_values)}
+            for m in messages]
 
 
 def chat_complete(messages, model=None, temperature=0.7, max_tokens=2000,
@@ -112,9 +182,16 @@ def chat_complete(messages, model=None, temperature=0.7, max_tokens=2000,
     if is_mock_mode():
         logger.info("mock mode, no OPENROUTER_API_KEY")
         raise _MockMode()
+    anonymized = _anonymize_messages(messages, user)
+    if any(contains_personal_data(m.get("content", ""))
+           for m in anonymized):
+        # Defense in depth: patterns should already be masked; a hit here
+        # means anonymization missed something — log it, never send raw.
+        logger.warning("chat_complete: personal-data pattern survived "
+                       "anonymization before an OpenRouter call")
     with httpx.Client(timeout=120) as client:
         r = client.post(f"{API_BASE}/chat/completions", headers=_headers(), json={
-            "model": model, "messages": _anonymize_messages(messages, user),
+            "model": model, "messages": anonymized,
             "temperature": temperature, "max_tokens": max_tokens, "stream": False})
         r.raise_for_status()
         data = r.json()
@@ -126,9 +203,14 @@ class _MockMode(Exception):
 
 
 def mock_lawyer_answer(query: str, sources: list, style: str = "simple") -> str:
-    """Realistic structured lawyer answer built from local RAG citations."""
+    """Realistic structured lawyer answer built from local RAG citations.
+
+    style: "simple" (short law quotes, default) or "detailed" (full
+    quotes up to 400 chars) — wired to the user's lawyer_style setting.
+    """
     from datetime import date
     today = date.today().strftime("%d.%m.%Y")
+    quote_len = 400 if style == "detailed" else 200
     if sources:
         law_lines = []
         src_lines = []
@@ -136,7 +218,7 @@ def mock_lawyer_answer(query: str, sources: list, style: str = "simple") -> str:
             part = f", ч. {s.get('part')}" if s.get("part") else ""
             law_lines.append(
                 f"— {s.get('act')} ст. {s.get('article')}{part} "
-                f"(ред. от {s.get('edition_date', 'действующая')}): {s.get('text', '')[:400]}")
+                f"(ред. от {s.get('edition_date', 'действующая')}): {s.get('text', '')[:quote_len]}")
             src_lines.append(
                 f"{i}. {s.get('act')}, ст. {s.get('article')}{part} — {s.get('source_url', '')}")
         law_block = "\n".join(law_lines)

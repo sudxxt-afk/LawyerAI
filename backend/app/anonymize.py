@@ -33,9 +33,10 @@ def anonymize(text: str) -> str:
     return out
 
 
-def anonymize_for_llm(text: str, user=None) -> str:
+def anonymize_for_llm(text: str, user=None, extra_values=None) -> str:
     """Mask patterns + the user's own known identifiers (name, phone, email,
-    INN) if a user object is passed."""
+    INN) if a user object is passed. extra_values masks additional known
+    strings (e.g. counterparty names from a document) the same way."""
     out = anonymize(text)
     if user is not None:
         for value, repl in (
@@ -45,6 +46,9 @@ def anonymize_for_llm(text: str, user=None) -> str:
                 (getattr(user, "inn", ""), "[ИНН]")):
             if value and len(str(value)) >= 3 and str(value) in out:
                 out = out.replace(str(value), repl)
+    for value in (extra_values or []):
+        if value and len(str(value)) >= 3 and str(value) in out:
+            out = out.replace(str(value), "[ИМЯ]")
     return out
 
 

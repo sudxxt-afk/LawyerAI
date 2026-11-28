@@ -64,7 +64,50 @@ async def _email_already_registered(request: Request) -> bool:
         finally:
             db.close()
     except Exception:
+        # Never silently swallow this: if the duplicate check is down,
+        # the user gets a misleading rate-limit error instead of
+        # "email уже занят" — the log is the only trace.
+        logger.warning("_email_already_registered: check failed, "
+                       "falling back to rate limit", exc_info=True)
         return False
+
+
+# --- maintenance mode (admin setting system.maintenance) -------------
+# Cached for 30 s so every request does not hit the DB; the cache is
+# dropped by PUT /settings/admin (see routers/settings.py).
+_MAINTENANCE_CACHE = {"value": False, "at": 0.0}
+_MAINTENANCE_TTL = 30.0
+
+
+def reset_maintenance_cache():
+    _MAINTENANCE_CACHE["value"] = False
+    _MAINTENANCE_CACHE["at"] = 0.0
+
+
+def _maintenance_on() -> bool:
+    now = time.time()
+    if now - _MAINTENANCE_CACHE["at"] < _MAINTENANCE_TTL:
+        return _MAINTENANCE_CACHE["value"]
+    value = False
+    try:
+        from .models import Setting
+
+        db = SessionLocal()
+        try:
+            row = db.get(Setting, "admin")
+            if row:
+                import json
+                value = bool(json.loads(row.value_json or "{}").get(
+                    "system", {}).get("maintenance", False))
+        finally:
+            db.close()
+    except Exception:
+        # Fail open (never block the API because the settings read broke),
+        # but log it.
+        logger.warning("maintenance check failed, allowing request",
+                       exc_info=True)
+    _MAINTENANCE_CACHE.update({"value": value, "at": now})
+    return value
 
 
 @asynccontextmanager
@@ -115,6 +158,22 @@ async def security_headers(request: Request, call_next):
 
 
 @app.middleware("http")
+async def maintenance_mode(request: Request, call_next):
+    # Admin switch system.maintenance: when on, the API is closed except
+    # for login (so users see the message), /api/admin/* and
+    # /api/settings/admin (so an admin can turn it off again).
+    # /health stays open for probes.
+    path = request.url.path
+    if (path.startswith("/api/") and not path.startswith("/api/admin")
+            and not path.startswith("/api/settings/admin")
+            and path != "/api/auth/login" and _maintenance_on()):
+        return JSONResponse(
+            {"detail": "Сервис временно недоступен: технические работы"},
+            status_code=503)
+    return await call_next(request)
+
+
+@app.middleware("http")
 async def rate_limit(request: Request, call_next):
     # H-NEW-2: X-Forwarded-For is honoured only from a trusted proxy
     # (config.TRUSTED_PROXY_IPS); otherwise the direct peer is used.
@@ -146,7 +205,9 @@ async def rate_limit(request: Request, call_next):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "mock_mode": not bool(os.environ.get("OPENROUTER_API_KEY"))}
+    # Deliberately minimal: no mock_mode flag — a public endpoint must
+    # not advertise whether an LLM key is configured.
+    return {"status": "ok"}
 
 
 for router in (auth.router, chats.router, search.router, templates.router,

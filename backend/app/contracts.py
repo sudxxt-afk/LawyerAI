@@ -28,8 +28,13 @@ def format_date_ru(value) -> str:
 
     Accepts ISO (2026-11-28), dotted (28.11.2026), slashed dates and
     datetime objects; anything unparseable is returned as-is.
+    Parsing is shared with validation.parse_date (single source of
+    truth for the accepted formats).
     """
     from datetime import date, datetime as _dt
+
+    from .validation import parse_date
+
     if value is None:
         return ""
     if isinstance(value, _dt):
@@ -37,18 +42,14 @@ def format_date_ru(value) -> str:
     if isinstance(value, date):
         return f"{value.day} {MONTHS_RU[value.month - 1]} {value.year} г."
     s = str(value).strip()
-    m = re.match(r"^(\d{4})-(\d{1,2})-(\d{1,2})", s)
-    if m:
-        y, mo, d = (int(x) for x in m.groups())
-    else:
-        m = re.match(r"^(\d{1,2})[./](\d{1,2})[./](\d{4})$", s)
-        if not m:
-            return s
-        d, mo, y = (int(x) for x in m.groups())
-    try:
-        return f"{d} {MONTHS_RU[mo - 1]} {y} г."
-    except (IndexError, ValueError):
+    d = parse_date(s)
+    if d is None:
+        m = re.match(r"^(\d{1,2})/(\d{1,2})/(\d{4})$", s)
+        if m:
+            d = parse_date(f"{m.group(1)}.{m.group(2)}.{m.group(3)}")
+    if d is None:
         return s
+    return f"{d.day} {MONTHS_RU[d.month - 1]} {d.year} г."
 
 
 def _display_value(value) -> str:
@@ -241,7 +242,7 @@ def build_docx(template: dict, answers: dict, path: str) -> str:
     title = doc.add_heading(rendered["title"], level=1)
     for run in title.runs:
         run.font.size = Pt(16)
-    city = answers.get("city", "г. Москва")
+    city = answers.get("city") or ""  # never invent a city
     date_s = format_date_ru(answers.get("date", ""))
     p = doc.add_paragraph(f"{city}                                                    {date_s}")
     p.alignment = 1
@@ -284,7 +285,7 @@ def build_pdf(template: dict, answers: dict, path: str) -> str:
                                leading=15, spaceAfter=6),
     }
     story = [Paragraph(rendered["title"], styles["title"])]
-    city = answers.get("city", "г. Москва")
+    city = answers.get("city") or ""  # never invent a city
     date_s = format_date_ru(answers.get("date", ""))
     story.append(Paragraph(f"{city} &nbsp;&nbsp; {date_s}", styles["body"]))
     story.append(Spacer(1, 6))

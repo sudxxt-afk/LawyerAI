@@ -15,6 +15,7 @@ from datetime import datetime, timedelta, timezone
 
 import pyotp
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel
 from pydantic import field_validator
 from sqlalchemy.orm import Session
@@ -22,7 +23,8 @@ from sqlalchemy.orm import Session
 from .. import auth as auth_mod
 from .. import config
 from ..db import get_db
-from ..deps import COOKIE_NAME, audit, get_current_user
+from ..deps import (COOKIE_NAME, _token_from_request, audit, bearer,
+                    get_current_user)
 from ..models import PasswordReset, Session as DbSession, User
 
 router = APIRouter(tags=["auth"])
@@ -73,8 +75,13 @@ class RegisterIn(BaseModel):
     password: str
     name: str = ""
     consent: bool = False
+    # Sent by web and mobile; was silently dropped before (the field
+    # did not exist in the schema). Saved on the User row.
+    user_type: str = "individual"
 
     _check_email = field_validator("email", mode="before")(_email_str)
+    _check_user_type = field_validator("user_type", mode="before")(
+        auth_mod.validate_user_type)
 
 
 class LoginIn(BaseModel):
@@ -150,6 +157,16 @@ def _revoke_all_sessions(db: Session, user_id: int):
 @router.post("/auth/register")
 def register(data: RegisterIn, request: Request, response: Response,
              db: Session = Depends(get_db)):
+    # 152-ФЗ: registration requires explicit consent to personal-data
+    # processing — the checkbox is mandatory, not decorative.
+    if not data.consent:
+        raise HTTPException(
+            400, "Требуется согласие на обработку персональных данных")
+    # Admin switch: registration can be closed without a redeploy.
+    from .settings import get_admin_settings_dict
+    if not get_admin_settings_dict(db).get("system", {}).get(
+            "registration_open", True):
+        raise HTTPException(403, "Регистрация временно закрыта")
     err = auth_mod.validate_password_policy(data.password)
     if err:
         raise HTTPException(400, err)
@@ -157,7 +174,8 @@ def register(data: RegisterIn, request: Request, response: Response,
         raise HTTPException(400, "Пользователь с таким email уже существует")
     user = User(email=data.email.lower(),
                 password_hash=auth_mod.hash_password(data.password),
-                name=data.name, consent_given=bool(data.consent))
+                name=data.name, user_type=data.user_type,
+                consent_given=bool(data.consent))
     db.add(user)
     db.commit()
     db.refresh(user)
@@ -227,8 +245,15 @@ def refresh(body: dict, request: Request, response: Response,
 
 @router.post("/auth/logout")
 def logout(request: Request, response: Response,
+           credentials: HTTPAuthorizationCredentials = Depends(bearer),
            user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    token = request.cookies.get(COOKIE_NAME)
+    # The token is taken the same way get_current_user reads it: Bearer
+    # header first, lawyerai_token cookie second. Before this fix only
+    # the cookie was read, so a Bearer client (mobile app) logged out
+    # without revoking anything — its refresh token stayed alive 7 days.
+    # The session row holds both the access jti and the refresh jti, so
+    # revoking it kills the refresh token too.
+    token = _token_from_request(request, credentials)
     if token:
         payload = auth_mod.decode_token(token, db, expected_type="access")
         if payload:
@@ -263,9 +288,14 @@ def change_password(data: ChangePasswordIn, user: User = Depends(get_current_use
 def forgot(data: ForgotIn, db: Session = Depends(get_db)):
     # Identical response whether the email exists or not (C-05, M-05).
     # C-NEW-1: the reset code is NEVER returned in the response — it is
-    # sent to the user's email only (email sending is a TODO; until it
-    # lands, password reset is unavailable in production). Tests create
-    # reset rows directly in the test DB (see tests/conftest.py).
+    # sent to the user's email only. Until SMTP is configured, password
+    # reset is honestly unavailable (503) instead of a fake "sent".
+    from .. import mail
+
+    if not mail.smtp_configured():
+        raise HTTPException(
+            503, "Восстановление пароля временно недоступно: почтовый "
+                 "сервер не настроен. Обратитесь к администратору сервиса.")
     user = db.query(User).filter_by(email=data.email.lower()).first()
     if user:
         db.query(PasswordReset).filter_by(email=data.email.lower(), used=False).update(
@@ -276,6 +306,9 @@ def forgot(data: ForgotIn, db: Session = Depends(get_db)):
             code_hash=auth_mod.hash_reset_code(code),
             expires_at=datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(minutes=10)))
         db.commit()
+        if not mail.send_reset_code(data.email.lower(), code):
+            raise HTTPException(
+                503, "Не удалось отправить письмо с кодом, попробуйте позже")
     return {"ok": True, "message": "Если такой email есть, код отправлен"}
 
 

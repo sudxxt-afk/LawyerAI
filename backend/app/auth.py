@@ -31,6 +31,27 @@ COMMON_PASSWORDS = {
     "пароль123", "12345678a", "aaaaaaaa", "00000000", "1q2w3e4r",
 }
 
+# User types accepted at registration and in profile settings.
+# Union of what the clients send: web (individual/ip/company/lawyer),
+# mobile (individual/company/lawyer, plus ip/self-employed) and the QA
+# suite (lawyer/individual). Anything else is rejected, never stored.
+USER_TYPES = frozenset({"individual", "ip", "self-employed", "company",
+                        "lawyer"})
+
+
+def validate_user_type(value) -> str:
+    """Normalize a user_type value; return it or raise ValueError.
+
+    Used by RegisterIn (pydantic -> 422) and by the profile endpoint
+    (caught there -> 400). Unknown values are never stored.
+    """
+    normalized = str(value or "").strip().lower()
+    if normalized not in USER_TYPES:
+        raise ValueError(
+            "Неизвестный тип пользователя: допустимые значения — "
+            + ", ".join(sorted(USER_TYPES)))
+    return normalized
+
 
 def hash_password(password: str) -> str:
     """bcrypt $2b$ hash (same format passlib produced, so existing

@@ -14,7 +14,8 @@ from ..deps import bump_counter, check_limit, get_current_user
 from ..models import Document, DocumentVersion, Template, User
 from ..num2words_ru import sum_to_words
 from ..validation import (validate_date, validate_email, validate_inn,
-                          validate_passport, validate_phone, validate_sum)
+                          validate_passport, validate_phone, validate_snils,
+                          validate_sum)
 
 router = APIRouter(tags=["documents"])
 
@@ -62,6 +63,8 @@ def _validate_answers(template: dict, answers: dict):
             errors[key] = "Некорректный телефон (+7 XXX XXX-XX-XX)"
         elif validation == "email" and not validate_email(str(value)):
             errors[key] = "Некорректный e-mail"
+        elif validation == "snils" and not validate_snils(str(value)):
+            errors[key] = "Некорректный СНИЛС"
         elif field.get("type") == "select":
             options = _select_options(field)
             allowed = {v for v, _ in options} | {label for _, label in options}
@@ -72,7 +75,14 @@ def _validate_answers(template: dict, answers: dict):
 
 
 def _enrich_answers(template: dict, answers: dict) -> dict:
-    """Auto-fill derived values: sum in words, date defaults."""
+    """Auto-fill derived values: sum in words, date defaults.
+
+    A sum that passed validation but still cannot be spelled out is a
+    422, not a silently empty "{amount_words}" — a document must never
+    leave the user without its amount in words. The city is never
+    invented: no "г. Москва" default (city fields are required in the
+    form when the template asks for one).
+    """
     out = dict(answers)
     for field in template.get("fields", []):
         if (field.get("validation") == "sum" or field.get("type") == "sum") \
@@ -80,12 +90,45 @@ def _enrich_answers(template: dict, answers: dict) -> dict:
             try:
                 out[field["key"] + "_words"] = sum_to_words(out[field["key"]])
             except Exception:
-                pass
+                raise HTTPException(
+                    422, {"errors": {field["key"]: "Некорректная сумма"}})
     if not out.get("date"):
         out["date"] = out.get("doc_date") or datetime.now().strftime("%d.%m.%Y")
     if not out.get("city"):
-        out["city"] = out.get("doc_city") or "г. Москва"
+        out["city"] = out.get("doc_city") or ""
     return out
+
+
+def _delete_document_files(db: Session, doc: Document):
+    """Remove generated files of a document from disk (purge path)."""
+    for version in db.query(DocumentVersion).filter_by(
+            document_id=doc.id).all():
+        for path in (version.docx_path, version.pdf_path):
+            if path and os.path.exists(path):
+                try:
+                    os.remove(path)
+                except OSError:
+                    pass
+
+
+def purge_old_trash(db: Session, user: User, days: int = 30) -> int:
+    """Hard-delete the user's trashed documents older than `days`.
+
+    This is the trash_days setting made real: without a scheduler, the
+    purge runs opportunistically on document listing. Files are removed
+    from disk too, versions go with the document (cascade).
+    """
+    from datetime import timedelta
+
+    cutoff = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=days)
+    old = db.query(Document).filter_by(user_id=user.id, status="trash").filter(
+        Document.updated_at < cutoff).all()
+    for doc in old:
+        _delete_document_files(db, doc)
+        db.delete(doc)
+    if old:
+        db.commit()
+    return len(old)
 
 
 def _doc_out(d: Document, db: Session = None) -> dict:
@@ -120,6 +163,16 @@ def _generate_files(template: dict, answers: dict, doc_id: int, version: int):
 def list_documents(status: str = "active", q: str = None,
                    user: User = Depends(get_current_user),
                    db: Session = Depends(get_db)):
+    # Trash retention (trash_days setting): trashed documents older than
+    # the user's retention are hard-deleted on listing.
+    try:
+        from .settings import get_user_settings_dict
+        trash_days = int(get_user_settings_dict(db, user.id)
+                         .get("documents", {}).get("trash_days", 30))
+    except Exception:
+        trash_days = 30
+    if trash_days > 0:
+        purge_old_trash(db, user, trash_days)
     query = db.query(Document).filter_by(user_id=user.id)
     if status in ("active", "trash"):
         query = query.filter_by(status=status)

@@ -15,12 +15,14 @@ from sqlalchemy.orm import Session
 from .. import config
 from ..db import get_db
 from ..deps import audit, get_current_user
-from ..models import Payment, User
-from ..tariffs import TARIFFS
+from ..models import Payment, UsageCounter, User
+from ..tariffs import TARIFFS, get_tariff
 
 router = APIRouter(tags=["billing"])
 
-PROVIDER = "mock"
+PROVIDER = "mock"  # provider name used ONLY for the dev-only mock
+# checkout in this router; Payment.provider in the DB has no default —
+# a payment must name its real provider, never silently "mock".
 
 
 def _expected_amount_kopecks(tariff: str, period: str) -> int:
@@ -40,6 +42,52 @@ class SubscribeIn(BaseModel):
 
 def _to_rub(kopecks: int) -> float:
     return round(kopecks / 100, 2)
+
+
+@router.get("/billing/usage")
+def usage(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Honest usage numbers for the frontend: tariff limits and what
+    the user has actually spent today / this month. Never 404 — the
+    counters exist for every user (created on first use)."""
+    from datetime import date
+
+    from ..deps import _today_counter
+
+    tariff = get_tariff(user.tariff)
+    counter = _today_counter(db, user.id)
+    month = date.today().isoformat()[:7]
+    docs_total = sum(
+        d.docs_generated
+        for d in db.query(UsageCounter).filter(
+            UsageCounter.user_id == user.id,
+            UsageCounter.date.like(month + "%")).all())
+    lawyer_limit = tariff["lawyer_per_day"]
+    general_limit = tariff["general_per_day"]
+    docs_limit = tariff["docs_per_month"]
+    return {
+        "tariff": {
+            "id": tariff["id"], "name": tariff["name"],
+            "lawyer_per_day": lawyer_limit,
+            "general_per_day": general_limit,
+            "docs_per_month": docs_limit,
+            "deep_search": bool(tariff.get("deep_search")),
+            "review": bool(tariff.get("review")),
+            "max_file_mb": tariff["max_file_mb"],
+        },
+        "used": {
+            "lawyer_today": counter.lawyer_requests,
+            "general_today": counter.chat_requests,
+            "docs_this_month": docs_total,
+            "tokens_today": counter.tokens,
+            "cost_usd_today": counter.cost_usd,
+        },
+        "remaining": {
+            # None = unlimited (docs_per_month == -1).
+            "lawyer": max(0, lawyer_limit - counter.lawyer_requests),
+            "general": max(0, general_limit - counter.chat_requests),
+            "docs": None if docs_limit < 0 else max(0, docs_limit - docs_total),
+        },
+    }
 
 
 @router.get("/billing/invoices")

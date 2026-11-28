@@ -34,7 +34,7 @@ def _make_doc(client, headers):
 def _other_user(client):
     email = f"dl-{uuid.uuid4().hex[:8]}@example.com"
     r = client.post("/api/auth/register",
-                    json={"email": email, "password": "StrongPass123"})
+                    json={"email": email, "password": "StrongPass123", "consent": True})
     return {"Authorization": f"Bearer {r.json()['access_token']}"}, r.json()["user"]["id"]
 
 

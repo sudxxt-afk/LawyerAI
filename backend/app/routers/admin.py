@@ -12,6 +12,22 @@ from ..models import AuditLog, Chat, Document, Message, Payment, UsageCounter, U
 router = APIRouter(tags=["admin"])
 
 
+@router.post("/admin/kb/reload")
+def kb_reload(admin: User = Depends(require_admin),
+              db: Session = Depends(get_db)):
+    """Reload the knowledge base from data/knowledge/*.json (used after
+    adding or editing KB files on disk, without a restart)."""
+    from ..rag import get_kb
+
+    kb = get_kb()
+    before = len(kb.chunks)
+    kb.reload()
+    audit(db, admin.id, "kb_reload", "knowledge", "kb",
+          before={"chunks": before}, after={"chunks": len(kb.chunks)})
+    return {"ok": True, "chunks_before": before,
+            "chunks_after": len(kb.chunks)}
+
+
 @router.get("/admin/stats")
 def stats(admin: User = Depends(require_admin), db: Session = Depends(get_db)):
     total_users = db.query(func.count(User.id)).scalar()

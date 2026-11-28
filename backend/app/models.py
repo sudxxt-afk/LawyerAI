@@ -18,7 +18,7 @@ class User(Base):
     email = Column(String(255), unique=True, index=True, nullable=False)
     password_hash = Column(String(255), nullable=False)
     name = Column(String(255), default="")
-    user_type = Column(String(50), default="individual")  # individual|company|lawyer
+    user_type = Column(String(50), default="individual")  # individual|ip|self-employed|company|lawyer
     company = Column(String(255), default="")
     inn = Column(String(20), default="")
     phone = Column(String(50), default="")
@@ -154,7 +154,7 @@ class Payment(Base):
     tariff = Column(String(50), default="")
     amount = Column(Integer, default=0)  # kopecks, never Float (H-07, M-10)
     currency = Column(String(10), default="RUB")
-    provider = Column(String(50), default="mock")
+    provider = Column(String(50), default="", nullable=False)
     status = Column(String(20), default="pending")  # pending|paid|failed|refunded
     period = Column(String(20), default="month")
     auto_renew = Column(Boolean, default=True)

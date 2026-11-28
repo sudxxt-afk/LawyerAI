@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from .. import auth as auth_mod
 from ..db import get_db
 from ..deps import audit, get_current_user, require_admin
 from ..models import PromptVersion, Setting, User
@@ -61,6 +62,31 @@ def _set_setting(db: Session, key: str, value: dict, user_id: int):
     db.commit()
 
 
+def _merge_defaults(defaults: dict, stored: dict) -> dict:
+    """Deep-merge stored settings over defaults (one level of sections)."""
+    merged = {**defaults, **(stored or {})}
+    for section, default in defaults.items():
+        if isinstance(default, dict):
+            merged[section] = {**default, **(stored or {}).get(section, {})}
+    return merged
+
+
+def get_user_settings_dict(db: Session, user_id: int) -> dict:
+    """Merged user settings (defaults + stored). Read by chats/documents
+    so the settings the user saves actually drive behaviour."""
+    return _merge_defaults(
+        DEFAULT_USER_SETTINGS,
+        _get_setting(db, f"user:{user_id}", DEFAULT_USER_SETTINGS))
+
+
+def get_admin_settings_dict(db: Session) -> dict:
+    """Merged admin settings (defaults + stored). Read by llm (models),
+    main (maintenance) and auth (registration_open)."""
+    return _merge_defaults(
+        DEFAULT_ADMIN_SETTINGS,
+        _get_setting(db, "admin", DEFAULT_ADMIN_SETTINGS))
+
+
 @router.get("/settings")
 def get_settings(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     data = _get_setting(db, f"user:{user.id}", DEFAULT_USER_SETTINGS)
@@ -82,7 +108,11 @@ def put_settings(body: dict, user: User = Depends(get_current_user),
         if field in profile:
             setattr(user, field, profile[field])
     if "user_type" in profile:
-        user.user_type = profile["user_type"]
+        try:
+            user.user_type = auth_mod.validate_user_type(
+                profile["user_type"])
+        except ValueError as exc:
+            raise HTTPException(400, str(exc))
     db.commit()
     _set_setting(db, f"user:{user.id}", merged, user.id)
     return merged
@@ -102,6 +132,13 @@ def put_admin_settings(body: dict, admin: User = Depends(require_admin),
     _set_setting(db, "admin", merged, admin.id)
     audit(db, admin.id, "update_admin_settings", "settings", "admin",
           before=current, after=merged)
+    # Maintenance flag is cached in main.py — drop the cache so the new
+    # value takes effect on the next request, not after the TTL.
+    try:
+        from ..main import reset_maintenance_cache
+        reset_maintenance_cache()
+    except Exception:
+        pass
     return merged
 
 

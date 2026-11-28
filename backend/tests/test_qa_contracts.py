@@ -276,7 +276,7 @@ class TestDocumentsAPI:
         c = TestClient(main.app)
         r = c.post("/api/auth/register", json={
             "email": unique_email("qa-docs"), "password": "Test12345!",
-            "name": "QA", "user_type": "lawyer"})
+            "name": "QA", "user_type": "lawyer", "consent": True})
         assert r.status_code in (200, 201), r.text
         return c, {"Authorization": f"Bearer {r.json()['access_token']}"}
 

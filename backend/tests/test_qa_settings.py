@@ -59,7 +59,7 @@ class TestSettingsAPI:
         c = TestClient(main.app)
         r = c.post("/api/auth/register", json={
             "email": unique_email("qa-settings"), "password": "Test12345!",
-            "name": "QA", "user_type": "lawyer"})
+            "name": "QA", "user_type": "lawyer", "consent": True})
         token = r.json()["access_token"]
         return c, {"Authorization": f"Bearer {token}"}
 

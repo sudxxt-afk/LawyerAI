@@ -346,4 +346,10 @@ def test_real_provider_skips_consultant_outside_hours(monkeypatch):
 
 
 def test_mock_provider_still_available_for_tests():
-    assert get_provider("mock").name == "mock"
+    # The mock provider moved out of production code (app/search.py);
+    # tests import it from tests/mock_search_provider.py.
+    from tests.mock_search_provider import MockSearchProvider
+
+    assert MockSearchProvider().name == "mock"
+    with __import__("pytest").raises(RuntimeError):
+        get_provider("mock")
