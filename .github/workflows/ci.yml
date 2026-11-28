@@ -18,6 +18,17 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install -r backend/requirements.txt
+      - name: Audit dependencies for known vulnerabilities
+        # Падает, если в requirements.lock есть пакет с известным CVE.
+        # Найденные уязвимости чинятся ОТДЕЛЬНЫМ обновлением версий.
+        # Исключения ниже — только для CVE без опубликованного фикса
+        # на 2026-11-28 (ecdsa и python-jose уже на latest с PyPI):
+        #   PYSEC-2026-1325 (ecdsa 0.19.2), PYSEC-2026-4298 (python-jose 3.5.0).
+        # Убрать флаг, как только выйдет исправленная версия.
+        run: |
+          pip install pip-audit
+          pip-audit -r backend/requirements.lock \
+            --ignore-vuln PYSEC-2026-1325 --ignore-vuln PYSEC-2026-4298
       - name: Check no secrets are tracked
         run: |
           if git ls-files | grep -E '(^|/)\.env$|\.db$|\.sqlite3$'; then
