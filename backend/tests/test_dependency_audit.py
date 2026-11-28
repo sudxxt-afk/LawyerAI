@@ -75,6 +75,23 @@ class TestCIPipAudit:
             if "pytest" in str(s.get("run", "")))
         assert audit_idx < test_idx, "pip-audit step must precede pytest"
 
+    def test_ci_audit_ignores_are_documented(self):
+        """Every --ignore-vuln in the audit step must be named in a
+        comment of ci.yml too, so a silent ignore cannot sneak in:
+        the ID must appear at least twice in the raw file (flag +
+        explanation with the affected package)."""
+        raw = CI_YML.read_text(encoding="utf-8")
+        data = _load_yaml(CI_YML)
+        steps = data["jobs"]["backend"]["steps"]
+        audit_run = next(
+            str(s.get("run", "")) for s in steps
+            if "pip-audit" in str(s.get("run", "")))
+        ignored = re.findall(r"--ignore-vuln\s+(\S+)", audit_run)
+        for vuln_id in ignored:
+            assert raw.count(vuln_id) >= 2, (
+                f"{vuln_id} is ignored by pip-audit but not explained "
+                "in a ci.yml comment")
+
 
 class TestDependabot:
     def test_dependabot_is_valid_yaml_with_version_2(self):
