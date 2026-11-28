@@ -88,10 +88,18 @@ def test_v06_nk33319_full_scale():
 
 
 def test_v07_nk33336_exemptions():
-    c = _by_id(_kb(), "nk-333-36")
-    assert "по искам, связанным с нарушением прав потребителей" in c["text"]
-    assert "1 000 000 рублей" in c["text"]  # p.3 threshold
-    assert "специальной военной операции" in c["text"]
+    # V-54 (legal-v3): ст. 333.36 разбита по пунктам — льготы живут в чанках
+    # nk-333-36 (п. 1 + 1.1), nk-333-36-2 (п. 2), nk-333-36-3 (п. 3).
+    kb = _kb()
+    c1 = _by_id(kb, "nk-333-36")
+    assert c1["part"] == "1"
+    assert "специальной военной операции" in c1["text"]
+    c2 = _by_id(kb, "nk-333-36-2")
+    assert c2["part"] == "2"
+    assert "по искам, связанным с нарушением прав потребителей" in c2["text"]
+    c3 = _by_id(kb, "nk-333-36-3")
+    assert c3["part"] == "3"
+    assert "1 000 000 рублей" in c3["text"]  # p.3 threshold
 
 
 def test_v08_zozpp28_5_cap():
@@ -114,15 +122,27 @@ def test_v09_tk81_split_ch6_present():
 
 
 def test_v10_tk178_complete():
+    # V-29 (legal-v3): ст. 178 приведена к действующей нумерации
+    # (ФЗ-306 от 31.07.2025): ч. 1 — пособие, ч. 2 — второй месяц,
+    # ч. 3 — третий месяц, ч. 4 — совместители, ч. 5 — 15 рабочих дней,
+    # ч. 6 — единовременная компенсация, ч. 7 — до завершения ликвидации,
+    # ч. 8 — двухнедельный заработок, ч. 9 — повышенные размеры.
     kb = _kb()
     ch1 = _by_id(kb, "tk-178")
-    assert "за второй месяц" in ch1["text"]
-    assert "за третий месяц" in ch1["text"]
+    assert "выходное пособие в размере среднего месячного заработка" in ch1["text"]
     ch2 = _by_id(kb, "tk-178-2")
-    assert "пятнадцати рабочих дней" in ch2["text"]
+    assert "за второй месяц" in ch2["text"]
     ch3 = _by_id(kb, "tk-178-3")
-    assert "двухнедельного среднего заработка" in ch3["text"]
-    assert _by_id(kb, "tk-178-4")["part"] == "4"
+    assert "за третий месяц" in ch3["text"]
+    ch5 = _by_id(kb, "tk-178-5")
+    assert "пятнадцати рабочих дней" in ch5["text"]
+    ch6 = _by_id(kb, "tk-178-6")
+    assert "двукратного среднего месячного заработка" in ch6["text"]
+    ch8 = _by_id(kb, "tk-178-8")
+    assert "двухнедельного среднего заработка" in ch8["text"]
+    assert _by_id(kb, "tk-178-9")["part"] == "9"
+    assert kb.find_article("Трудовой кодекс РФ", "178", part="4") is not None
+    assert kb.find_article("Трудовой кодекс РФ", "178", part="7") is not None
 
 
 def test_v11_gk401_complete():
@@ -147,8 +167,8 @@ def test_new_chunks_exist_exact():
     assert kb.find_article("Трудовой кодекс РФ", "142", part="2") is not None
     assert kb.find_article("Трудовой кодекс РФ", "236") is not None
     assert kb.find_article("Трудовой кодекс РФ", "392", part="1") is not None
-    assert kb.find_article("Гражданский кодекс РФ (часть первая)", "1064",
-                           part="1") is not None
+    assert kb.find_article("Гражданский кодекс РФ (часть вторая)", "1064",
+                           part="1") is not None  # V-28: ст. 1064 — ГК ч. 2
     assert kb.find_article("Гражданский кодекс РФ (часть первая)", "210") is not None
     assert kb.find_article("Кодекс РФ об административных правонарушениях",
                            "30.3", part="1") is not None
