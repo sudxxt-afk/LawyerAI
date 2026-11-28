@@ -94,8 +94,11 @@ async def security_headers(request: Request, call_next):
 
 @app.middleware("http")
 async def rate_limit(request: Request, call_next):
-    ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or \
-        (request.client.host if request.client else "unknown")
+    # H-NEW-2: X-Forwarded-For is honoured only from a trusted proxy
+    # (config.TRUSTED_PROXY_IPS); otherwise the direct peer is used.
+    from . import config
+
+    ip = config.client_ip(request) or "unknown"
     path = request.url.path
     if path == "/api/auth/login" and request.method == "POST":
         if not _hit(f"login:{ip}", *LOGIN_LIMIT):

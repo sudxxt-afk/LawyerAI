@@ -93,7 +93,7 @@ def is_fetchable(url: str) -> bool:
         parsed = urlparse(url)
     except Exception:
         return False
-    host = (parsed.hostname or "").lower().lstrip("www.")
+    host = (parsed.hostname or "").lower().removeprefix("www.")
     if parsed.scheme == "https":
         pass
     elif parsed.scheme == "http" and host in HTTP_ALLOWED_HOSTS:

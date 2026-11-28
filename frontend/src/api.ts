@@ -218,7 +218,13 @@ export const api = {
   deleteDocument: (id: string) => req(`/documents/${id}`, { method: 'DELETE' }),
   restoreDocument: (id: string) => req(`/documents/${id}/restore`, { method: 'POST' }),
   duplicateDocument: (id: string) => req<DocItem>(`/documents/${id}/duplicate`, { method: 'POST' }),
-  downloadUrl: (id: string, format: 'docx' | 'pdf') => `${API_BASE}/documents/${id}/download?format=${format}`,
+  // Signed download (C-07): the backend requires a signed URL, so the
+  // link is fetched first from POST /documents/{id}/download-link.
+  // The old direct /download URL returned 403 in the UI.
+  downloadUrl: async (id: string, format: 'docx' | 'pdf') => {
+    const data = await req<{ url: string }>(`/documents/${id}/download-link?format=${format}`, { method: 'POST' })
+    return data.url
+  },
 
   uploadReview: async (file: File) => {
     const fd = new FormData()

@@ -23,6 +23,16 @@ router = APIRouter(tags=["billing"])
 PROVIDER = "mock"
 
 
+def _expected_amount_kopecks(tariff: str, period: str) -> int:
+    """Price of a tariff in kopecks — the single source of truth used by
+    both subscribe() and the webhook check (C-NEW-4)."""
+    t = TARIFFS[tariff]
+    amount = t["price"] * 100 * (12 if period == "year" else 1)
+    if period == "year":
+        amount = round(amount * 0.8)  # 20% discount for a year
+    return amount
+
+
 class SubscribeIn(BaseModel):
     tariff: str
     period: str = "month"
@@ -52,18 +62,25 @@ def subscribe(data: SubscribeIn, user: User = Depends(get_current_user),
         raise HTTPException(400, "Неизвестный тариф")
     if data.period not in ("month", "year"):
         raise HTTPException(400, "period должен быть month или year")
-    amount_kopecks = tariff["price"] * 100 * (12 if data.period == "year" else 1)
-    if data.period == "year":
-        amount_kopecks = round(amount_kopecks * 0.8)  # 20% discount for a year
+    # C-NEW-3: the mock provider grants paid tariffs for free — it is
+    # allowed ONLY in dev. In production paid tariffs return 501 until a
+    # real payment provider is connected; the free tariff is always OK.
+    if data.tariff != "free" and config.ENV != "dev":
+        raise HTTPException(501, "Оплата пока не подключена: платёжный "
+                                 "провайдер не настроен")
+    amount_kopecks = _expected_amount_kopecks(data.tariff, data.period)
     payment = Payment(user_id=user.id, tariff=data.tariff,
                       amount=amount_kopecks,
                       provider=PROVIDER, status="paid" if amount_kopecks == 0 else "pending",
                       period=data.period,
                       external_id=f"mock_{uuid.uuid4().hex}")
     db.add(payment)
-    # Mock provider: payment is confirmed immediately in dev mode.
-    payment.status = "paid"
-    user.tariff = data.tariff
+    # Mock provider (dev only): payment is confirmed immediately.
+    if config.ENV == "dev":
+        payment.status = "paid"
+        user.tariff = data.tariff
+    elif amount_kopecks == 0:
+        user.tariff = data.tariff
     db.commit()
     audit(db, user.id, "subscribe", "payment", payment.id,
           after={"tariff": data.tariff, "amount_kopecks": amount_kopecks,
@@ -87,14 +104,24 @@ def cancel_autorenew(user: User = Depends(get_current_user),
 
 @router.post("/billing/webhook")
 async def billing_webhook(request: Request, db: Session = Depends(get_db)):
-    """Provider webhook: HMAC signature + idempotency by external_id (H-07)."""
+    """Provider webhook: HMAC signature + idempotency by external_id (H-07).
+
+    C-NEW-4 (fail closed): without BILLING_WEBHOOK_SECRET the webhook
+    always refuses. The webhook never trusts user_id / tariff / amount
+    from the body: it finds the pending order created by subscribe() via
+    external_id and verifies the tariff and amount against the tariff
+    price list before granting anything.
+    """
     raw = await request.body()
     secret = config.billing_webhook_secret()
-    if secret:
-        signature = request.headers.get("x-signature", "")
-        expect = hmac.new(secret.encode(), raw, hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(expect, signature):
-            raise HTTPException(403, "Неверная подпись вебхука")
+    if not secret:
+        # Fail closed: an unsigned webhook must never grant a tariff.
+        raise HTTPException(503, "Вебхук биллинга не настроен: "
+                                 "BILLING_WEBHOOK_SECRET не задан")
+    signature = request.headers.get("x-signature", "")
+    expect = hmac.new(secret.encode(), raw, hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(expect, signature):
+        raise HTTPException(403, "Неверная подпись вебхука")
     try:
         payload = json.loads(raw or b"{}")
     except ValueError:
@@ -102,29 +129,42 @@ async def billing_webhook(request: Request, db: Session = Depends(get_db)):
     external_id = str(payload.get("external_id", ""))
     if not external_id:
         raise HTTPException(400, "Нет external_id")
+    # The order must already exist (created by subscribe); the webhook
+    # only confirms it — it never creates an order from the request body.
+    payment = db.query(Payment).filter_by(external_id=external_id).first()
+    if not payment:
+        raise HTTPException(404, "Заказ не найден")
     # Idempotency: a repeated webhook returns 200 without double-charging.
-    existing = db.query(Payment).filter_by(external_id=external_id).first()
-    if existing:
-        return {"ok": True, "duplicate": True, "payment_id": existing.id,
-                "status": existing.status}
-    user_id = payload.get("user_id")
+    if payment.status == "paid":
+        return {"ok": True, "duplicate": True, "payment_id": payment.id,
+                "status": payment.status}
     tariff = payload.get("tariff")
-    amount_kopecks = int(payload.get("amount_kopecks", 0))
     status = payload.get("status", "paid")
-    if tariff not in TARIFFS or amount_kopecks < 0:
+    try:
+        amount_kopecks = int(payload.get("amount_kopecks", 0))
+    except (TypeError, ValueError):
         raise HTTPException(400, "Некорректные данные платежа")
-    payment = Payment(user_id=user_id, tariff=tariff, amount=amount_kopecks,
-                      provider=payload.get("provider", "mock"), status=status,
-                      period=payload.get("period", "month"),
-                      external_id=external_id)
-    db.add(payment)
-    if status == "paid" and user_id:
-        user = db.get(User, int(user_id))
+    if tariff != payment.tariff or status not in ("paid", "failed", "refunded"):
+        raise HTTPException(400, "Некорректные данные платежа")
+    if amount_kopecks < 0:
+        raise HTTPException(400, "Некорректные данные платежа")
+    # The user comes from the order, never from the request body.
+    if payload.get("user_id") is not None and int(payload["user_id"]) != payment.user_id:
+        raise HTTPException(400, "user_id не совпадает с заказом")
+    if status == "paid":
+        expected = _expected_amount_kopecks(payment.tariff, payment.period)
+        if amount_kopecks != expected:
+            raise HTTPException(400, "Сумма не совпадает с ценой тарифа")
+        payment.amount = amount_kopecks
+        payment.status = "paid"
+        user = db.get(User, payment.user_id)
         if user:
-            user.tariff = tariff
+            user.tariff = payment.tariff
+    else:
+        payment.status = status
     db.commit()
-    audit(db, user_id, "billing_webhook", "payment", payment.id,
-          after={"external_id": external_id, "tariff": tariff,
-                 "amount_kopecks": amount_kopecks, "status": status})
+    audit(db, payment.user_id, "billing_webhook", "payment", payment.id,
+          after={"external_id": external_id, "tariff": payment.tariff,
+                 "amount_kopecks": payment.amount, "status": payment.status})
     return {"ok": True, "duplicate": False, "payment_id": payment.id,
-            "status": status}
+            "status": payment.status}

@@ -28,11 +28,15 @@ export default function Documents() {
   }
   useEffect(load, [])
 
-  const download = (d: DocItem, format: 'docx' | 'pdf') => {
-    const a = document.createElement('a')
-    a.href = api.downloadUrl(d.id, format)
-    a.download = `${d.name}.${format}`
-    document.body.appendChild(a); a.click(); a.remove()
+  const download = async (d: DocItem, format: 'docx' | 'pdf') => {
+    try {
+      const a = document.createElement('a')
+      a.href = await api.downloadUrl(d.id, format)
+      a.download = `${d.name}.${format}`
+      document.body.appendChild(a); a.click(); a.remove()
+    } catch {
+      push('Не удалось скачать документ: сервер недоступен.')
+    }
   }
   const act = async (fn: () => Promise<unknown>, msg: string) => {
     try { await fn(); push(msg); load() } catch { push('Действие не выполнено: сервер недоступен.') }
