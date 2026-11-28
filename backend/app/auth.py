@@ -1,10 +1,14 @@
-"""Auth: bcrypt + JWT with rotation and revocation (C-01, C-05, H-05).
+"""Auth: argon2id + JWT with rotation and revocation (C-01, C-05, H-05).
 
 - No default secret: start fails without JWT_SECRET >= 32 chars.
 - Access 15 min, refresh 7 days WITH rotation (each refresh issues a new
   pair and revokes the old one).
 - decode_token checks type + jti + revoked flag in the sessions table.
 - Password policy: 8..72 bytes; top common passwords rejected.
+- Passwords are hashed with argon2id (OWASP params, see _HASHER);
+  legacy bcrypt $2b$/$2a$ hashes still verify and are re-hashed to
+  argon2id on the next successful login (see needs_rehash /
+  verify_and_upgrade and the login endpoint).
 """
 import hashlib
 import re
@@ -12,6 +16,9 @@ import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
 
+from argon2 import PasswordHasher
+from argon2.exceptions import (InvalidHashError, VerificationError,
+                               VerifyMismatchError)
 from jose import JWTError, jwt
 import bcrypt
 
@@ -53,18 +60,89 @@ def validate_user_type(value) -> str:
     return normalized
 
 
+# Argon2id hasher (OWASP recommendations, 2026): time_cost=2,
+# memory_cost=19456 (19 MiB), parallelism=1, hash_len=32, salt_len=16.
+# Used directly via argon2-cffi, without passlib.
+_HASHER = PasswordHasher(time_cost=2, memory_cost=19456, parallelism=1,
+                         hash_len=32, salt_len=16)
+
+_BCRYPT_PREFIXES = ("$2b$", "$2a$")
+
+
 def hash_password(password: str) -> str:
-    """bcrypt $2b$ hash (same format passlib produced, so existing
-    password_hash values keep verifying)."""
-    return bcrypt.hashpw(password.encode("utf-8"),
-                         bcrypt.gensalt()).decode("utf-8")
+    """argon2id hash ($argon2id$v=19$m=19456,t=2,p=1$...)."""
+    return _HASHER.hash(password)
 
 
-def verify_password(plain: str, hashed: str) -> bool:
+def _is_bcrypt_hash(hashed: str) -> bool:
+    return hashed.startswith(_BCRYPT_PREFIXES)
+
+
+def _verify_argon2(plain: str, hashed: str) -> bool:
+    try:
+        return _HASHER.verify(hashed, plain)
+    except (VerifyMismatchError, VerificationError, InvalidHashError):
+        return False
+    except Exception:
+        return False
+
+
+def _verify_bcrypt(plain: str, hashed: str) -> bool:
+    # Legacy hashes only: bcrypt is used directly, not via passlib
+    # (passlib is unmaintained and breaks on bcrypt >= 4.1).
+    # A bcrypt hash is exactly 60 chars: $2b$CC$ + 53 base64 chars.
+    # Anything else is rejected BEFORE checkpw: bcrypt 4.x panics
+    # (PanicException, a BaseException) on malformed input instead of
+    # returning False, and a corrupted DB value must never crash login.
+    if not re.fullmatch(r"\$2[ab]\$\d{2}\$[./A-Za-z0-9]{53}", hashed):
+        return False
     try:
         return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
     except Exception:
         return False
+
+
+def verify_password(plain: str, hashed: str) -> bool:
+    """Check a password against an argon2id hash or a legacy bcrypt
+    ($2b$/$2a$) hash. Unknown or corrupted hashes never verify."""
+    if not isinstance(plain, str) or not isinstance(hashed, str) or not hashed:
+        return False
+    if hashed.startswith("$argon2"):
+        return _verify_argon2(plain, hashed)
+    if _is_bcrypt_hash(hashed):
+        return _verify_bcrypt(plain, hashed)
+    return False
+
+
+def needs_rehash(hashed: str) -> bool:
+    """True when a stored hash should be replaced with a fresh argon2id
+    hash: any bcrypt hash, an argon2id hash with outdated parameters,
+    or an unknown/corrupted value (verify would fail for it anyway,
+    so migration only ever runs after a successful check)."""
+    if not isinstance(hashed, str) or not hashed:
+        return True
+    if _is_bcrypt_hash(hashed):
+        return True
+    if hashed.startswith("$argon2"):
+        try:
+            return _HASHER.check_needs_rehash(hashed)
+        except Exception:
+            return True
+    return True
+
+
+def verify_and_upgrade(plain: str, hashed: str) -> tuple:
+    """Verify the password; if it matches but the stored hash is
+    outdated (see needs_rehash), also return a fresh argon2id hash.
+
+    Returns (ok, new_hash_or_None): new_hash is None when the
+    password is wrong or no upgrade is needed.
+    """
+    if not verify_password(plain, hashed):
+        return False, None
+    if needs_rehash(hashed):
+        return True, hash_password(plain)
+    return True, None
 
 
 def validate_password_policy(password: str):

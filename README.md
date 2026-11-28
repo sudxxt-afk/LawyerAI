@@ -259,7 +259,8 @@ cd frontend && npm run build             # фронт: tsc + vite build
 | FastAPI | 0.165.0 | |
 | SQLAlchemy | 2.1.9 | стиль 2.0 (`Session.get`, без `Query.get`) |
 | Pydantic | 2.14.4 | |
-| bcrypt | 5.0.0 | напрямую, без passlib (проект заброшен; `passlib` удалён). Старые хэши `$2b$12$` продолжают проверяться |
+| argon2-cffi | 25.1.0 | пароли: argon2id (OWASP: t=2, m=19 МиБ, p=1). Старые хэши `$2b$` (bcrypt) проверяются и мигрируются в argon2id при входе |
+| bcrypt | 5.0.0 | только проверка старых хэшей `$2b$` напрямую, без passlib (проект заброшен); новые пароли — argon2id |
 | python-jose | 3.5.0 | JWT HS256 |
 | httpx | 0.29.0 | OpenRouter + фетчер |
 | reportlab / python-docx / pypdf | 5.1.2 / 1.2.0 / 7.2.0 | генерация DOCX/PDF, разбор PDF |

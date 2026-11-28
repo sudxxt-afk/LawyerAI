@@ -17,7 +17,7 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
 - OpenRouter client: `backend/app/llm.py` — OpenAI-compatible POST /chat/completions,
   streaming SSE passthrough; if no key, mock generator returns structured legal answer
   built from local RAG citations. Never hardcode a key.
-- Auth: JWT (python-jose), bcrypt (passlib). `POST /api/auth/register`,
+- Auth: JWT (python-jose), пароли argon2id (argon2-cffi); старые bcrypt-хэши `$2b$` проверяются и мигрируются при входе. `POST /api/auth/register`,
   `POST /api/auth/login`, `POST /api/auth/refresh`, `GET /api/auth/me`,
   `POST /api/auth/forgot`, `POST /api/auth/reset`, `GET /api/auth/sessions`,
   `DELETE /api/auth/sessions/{id}`. All other /api/* require Bearer except /health, /api/tariffs.
