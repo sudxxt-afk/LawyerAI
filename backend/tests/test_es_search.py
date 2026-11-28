@@ -439,3 +439,20 @@ def test_search_endpoint_reports_rag_backend_when_es_disabled(
     body = r.json()
     assert body["search_backend"] == "rag"
     assert body["results"]
+
+
+# --- lawyer chat is RAG-only (architectural decision) -------------------
+#
+# Elasticsearch serves template/document search only; the lawyer chat
+# retrieves from the local hybrid KnowledgeBase, which scores higher
+# on the legal benchmark (recall@5 0.969 vs plain ES BM25 0.612).
+# Guard: the chat router must not reference the ES helper at all,
+# so enabling ES can never silently change chat answers.
+
+def test_chat_router_does_not_use_elasticsearch():
+    import pathlib
+    src = pathlib.Path(__file__).resolve().parent.parent.joinpath(
+        "app", "routers", "chats.py").read_text(encoding="utf-8")
+    assert "es_search" not in src
+    assert "search_chunks_es_or_rag" not in src
+
