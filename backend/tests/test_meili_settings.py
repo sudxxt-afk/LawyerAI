@@ -227,7 +227,7 @@ def test_indexer_docs_have_no_empty_date_strings():
     from index_to_meilisearch import load_kb_docs, load_template_docs
 
     docs, _ = load_kb_docs()
-    assert len(docs) == 512
+    assert len(docs) == 703  # KB grew 512 -> 703 in the rag-buffs merge
     bad = [d["id"] for d in docs
            if d.get("verified_at") == "" or d.get("edition_date") == ""]
     assert not bad, f"{len(bad)} docs with empty date strings, e.g. {bad[:3]}"
