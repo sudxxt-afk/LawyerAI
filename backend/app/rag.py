@@ -9,6 +9,14 @@ import os
 import re
 from collections import Counter
 
+try:
+    # Фаза 2b: лемматизация на поддерживаемом форке pymorphy2.
+    # pymorphy2 мёртв на Python 3.11+ (pkg_resources, getargspec),
+    # pymorphy3 2.x ставится чисто и работает без шимов.
+    import pymorphy3
+except ImportError:  # pymorphy3 не установлен — молча работаем по-старому
+    pymorphy3 = None  # type: ignore[assignment]
+
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KNOWLEDGE_DIR = os.path.join(BASE_DIR, "data", "knowledge")
 
@@ -21,9 +29,113 @@ _STOP = set("""и в на с по к от о у за для не что как �
 _TOKEN_RE = re.compile(r"[а-яёa-z0-9]+", re.IGNORECASE)
 
 
+# --- Фаза 2b: лемматизация (pymorphy3) + словарь синонимов -----------
+#
+# Лемматизация сводит формы одного слова («уволили» → «уволить»,
+# «статьи» → «статья»), но НЕ сводит разные слова с одним смыслом:
+# «обжалование» и «жалоба» — разные леммы (провал №15: КоАП 30.3 —
+# в тексте ч. 1 только «жалоба», в запросе «обжалования»). Такие пары
+# чинит только словарь синонимов ниже.
+#
+# Словарь — по ЛЕММАМ (нормальным формам): формы слова («обжалования»,
+# «жалобы», «обжаловать», «жаловаться») нормализуются лемматизатором
+# к ключам/значениям словаря сами. Поэтому добавлять надо только леммы.
+#
+# Формат: каноническое слово (лемма) -> [синонимы (леммы)].
+# Как добавить пару: дописать строку вида
+#     "новое-слово": ["синоним-1", "синоним-2"],
+# расширение работает в ОБЕ стороны автоматически: каждое слово группы
+# при токенизации дополняется всеми остальными словами группы
+# (см. _SYNONYM_MAP). Держать словарь маленьким и только для пар,
+# которые лемматизация точно не сводит, — иначе растёт шум.
+SYNONYMS = {
+    # «обжалование» ↔ «жалоба»: провал №15 (КоАП 30.3 ч. 1).
+    # Только СУЩЕСТВИТЕЛЬНЫЕ. Глагольные леммы «обжаловать» /
+    # «жаловаться» в группу НЕ входят — проверено замером: с ними
+    # контроль «Работодатель задерживает зарплату. Куда жаловаться?»
+    # ломается (top-1 — КоАП 30.3 ч. 2 вместо ТК 136/142/236):
+    # «жаловаться» там — жалоба работодателю/в инспекцию, а не
+    # апелляционная жалоба по КоАП. Ном. формы «обжалования»/«жалобы»
+    # покрываются лемматизацией автоматически.
+    "обжалование": ["жалоба"],
+}
+
+
+def _build_synonym_map(synonyms):
+    """Развернуть SYNONYMS в карту «лемма -> остальные слова группы».
+
+    Группа симметрична: любой её член расширяется всеми остальными,
+    поэтому «обжалование» находит «жалоба» и наоборот.
+    """
+    groups = {}
+    for canon, syns in synonyms.items():
+        members = {canon} | set(syns)
+        for m in members:
+            groups.setdefault(m, set()).update(members)
+    return {k: sorted(v - {k}) for k, v in groups.items()}
+
+
+_SYNONYM_MAP = _build_synonym_map(SYNONYMS)
+
+# Кэш разбора морфологии: parse() дорог, уникальных слов в базе мало.
+_lemma_cache = {}
+_morph = None
+_morph_tried = False
+
+
+def _get_morph():
+    """Ленивый MorphAnalyzer или None, если pymorphy3 недоступен.
+
+    None — сигнал fallback-режима: токенизация без лемм, поиск
+    с префиксом-4 (старое поведение). Инициализация — один раз.
+    """
+    global _morph, _morph_tried
+    if _morph_tried:
+        return _morph
+    _morph_tried = True
+    if pymorphy3 is None:
+        return None
+    try:
+        _morph = pymorphy3.MorphAnalyzer()
+    except Exception:
+        _morph = None
+    return _morph
+
+
+def lemmatize(word: str) -> str:
+    """Нормальная форма слова (первая лемма) или само слово без морфологии."""
+    morph = _get_morph()
+    if morph is None:
+        return word
+    lemma = _lemma_cache.get(word)
+    if lemma is None:
+        try:
+            lemma = morph.parse(word)[0].normal_form
+        except Exception:
+            lemma = word
+        _lemma_cache[word] = lemma
+    return lemma
+
+
 def tokenize(text: str) -> list:
-    return [t.lower() for t in _TOKEN_RE.findall(text or "")
-            if t.lower() not in _STOP and len(t) > 1]
+    """Токены запроса/чанкa: леммы + синонимы как доп. токены весом 1.0.
+
+    Применяется ОДИНАКОВО к чанкам (при построении индекса) и к запросу,
+    поэтому «обжалования» в запросе и «жалоба» в чанке встречаются
+    на общем токене «жалоба» (и наоборот). Без pymorphy3 — старые
+    сырые формы без синонимов (fallback, см. _get_morph).
+    """
+    out = []
+    for raw in _TOKEN_RE.findall(text or ""):
+        w = raw.lower()
+        if len(w) <= 1:
+            continue
+        lemma = lemmatize(w)
+        if lemma in _STOP or len(lemma) <= 1:
+            continue
+        out.append(lemma)
+        out.extend(_SYNONYM_MAP.get(lemma, ()))
+    return out
 
 
 def _load_chunks_from_files() -> list:
@@ -80,6 +192,13 @@ class KnowledgeBase:
         ]
         # prefix index for word-form matching (Russian morphology):
         # "уволили" and "увольнение" share the prefix "увол".
+        # Фаза 2b: префикс-4 ОСТАЛСЯ, хотя лемматизация работает, —
+        # замер показал, что без него хуже (recall@5 0.847→0.837,
+        # MRR 0.644→0.606): лемматизация не сводит пары с разными
+        # леммами («увольнение»/«уволить», «задержка»/«задерживать»,
+        # «пропуск»/«пропустить»), а префикс-4 их ловит. Префикс —
+        # дополнение к леммам, а не замена; он же — fallback, когда
+        # pymorphy3 недоступен (тогда лемм нет вовсе, см. search).
         self.prefix_index = {}
         for t in df:
             if len(t) >= 4:
@@ -103,6 +222,10 @@ class KnowledgeBase:
         q = Counter(tokenize(query))
         if not q or not self.chunks:
             return []
+        # Фаза 2b: префикс-4 применяется ВСЕГДА (и с лемматизацией,
+        # и без неё — fallback при недоступном pymorphy3). Без префикса
+        # замер хуже: леммы не сводят «увольнение»/«уволить» и т.п.
+        # (см. комментарий к prefix_index и отчёт Фазы 2b).
         q = self._expand_query(q)
         results = []
         for idx, doc in enumerate(self.doc_tokens):
