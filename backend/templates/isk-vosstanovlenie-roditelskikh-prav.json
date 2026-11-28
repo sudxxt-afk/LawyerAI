@@ -1,0 +1,168 @@
+{
+  "slug": "isk-vosstanovlenie-roditelskikh-prav",
+  "title": "Иск о восстановлении в родительских правах",
+  "category": "family",
+  "version": 1,
+  "description": "Иск родителя, лишённого родительских прав, о восстановлении в правах после изменения поведения и образа жизни.",
+  "subcategory": "Родительские права",
+  "legal_basis": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "72"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Суд (наименование)",
+      "type": "text",
+      "required": true,
+      "placeholder": "Районный суд г. Махачкалы"
+    },
+    {
+      "key": "plaintiff_name",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_phone",
+      "label": "Истец — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "defendant_name",
+      "label": "Ответчик — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "court_decision",
+      "label": "Решение суда о лишении родительских прав (дата, номер)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "child_name",
+      "label": "Ребёнок — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "child_birth_date",
+      "label": "Ребёнок — дата рождения",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "grounds",
+      "label": "Изменение поведения, образа жизни и отношения к воспитанию",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства исправления",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Стороны",
+      "text": "В {court_name} обращается {plaintiff_name}, проживающий по адресу: {plaintiff_address}, телефон: {plaintiff_phone}. Ответчик: {defendant_name}, адрес: {defendant_address}."
+    },
+    {
+      "id": "subject",
+      "title": "Решение о лишении",
+      "text": "Истец лишён родительских прав в отношении ребёнка {child_name}, дата рождения: {child_birth_date}, решением суда: {court_decision}."
+    },
+    {
+      "id": "grounds",
+      "title": "Изменения",
+      "text": "Изменения в поведении и образе жизни истца: {grounds}"
+    },
+    {
+      "id": "evidence",
+      "title": "Доказательства",
+      "text": "Доказательства, подтверждающие заявленные обстоятельства: {evidence}"
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу суд восстановить истца {plaintiff_name} в родительских правах в отношении ребёнка {child_name}."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "Приложения: копия решения о лишении родительских прав, характеристики, медицинские документы, заключение органа опеки, копия иска для ответчика."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Дата: {doc_date}. Город: {doc_city}. Подпись истца: {plaintiff_name}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "court_name",
+    "plaintiff_name",
+    "plaintiff_address",
+    "plaintiff_phone",
+    "defendant_name",
+    "defendant_address",
+    "court_decision",
+    "child_name",
+    "child_birth_date",
+    "grounds",
+    "evidence"
+  ],
+  "popularity": 14,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_8982/",
+  "sources": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "72",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

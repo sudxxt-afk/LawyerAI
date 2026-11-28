@@ -1,0 +1,172 @@
+{
+  "slug": "isk-priznanie-brachnogo-dogovora-nedeystvitelnym",
+  "title": "Иск о признании брачного договора недействительным",
+  "category": "family",
+  "version": 1,
+  "description": "Иск о признании брачного договора недействительным полностью или в части: противоречие закону, кабальные условия.",
+  "subcategory": "Брачный договор",
+  "legal_basis": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "42"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "44"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Суд (наименование)",
+      "type": "text",
+      "required": true,
+      "placeholder": "Районный суд г. Махачкалы"
+    },
+    {
+      "key": "plaintiff_name",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_phone",
+      "label": "Истец — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "defendant_name",
+      "label": "Ответчик — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "contract_info",
+      "label": "Брачный договор: дата, нотариус",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "grounds",
+      "label": "Основания недействительности",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "terms_info",
+      "label": "Оспариваемые условия договора",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Стороны",
+      "text": "В {court_name} обращается {plaintiff_name}, проживающий по адресу: {plaintiff_address}, телефон: {plaintiff_phone}. Ответчик: {defendant_name}, адрес: {defendant_address}."
+    },
+    {
+      "id": "subject",
+      "title": "Договор",
+      "text": "Между сторонами заключён брачный договор: {contract_info}."
+    },
+    {
+      "id": "terms",
+      "title": "Оспариваемые условия",
+      "text": "Оспариваемые условия брачного договора: {terms_info}"
+    },
+    {
+      "id": "grounds",
+      "title": "Основания",
+      "text": "Основания признания договора недействительным: {grounds}"
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу суд признать брачный договор недействительным полностью или в оспариваемой части."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "Приложения: брачный договор, свидетельство о браке, доказательства оснований недействительности, квитанция об уплате госпошлины, копия иска для ответчика."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Дата: {doc_date}. Город: {doc_city}. Подпись истца: {plaintiff_name}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "court_name",
+    "plaintiff_name",
+    "plaintiff_address",
+    "plaintiff_phone",
+    "defendant_name",
+    "defendant_address",
+    "contract_info",
+    "grounds",
+    "terms_info"
+  ],
+  "popularity": 12,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_8982/",
+  "sources": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "42",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "44",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

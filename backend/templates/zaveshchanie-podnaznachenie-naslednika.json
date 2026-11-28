@@ -1,0 +1,156 @@
+{
+  "slug": "zaveshchanie-podnaznachenie-naslednika",
+  "title": "Завещание с подназначением наследника",
+  "category": "inheritance",
+  "version": 1,
+  "description": "Завещание, в котором на случай смерти основного наследника или его отказа назначен другой наследник — подназначенный.",
+  "subcategory": "Завещание",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1118"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1120"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1121"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "testator_name",
+      "label": "Завещатель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "testator_passport",
+      "label": "Завещатель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "testator_address",
+      "label": "Завещатель — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "heir_name",
+      "label": "Основной наследник — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "substitute_heir_name",
+      "label": "Подназначенный наследник — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "estate_desc",
+      "label": "Завещаемое имущество",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "condition",
+      "label": "Случай подназначения",
+      "type": "text",
+      "required": true,
+      "placeholder": "Если основной наследник умрёт ранее завещателя или откажется от наследства"
+    },
+    {
+      "key": "notary_name",
+      "label": "Нотариус (ФИО, округ)",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Завещатель",
+      "text": "Я, {testator_name}, паспорт: {testator_passport}, адрес: {testator_address}, находясь в здравом уме и твёрдой памяти, действую добровольно, составляю настоящее завещание в городе {doc_city} {doc_date}."
+    },
+    {
+      "id": "heir",
+      "title": "Основной наследник",
+      "text": "Всё моё имущество, перечисленное ниже, я завещаю: {heir_name}."
+    },
+    {
+      "id": "estate",
+      "title": "Имущество",
+      "text": "Завещаемое имущество: {estate_desc}"
+    },
+    {
+      "id": "substitute",
+      "title": "Подназначение",
+      "text": "На случай, если {condition}, имущество завещаю подназначенному наследнику: {substitute_heir_name}."
+    },
+    {
+      "id": "freedom",
+      "title": "Свобода завещания",
+      "text": "Настоящее завещание составлено свободно, без принуждения, с учётом правил об обязательной доле в наследстве."
+    },
+    {
+      "id": "notary",
+      "title": "Удостоверение",
+      "text": "Настоящее завещание подлежит нотариальному удостоверению. Нотариус: {notary_name}."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящее завещание составлено в двух экземплярах, один из которых хранится у нотариуса."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "testator_name",
+    "testator_passport",
+    "testator_address",
+    "heir_name",
+    "substitute_heir_name",
+    "estate_desc",
+    "condition",
+    "notary_name"
+  ],
+  "popularity": 15,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34154/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1118",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1120",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1121",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

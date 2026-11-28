@@ -1,0 +1,191 @@
+{
+  "slug": "zayavlenie-sudebnyy-prikaz-alimenty",
+  "title": "Заявление о вынесении судебного приказа о взыскании алиментов",
+  "category": "family",
+  "version": 1,
+  "description": "Заявление мировому судье о взыскании алиментов в приказном производстве — без вызова сторон и судебного разбирательства.",
+  "subcategory": "Алименты",
+  "legal_basis": [
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "121"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "122"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "126"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "81"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Мировой судья (участок)",
+      "type": "text",
+      "required": true,
+      "placeholder": "Мировой судья судебного участка № 1"
+    },
+    {
+      "key": "applicant_name",
+      "label": "Взыскатель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Взыскатель — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "debtor_name",
+      "label": "Должник — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "debtor_address",
+      "label": "Должник — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "debtor_birth_date",
+      "label": "Должник — дата рождения",
+      "type": "date",
+      "required": false
+    },
+    {
+      "key": "child_name",
+      "label": "Ребёнок — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "child_birth_date",
+      "label": "Ребёнок — дата рождения",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "alimony_form",
+      "label": "Форма алиментов",
+      "type": "select",
+      "required": true,
+      "options": [
+        "В доле от заработка",
+        "В твёрдой денежной сумме"
+      ]
+    },
+    {
+      "key": "alimony_amount",
+      "label": "Размер алиментов, руб. (для твёрдой суммы)",
+      "type": "sum",
+      "required": false
+    },
+    {
+      "key": "grounds",
+      "label": "Обстоятельства",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Должник не содержит ребёнка, иных детей и обязательств не имеет"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Стороны",
+      "text": "Мировому судье {court_name} от взыскателя {applicant_name}, адрес: {applicant_address}. Должник: {debtor_name}, дата рождения: {debtor_birth_date}, адрес: {debtor_address}."
+    },
+    {
+      "id": "subject",
+      "title": "Ребёнок",
+      "text": "Должник является родителем несовершеннолетнего ребёнка {child_name}, дата рождения: {child_birth_date}, и обязан его содержать."
+    },
+    {
+      "id": "grounds",
+      "title": "Обстоятельства",
+      "text": "Обстоятельства дела: {grounds}"
+    },
+    {
+      "id": "form",
+      "title": "Форма взыскания",
+      "text": "Прошу взыскать алименты в форме: {alimony_form}. Размер твёрдой суммы: {alimony_amount} рублей ({alimony_amount_words})."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу вынести судебный приказ о взыскании с должника {debtor_name} алиментов на содержание ребёнка {child_name}."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "Приложения: свидетельство о рождении ребёнка, справка о составе семьи, копия заявления для должника."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Дата: {doc_date}. Город: {doc_city}. Подпись взыскателя: {applicant_name}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "court_name",
+    "applicant_name",
+    "applicant_address",
+    "debtor_name",
+    "debtor_address",
+    "debtor_birth_date",
+    "child_name",
+    "child_birth_date",
+    "alimony_form",
+    "alimony_amount",
+    "grounds"
+  ],
+  "popularity": 26,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_39570/",
+  "sources": [
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "121",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "122",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "126",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "81",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

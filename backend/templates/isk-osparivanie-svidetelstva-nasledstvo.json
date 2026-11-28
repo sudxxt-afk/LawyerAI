@@ -1,0 +1,177 @@
+{
+  "slug": "isk-osparivanie-svidetelstva-nasledstvo",
+  "title": "Иск о признании недействительным свидетельства о праве на наследство",
+  "category": "inheritance",
+  "version": 1,
+  "description": "Иск о признании недействительным свидетельства о праве на наследство, выданного с нарушением прав наследника.",
+  "subcategory": "Наследство",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1162"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1152"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Суд (наименование)",
+      "type": "text",
+      "required": true,
+      "placeholder": "Районный суд г. Махачкалы"
+    },
+    {
+      "key": "plaintiff_name",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_phone",
+      "label": "Истец — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "defendant_name",
+      "label": "Ответчик — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "deceased_name",
+      "label": "Наследодатель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "deceased_death_date",
+      "label": "Дата смерти наследодателя",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "certificate_info",
+      "label": "Свидетельство: дата выдачи, нотариус, номер",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "grounds",
+      "label": "Нарушения, допущенные при выдаче свидетельства",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "estate_desc",
+      "label": "Имущество по свидетельству",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Стороны",
+      "text": "В {court_name} обращается {plaintiff_name}, проживающий по адресу: {plaintiff_address}, телефон: {plaintiff_phone}. Ответчик: {defendant_name}, адрес: {defendant_address}."
+    },
+    {
+      "id": "subject",
+      "title": "Свидетельство",
+      "text": "Оспариваемое свидетельство о праве на наследство: {certificate_info} Выдано после смерти наследодателя {deceased_name}, умершего {deceased_death_date}."
+    },
+    {
+      "id": "estate",
+      "title": "Имущество",
+      "text": "Имущество, указанное в свидетельстве: {estate_desc}"
+    },
+    {
+      "id": "grounds",
+      "title": "Нарушения",
+      "text": "При выдаче свидетельства допущены нарушения: {grounds}"
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу суд признать недействительным свидетельство о праве на наследство, указанное в настоящем иске."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "Приложения: копия оспариваемого свидетельства, свидетельство о смерти, документы о родстве или завещание, копия иска для ответчика."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Дата: {doc_date}. Город: {doc_city}. Подпись истца: {plaintiff_name}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "court_name",
+    "plaintiff_name",
+    "plaintiff_address",
+    "plaintiff_phone",
+    "defendant_name",
+    "defendant_address",
+    "deceased_name",
+    "deceased_death_date",
+    "certificate_info",
+    "grounds",
+    "estate_desc"
+  ],
+  "popularity": 14,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34154/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1162",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1152",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

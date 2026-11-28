@@ -1,0 +1,166 @@
+{
+  "slug": "brachniy-dogovor-razdelnoe-imushchestvo",
+  "title": "Брачный договор о раздельном режиме имущества",
+  "category": "family",
+  "version": 1,
+  "description": "Брачный договор, по которому имущество, приобретённое каждым из супругов в браке, является его личной собственностью.",
+  "subcategory": "Брачный договор",
+  "legal_basis": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "40"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "41"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "42"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "43"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "spouse1_name",
+      "label": "Супруг 1 — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "spouse1_passport",
+      "label": "Супруг 1 — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "spouse2_name",
+      "label": "Супруг 2 — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "spouse2_passport",
+      "label": "Супруг 2 — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "marriage_info",
+      "label": "Сведения о браке",
+      "type": "text",
+      "required": true,
+      "placeholder": "Брак заключён / будет заключён, дата"
+    },
+    {
+      "key": "property_terms",
+      "label": "Порядок собственности на имущество",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Имущество, приобретённое каждым супругом, — его личная собственность"
+    },
+    {
+      "key": "debts_terms",
+      "label": "Порядок ответственности по долгам",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "notary_name",
+      "label": "Нотариус (ФИО, округ)",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Стороны",
+      "text": "Настоящий брачный договор заключён между {spouse1_name} и {spouse2_name} в городе {doc_city} {doc_date}."
+    },
+    {
+      "id": "parties",
+      "title": "Реквизиты сторон",
+      "text": "Супруг 1: {spouse1_name}, паспорт: {spouse1_passport}. Супруг 2: {spouse2_name}, паспорт: {spouse2_passport}. {marriage_info}"
+    },
+    {
+      "id": "regime",
+      "title": "Режим имущества",
+      "text": "Устанавливается раздельный режим имущества супругов: {property_terms}"
+    },
+    {
+      "id": "debts",
+      "title": "Долги",
+      "text": "Ответственность по долгам и обязательствам: {debts_terms}"
+    },
+    {
+      "id": "change",
+      "title": "Изменение и расторжение",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению супругов, удостоверенному нотариально, либо в судебном порядке."
+    },
+    {
+      "id": "notary",
+      "title": "Нотариальное удостоверение",
+      "text": "Настоящий договор подлежит нотариальному удостоверению. Нотариус: {notary_name}."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в трёх экземплярах, имеющих равную юридическую силу, по одному для каждого супруга и один для нотариуса."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "spouse1_name",
+    "spouse1_passport",
+    "spouse2_name",
+    "spouse2_passport",
+    "marriage_info",
+    "property_terms",
+    "debts_terms",
+    "notary_name"
+  ],
+  "popularity": 22,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_8982/",
+  "sources": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "40",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "41",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "42",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "43",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

@@ -1,0 +1,190 @@
+{
+  "slug": "isk-vzyskanie-dolga-s-naslednikov",
+  "title": "Иск о взыскании долга наследодателя с наследников",
+  "category": "inheritance",
+  "version": 1,
+  "description": "Иск кредитора наследодателя о взыскании долга с наследников в пределах стоимости перешедшего к ним имущества.",
+  "subcategory": "Наследство",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1112"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1175"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Суд (наименование)",
+      "type": "text",
+      "required": true,
+      "placeholder": "Районный суд г. Махачкалы"
+    },
+    {
+      "key": "plaintiff_name",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_phone",
+      "label": "Истец — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "defendant_name",
+      "label": "Ответчик — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "deceased_name",
+      "label": "Наследодатель (должник) — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "deceased_death_date",
+      "label": "Дата смерти наследодателя",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "debt_amount",
+      "label": "Сумма долга, руб.",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "debt_basis",
+      "label": "Основание долга",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Договор займа, расписка, кредитный договор"
+    },
+    {
+      "key": "estate_desc",
+      "label": "Наследственное имущество ответчиков",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "grounds",
+      "label": "Обстоятельства: принятие наследства ответчиками",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Стороны",
+      "text": "В {court_name} обращается {plaintiff_name}, проживающий по адресу: {plaintiff_address}, телефон: {plaintiff_phone}. Ответчик: {defendant_name}, адрес: {defendant_address}."
+    },
+    {
+      "id": "subject",
+      "title": "Долг",
+      "text": "Наследодатель {deceased_name} умер {deceased_death_date}. При жизни он был должен истцу: {debt_basis}"
+    },
+    {
+      "id": "amount",
+      "title": "Сумма долга",
+      "text": "Сумма долга составляет {debt_amount} рублей ({debt_amount_words})."
+    },
+    {
+      "id": "estate",
+      "title": "Наследство ответчиков",
+      "text": "Ответчики приняли наследство: {estate_desc}"
+    },
+    {
+      "id": "grounds",
+      "title": "Обстоятельства",
+      "text": "Обстоятельства дела: {grounds}"
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу суд взыскать с ответчиков долг наследодателя в пределах стоимости перешедшего к ним наследственного имущества."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "Приложения: договор или расписка о долге, свидетельство о смерти, документы о принятии наследства ответчиками, копия иска для ответчика."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Дата: {doc_date}. Город: {doc_city}. Подпись истца: {plaintiff_name}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "court_name",
+    "plaintiff_name",
+    "plaintiff_address",
+    "plaintiff_phone",
+    "defendant_name",
+    "defendant_address",
+    "deceased_name",
+    "deceased_death_date",
+    "debt_amount",
+    "debt_basis",
+    "estate_desc",
+    "grounds"
+  ],
+  "popularity": 16,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34154/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1112",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1175",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

@@ -1,0 +1,162 @@
+{
+  "slug": "zayavlenie-ustanovlenie-ottsovstva-zags",
+  "title": "Совместное заявление в ЗАГС об установлении отцовства",
+  "category": "family",
+  "version": 1,
+  "description": "Совместное заявление отца и матери ребёнка в ЗАГС о государственной регистрации установления отцовства.",
+  "subcategory": "Отцовство",
+  "legal_basis": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "48"
+    },
+    {
+      "act": "Федеральный закон от 15.11.1997 № 143-ФЗ «Об актах гражданского состояния»",
+      "article": "50"
+    },
+    {
+      "act": "Федеральный закон от 15.11.1997 № 143-ФЗ «Об актах гражданского состояния»",
+      "article": "51"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "zags_name",
+      "label": "Орган ЗАГС",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "father_name",
+      "label": "Отец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "father_passport",
+      "label": "Отец — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "mother_name",
+      "label": "Мать — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "mother_passport",
+      "label": "Мать — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "child_name",
+      "label": "Ребёнок — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "child_birth_date",
+      "label": "Ребёнок — дата рождения",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "birth_cert",
+      "label": "Свидетельство о рождении ребёнка (серия, номер)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "child_surname",
+      "label": "Фамилия, присваиваемая ребёнку",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат",
+      "text": "В {zags_name} от отца {father_name} и матери {mother_name}."
+    },
+    {
+      "id": "parties",
+      "title": "Заявители",
+      "text": "Отец: {father_name}, паспорт: {father_passport}. Мать: {mother_name}, паспорт: {mother_passport}."
+    },
+    {
+      "id": "subject",
+      "title": "Ребёнок",
+      "text": "Просим произвести государственную регистрацию установления отцовства в отношении ребёнка {child_name}, дата рождения: {child_birth_date}, свидетельство о рождении: {birth_cert}."
+    },
+    {
+      "id": "surname",
+      "title": "Фамилия ребёнка",
+      "text": "Просим присвоить ребёнку фамилию: {child_surname}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного просим зарегистрировать установление отцовства и выдать свидетельство об установлении отцовства."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "Приложения: свидетельство о рождении ребёнка, паспорта заявителей, квитанция об уплате госпошлины."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Дата: {doc_date}. Город: {doc_city}. Подписи: {father_name} / {mother_name}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "zags_name",
+    "father_name",
+    "father_passport",
+    "mother_name",
+    "mother_passport",
+    "child_name",
+    "child_birth_date",
+    "birth_cert",
+    "child_surname"
+  ],
+  "popularity": 10,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_8982/",
+  "sources": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "48",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Федеральный закон от 15.11.1997 № 143-ФЗ «Об актах гражданского состояния»",
+      "article": "50",
+      "url": "http://www.kremlin.ru/acts/bank/11681/print"
+    },
+    {
+      "act": "Федеральный закон от 15.11.1997 № 143-ФЗ «Об актах гражданского состояния»",
+      "article": "51",
+      "url": "http://www.kremlin.ru/acts/bank/11681/print"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

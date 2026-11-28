@@ -1,0 +1,202 @@
+{
+  "slug": "isk-razdel-nasledstvennogo-imushchestva",
+  "title": "Иск о разделе наследственного имущества",
+  "category": "inheritance",
+  "version": 1,
+  "description": "Иск наследника о разделе наследственного имущества между наследниками, включая преимущественные права на неделимые вещи.",
+  "subcategory": "Наследство",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1164"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1165"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1168"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1169"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Суд (наименование)",
+      "type": "text",
+      "required": true,
+      "placeholder": "Районный суд г. Махачкалы"
+    },
+    {
+      "key": "plaintiff_name",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_phone",
+      "label": "Истец — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "defendant_name",
+      "label": "Ответчик — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "deceased_name",
+      "label": "Наследодатель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "deceased_death_date",
+      "label": "Дата смерти наследодателя",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "heirs_info",
+      "label": "Наследники и их доли",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "estate_desc",
+      "label": "Наследственное имущество",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "estate_value",
+      "label": "Общая стоимость имущества, руб.",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "division_terms",
+      "label": "Предлагаемый порядок раздела",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Стороны",
+      "text": "В {court_name} обращается {plaintiff_name}, проживающий по адресу: {plaintiff_address}, телефон: {plaintiff_phone}. Ответчик: {defendant_name}, адрес: {defendant_address}."
+    },
+    {
+      "id": "subject",
+      "title": "Наследодатель",
+      "text": "Наследодатель {deceased_name} умер {deceased_death_date}. Наследники и их доли: {heirs_info}"
+    },
+    {
+      "id": "estate",
+      "title": "Имущество",
+      "text": "Наследственное имущество: {estate_desc} Общая стоимость: {estate_value} рублей ({estate_value_words})."
+    },
+    {
+      "id": "terms",
+      "title": "Порядок раздела",
+      "text": "Предлагаемый порядок раздела наследственного имущества: {division_terms}"
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу суд произвести раздел наследственного имущества после смерти {deceased_name} в соответствии с предложенным порядком."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "Приложения: свидетельство о смерти, свидетельства о праве на наследство, документы на имущество, оценка стоимости, копия иска для ответчика."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Дата: {doc_date}. Город: {doc_city}. Подпись истца: {plaintiff_name}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "court_name",
+    "plaintiff_name",
+    "plaintiff_address",
+    "plaintiff_phone",
+    "defendant_name",
+    "defendant_address",
+    "deceased_name",
+    "deceased_death_date",
+    "heirs_info",
+    "estate_desc",
+    "estate_value",
+    "division_terms"
+  ],
+  "popularity": 20,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34154/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1164",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1165",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1168",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1169",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

@@ -1,0 +1,155 @@
+{
+  "slug": "zaveshchanie-zaveshchatelnoe-vozlozhenie",
+  "title": "Завещание с завещательным возложением",
+  "category": "inheritance",
+  "version": 1,
+  "description": "Завещание, возлагающее на наследника обязанность совершить общественно полезное действие за счёт наследства.",
+  "subcategory": "Завещание",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1118"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1139"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1140"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "testator_name",
+      "label": "Завещатель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "testator_passport",
+      "label": "Завещатель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "testator_address",
+      "label": "Завещатель — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "heir_name",
+      "label": "Наследник — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "estate_desc",
+      "label": "Завещаемое имущество",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "duty_desc",
+      "label": "Возлагаемая обязанность",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "beneficiary",
+      "label": "Выгодоприобретатель / цель",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "notary_name",
+      "label": "Нотариус (ФИО, округ)",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Завещатель",
+      "text": "Я, {testator_name}, паспорт: {testator_passport}, адрес: {testator_address}, находясь в здравом уме и твёрдой памяти, действую добровольно, составляю настоящее завещание в городе {doc_city} {doc_date}."
+    },
+    {
+      "id": "heir",
+      "title": "Наследник",
+      "text": "Всё моё имущество, перечисленное ниже, я завещаю: {heir_name}."
+    },
+    {
+      "id": "estate",
+      "title": "Имущество",
+      "text": "Завещаемое имущество: {estate_desc}"
+    },
+    {
+      "id": "duty",
+      "title": "Возложение",
+      "text": "Возлагаю на наследника {heir_name} обязанность: {duty_desc}"
+    },
+    {
+      "id": "beneficiary",
+      "title": "Цель возложения",
+      "text": "Возложение совершается в пользу: {beneficiary}."
+    },
+    {
+      "id": "notary",
+      "title": "Удостоверение",
+      "text": "Настоящее завещание подлежит нотариальному удостоверению. Нотариус: {notary_name}."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящее завещание составлено в двух экземплярах, один из которых хранится у нотариуса."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "testator_name",
+    "testator_passport",
+    "testator_address",
+    "heir_name",
+    "estate_desc",
+    "duty_desc",
+    "beneficiary",
+    "notary_name"
+  ],
+  "popularity": 14,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34154/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1118",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1139",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1140",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}
