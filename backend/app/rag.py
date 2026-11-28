@@ -146,40 +146,89 @@ def get_kb() -> KnowledgeBase:
     return _kb
 
 
+_ACT_CODE_TO_FULL = {
+    "гк": "Гражданский кодекс", "тк": "Трудовой кодекс",
+    "зозпп": "О защите прав потребителей", "гпк": "Гражданский процессуальный",
+    "коап": "об административных правонарушениях",
+    "жк": "Жилищный кодекс", "ск": "Семейный кодекс",
+    "нк": "Налоговый кодекс", "упк": "Уголовно-процессуальный",
+    "апк": "Арбитражный процессуальный",
+}
+# Full act names (lowercase) -> code, checked before the short codes so
+# "Гражданский процессуальный кодекс" does not match plain "ГК".
+_ACT_NAME_TO_CODE = [
+    ("гражданский процессуальный", "гпк"),
+    ("уголовно-процессуальный", "упк"),
+    ("арбитражный процессуальный", "апк"),
+    ("гражданский кодекс", "гк"),
+    ("трудовой кодекс", "тк"),
+    ("семейный кодекс", "ск"),
+    ("жилищный кодекс", "жк"),
+    ("налоговый кодекс", "нк"),
+    ("защите прав потребителей", "зозпп"),
+    ("об административных правонарушениях", "коап"),
+]
+_ARTICLE_RE = re.compile(r"(?:ст\.?|статья)\s*(\d+(?:\.\d+)?)", re.IGNORECASE)
+# Short act codes as WHOLE words only: a substring match misfires
+# ("отказа" contains "тк", "исковое" contains "ск").
+_CODE_WORD_RE = re.compile(r"\b(ГК|ТК|ЗоЗПП|ГПК|КоАП|ЖК|СК|НК|УПК|АПК)\b",
+                           re.IGNORECASE)
+
+
+def _acts_in_window(window: str):
+    """All (position, code) act mentions in a window, by position.
+
+    Full act names and short codes both count; the caller picks the
+    nearest one (first in an after-window, last in a before-window)."""
+    found = []
+    low = window.lower()
+    for name, code in _ACT_NAME_TO_CODE:
+        i = low.find(name)
+        if i != -1:
+            found.append((i, code))
+    for m in _CODE_WORD_RE.finditer(window):
+        found.append((m.start(), m.group(1).lower()))
+    return found
+
+
 def check_citations(text: str, kb: KnowledgeBase = None):
     """Post-check (plan 12): find cited (act, article) pairs in text and
     report which ones do NOT exist in the KB. Returns list of invented
-    citations as dicts {'act':..., 'article':...}."""
+    citations as dicts {'act':..., 'article':...}.
+
+    The act is looked for AFTER the article number first (the usual
+    'ст. 81 ТК РФ' order); only if absent there, BEFORE it ('ЗоЗПП
+    ст. 999', 'Трудовой кодекс ст. 81'). Each window stops at the
+    neighbouring citation, so one citation's act never leaks into
+    another's. A bare 'ст. 999' with no act in either window cannot be
+    verified against the KB, so it is reported as invented too
+    (act None) instead of passing silently."""
     kb = kb or get_kb()
     invented = []
-    # patterns like "ст. 999 ЗоЗПП", "статья 81 ТК РФ", "ГК РФ, ст. 309"
-    act_aliases = {
-        "гк": "Гражданский кодекс", "тк": "Трудовой кодекс",
-        "зозпп": "О защите прав потребителей", "гпк": "Гражданский процессуальный",
-        "коап": "об административных правонарушениях",
-        "жк": "Жилищный кодекс", "ск": "Семейный кодекс",
-        "нк": "Налоговый кодекс", "упк": "Уголовно-процессуальный",
-        "апк": "Арбитражный процессуальный",
-    }
-    for m in re.finditer(
-            r"(?:ст\.?|статья)\s*(\d+)\s*(?:ч\.\s*\d+)?\s*"
-            r"(ГК|ТК|ЗоЗПП|ГПК|КоАП|ЖК|СК|НК|УПК|АПК)?", text, re.IGNORECASE):
-        article, code = m.group(1), (m.group(2) or "").lower()
-        if not code:
+    matches = list(_ARTICLE_RE.finditer(text))
+    for idx, m in enumerate(matches):
+        article = m.group(1)
+        # after-window: up to the next citation (or 40 chars)
+        after_end = matches[idx + 1].start() if idx + 1 < len(matches) \
+            else m.end() + 40
+        after = text[m.end():min(after_end, m.end() + 40)]
+        # before-window: from the end of the previous citation (or 80 chars)
+        before_start = matches[idx - 1].end() if idx > 0 else m.start() - 80
+        before = text[max(before_start, m.start() - 80):m.start()]
+        acts_after = _acts_in_window(after)
+        acts_before = _acts_in_window(before)
+        if acts_after:
+            code = min(acts_after)[1]
+        elif acts_before:
+            code = max(acts_before)[1]
+        else:
+            code = None
+        if code is None:
+            invented.append({"act": None, "article": article, "code": None})
             continue
-        act = act_aliases.get(code, "")
+        act = _ACT_CODE_TO_FULL.get(code, "")
         if act and not kb.article_exists(act, article):
-            invented.append({"act": act, "article": article,
-                             "code": m.group(2)})
-    # code BEFORE the article: "ЗоЗПП, ст. 999", "ТК РФ ст. 81"
-    for m in re.finditer(
-            r"(ГК|ТК|ЗоЗПП|ГПК|КоАП|ЖК|СК|НК|УПК|АПК)\s*(?:РФ)?[,\s]+"
-            r"(?:ст\.?|статья)\s*(\d+)", text, re.IGNORECASE):
-        code, article = m.group(1).lower(), m.group(2)
-        act = act_aliases.get(code, "")
-        if act and not kb.article_exists(act, article):
-            invented.append({"act": act, "article": article,
-                             "code": m.group(1)})
+            invented.append({"act": act, "article": article, "code": code})
     return invented
 
 
