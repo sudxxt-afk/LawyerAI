@@ -1,0 +1,152 @@
+{
+  "slug": "zayavlenie-zaklyuchenie-dogovora-upravleniya",
+  "title": "Заявление о заключении договора управления многоквартирным домом",
+  "category": "housing_utilities",
+  "version": 1,
+  "description": "Договор управления заключается с управляющей организацией, выбранной общим собранием собственников (ст. 161, 162, 164 ЖК РФ).",
+  "subcategory": "ТСЖ и УК",
+  "legal_basis": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "161"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "162"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "164"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Адрес жилого помещения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "uk_name",
+      "label": "Управляющая организация / ТСЖ — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "uk_address",
+      "label": "Управляющая организация / ТСЖ — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "meeting_date",
+      "label": "Дата собрания",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "decision_text",
+      "label": "Текст оспариваемого решения",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Управляющая организация: {uk_name}, адрес: {uk_address}. Дом: {property_address}. Дата: {doc_date}, город: {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "Общее собрание собственников помещений дома по адресу {property_address} {meeting_date} выбрало способ управления — управление управляющей организацией {uk_name}. Решение: {decision_text}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Согласно статье 161 Жилищного кодекса РФ собственники обязаны выбрать способ управления многоквартирным домом. Статья 162 Жилищного кодекса РФ определяет договор управления многоквартирным домом. Статья 164 Жилищного кодекса РФ регулирует непосредственное управление собственниками помещений."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Прошу: {demand}. Заключить договор управления многоквартирным домом по адресу {property_address} с {uk_name}."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Заявитель: {applicant_name}. Дата: {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "property_address",
+    "uk_name",
+    "uk_address",
+    "meeting_date",
+    "decision_text",
+    "demand"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_51057/71c7149b7b2a7693ca3f88b93580da0a5376e041/",
+  "sources": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "161",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/71c7149b7b2a7693ca3f88b93580da0a5376e041/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "162",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "164",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    }
+  ],
+  "generated_by": "templates-500-housing"
+}

@@ -1,0 +1,169 @@
+{
+  "slug": "zayavlenie-soglasovanie-pereplanirovki",
+  "title": "Заявление о согласовании перепланировки (переустройства) жилого помещения",
+  "category": "housing_utilities",
+  "version": 1,
+  "description": "Перепланировка проводится только на основании решения органа местного самоуправления (ст. 26 ЖК РФ); самовольная перепланировка — основание для иска.",
+  "subcategory": "Перепланировка",
+  "legal_basis": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "25"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "26"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "27"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Адрес жилого помещения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "authority_name",
+      "label": "Орган власти — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "authority_address",
+      "label": "Орган власти — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "redevelopment_type",
+      "label": "Вид работ",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Перепланировка",
+        "Переустройство",
+        "Перепланировка и переустройство"
+      ]
+    },
+    {
+      "key": "redevelopment_description",
+      "label": "Описание перепланировки",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "documents_list",
+      "label": "Перечень прилагаемых документов",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Орган местного самоуправления: {authority_name}, адрес: {authority_address}. Жилое помещение: {property_address}. Дата: {doc_date}, город: {doc_city}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Прошу согласовать {redevelopment_type} жилого помещения по адресу {property_address}: {redevelopment_description}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Согласно статье 25 Жилищного кодекса РФ перепланировка — это изменение конфигурации жилого помещения, а переустройство — установка или замена инженерных сетей и оборудования. Статья 26 Жилищного кодекса РФ требует согласования с органом местного самоуправления на основании заявления и проекта. Статья 27 Жилищного кодекса РФ определяет основания отказа в согласовании."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Прошу: {demand}. Выдать решение о согласовании перепланировки (переустройства) жилого помещения."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "К заявлению прилагаются: {documents_list}."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Заявитель: {applicant_name}. Дата: {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "property_address",
+    "authority_name",
+    "authority_address",
+    "redevelopment_type",
+    "redevelopment_description",
+    "documents_list",
+    "demand"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_51057/",
+  "sources": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "25",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "26",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "27",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    }
+  ],
+  "generated_by": "templates-500-housing"
+}

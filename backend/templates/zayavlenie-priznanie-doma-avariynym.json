@@ -1,0 +1,157 @@
+{
+  "slug": "zayavlenie-priznanie-doma-avariynym",
+  "title": "Заявление о признании многоквартирного дома аварийным и подлежащим сносу или реконструкции",
+  "category": "housing_utilities",
+  "version": 1,
+  "description": "Жилое помещение может быть признано непригодным, а дом — аварийным; жильцам аварийного дома предоставляется другое благоустроенное жильё (ст. 15, 86, 89 ЖК РФ).",
+  "subcategory": "Капремонт",
+  "legal_basis": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "15"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "86"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "89"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Адрес жилого помещения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "authority_name",
+      "label": "Орган власти — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "authority_address",
+      "label": "Орган власти — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "house_description",
+      "label": "Описание дома и его состояния",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "documents_list",
+      "label": "Перечень прилагаемых документов",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Орган местного самоуправления: {authority_name}, адрес: {authority_address}. Дом: {property_address}. Дата: {doc_date}, город: {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "Состояние дома по адресу {property_address}: {house_description}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Согласно части 4 статьи 15 Жилищного кодекса РФ жилое помещение может быть признано непригодным для проживания. Статья 86 Жилищного кодекса РФ регулирует порядок предоставления жилья в связи со сносом дома. Статья 89 Жилищного кодекса РФ предусматривает предоставление другого благоустроенного жилого помещения по договору социального найма."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Прошу: {demand}. Создать межведомственную комиссию, признать дом аварийным и подлежащим сносу или реконструкции и предоставить другое благоустроенное жилое помещение."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "К заявлению прилагаются: {documents_list}."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Заявитель: {applicant_name}. Дата: {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "property_address",
+    "authority_name",
+    "authority_address",
+    "house_description",
+    "documents_list",
+    "demand"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_51057/",
+  "sources": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "15",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "86",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "89",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    }
+  ],
+  "generated_by": "templates-500-housing"
+}

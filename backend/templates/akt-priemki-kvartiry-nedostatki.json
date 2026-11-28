@@ -1,0 +1,180 @@
+{
+  "slug": "akt-priemki-kvartiry-nedostatki",
+  "title": "Акт осмотра квартиры при приёмке от застройщика с перечнем недостатков",
+  "category": "housing_utilities",
+  "version": 1,
+  "description": "Участник долевого строительства вправе отказаться от приёмки квартиры с недостатками и требовать их устранения (ст. 7, 8 Закона № 214-ФЗ).",
+  "subcategory": "Застройщик",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 30.12.2004 № 214-ФЗ",
+      "article": "7"
+    },
+    {
+      "act": "Федеральный закон от 30.12.2004 № 214-ФЗ",
+      "article": "8"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "723"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "29"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "developer_name",
+      "label": "Застройщик — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "developer_address",
+      "label": "Застройщик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "ddu_number",
+      "label": "Номер договора долевого участия",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "contract_date",
+      "label": "Дата договора",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "object_address",
+      "label": "Адрес объекта долевого строительства",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "flat_number",
+      "label": "Номер квартиры",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "defects_list",
+      "label": "Перечень выявленных недостатков",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Реквизиты",
+      "text": "Акт осмотра квартиры при приёмке. Город: {doc_city}. Дата осмотра: {doc_date}. Договор долевого участия № {ddu_number} от {contract_date}."
+    },
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Участник долевого строительства: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Застройщик: {developer_name}, адрес: {developer_address}. Объект: {object_address}, квартира № {flat_number}."
+    },
+    {
+      "id": "defects",
+      "title": "Выявленные недостатки",
+      "text": "При осмотре квартиры выявлены недостатки: {defects_list}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Согласно статье 7 Федерального закона от 30.12.2004 № 214-ФЗ застройщик обязан передать объект, качество которого соответствует договору и обязательным требованиям, а участник вправе требовать устранения недостатков. Статья 8 того же Закона регулирует передачу объекта по акту. Статья 723 Гражданского кодекса РФ предусматривает ответственность подрядчика за ненадлежащее качество работ. Статья 29 Закона о защите прав потребителей даёт право требовать устранения недостатков."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Требую: {demand}. Устранить выявленные недостатки и повторно предъявить квартиру к приёмке."
+    },
+    {
+      "id": "signatures",
+      "title": "Подписи",
+      "text": "Участник: {applicant_name}. Представитель застройщика: {developer_name}. Дата: {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "developer_name",
+    "developer_address",
+    "ddu_number",
+    "contract_date",
+    "object_address",
+    "flat_number",
+    "defects_list",
+    "demand"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_51038/",
+  "sources": [
+    {
+      "act": "Федеральный закон от 30.12.2004 № 214-ФЗ",
+      "article": "7",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51038/"
+    },
+    {
+      "act": "Федеральный закон от 30.12.2004 № 214-ФЗ",
+      "article": "8",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51038/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "723",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "29",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/41fd88c62c89ddba445ff85149b17a63b9679810/"
+    }
+  ],
+  "generated_by": "templates-500-housing"
+}

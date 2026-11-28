@@ -1,0 +1,191 @@
+{
+  "slug": "pretenziya-soderzhanie-obshchego-imushchestva",
+  "title": "Претензия о ненадлежащем содержании общего имущества многоквартирного дома",
+  "category": "housing_utilities",
+  "version": 1,
+  "description": "Управляющая компания обязана содержать общее имущество — подъезды, крышу, инженерные системы — в надлежащем состоянии (ст. 36, 39, 161 ЖК РФ).",
+  "subcategory": "ТСЖ и УК",
+  "legal_basis": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "36"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "39"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "161"
+    },
+    {
+      "act": "Правила содержания общего имущества в многоквартирном доме (утв. Постановлением Правительства РФ от 13.08.2006 № 491)",
+      "article": "10"
+    },
+    {
+      "act": "Правила содержания общего имущества в многоквартирном доме (утв. Постановлением Правительства РФ от 13.08.2006 № 491)",
+      "article": "11"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Адрес жилого помещения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "uk_name",
+      "label": "Управляющая организация / ТСЖ — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "uk_address",
+      "label": "Управляющая организация / ТСЖ — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "violation",
+      "label": "Описание нарушения",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "period",
+      "label": "Период нарушения",
+      "type": "text",
+      "required": true,
+      "placeholder": "с 01.01.2026 по 15.01.2026"
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "term_days",
+      "label": "Срок исполнения требования, дней",
+      "type": "text",
+      "required": true,
+      "placeholder": "10"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Управляющая организация: {uk_name}, адрес: {uk_address}. Дом: {property_address}. Дата: {doc_date}, город: {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "В период {period} общее имущество дома по адресу {property_address} содержится ненадлежащим образом: {violation}. Доказательства: {evidence}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Согласно статье 36 Жилищного кодекса РФ собственникам помещений принадлежит общее имущество многоквартирного дома. Статья 39 Жилищного кодекса РФ обязывает собственников нести расходы на его содержание. Статья 161 Жилищного кодекса РФ требует обеспечивать благоприятные и безопасные условия проживания. Пункты 10 и 11 Правил содержания общего имущества (Постановление Правительства РФ от 13.08.2006 № 491) определяют требования к содержанию общего имущества, включая его осмотр и ремонт."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Требую: {demand}. Привести общее имущество дома в надлежащее состояние."
+    },
+    {
+      "id": "term",
+      "title": "Срок исполнения",
+      "text": "Требование подлежит исполнению в течение {term_days} дней со дня получения настоящей претензии. В случае бездействия обращусь в жилищную инспекцию и в суд."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Заявитель: {applicant_name}. Дата: {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "property_address",
+    "uk_name",
+    "uk_address",
+    "violation",
+    "period",
+    "demand",
+    "evidence",
+    "term_days"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_51057/",
+  "sources": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "36",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "39",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "161",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/71c7149b7b2a7693ca3f88b93580da0a5376e041/"
+    },
+    {
+      "act": "Правила содержания общего имущества в многоквартирном доме (утв. Постановлением Правительства РФ от 13.08.2006 № 491)",
+      "article": "10",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_62293/"
+    },
+    {
+      "act": "Правила содержания общего имущества в многоквартирном доме (утв. Постановлением Правительства РФ от 13.08.2006 № 491)",
+      "article": "11",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_62293/"
+    }
+  ],
+  "generated_by": "templates-500-housing"
+}

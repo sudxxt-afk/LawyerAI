@@ -1,0 +1,202 @@
+{
+  "slug": "isk-priznanie-resheniya-obshchego-sobraniya-nedeystvitelnym",
+  "title": "Исковое заявление о признании решения общего собрания собственников недействительным",
+  "category": "housing_utilities",
+  "version": 1,
+  "description": "Решение собрания, принятое с нарушением закона или при отсутствии кворума, может быть оспорено в суде (ст. 46 ЖК РФ, ст. 181.4–181.5 ГК РФ).",
+  "subcategory": "ТСЖ и УК",
+  "legal_basis": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "46"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "181.4"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "181.5"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "court",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "Мировой судья судебного участка № ..."
+    },
+    {
+      "key": "plaintiff",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant",
+      "label": "Ответчик — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Адрес жилого помещения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "decision_date",
+      "label": "Дата оспариваемого решения",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "decision_text",
+      "label": "Текст оспариваемого решения",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "circumstances",
+      "label": "Обстоятельства",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресаты",
+      "text": "В суд: {court}. Истец: {plaintiff}, адрес: {plaintiff_address}. Ответчик: {defendant}, адрес: {defendant_address}. Дата: {doc_date}, город: {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства дела",
+      "text": "{circumstances}. Общее собрание собственников помещений дома по адресу {property_address} {decision_date} приняло решение: {decision_text}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Согласно статье 46 Жилищного кодекса РФ решения общего собрания собственников обязательны для всех собственников, но могут быть оспорены в суде. Статья 181.4 Гражданского кодекса РФ предусматривает оспоримость решения собрания при нарушении требований закона. Статья 181.5 Гражданского кодекса РФ определяет случаи ничтожности решения собрания."
+    },
+    {
+      "id": "evidence",
+      "title": "Доказательства",
+      "text": "Исковые требования подтверждаются: {evidence}."
+    },
+    {
+      "id": "demand",
+      "title": "Прошу суд",
+      "text": "Прошу: {demand}. Признать решение общего собрания собственников от {decision_date} недействительным."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "К исковому заявлению прилагаются: {attachments}."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Истец: {plaintiff}. Дата: {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "court",
+    "plaintiff",
+    "plaintiff_address",
+    "defendant",
+    "defendant_address",
+    "property_address",
+    "decision_date",
+    "decision_text",
+    "circumstances",
+    "evidence",
+    "demand",
+    "attachments"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_51057/",
+  "sources": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "46",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "181.4",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "181.5",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/69470b15e4eb033f5bfa691094e1d083f32238e9/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/c04bddd90fe8dd05299705ec675c65ecd0f668dc/"
+    }
+  ],
+  "generated_by": "templates-500-housing"
+}

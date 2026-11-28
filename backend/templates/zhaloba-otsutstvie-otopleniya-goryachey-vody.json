@@ -1,0 +1,197 @@
+{
+  "slug": "zhaloba-otsutstvie-otopleniya-goryachey-vody",
+  "title": "Жалоба на отсутствие отопления и горячего водоснабжения",
+  "category": "housing_utilities",
+  "version": 1,
+  "description": "Отопление и горячая вода должны подаваться бесперебойно в отопительный период; перерывы сверх нормы — основание для перерасчёта и жалобы.",
+  "subcategory": "ЖКХ",
+  "legal_basis": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "157"
+    },
+    {
+      "act": "Правила предоставления коммунальных услуг собственникам и пользователям помещений в многоквартирных домах и жилых домах (утв. Постановлением Правительства РФ от 06.05.2011 № 354)",
+      "article": "98"
+    },
+    {
+      "act": "Правила предоставления коммунальных услуг собственникам и пользователям помещений в многоквартирных домах и жилых домах (утв. Постановлением Правительства РФ от 06.05.2011 № 354)",
+      "article": "110"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "4"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Адрес жилого помещения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "uk_name",
+      "label": "Управляющая организация / ТСЖ — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "uk_address",
+      "label": "Управляющая организация / ТСЖ — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "service_name",
+      "label": "Коммунальная услуга",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Отопление",
+        "Горячее водоснабжение",
+        "Холодное водоснабжение",
+        "Водоотведение",
+        "Электроснабжение",
+        "Газоснабжение"
+      ]
+    },
+    {
+      "key": "period",
+      "label": "Период нарушения",
+      "type": "text",
+      "required": true,
+      "placeholder": "с 01.01.2026 по 15.01.2026"
+    },
+    {
+      "key": "violation",
+      "label": "Описание нарушения",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "term_days",
+      "label": "Срок исполнения требования, дней",
+      "type": "text",
+      "required": true,
+      "placeholder": "10"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Управляющая организация: {uk_name}, адрес: {uk_address}. Жилое помещение: {property_address}. Дата: {doc_date}, город: {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "В период {period} услуга «{service_name}» в жилом помещении по адресу {property_address} не предоставлялась либо предоставлялась с перерывами, превышающими установленную продолжительность. {violation}. Факт нарушения зафиксирован: {evidence}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Согласно статье 157 Жилищного кодекса РФ и пункту 98 Правил предоставления коммунальных услуг (Постановление Правительства РФ от 06.05.2011 № 354) при предоставлении коммунальной услуги ненадлежащего качества размер платы подлежит уменьшению. Статья 4 Закона о защите прав потребителей требует оказывать услуги надлежащего качества."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Требую: {demand}. Восстановить предоставление услуги «{service_name}» в полном объёме, составить акт проверки по пункту 110 Правил № 354 и произвести перерасчёт платы за период {period}."
+    },
+    {
+      "id": "term",
+      "title": "Срок исполнения",
+      "text": "Требование подлежит исполнению в течение {term_days} дней со дня получения настоящей жалобы. В случае бездействия обращусь в государственную жилищную инспекцию и в суд."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Заявитель: {applicant_name}. Дата: {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "property_address",
+    "uk_name",
+    "uk_address",
+    "service_name",
+    "period",
+    "violation",
+    "demand",
+    "evidence",
+    "term_days"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_51057/",
+  "sources": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "157",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Правила предоставления коммунальных услуг собственникам и пользователям помещений в многоквартирных домах и жилых домах (утв. Постановлением Правительства РФ от 06.05.2011 № 354)",
+      "article": "98",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_114247/"
+    },
+    {
+      "act": "Правила предоставления коммунальных услуг собственникам и пользователям помещений в многоквартирных домах и жилых домах (утв. Постановлением Правительства РФ от 06.05.2011 № 354)",
+      "article": "110",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_114247/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "4",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/"
+    }
+  ],
+  "generated_by": "templates-500-housing"
+}

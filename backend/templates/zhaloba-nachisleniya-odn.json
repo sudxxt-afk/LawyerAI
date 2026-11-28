@@ -1,0 +1,211 @@
+{
+  "slug": "zhaloba-nachisleniya-odn",
+  "title": "Жалоба на начисления за коммунальные услуги на общедомовые нужды (ОДН)",
+  "category": "housing_utilities",
+  "version": 1,
+  "description": "Плата за ОДН входит в структуру платы за жилое помещение и рассчитывается по правилам пункта 44 Правил № 354 (ст. 154, 156, 157 ЖК РФ).",
+  "subcategory": "ЖКХ",
+  "legal_basis": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "154"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "156"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "157"
+    },
+    {
+      "act": "Правила предоставления коммунальных услуг собственникам и пользователям помещений в многоквартирных домах и жилых домах (утв. Постановлением Правительства РФ от 06.05.2011 № 354)",
+      "article": "44"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Адрес жилого помещения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "uk_name",
+      "label": "Управляющая организация / ТСЖ — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "uk_address",
+      "label": "Управляющая организация / ТСЖ — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "service_name",
+      "label": "Коммунальная услуга",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Отопление",
+        "Горячее водоснабжение",
+        "Холодное водоснабжение",
+        "Водоотведение",
+        "Электроснабжение",
+        "Газоснабжение"
+      ]
+    },
+    {
+      "key": "period",
+      "label": "Период нарушения",
+      "type": "text",
+      "required": true,
+      "placeholder": "с 01.01.2026 по 15.01.2026"
+    },
+    {
+      "key": "amount",
+      "label": "Сумма требования, руб.",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "calculation",
+      "label": "Расчёт суммы требования",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "term_days",
+      "label": "Срок исполнения требования, дней",
+      "type": "text",
+      "required": true,
+      "placeholder": "10"
+    },
+    {
+      "key": "account_number",
+      "label": "Номер лицевого счёта",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Управляющая организация: {uk_name}, адрес: {uk_address}. Жилое помещение: {property_address}. Лицевой счёт: {account_number}. Дата: {doc_date}, город: {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "За период {period} за коммунальную услугу «{service_name}» на общедомовые нужды начислено {amount} рублей ({amount_words}). Начисления необоснованны: {evidence}. Расчёт заявителя: {calculation}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Согласно статье 154 Жилищного кодекса РФ плата за жилое помещение включает плату за коммунальные услуги, в том числе на общедомовые нужды. Статья 156 Жилищного кодекса РФ определяет размер платы за содержание жилого помещения, а статья 157 — размер платы за коммунальные услуги. Пункт 44 Правил предоставления коммунальных услуг (Постановление Правительства РФ от 06.05.2011 № 354) определяет порядок расчёта платы за услуги на общедомовые нужды."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Требую: {demand}. Проверить начисления за ОДН за период {period}, произвести перерасчёт и вернуть излишне начисленную сумму."
+    },
+    {
+      "id": "term",
+      "title": "Срок исполнения",
+      "text": "Требование подлежит исполнению в течение {term_days} дней со дня получения настоящей жалобы. В случае отказа обращусь в жилищную инспекцию и в суд."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Заявитель: {applicant_name}. Дата: {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "property_address",
+    "uk_name",
+    "uk_address",
+    "service_name",
+    "period",
+    "amount",
+    "calculation",
+    "demand",
+    "evidence",
+    "term_days",
+    "account_number"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_51057/",
+  "sources": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "154",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "156",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "157",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Правила предоставления коммунальных услуг собственникам и пользователям помещений в многоквартирных домах и жилых домах (утв. Постановлением Правительства РФ от 06.05.2011 № 354)",
+      "article": "44",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_114247/"
+    }
+  ],
+  "generated_by": "templates-500-housing"
+}

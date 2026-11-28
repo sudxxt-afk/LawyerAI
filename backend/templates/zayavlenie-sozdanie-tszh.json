@@ -1,0 +1,173 @@
+{
+  "slug": "zayavlenie-sozdanie-tszh",
+  "title": "Заявление о создании товарищества собственников жилья (ТСЖ)",
+  "category": "housing_utilities",
+  "version": 1,
+  "description": "ТСЖ создаётся решением общего собрания собственников для совместного управления домом (ст. 135, 136 ЖК РФ).",
+  "subcategory": "ТСЖ и УК",
+  "legal_basis": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "135"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "136"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "141"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "145"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Адрес жилого помещения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "tszh_name",
+      "label": "ТСЖ — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "meeting_date",
+      "label": "Дата собрания",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "agenda",
+      "label": "Повестка собрания",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "decision_text",
+      "label": "Текст оспариваемого решения",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "documents_list",
+      "label": "Перечень прилагаемых документов",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Дом: {property_address}. Дата: {doc_date}, город: {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "Общее собрание собственников помещений дома по адресу {property_address} {meeting_date} приняло решение о создании ТСЖ «{tszh_name}». Повестка: {agenda}. Решение: {decision_text}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Согласно статье 135 Жилищного кодекса РФ товарищество собственников жилья — это некоммерческая организация для совместного управления общим имуществом. Статья 136 Жилищного кодекса РФ регулирует создание и государственную регистрацию ТСЖ. Статья 141 Жилищного кодекса РФ определяет порядок ликвидации и реорганизации ТСЖ. Статья 145 Жилищного кодекса РФ определяет компетенцию общего собрания членов ТСЖ."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Прошу: {demand}. Зарегистрировать ТСЖ «{tszh_name}» и внести сведения о нём в государственный реестр."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "К заявлению прилагаются: {documents_list}."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Заявитель: {applicant_name}. Дата: {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "property_address",
+    "tszh_name",
+    "meeting_date",
+    "agenda",
+    "decision_text",
+    "demand",
+    "documents_list"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_51057/",
+  "sources": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "135",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "136",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "141",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "145",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    }
+  ],
+  "generated_by": "templates-500-housing"
+}

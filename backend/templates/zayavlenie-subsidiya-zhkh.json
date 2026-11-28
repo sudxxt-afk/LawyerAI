@@ -1,0 +1,153 @@
+{
+  "slug": "zayavlenie-subsidiya-zhkh",
+  "title": "Заявление о предоставлении субсидии на оплату жилого помещения и коммунальных услуг",
+  "category": "housing_utilities",
+  "version": 1,
+  "description": "Субсидия предоставляется, если расходы на жильё и коммунальные услуги превышают максимально допустимую долю в доходе семьи (ст. 159 ЖК РФ).",
+  "subcategory": "Субсидии и льготы",
+  "legal_basis": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "159"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Адрес жилого помещения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "authority_name",
+      "label": "Орган власти — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "authority_address",
+      "label": "Орган власти — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "family_members",
+      "label": "Состав семьи",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "income_info",
+      "label": "Сведения о доходах семьи",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "documents_list",
+      "label": "Перечень прилагаемых документов",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "payment_details",
+      "label": "Реквизиты для возврата / выплаты",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Уполномоченный орган: {authority_name}, адрес: {authority_address}. Жилое помещение: {property_address}. Дата: {doc_date}, город: {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "Состав семьи: {family_members}. Сведения о доходах семьи: {income_info}. Расходы на оплату жилого помещения и коммунальных услуг превышают максимально допустимую долю в совокупном доходе семьи."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Согласно статье 159 Жилищного кодекса РФ субсидии на оплату жилого помещения и коммунальных услуг предоставляются гражданам в случае, если их расходы на оплату жилого помещения и коммунальных услуг превышают величину, соответствующую максимально допустимой доле расходов граждан в совокупном доходе семьи."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Прошу: {demand}. Предоставить субсидию на оплату жилого помещения и коммунальных услуг. Реквизиты для перечисления: {payment_details}."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "К заявлению прилагаются: {documents_list}."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Заявитель: {applicant_name}. Дата: {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "property_address",
+    "authority_name",
+    "authority_address",
+    "family_members",
+    "income_info",
+    "documents_list",
+    "demand",
+    "payment_details"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_51057/",
+  "sources": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "159",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    }
+  ],
+  "generated_by": "templates-500-housing"
+}

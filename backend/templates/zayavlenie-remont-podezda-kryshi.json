@@ -1,0 +1,168 @@
+{
+  "slug": "zayavlenie-remont-podezda-kryshi",
+  "title": "Заявление о ремонте подъезда и крыши многоквартирного дома",
+  "category": "housing_utilities",
+  "version": 1,
+  "description": "Текущий ремонт общего имущества проводится по решению общего собрания; крыша и подъезд — общее имущество дома (ст. 161, 166 ЖК РФ, п. 18 Правил № 491).",
+  "subcategory": "Капремонт",
+  "legal_basis": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "161"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "162"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "166"
+    },
+    {
+      "act": "Правила содержания общего имущества в многоквартирном доме (утв. Постановлением Правительства РФ от 13.08.2006 № 491)",
+      "article": "18"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Адрес жилого помещения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "uk_name",
+      "label": "Управляющая организация / ТСЖ — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "uk_address",
+      "label": "Управляющая организация / ТСЖ — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "repair_description",
+      "label": "Описание необходимых ремонтных работ",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "violation",
+      "label": "Описание нарушения",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Управляющая организация: {uk_name}, адрес: {uk_address}. Дом: {property_address}. Дата: {doc_date}, город: {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "Общее имущество дома по адресу {property_address} требует ремонта: {violation}. Необходимые работы: {repair_description}. Доказательства: {evidence}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Согласно статье 161 Жилищного кодекса РФ управление домом должно обеспечивать благоприятные и безопасные условия проживания. Статья 162 Жилищного кодекса РФ обязывает управляющую организацию выполнять работы по содержанию и ремонту общего имущества. Статья 166 Жилищного кодекса РФ относит ремонт крыши к капитальному ремонту. Пункт 18 Правил содержания общего имущества (Постановление Правительства РФ от 13.08.2006 № 491) определяет порядок проведения текущего ремонта общего имущества."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Прошу: {demand}. Выполнить ремонт подъезда и крыши дома по адресу {property_address}."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Заявитель: {applicant_name}. Дата: {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "property_address",
+    "uk_name",
+    "uk_address",
+    "repair_description",
+    "violation",
+    "demand",
+    "evidence"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_51057/71c7149b7b2a7693ca3f88b93580da0a5376e041/",
+  "sources": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "161",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/71c7149b7b2a7693ca3f88b93580da0a5376e041/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "162",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "166",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Правила содержания общего имущества в многоквартирном доме (утв. Постановлением Правительства РФ от 13.08.2006 № 491)",
+      "article": "18",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_62293/"
+    }
+  ],
+  "generated_by": "templates-500-housing"
+}

@@ -1,0 +1,173 @@
+{
+  "slug": "zayavlenie-zamena-priborov-ucheta",
+  "title": "Заявление о замене прибора учёта коммунальной услуги",
+  "category": "housing_utilities",
+  "version": 1,
+  "description": "Прибор учёта, вышедший из строя или с истёкшим сроком поверки, подлежит замене; ввод нового прибора в эксплуатацию — по пунктам 81–82 Правил № 354.",
+  "subcategory": "ЖКХ",
+  "legal_basis": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "157"
+    },
+    {
+      "act": "Правила предоставления коммунальных услуг собственникам и пользователям помещений в многоквартирных домах и жилых домах (утв. Постановлением Правительства РФ от 06.05.2011 № 354)",
+      "article": "81"
+    },
+    {
+      "act": "Правила предоставления коммунальных услуг собственникам и пользователям помещений в многоквартирных домах и жилых домах (утв. Постановлением Правительства РФ от 06.05.2011 № 354)",
+      "article": "82"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Адрес жилого помещения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "uk_name",
+      "label": "Управляющая организация / ТСЖ — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "uk_address",
+      "label": "Управляющая организация / ТСЖ — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "meter_type",
+      "label": "Тип прибора учёта",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Холодная вода",
+        "Горячая вода",
+        "Электроэнергия",
+        "Газ",
+        "Тепловая энергия"
+      ]
+    },
+    {
+      "key": "meter_number",
+      "label": "Номер прибора учёта",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "meter_location",
+      "label": "Место установки прибора учёта",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "meter_reason",
+      "label": "Причина замены / установки",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Управляющая организация: {uk_name}, адрес: {uk_address}. Жилое помещение: {property_address}. Дата: {doc_date}, город: {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "Прибор учёта «{meter_type}», номер {meter_number}, установленный {meter_location}, требует замены. Причина: {meter_reason}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Согласно статье 157 Жилищного кодекса РФ размер платы за коммунальные услуги определяется по показаниям приборов учёта. Пункт 81 Правил предоставления коммунальных услуг (Постановление Правительства РФ от 06.05.2011 № 354) регулирует оснащение помещений приборами учёта и их ввод в эксплуатацию. Пункт 82 тех же Правил обязывает исполнителя проводить проверки состояния приборов учёта."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Прошу: {demand}. Произвести замену прибора учёта «{meter_type}» и ввести новый прибор в эксплуатацию с составлением акта."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Заявитель: {applicant_name}. Дата: {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "property_address",
+    "uk_name",
+    "uk_address",
+    "meter_type",
+    "meter_number",
+    "meter_location",
+    "meter_reason",
+    "demand"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_51057/",
+  "sources": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "157",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Правила предоставления коммунальных услуг собственникам и пользователям помещений в многоквартирных домах и жилых домах (утв. Постановлением Правительства РФ от 06.05.2011 № 354)",
+      "article": "81",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_114247/"
+    },
+    {
+      "act": "Правила предоставления коммунальных услуг собственникам и пользователям помещений в многоквартирных домах и жилых домах (утв. Постановлением Правительства РФ от 06.05.2011 № 354)",
+      "article": "82",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_114247/"
+    }
+  ],
+  "generated_by": "templates-500-housing"
+}
