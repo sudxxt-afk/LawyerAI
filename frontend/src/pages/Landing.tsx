@@ -14,11 +14,14 @@ export default function Landing() {
     api.tariffs().then((t) => { if (t.length) setTariffs(t) }).catch(() => setTariffsDown(true))
   }, [])
   useEffect(() => {
-    // Live catalogue from the server; the built-in list is only a
-    // last resort when the backend is down — and it says so.
+    // Live catalogue from the server; guests (no auth) get the public
+    // catalogue — the built-in list is only a last resort when the
+    // backend is down, and it says so.
     api.listTemplates({ sort: 'popular' })
       .then((list) => { if (list.length) setTemplates(list.slice(0, 6)); else setTemplatesStale(true) })
-      .catch(() => { setTemplates(FALLBACK_TEMPLATES.slice(0, 6) as unknown as Template[]); setTemplatesStale(true) })
+      .catch(() => api.listPublicTemplates({ sort: 'popular' })
+        .then((list) => { if (list.length) setTemplates(list.slice(0, 6)); else setTemplatesStale(true) })
+        .catch(() => { setTemplates(FALLBACK_TEMPLATES.slice(0, 6) as unknown as Template[]); setTemplatesStale(true) }))
   }, [])
   return (
     <>

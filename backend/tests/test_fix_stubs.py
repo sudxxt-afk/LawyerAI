@@ -291,3 +291,21 @@ def test_cost_of_unknown_model_is_zero():
 
     assert cost_of("some/unknown-model-xyz", 1000, 1000) == 0.0
     assert cost_of("deepseek/deepseek-chat-v3.1", 1_000_000, 0) == 0.25
+
+
+# --- Public catalogue for guests -------------------------------------------
+
+def test_public_catalog_no_auth(client):
+    r = client.get("/api/templates/public")
+    assert r.status_code == 200, r.text
+    items = r.json()
+    assert len(items) >= 100, f"expected full catalogue, got {len(items)}"
+    assert all("slug" in t and "title" in t for t in items)
+    assert all("fields" not in t and "clauses" not in t for t in items)
+
+
+def test_public_catalog_sort_popular(client):
+    r = client.get("/api/templates/public?sort=popular")
+    assert r.status_code == 200, r.text
+    pops = [t.get("popularity", 0) for t in r.json()]
+    assert pops == sorted(pops, reverse=True)

@@ -84,6 +84,47 @@ def list_templates(q: str = None, category: str = None,
     return out
 
 
+def _schema_of(t: Template) -> dict:
+    try:
+        return json.loads(t.schema_json or "{}") or {}
+    except ValueError:
+        return {}
+
+
+@router.get("/templates/public")
+def list_templates_public(q: str = None, category: str = None,
+                          sort: str = "title",
+                          db: Session = Depends(get_db)):
+    """Public catalogue for guests (landing page): no auth, light payload.
+
+    Only slug/title/category/description — no fields/clauses/variables,
+    which the constructor needs only after login.
+    """
+    rows = db.query(Template).filter_by(published=True).all()
+    out = []
+    for t in rows:
+        schema = _schema_of(t)
+        out.append({
+            "slug": t.slug, "title": t.title, "category": t.category,
+            "category_name": CATEGORIES.get(t.category, t.category),
+            "description": schema.get("description", ""),
+            "popularity": schema.get("popularity", 0),
+        })
+    if category:
+        category = CATEGORY_ALIASES.get(category, category)
+        out = [t for t in out if t["category"] == category]
+    if q:
+        needle = q.lower()
+        out = [t for t in out
+               if needle in t["title"].lower()
+               or needle in t.get("description", "").lower()]
+    if sort == "popular":
+        out.sort(key=lambda t: -t.get("popularity", 0))
+    else:
+        out.sort(key=lambda t: t["title"].lower())
+    return out
+
+
 @router.get("/templates/{slug}")
 def get_template(slug: str, user: User = Depends(get_current_user),
                  db: Session = Depends(get_db)):

@@ -7,7 +7,7 @@ interface AuthState {
   user: api.User | null;
   loading: boolean;
   signIn: (email: string, password: string, totpCode?: string) => Promise<void>;
-  signUp: (data: { email: string; password: string; name?: string; user_type?: api.UserType }) => Promise<void>;
+  signUp: (data: { email: string; password: string; name?: string; user_type?: api.UserType; consent?: boolean }) => Promise<void>;
   signOut: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -75,24 +75,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const signUp = useCallback(
-    async (data: { email: string; password: string; name?: string; user_type?: api.UserType }) => {
+    async (data: { email: string; password: string; name?: string; user_type?: api.UserType; consent?: boolean }) => {
       const res = await api.register(data);
       await applySession(res.access_token, res.refresh_token);
       if (res.user) setUser(res.user);
-      // Бэкенд /auth/register НЕ принимает user_type (RegisterIn: только
-      // email/password/name/consent) — отправленный тип молча теряется.
-      // Сохраняем выбор через PUT /api/settings, иначе «ИП» в форме
-      // регистрации ничего не даёт. Ошибка здесь регистрацию не отменяет.
-      if (data.user_type && data.user_type !== 'individual') {
-        try {
-          await api.updateSettings({ profile: { user_type: data.user_type } });
-          await refreshUser();
-        } catch {
-          // ignore — тип можно поменять позже в настройках
-        }
-      }
     },
-    [applySession, refreshUser],
+    [applySession],
   );
 
   const signOut = useCallback(async () => {

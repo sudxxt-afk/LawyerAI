@@ -270,6 +270,15 @@ export const api = {
     return req<Template[]>(`/templates${s ? `?${s}` : ''}`)
   },
   getTemplateCategories: () => req<TemplateCategory[]>('/templates/categories'),
+  // Public catalogue for guests: no auth, light payload (slug/title/description).
+  listPublicTemplates: (params?: { q?: string; category?: string; sort?: 'popular' | 'new' | 'name' }) => {
+    const qs = new URLSearchParams()
+    if (params?.q) qs.set('q', params.q)
+    if (params?.category) qs.set('category', params.category)
+    if (params?.sort) qs.set('sort', params.sort)
+    const s = qs.toString()
+    return req<Template[]>(`/templates/public${s ? `?${s}` : ''}`)
+  },
   getTemplate: (slug: string) => req<Template>(`/templates/${slug}`),
   createDocument: (template_slug: string, answers: Record<string, string>) =>
     req<DocItem>('/documents', { method: 'POST', body: JSON.stringify({ template_slug, answers }) }),

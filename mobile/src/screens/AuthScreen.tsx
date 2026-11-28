@@ -7,6 +7,7 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TouchableOpacity,
   View,
@@ -30,6 +31,7 @@ export default function AuthScreen() {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [userType, setUserType] = useState<UserType>('individual');
+  const [consent, setConsent] = useState(false);
   const [totpCode, setTotpCode] = useState('');
   const [needsTotp, setNeedsTotp] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -49,6 +51,10 @@ export default function AuthScreen() {
       setError('Введите ваше имя.');
       return;
     }
+    if (mode === 'register' && !consent) {
+      setError('Для регистрации нужно согласиться с обработкой персональных данных.');
+      return;
+    }
     if (needsTotp && totpCode.trim().length < 6) {
       setError('Введите 6-значный код из приложения-аутентификатора (или резервный код).');
       return;
@@ -58,7 +64,7 @@ export default function AuthScreen() {
       if (mode === 'login') {
         await signIn(email.trim(), password, needsTotp ? totpCode.trim() : undefined);
       } else {
-        await signUp({ email: email.trim(), password, name: name.trim(), user_type: userType });
+        await signUp({ email: email.trim(), password, name: name.trim(), user_type: userType, consent });
       }
     } catch (e) {
       if (e instanceof ApiError && e.code === 'totp_required') {
@@ -107,6 +113,15 @@ export default function AuthScreen() {
               {USER_TYPES.map((t) => (
                 <Chip key={t.value} label={t.label} selected={userType === t.value} onPress={() => setUserType(t.value)} />
               ))}
+            </View>
+            <View style={styles.consentRow}>
+              <Switch
+                value={consent}
+                onValueChange={setConsent}
+                trackColor={{ false: colors.border, true: colors.accent }}
+                thumbColor="#FFFFFF"
+              />
+              <Text style={styles.consentText}>Соглашаюсь с обработкой персональных данных (152-ФЗ)</Text>
             </View>
           </>
         ) : null}
@@ -185,6 +200,8 @@ const styles = StyleSheet.create({
   tabTextActive: { color: colors.text },
   label: { fontSize: 14, fontWeight: '600', color: colors.text, marginBottom: 6 },
   chips: { flexDirection: 'row', marginBottom: spacing.md },
+  consentRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.md, gap: 10 },
+  consentText: { flex: 1, fontSize: 14, color: colors.secondary, lineHeight: 20 },
   error: { color: colors.danger, fontSize: 14, marginBottom: spacing.md, textAlign: 'center' },
   forgot: { marginTop: spacing.lg, alignItems: 'center' },
   forgotText: { color: colors.accent, fontSize: 15, fontWeight: '600' },

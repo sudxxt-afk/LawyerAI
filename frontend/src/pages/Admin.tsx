@@ -156,9 +156,9 @@ export default function Admin() {
               <h3>Модели</h3>
               <p className="muted small">Значения сохраняются в настройках администратора. Сейчас ответы строятся по моделям из конфигурации backend (OPENROUTER_MODEL): применение этих значений из настроек — в разработке.</p>
               <div className="field"><label htmlFor="m-lawyer">Модель юриста</label>
-                <input id="m-lawyer" className="input" value={models.lawyer_model} onChange={(e) => setModels((p) => ({ ...p, lawyer_model: e.target.value }))} placeholder="deepseek/deepseek-chat-v3.1" /></div>
+                <input id="m-lawyer" className="input" value={models.lawyer_model} onChange={(e) => setModels((p) => ({ ...p, lawyer_model: e.target.value }))} placeholder="vendor/model-name" /></div>
               <div className="field"><label htmlFor="m-cheap">Дешёвая модель (обычный чат)</label>
-                <input id="m-cheap" className="input" value={models.cheap_model} onChange={(e) => setModels((p) => ({ ...p, cheap_model: e.target.value }))} placeholder="deepseek/deepseek-chat-v3.1" /></div>
+                <input id="m-cheap" className="input" value={models.cheap_model} onChange={(e) => setModels((p) => ({ ...p, cheap_model: e.target.value }))} placeholder="vendor/model-name" /></div>
               <div className="field"><label htmlFor="m-temp-l">Температура юриста (0–1)</label>
                 <input id="m-temp-l" className="input" type="number" min={0} max={1} step={0.05} value={models.lawyer_temperature} onChange={(e) => setModels((p) => ({ ...p, lawyer_temperature: Math.min(1, Math.max(0, Number(e.target.value) || 0)) }))} /></div>
               <div className="field"><label htmlFor="m-temp-g">Температура обычного чата (0–1)</label>

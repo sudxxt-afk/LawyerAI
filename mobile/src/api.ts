@@ -374,6 +374,7 @@ export async function register(data: {
   password: string;
   name?: string;
   user_type?: UserType;
+  consent?: boolean;
 }): Promise<{ access_token: string; refresh_token?: string; user?: User }> {
   return post('/api/auth/register', data);
 }
