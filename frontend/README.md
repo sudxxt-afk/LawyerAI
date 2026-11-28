@@ -54,7 +54,7 @@ fetch + ReadableStream (SSE). Каталог: `GET /api/templates?q=&category=&s
 - `src/api.ts` — API-клиент и типы
 - `src/auth.tsx` — AuthProvider / useAuth
 - `src/data.ts` — тарифы, источники, FAQ, демо-ответ
-- `src/researchTemplates.ts` — 54 шаблона из исследования (сгенерировано)
+- `src/researchTemplates.ts` — 169 шаблонов из исследования (сгенерировано, см. `scripts/generate_research_templates.py`)
 - `src/components/ui.tsx` — Header, Footer, Sidebar, Modal, Toast
 - `src/components/chat.tsx` — ChatMessage, SourcesPanel, ContractPreview (A4)
 - `src/pages/` — страницы по маршрутам

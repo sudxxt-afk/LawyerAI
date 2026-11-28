@@ -95,6 +95,8 @@ def sum_to_words(amount) -> str:
     kopecks = int((dec - rubles) * 100)
     rub_words = number_to_words(rubles)
     result = f"{rub_words} {plural_form(rubles, _FORMS['ruble'])}"
-    kop_words = number_to_words(kopecks)
+    # Kopecks are feminine: «одна/две копейки», not «один/два».
+    # Kopecks are always 0..99, so only the last triad matters.
+    kop_words = " ".join(_triad_words(kopecks, feminine=True)) or "ноль"
     result += f" {kop_words} {plural_form(kopecks, _FORMS['kopeck'])}"
     return result[0].upper() + result[1:]

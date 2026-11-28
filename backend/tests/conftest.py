@@ -12,6 +12,10 @@ os.environ["RATE_REGISTER_N"] = "1000"
 os.environ["OPENROUTER_API_KEY"] = ""
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) + "/..")
+# backend/app on sys.path too: the merged QA tests import the pure
+# helpers (num2words_ru, validation) as top-level modules.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "..", "app"))
 
 import pytest
 
@@ -67,3 +71,26 @@ def make_chat(client, headers, mode="lawyer"):
     r = client.post("/api/chats", json={"mode": mode}, headers=headers)
     assert r.status_code == 200, r.text
     return r.json()["id"]
+
+
+# --- fixtures from the merged QA suite (qa_reference.py) -------------
+# pytest only collects fixtures from conftest files, so they live here.
+
+
+@pytest.fixture()
+def kb():
+    from qa_reference import KNOWLEDGE
+
+    return KNOWLEDGE
+
+
+@pytest.fixture()
+def valid_inn10():
+    return "7707083893"  # well-known checksum-valid 10-digit INN
+
+
+@pytest.fixture()
+def valid_inn12():
+    from qa_reference import make_valid_inn12
+
+    return make_valid_inn12()
