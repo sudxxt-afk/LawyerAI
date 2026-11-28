@@ -31,3 +31,4 @@ storage/
 .idea/
 .vscode/
 *.swp
+backend/data/embeddings/

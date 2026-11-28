@@ -3,11 +3,15 @@
 No paid embeddings. Chunks are loaded from backend/data/knowledge/*.json
 and, when the DB is seeded, from the knowledge_chunks table.
 """
+import hashlib
 import json
+import logging
 import math
 import os
 import re
 from collections import Counter
+
+logger = logging.getLogger(__name__)
 
 try:
     # Фаза 2b: лемматизация на поддерживаемом форке pymorphy2.
@@ -16,6 +20,12 @@ try:
     import pymorphy3
 except ImportError:  # pymorphy3 не установлен — молча работаем по-старому
     pymorphy3 = None  # type: ignore[assignment]
+
+try:
+    # Фаза 3: numpy нужен только эмбеддингам; без него — чистый TF-IDF.
+    import numpy as np
+except ImportError:  # pragma: no cover - numpy есть в requirements
+    np = None  # type: ignore[assignment]
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KNOWLEDGE_DIR = os.path.join(BASE_DIR, "data", "knowledge")
@@ -155,16 +165,226 @@ def _load_chunks_from_files() -> list:
     return chunks
 
 
+# --- Фаза 3: гибрид эмбеддинги + TF-IDF -------------------------------
+#
+# Локальная модель intfloat/multilingual-e5-small (ONNX-экспорт Xenova,
+# квантованная int8, 384-dim, ~118 МБ) через onnxruntime + tokenizers.
+# torch/sentence-transformers НЕ используются: они тянут ~800 МБ
+# зависимостей и заметно тяжелее на CPU этой VM.
+#
+# Файлы модели лежат в backend/data/embeddings/ (НЕ в git, см.
+# .gitignore): model_quantized.onnx, tokenizer.json. Векторы чанков
+# считаются один раз и кэшируются в chunk_embeddings_<hash16>.npy
+# рядом с моделью; имя файла содержит хеш содержимого чанков, поэтому
+# кэш чужого набора чанков чужой набор не затирает, а повторный старт
+# ничего не пересчитывает, пока чанки не менялись.
+#
+# Поиск: TF-IDF top-20 + эмбеддинги top-20 -> reciprocal rank fusion
+# (RRF, k=60) -> top-5. Бусты (+10 за номер статьи, +2 за кодекс)
+# применяются ПОСЛЕ слияния к итоговым кандидатам, в масштабе
+# BOOST_SCALE: RRF-скор лежит в ~0.01-0.03, а буст в единицах TF-IDF
+# (10/norm ~ 0.3-2.0) без масштаба полностью перекрыл бы слияние.
+#
+# Если модель недоступна (нет файлов, нет onnxruntime/numpy, ошибка
+# загрузки) — чистый TF-IDF, без падения, с записью в лог. То же —
+# если чанки не совпали ни с одним кэшем и посчитать векторы не
+# удалось. Поведение kb.search(query, top_k) снаружи не меняется.
+EMBEDDINGS_DIR = os.path.join(BASE_DIR, "data", "embeddings")
+EMBEDDING_MODEL = os.path.join(EMBEDDINGS_DIR, "model_quantized.onnx")
+EMBEDDING_TOKENIZER = os.path.join(EMBEDDINGS_DIR, "tokenizer.json")
+EMBEDDING_DIM = 384
+EMBEDDING_BATCH = 32
+TFIDF_FUSE_TOP = 20
+EMBEDDING_FUSE_TOP = 20
+RRF_K = 60
+# Масштаб бустов после RRF (см. комментарий выше). Подобрано замером
+# на rag_eval.jsonl: 0.05 — буст за номер статьи остаётся решающим,
+# но не перекрывает слияние полностью.
+BOOST_SCALE = 0.05
+
+
+def rrf_fuse(ranked_lists, k=RRF_K):
+    """Reciprocal rank fusion нескольких ранжированных списков индексов.
+
+    Чистая функция, детерминирована, без модели: скор индекса —
+    сумма 1/(k+ранг) по всем спискам, где он встретился. Возвращает
+    список (индекс, скор), отсортированный по убыванию скора.
+    """
+    scores = {}
+    for ranked in ranked_lists:
+        for rank, idx in enumerate(ranked, start=1):
+            scores[idx] = scores.get(idx, 0.0) + 1.0 / (k + rank)
+    return sorted(scores.items(), key=lambda kv: -kv[1])
+
+
+def _chunk_embedding_text(ch):
+    """Тот же текст, что индексирует TF-IDF: акт + статья + текст + теги."""
+    return " ".join([ch.get("act", ""), ch.get("article", ""),
+                     ch.get("text", ""), " ".join(ch.get("tags", []))])
+
+
+def _chunks_hash(chunks):
+    """SHA-256 по содержимому чанков (порядок важен) — ключ кэша векторов."""
+    h = hashlib.sha256()
+    for ch in chunks:
+        h.update(_chunk_embedding_text(ch).encode("utf-8"))
+        h.update(b"\n")
+    return h.hexdigest()
+
+
+class _Embedder:
+    """ONNX-энкодер e5-small: mean pooling + L2-нормализация.
+
+    Загружается лениво, один раз на процесс. Любая ошибка — available=False,
+    поиск молча работает на чистом TF-IDF (см. KnowledgeBase.search).
+    """
+
+    def __init__(self):
+        self.available = False
+        self._sess = None
+        self._tok = None
+        if np is None:
+            logger.warning("rag embeddings disabled: numpy not installed")
+            return
+        try:
+            import onnxruntime as ort
+            from tokenizers import Tokenizer
+        except ImportError as exc:
+            logger.warning("rag embeddings disabled: %s", exc)
+            return
+        if not os.path.exists(EMBEDDING_MODEL) or \
+                not os.path.exists(EMBEDDING_TOKENIZER):
+            logger.warning(
+                "rag embeddings disabled: model files not found in %s",
+                EMBEDDINGS_DIR)
+            return
+        try:
+            self._tok = Tokenizer.from_file(EMBEDDING_TOKENIZER)
+            self._tok.enable_truncation(max_length=512)
+            self._tok.enable_padding()
+            self._sess = ort.InferenceSession(
+                EMBEDDING_MODEL, providers=["CPUExecutionProvider"])
+            self.available = True
+        except Exception as exc:  # noqa: BLE001 — любая ошибка загрузки
+            logger.warning("rag embeddings disabled: failed to load model: %s",
+                           exc)
+
+    def encode(self, texts, prefix=""):
+        """Векторы (n, 384), L2-нормированные. e5 требует префиксы
+        'query: ' / 'passage: ' — без них качество заметно ниже."""
+        if not self.available:
+            raise RuntimeError("embedder not available")
+        prefixed = [prefix + (t or "") for t in texts]
+        out = []
+        for i in range(0, len(prefixed), EMBEDDING_BATCH):
+            batch = prefixed[i:i + EMBEDDING_BATCH]
+            enc = self._tok.encode_batch(batch)
+            ids = np.array([e.ids for e in enc], dtype=np.int64)
+            mask = np.array([e.attention_mask for e in enc], dtype=np.int64)
+            hidden = self._sess.run(
+                None, {"input_ids": ids, "attention_mask": mask,
+                       "token_type_ids": np.zeros_like(ids)})[0]
+            m = mask[..., None].astype(np.float32)
+            emb = (hidden * m).sum(axis=1) / m.sum(axis=1)
+            emb = emb / np.linalg.norm(emb, axis=1, keepdims=True)
+            out.append(emb.astype(np.float32))
+        return np.vstack(out) if out else np.zeros((0, EMBEDDING_DIM),
+                                                   dtype=np.float32)
+
+
+_embedder = None
+_embedder_tried = False
+
+
+def _get_embedder():
+    """Синглтон _Embedder (ленивый) или None, если модель недоступна."""
+    global _embedder, _embedder_tried
+    if _embedder_tried:
+        return _embedder
+    _embedder_tried = True
+    if os.environ.get("LAWYERAI_DISABLE_EMBEDDINGS"):
+        logger.info("rag embeddings disabled by LAWYERAI_DISABLE_EMBEDDINGS")
+        _embedder = None
+        return None
+    emb = _Embedder()
+    _embedder = emb if emb.available else None
+    return _embedder
+
+
 class KnowledgeBase:
     """In-memory TF-IDF index over legal chunks."""
 
-    def __init__(self, chunks=None):
+    def __init__(self, chunks=None, use_embeddings=True):
         self.chunks = chunks if chunks is not None else _load_chunks_from_files()
+        self.use_embeddings = use_embeddings
+        # Фаза 3: векторы чанков — лениво, при первом поиске (см.
+        # _ensure_embeddings). Стартап приложения не трогают: get_kb()
+        # в lifespan греет только TF-IDF-индекс.
+        self._embeddings = None
+        self._embeddings_tried = False
         self._build_index()
 
     def reload(self):
         self.chunks = _load_chunks_from_files()
+        self._embeddings = None
+        self._embeddings_tried = False
         self._build_index()
+
+    def _ensure_embeddings(self):
+        """Матрица векторов чанков (n, 384) или None, если эмбеддинги
+        недоступны. Кэш: chunk_embeddings_<hash16>.npy в EMBEDDINGS_DIR;
+        повторный старт не пересчитывает векторы, пока чанки не менялись.
+        Временный KB с другим набором чанков (веб-чанки в chats.py)
+        свой кэш не затирает — имя файла содержит хеш чанков."""
+        if self._embeddings_tried:
+            return self._embeddings
+        self._embeddings_tried = True
+        if not self.use_embeddings or not self.chunks or np is None:
+            return None
+        embedder = _get_embedder()
+        if embedder is None:
+            return None
+        try:
+            cache = os.path.join(
+                EMBEDDINGS_DIR,
+                f"chunk_embeddings_{_chunks_hash(self.chunks)[:16]}.npy")
+            if os.path.exists(cache):
+                arr = np.load(cache)
+                if arr.shape == (len(self.chunks), EMBEDDING_DIM):
+                    self._embeddings = arr
+                    return arr
+                logger.warning("rag embeddings cache shape mismatch, "
+                               "recomputing: %s", cache)
+            texts = [_chunk_embedding_text(c) for c in self.chunks]
+            arr = embedder.encode(texts, prefix="passage: ")
+            try:
+                os.makedirs(EMBEDDINGS_DIR, exist_ok=True)
+                np.save(cache, arr)
+                # Устаревшие кэши (другой хеш чанков) НЕ удаляем: каждый
+                # файл ~0.7 МБ, а удаление чужого кэша заставило бы
+                # пересчитывать векторы основной базы (~100 с CPU).
+            except OSError as exc:
+                logger.warning("rag embeddings cache not saved: %s", exc)
+            self._embeddings = arr
+            return arr
+        except Exception as exc:  # noqa: BLE001 — чистый TF-IDF вместо падения
+            logger.warning("rag embeddings unavailable, TF-IDF only: %s", exc)
+            return None
+
+    def _embedding_ranked(self, query, top_n):
+        """Top-N индексов чанков по косинусной близости эмбеддингов
+        (векторы уже L2-нормированы — близость = скалярное произведение).
+        Пустой список, если эмбеддинги недоступны."""
+        emb = self._ensure_embeddings()
+        if emb is None:
+            return []
+        embedder = _get_embedder()
+        if embedder is None:
+            return []
+        qvec = embedder.encode([query], prefix="query: ")[0]
+        sims = emb @ qvec
+        order = np.argsort(-sims)[:top_n]
+        return [int(i) for i in order]
 
     def _build_index(self):
         self.doc_tokens = []
@@ -217,8 +437,50 @@ class KnowledgeBase:
                                              w * 0.5)
         return expanded
 
+    def _tfidf_ranked(self, q: Counter) -> list:
+        """Все чанки по убыванию сырого TF-IDF-скора (с косинусной
+        нормализацией, БЕЗ бустов): список (скор, индекс). Включает
+        нулевые скоры — буст за номер статьи может поднять и их
+        (старое поведение search)."""
+        ranked = []
+        for idx, doc in enumerate(self.doc_tokens):
+            score = 0.0
+            for term, qtf in q.items():
+                if term in doc:
+                    score += qtf * doc[term] * self.idf.get(term, 1.0)
+            ranked.append((score / self.doc_norms[idx], idx))
+        ranked.sort(key=lambda x: -x[0])
+        return ranked
+
+    def _apply_boosts(self, query, scored, scale=1.0):
+        """Бусты к списку (скор, индекс): +10 за точный номер статьи
+        из запроса («ст 81» / «статья 81»), +2 за слово-название
+        кодекса. Делятся на норму документа, как и TF-IDF-скор.
+        scale=1.0 — старое поведение; в гибриде scale=BOOST_SCALE,
+        потому что RRF-скор на порядки меньше TF-IDF-скора."""
+        qlower = query.lower()
+        m = re.search(r"(?:ст\.?|статья)\s*(\d+)", qlower)
+        act_words = ("трудов", "гражданск", "защит", "потребител",
+                     "жилищн", "семейн", "налогов", "процессуальн")
+        out = []
+        for score, idx in scored:
+            norm = self.doc_norms[idx]
+            if m and str(self.chunks[idx].get("article", "")) == m.group(1):
+                score += 10.0 / norm * scale
+            for act_word in act_words:
+                if act_word in qlower and act_word in \
+                        self.chunks[idx].get("act", "").lower():
+                    score += 2.0 / norm * scale
+            out.append((score, idx))
+        return out
+
     def search(self, query: str, top_k: int = 5) -> list:
-        """Return top_k chunks as dicts with a 'score' key."""
+        """Return top_k chunks as dicts with a 'score' key.
+
+        Фаза 3 (гибрид): TF-IDF top-20 + эмбеддинги top-20 -> RRF
+        (k=60) -> бусты после слияния -> top_k. Если эмбеддинги
+        недоступны — ровно старое поведение: TF-IDF + бусты.
+        """
         q = Counter(tokenize(query))
         if not q or not self.chunks:
             return []
@@ -227,30 +489,21 @@ class KnowledgeBase:
         # замер хуже: леммы не сводят «увольнение»/«уволить» и т.п.
         # (см. комментарий к prefix_index и отчёт Фазы 2b).
         q = self._expand_query(q)
-        results = []
-        for idx, doc in enumerate(self.doc_tokens):
-            score = 0.0
-            for term, qtf in q.items():
-                if term in doc:
-                    score += qtf * doc[term] * self.idf.get(term, 1.0)
-            # косинусная нормализация по длине документа (Фаза 1):
-            # без неё длинные чанки-списки — «магниты» top-1.
-            # Бусты тоже приводятся к тем же единицам.
-            norm = self.doc_norms[idx]
-            score /= norm
-            # exact article-number boost: "ст 81" / "статья 81"
-            m = re.search(r"(?:ст\.?|статья)\s*(\d+)", query.lower())
-            if m and str(self.chunks[idx].get("article", "")) == m.group(1):
-                score += 10.0 / norm
-            # act-name boost
-            for act_word in ("трудов", "гражданск", "защит", "потребител",
-                             "жилищн", "семейн", "налогов", "процессуальн"):
-                if act_word in query.lower() and act_word in \
-                        self.chunks[idx].get("act", "").lower():
-                    score += 2.0 / norm
-            if score > 0:
-                results.append((score, idx))
-        results.sort(key=lambda x: -x[0])
+        tfidf_ranked = self._tfidf_ranked(q)
+        emb_ranked = self._embedding_ranked(query, EMBEDDING_FUSE_TOP)
+        if not emb_ranked:
+            # Fallback без модели: старое поведение, без изменений.
+            results = [(s, i) for s, i in
+                       self._apply_boosts(query, tfidf_ranked) if s > 0]
+            results.sort(key=lambda x: -x[0])
+        else:
+            tfidf_top = [idx for score, idx in tfidf_ranked[:TFIDF_FUSE_TOP]
+                         if score > 0]
+            fused = rrf_fuse([tfidf_top, emb_ranked])
+            # rrf_fuse возвращает (индекс, скор) — бустам нужен (скор, индекс)
+            results = self._apply_boosts(
+                query, [(s, i) for i, s in fused], scale=BOOST_SCALE)
+            results.sort(key=lambda x: -x[0])
         out = []
         for score, idx in results[:top_k]:
             ch = dict(self.chunks[idx])
