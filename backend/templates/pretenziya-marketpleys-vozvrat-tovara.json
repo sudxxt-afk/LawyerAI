@@ -1,0 +1,185 @@
+{
+  "slug": "pretenziya-marketpleys-vozvrat-tovara",
+  "title": "Претензия маркетплейсу о возврате товара (брак)",
+  "category": "consumer_protection",
+  "version": 1,
+  "description": "Товар, купленный на маркетплейсе, оказался с недостатком или не подошёл: требование к владельцу агрегатора о возврате денег при дистанционной продаже (ст. 26.1, 18 Закона о защите прав потребителей, ст. 497 ГК РФ).",
+  "subcategory": "Маркетплейсы",
+  "legal_basis": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "26.1"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "18"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "22"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "497"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "respondent_name",
+      "label": "Продавец / исполнитель — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "respondent_address",
+      "label": "Продавец / исполнитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "product_name",
+      "label": "Товар — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "order_number",
+      "label": "Номер заказа",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "purchase_date",
+      "label": "Дата получения товара",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "product_price",
+      "label": "Цена товара",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "defect_desc",
+      "label": "Недостаток товара или причина возврата",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "seller_name",
+      "label": "Продавец товара на маркетплейсе",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "В адрес: {respondent_name}, {respondent_address}. От: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Дата: {doc_date}, г. {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства покупки",
+      "text": "{purchase_date} я приобрёл(а) на маркетплейсе {respondent_name} товар: {product_name} (продавец: {seller_name}), заказ № {order_number}, по цене {product_price} рублей ({product_price_words}). Товар получен дистанционным способом, без возможности непосредственного ознакомления с ним до получения."
+    },
+    {
+      "id": "defect",
+      "title": "Недостаток товара",
+      "text": "В товаре выявлен недостаток (причина возврата): {defect_desc}."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое основание",
+      "text": "Согласно статье 26.1 Закона РФ от 07.02.1992 № 2300-1 «О защите прав потребителей» при дистанционной продаже потребитель вправе отказаться от товара в любое время до его передачи, а после передачи — в течение семи дней, а при обнаружении недостатков — требовать возврата денег на основании пункта 1 статьи 18 того же Закона."
+    },
+    {
+      "id": "demand",
+      "title": "Требование о возврате денег",
+      "text": "Требую возвратить уплаченную за товар денежную сумму {product_price} рублей ({product_price_words}) в течение десяти дней со дня предъявления настоящей претензии (статья 22 Закона о защите прав потребителей). Товар готов(а) возвратить продавцу (в пункт выдачи заказов маркетплейса)."
+    },
+    {
+      "id": "penalty",
+      "title": "Неустойка и ответственность",
+      "text": "За нарушение десятидневного срока уплачивается неустойка в размере одного процента цены товара за каждый день просрочки (пункт 1 статьи 23 Закона о защите прав потребителей). При отказе буду вынужден(а) обратиться в суд и в Роспотребнадзор."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: скриншот карточки заказа, копия чека, фотографии недостатка, копия настоящей претензии. Подпись: {applicant_name}, {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "respondent_name",
+    "respondent_address",
+    "product_name",
+    "order_number",
+    "purchase_date",
+    "product_price",
+    "defect_desc",
+    "seller_name"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_305/1525b1a2f037db240c8e6a749619f86e53857f13/",
+  "sources": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "26.1",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/1525b1a2f037db240c8e6a749619f86e53857f13/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "18",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/76ae101b731ecc22467fd9f1f14cb9e2b8799026/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "22",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/00616d1e160d7ff7ac8d5a6a8e4525fb75e3b486/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "497",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "templates-500-consumer"
+}

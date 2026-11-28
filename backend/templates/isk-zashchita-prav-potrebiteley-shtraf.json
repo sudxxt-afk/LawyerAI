@@ -1,0 +1,235 @@
+{
+  "slug": "isk-zashchita-prav-potrebiteley-shtraf",
+  "title": "Исковое заявление о защите прав потребителей с взысканием штрафа",
+  "category": "consumer_protection",
+  "version": 1,
+  "description": "Иск о защите прав потребителя с требованием штрафа в размере 50 процентов от присуждённой суммы за неудовлетворение требований в добровольном порядке (п. 6 ст. 13 Закона о защите прав потребителей).",
+  "subcategory": "Иски",
+  "legal_basis": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "13"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "15"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "17"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "18"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "23"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "29"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "333.36"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Суд — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "court_address",
+      "label": "Суд — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "plaintiff_name",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "plaintiff_phone",
+      "label": "Истец — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "defendant_name",
+      "label": "Ответчик — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "claim_amount",
+      "label": "Цена иска (сумма требований)",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "claim_desc",
+      "label": "Описание нарушения прав потребителя",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "pretrial_info",
+      "label": "Сведения о досудебной претензии (дата, ответ ответчика)",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "moral_amount",
+      "label": "Компенсация морального вреда",
+      "type": "sum",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "В суд",
+      "text": "В {court_name}, {court_address}. Истец: {plaintiff_name}, адрес: {plaintiff_address}, телефон: {plaintiff_phone}. Ответчик: {defendant_name}, адрес: {defendant_address}. Цена иска: {claim_amount} рублей ({claim_amount_words}). Дата: {doc_date}, г. {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства дела",
+      "text": "Между мной и ответчиком возникли правоотношения потребителя и продавца (исполнителя). Нарушение прав потребителя выразилось в следующем: {claim_desc}."
+    },
+    {
+      "id": "pretrial",
+      "title": "Досудебный порядок",
+      "text": "До обращения в суд мной направлялась претензия ответчику: {pretrial_info}. Требования в добровольном порядке ответчиком не удовлетворены, что является основанием для взыскания штрафа."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое основание",
+      "text": "Согласно пункту 6 статьи 13 Закона РФ от 07.02.1992 № 2300-1 «О защите прав потребителей» при удовлетворении судом требований потребителя, установленных законом, суд взыскивает с продавца (исполнителя) за несоблюдение в добровольном порядке удовлетворения требований потребителя штраф в размере пятидесяти процентов от суммы, присуждённой судом в пользу потребителя."
+    },
+    {
+      "id": "moral",
+      "title": "Моральный вред",
+      "text": "Незаконными действиями ответчика мне причинён моральный вред, компенсацию которого я оцениваю в {moral_amount} рублей ({moral_amount_words}) (статья 15 Закона о защите прав потребителей)."
+    },
+    {
+      "id": "demand",
+      "title": "Прошу суд",
+      "text": "Прошу суд: взыскать с ответчика в мою пользу денежные средства в размере {claim_amount} рублей ({claim_amount_words}), компенсацию морального вреда в размере {moral_amount} рублей ({moral_amount_words}), а также штраф в размере пятидесяти процентов от суммы, присуждённой судом в мою пользу, в соответствии с пунктом 6 статьи 13 Закона о защите прав потребителей."
+    },
+    {
+      "id": "jurisdiction",
+      "title": "Подсудность и пошлина",
+      "text": "Согласно пункту 2 статьи 17 Закона о защите прав потребителей иск предъявляется в суд по месту жительства истца. Согласно пункту 3 статьи 17 Закона и статье 333.36 Налогового кодекса РФ истцы по искам о защите прав потребителей освобождаются от уплаты государственной пошлины."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: копия искового заявления для ответчика, копии договора и чеков, копия претензии и ответа на неё, расчёт цены иска, копия настоящего искового заявления. Подпись: {plaintiff_name}, {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "court_name",
+    "court_address",
+    "plaintiff_name",
+    "plaintiff_address",
+    "plaintiff_phone",
+    "defendant_name",
+    "defendant_address",
+    "claim_amount",
+    "claim_desc",
+    "pretrial_info",
+    "moral_amount"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_305/a17036bc6fe93af48d6e24afea40ebfc1775cf34/",
+  "sources": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "13",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/a17036bc6fe93af48d6e24afea40ebfc1775cf34/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "15",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/19c8339aa764510f25f4afcea83230cbf14cb9d3/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "17",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/e38dd0dc96d081c4325d34a3d2a1cd3d037e7fec/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "18",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/76ae101b731ecc22467fd9f1f14cb9e2b8799026/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "23",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/fc23b9aa3a5541bc13d6610671e6e66117de2f65/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "29",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/96f7da3957534071e6bc19cc95e96dda04e9a333/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/69470b15e4eb033f5bfa691094e1d083f32238e9/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/c04bddd90fe8dd05299705ec675c65ecd0f668dc/"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "333.36",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/61fdaaad02ecf7772dc9e0331d21c7ddc3323d4f/"
+    }
+  ],
+  "generated_by": "templates-500-consumer"
+}

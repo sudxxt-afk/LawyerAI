@@ -1,0 +1,212 @@
+{
+  "slug": "isk-rastorzhenie-dkp-avto-vozvrat-deneg",
+  "title": "Иск о расторжении договора купли-продажи автомобиля и возврате денег",
+  "category": "traffic",
+  "version": 1,
+  "description": "Иск в суд о расторжении договора купли-продажи автомобиля с существенными недостатками, возврате уплаченной суммы, неустойки и морального вреда.",
+  "subcategory": "Купля-продажа авто",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "450"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "452"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "475"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "18"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "333.19"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "claimant_name",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "claimant_address",
+      "label": "Истец — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "claimant_passport",
+      "label": "Истец — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "respondent",
+      "label": "Ответчик — продавец, адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Суд",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "contract_ref",
+      "label": "Договор купли-продажи: дата и номер",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "price",
+      "label": "Уплаченная цена автомобиля",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "defects",
+      "label": "Существенные недостатки автомобиля",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "claim_amount",
+      "label": "Цена иска",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "pretrial",
+      "label": "Досудебный порядок: претензия и ответ",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "car_details",
+      "label": "Транспортное средство: марка, модель, год, VIN, госномер",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Стороны",
+      "text": "В {court_name}. Истец: {claimant_name}, адрес: {claimant_address}. Ответчик: {respondent}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства дела",
+      "text": "По договору {contract_ref} истец приобрёл автомобиль: {car_details}, уплатив {price} рублей ({price_words})."
+    },
+    {
+      "id": "defects",
+      "title": "Недостатки",
+      "text": "В автомобиле выявлены существенные недостатки: {defects}. Недостатки возникли до передачи автомобиля либо по причинам, возникшим до этого момента."
+    },
+    {
+      "id": "pretrial",
+      "title": "Досудебный порядок",
+      "text": "Претензия о расторжении договора направлена продавцу, требования не удовлетворены: {pretrial}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Расторжение договора допускается по соглашению сторон или решению суда при существенном нарушении договора (статьи 450, 452 Гражданского кодекса РФ). Покупатель вправе отказаться от исполнения договора при существенном нарушении требований к качеству товара (статья 475 Гражданского кодекса РФ, статья 18 Закона о защите прав потребителей)."
+    },
+    {
+      "id": "demand",
+      "title": "Исковые требования",
+      "text": "Прошу расторгнуть договор купли-продажи, взыскать с ответчика уплаченную сумму {price} рублей, неустойку, штраф и компенсацию морального вреда. Цена иска: {claim_amount} рублей ({claim_amount_words})."
+    },
+    {
+      "id": "sign",
+      "title": "Подпись",
+      "text": "Дата составления: {doc_date}, город: {doc_city}. Истец: {claimant_name}, паспорт: {claimant_passport}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "claimant_name",
+    "claimant_address",
+    "claimant_passport",
+    "respondent",
+    "court_name",
+    "contract_ref",
+    "price",
+    "defects",
+    "claim_amount",
+    "pretrial",
+    "car_details"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_5142/c231822b9f355b8c760b3389e80269f0d987870e/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "450",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/c231822b9f355b8c760b3389e80269f0d987870e/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "452",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/ca10f0c19da23330c9d92dacb11df0c92444bca3/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "475",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/17c385541834fe9a0d0996c1da3f0df8816438d0/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "18",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/76ae101b731ecc22467fd9f1f14cb9e2b8799026/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/69470b15e4eb033f5bfa691094e1d083f32238e9/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/c04bddd90fe8dd05299705ec675c65ecd0f668dc/"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "333.19",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/1cfcdcc5936cbfc3ea52f964201a1bb6002be313/"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

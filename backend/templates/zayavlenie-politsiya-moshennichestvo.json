@@ -1,0 +1,198 @@
+{
+  "slug": "zayavlenie-politsiya-moshennichestvo",
+  "title": "Заявление в полицию о мошенничестве",
+  "category": "government",
+  "version": 1,
+  "description": "Заявление о преступлении по ст. 159 УК РФ: хищение чужого имущества путём обмана или злоупотребления доверием. Заявитель предупреждается об ответственности за заведомо ложный донос.",
+  "subcategory": "Полиция",
+  "legal_basis": [
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "141"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "144"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "145"
+    },
+    {
+      "act": "Уголовный кодекс РФ",
+      "article": "159"
+    },
+    {
+      "act": "Федеральный закон от 07.02.2011 № 3-ФЗ «О полиции»",
+      "article": "12"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true,
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1"
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false,
+      "placeholder": "+7 900 000-00-00"
+    },
+    {
+      "key": "applicant_email",
+      "label": "Заявитель — e-mail",
+      "type": "email",
+      "required": false,
+      "placeholder": "ivanov@example.com"
+    },
+    {
+      "key": "police_department",
+      "label": "Отдел полиции",
+      "type": "text",
+      "required": true,
+      "placeholder": "Отдел МВД России по ... району"
+    },
+    {
+      "key": "suspect_info",
+      "label": "Сведения о лице, совершившем обман",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "ФИО, телефон, реквизиты, сайт, аккаунт..."
+    },
+    {
+      "key": "crime_facts",
+      "label": "Обстоятельства мошенничества",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Когда, где и каким образом совершён обман, что обещалось, что передано"
+    },
+    {
+      "key": "damage_amount",
+      "label": "Сумма ущерба",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "Переписка, чеки, выписки, записи разговоров..."
+    },
+    {
+      "key": "request",
+      "label": "Что просите",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Изложить требования по существу"
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "1. Копия паспорта. 2. Документы, подтверждающие доводы."
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Заявление подаётся в {police_department}. Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}, e-mail: {applicant_email}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства преступления",
+      "text": "Обстоятельства мошенничества: {crime_facts}. Лицо, совершившее обман: {suspect_info}."
+    },
+    {
+      "id": "damage",
+      "title": "Ущерб",
+      "text": "Причинён ущерб в размере {damage_amount} рублей ({damage_amount_words}). Доказательства: {evidence}."
+    },
+    {
+      "id": "warning",
+      "title": "Предупреждение об ответственности",
+      "text": "Я предупреждён об уголовной ответственности за заведомо ложный донос в соответствии со статьёй 306 Уголовного кодекса Российской Федерации."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании статей 141, 144, 145 Уголовно-процессуального кодекса РФ прошу: {request}."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: {attachments}. Дата: {doc_date}. Подпись заявителя: ________________ / {applicant_name} /."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_email",
+    "police_department",
+    "suspect_info",
+    "crime_facts",
+    "damage_amount",
+    "evidence",
+    "request",
+    "attachments"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34481/",
+  "sources": [
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "141",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34481/"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "144",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34481/"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "145",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34481/"
+    },
+    {
+      "act": "Уголовный кодекс РФ",
+      "article": "159",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_10699/"
+    },
+    {
+      "act": "Федеральный закон от 07.02.2011 № 3-ФЗ «О полиции»",
+      "article": "12",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_110165/"
+    }
+  ],
+  "generated_by": "templates-500-government"
+}

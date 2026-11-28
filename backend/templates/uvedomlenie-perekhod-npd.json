@@ -1,0 +1,144 @@
+{
+  "slug": "uvedomlenie-perekhod-npd",
+  "title": "Уведомление о переходе на налог на профессиональный доход",
+  "category": "taxes",
+  "version": 1,
+  "description": "Уведомление о постановке на учёт в качестве плательщика налога на профессиональный доход (ст. 2, 5 Закона № 422-ФЗ).",
+  "subcategory": "ФНС",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 27.11.2018 № 422-ФЗ",
+      "article": "2"
+    },
+    {
+      "act": "Федеральный закон от 27.11.2018 № 422-ФЗ",
+      "article": "5"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "activity_region",
+      "label": "Субъект РФ ведения деятельности",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "activity_type",
+      "label": "Вид деятельности",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "registration_way",
+      "label": "Способ постановки на учёт",
+      "type": "select",
+      "required": true,
+      "options": [
+        {
+          "value": "Приложение «Мой налог»",
+          "label": "Приложение «Мой налог»"
+        },
+        {
+          "value": "Личный кабинет на сайте ФНС",
+          "label": "Личный кабинет на сайте ФНС"
+        },
+        {
+          "value": "Через банк",
+          "label": "Через банк"
+        },
+        {
+          "value": "Портал госуслуг",
+          "label": "Портал госуслуг"
+        }
+      ]
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Уведомление",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "request",
+      "title": "Уведомление",
+      "text": "Уведомляю о переходе на специальный налоговый режим «Налог на профессиональный доход». Вид деятельности: {activity_type}."
+    },
+    {
+      "id": "details",
+      "title": "Сведения",
+      "text": "Субъект Российской Федерации ведения деятельности: {activity_region}. Способ постановки на учёт: {registration_way}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "Постановка на учёт производится через мобильное приложение «Мой налог» либо личный кабинет налогоплательщика."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "activity_region",
+    "activity_type",
+    "registration_way"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_311977/",
+  "sources": [
+    {
+      "act": "Федеральный закон от 27.11.2018 № 422-ФЗ",
+      "article": "2",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_311977/"
+    },
+    {
+      "act": "Федеральный закон от 27.11.2018 № 422-ФЗ",
+      "article": "5",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_311977/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

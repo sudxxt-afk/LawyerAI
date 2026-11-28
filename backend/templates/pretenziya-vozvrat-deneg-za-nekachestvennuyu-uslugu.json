@@ -1,0 +1,171 @@
+{
+  "slug": "pretenziya-vozvrat-deneg-za-nekachestvennuyu-uslugu",
+  "title": "Претензия о возврате денег за некачественную услугу",
+  "category": "consumer_protection",
+  "version": 1,
+  "description": "Услуга оказана с недостатками, которые не устранены: потребитель вправе отказаться от договора и потребовать возврата денег в течение 10 дней (ст. 29, 31 Закона о защите прав потребителей).",
+  "subcategory": "Услуги",
+  "legal_basis": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "29"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "31"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "32"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "779"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "respondent_name",
+      "label": "Продавец / исполнитель — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "respondent_address",
+      "label": "Продавец / исполнитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "service_name",
+      "label": "Услуга — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "contract_date",
+      "label": "Дата договора / заказа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "service_price",
+      "label": "Цена услуги",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "defect_desc",
+      "label": "Описание недостатков услуги",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "В адрес: {respondent_name}, {respondent_address}. От: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Дата: {doc_date}, г. {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "{contract_date} между мной и {respondent_name} заключён договор об оказании услуги: {service_name}. Цена услуги составила {service_price} рублей ({service_price_words}), оплата произведена полностью."
+    },
+    {
+      "id": "defect",
+      "title": "Недостатки услуги",
+      "text": "Услуга оказана некачественно, а именно: {defect_desc}. Недостатки не устранены исполнителем, результат услуги не соответствует договору и обычным требованиям к качеству."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое основание",
+      "text": "Согласно пункту 1 статьи 29 Закона РФ от 07.02.1992 № 2300-1 «О защите прав потребителей» при обнаружении недостатков выполненной работы (оказанной услуги) потребитель вправе отказаться от исполнения договора и потребовать полного возмещения убытков, если недостатки не устранены исполнителем в установленный срок."
+    },
+    {
+      "id": "demand",
+      "title": "Требование о возврате денег",
+      "text": "Требую отказаться от исполнения договора и возвратить уплаченную за услугу денежную сумму {service_price} рублей ({service_price_words}) в течение десяти дней со дня предъявления настоящей претензии (пункт 1 статьи 31 Закона о защите прав потребителей)."
+    },
+    {
+      "id": "penalty",
+      "title": "Неустойка и ответственность",
+      "text": "За нарушение десятидневного срока исполнитель уплачивает неустойку в размере трёх процентов цены оказания услуги за каждый день просрочки (пункт 5 статьи 28 Закона о защите прав потребителей). При отказе буду вынужден(а) обратиться в суд с взысканием денег, неустойки, морального вреда и штрафа по пункту 6 статьи 13 Закона."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: копия договора (заказа), копия чека об оплате, фотографии результата услуги, копия настоящей претензии. Подпись: {applicant_name}, {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "respondent_name",
+    "respondent_address",
+    "service_name",
+    "contract_date",
+    "service_price",
+    "defect_desc"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_305/41fd88c62c89ddba445ff85149b17a63b9679810/",
+  "sources": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "29",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/41fd88c62c89ddba445ff85149b17a63b9679810/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "31",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/30aa7e1b7d9fe18928b8e9bce991ec6ba0d284e2/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "32",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/758e2cfdf136a621c8f66dcb3372b772c7b5e6e8/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "779",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/a397ec4ca2dd0c96c211ee4e4436628f0cf581a3/"
+    }
+  ],
+  "generated_by": "templates-500-consumer"
+}

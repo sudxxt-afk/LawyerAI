@@ -1,0 +1,147 @@
+{
+  "slug": "uvedomlenie-vremennye-zhiltsy",
+  "title": "Уведомление о вселении временных жильцов",
+  "category": "housing_utilities",
+  "version": 1,
+  "description": "Наниматель вправе вселить временных жильцов с согласия наймодателя и проживающих с ним членов семьи (ст. 69, 70, 80 ЖК РФ).",
+  "subcategory": "Вселение и выселение",
+  "legal_basis": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "80"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "69"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "70"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Адрес жилого помещения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "tenant_name",
+      "label": "Наниматель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "temporary_resident",
+      "label": "Временный жилец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "temporary_period",
+      "label": "Срок проживания временного жильца",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "uk_name",
+      "label": "Управляющая организация / ТСЖ — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "uk_address",
+      "label": "Управляющая организация / ТСЖ — адрес",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Наниматель: {tenant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Управляющая организация: {uk_name}, адрес: {uk_address}. Жилое помещение: {property_address}. Дата: {doc_date}, город: {doc_city}."
+    },
+    {
+      "id": "notice",
+      "title": "Уведомление",
+      "text": "Уведомляю о вселении временного жильца: {temporary_resident}. Срок проживания: {temporary_period}. Жилое помещение: {property_address}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Согласно статье 80 Жилищного кодекса РФ наниматель жилого помещения по договору социального найма вправе вселять временных жильцов с согласия наймодателя и членов своей семьи. Статьи 69 и 70 Жилищного кодекса РФ определяют права членов семьи нанимателя и порядок вселения других граждан."
+    },
+    {
+      "id": "consent",
+      "title": "Согласие",
+      "text": "Заявитель: {applicant_name}. Наниматель: {tenant_name}. Дата: {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "property_address",
+    "tenant_name",
+    "temporary_resident",
+    "temporary_period",
+    "uk_name",
+    "uk_address"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_51057/",
+  "sources": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "80",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "69",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "70",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    }
+  ],
+  "generated_by": "templates-500-housing"
+}

@@ -1,0 +1,135 @@
+{
+  "slug": "zayavlenie-standartnyy-vychet-dvoynoy",
+  "title": "Заявление на двойной стандартный вычет на ребёнка",
+  "category": "taxes",
+  "version": 1,
+  "description": "Заявление о предоставлении стандартного вычета на ребёнка в двойном размере единственному родителю (ст. 218 НК РФ).",
+  "subcategory": "НДФЛ",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "218"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "child_name",
+      "label": "Ребёнок — ФИО, дата рождения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "single_parent_reason",
+      "label": "Основание единственного родителя",
+      "type": "select",
+      "required": true,
+      "options": [
+        {
+          "value": "Второй родитель умер",
+          "label": "Второй родитель умер"
+        },
+        {
+          "value": "Второй родитель признан безвестно отсутствующим",
+          "label": "Второй родитель признан безвестно отсутствующим"
+        },
+        {
+          "value": "В свидетельстве о рождении нет записи об отце",
+          "label": "В свидетельстве о рождении нет записи об отце"
+        },
+        {
+          "value": "Второй родитель лишён родительских прав",
+          "label": "Второй родитель лишён родительских прав"
+        }
+      ]
+    },
+    {
+      "key": "employer",
+      "label": "Работодатель (налоговый агент)",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Прошу предоставить мне стандартный налоговый вычет на ребёнка в двойном размере как единственному родителю. Ребёнок: {child_name}."
+    },
+    {
+      "id": "basis",
+      "title": "Основание",
+      "text": "Основание: {single_parent_reason}. Работодатель (налоговый агент): {employer}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К заявлению прилагаются: свидетельство о рождении ребёнка, документ, подтверждающий статус единственного родителя."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "child_name",
+    "single_parent_reason",
+    "employer"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "218",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

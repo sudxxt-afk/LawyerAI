@@ -1,0 +1,210 @@
+{
+  "slug": "zayavlenie-usynovlenie",
+  "title": "Заявление об усыновлении ребёнка",
+  "category": "family",
+  "version": 1,
+  "description": "Заявление в суд об усыновлении ребёнка: установление усыновления, изменение фамилии, имени и даты рождения ребёнка.",
+  "subcategory": "Усыновление",
+  "legal_basis": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "124"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "125"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "127"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "269"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "270"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "271"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Суд (наименование)",
+      "type": "text",
+      "required": true,
+      "placeholder": "Районный суд"
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "spouse_name",
+      "label": "Супруг заявителя — ФИО",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "child_name",
+      "label": "Ребёнок — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "child_birth_date",
+      "label": "Ребёнок — дата рождения",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "child_place",
+      "label": "Ребёнок — место нахождения",
+      "type": "text",
+      "required": true,
+      "placeholder": "Детский дом / дом ребёнка, адрес"
+    },
+    {
+      "key": "grounds",
+      "label": "Обстоятельства: почему усыновление отвечает интересам ребёнка",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "new_name",
+      "label": "Просьба о новом имени/фамилии ребёнка",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "guardianship_consent",
+      "label": "Заключение органа опеки получено",
+      "type": "checkbox",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Стороны",
+      "text": "В {court_name} обращается {applicant_name}, проживающий по адресу: {applicant_address}, телефон: {applicant_phone}. Супруг заявителя: {spouse_name}."
+    },
+    {
+      "id": "subject",
+      "title": "Ребёнок",
+      "text": "Прошу усыновить ребёнка {child_name}, дата рождения: {child_birth_date}, находящегося: {child_place}."
+    },
+    {
+      "id": "grounds",
+      "title": "Обстоятельства",
+      "text": "Обстоятельства дела: {grounds}"
+    },
+    {
+      "id": "name",
+      "title": "Имя ребёнка",
+      "text": "Прошу присвоить ребёнку фамилию и имя: {new_name}."
+    },
+    {
+      "id": "consent",
+      "title": "Заключение опеки",
+      "text": "Заключение органа опеки и попечительства получено: {guardianship_consent}"
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу суд установить усыновление ребёнка {child_name} заявителем {applicant_name}."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "Приложения: заключение органа опеки, медицинские документы, справка о доходах, документы о жилье, копия заявления."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Дата: {doc_date}. Город: {doc_city}. Подпись заявителя: {applicant_name}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "court_name",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "spouse_name",
+    "child_name",
+    "child_birth_date",
+    "child_place",
+    "grounds",
+    "new_name",
+    "guardianship_consent"
+  ],
+  "popularity": 19,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_8982/",
+  "sources": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "124",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "125",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "127",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "269",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "270",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "271",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

@@ -1,0 +1,117 @@
+{
+  "slug": "zayavlenie-lgota-transportnyy-nalog",
+  "title": "Заявление на льготу по транспортному налогу",
+  "category": "taxes",
+  "version": 1,
+  "description": "Заявление о предоставлении льготы по транспортному налогу (ст. 361.1 НК РФ).",
+  "subcategory": "ФНС",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "361.1"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "vehicle_info",
+      "label": "Транспортное средство (марка, госномер)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "benefit_basis",
+      "label": "Основание льготы",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "benefit_doc",
+      "label": "Документ, подтверждающий льготу",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Прошу предоставить льготу по транспортному налогу в отношении транспортного средства: {vehicle_info}."
+    },
+    {
+      "id": "basis",
+      "title": "Основание",
+      "text": "Основание льготы: {benefit_basis}. Документ: {benefit_doc}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К заявлению прилагается документ, подтверждающий право на льготу."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "vehicle_info",
+    "benefit_basis",
+    "benefit_doc"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "361.1",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

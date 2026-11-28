@@ -1,0 +1,175 @@
+{
+  "slug": "zhaloba-deystviya-sledovatelya",
+  "title": "Жалоба на действия (бездействие) следователя",
+  "category": "government",
+  "version": 1,
+  "description": "Жалоба руководителю следственного органа, прокурору или в суд на действия, бездействие или решения следователя, нарушающие права заявителя.",
+  "subcategory": "Полиция",
+  "legal_basis": [
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "124"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "125"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "38"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "39"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true,
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1"
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false,
+      "placeholder": "+7 900 000-00-00"
+    },
+    {
+      "key": "applicant_email",
+      "label": "Заявитель — e-mail",
+      "type": "email",
+      "required": false,
+      "placeholder": "ivanov@example.com"
+    },
+    {
+      "key": "recipient",
+      "label": "Кому подаётся жалоба",
+      "type": "text",
+      "required": true,
+      "placeholder": "Руководителю следственного органа / прокурору ... / в ... суд"
+    },
+    {
+      "key": "investigator_name",
+      "label": "Следователь — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "case_number",
+      "label": "Номер дела",
+      "type": "text",
+      "required": true,
+      "placeholder": "№ 2-___/2026"
+    },
+    {
+      "key": "violation_facts",
+      "label": "В чём состоит нарушение",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Следователь не рассматривает ходатайства, не знакомит с материалами, нарушает сроки..."
+    },
+    {
+      "key": "violated_rights",
+      "label": "Какие права нарушены",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "request",
+      "label": "Что просите",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Изложить требования по существу"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Жалоба подаётся: {recipient}. Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Жалоба подаётся на действия (бездействие) следователя {investigator_name} по уголовному делу № {case_number}."
+    },
+    {
+      "id": "violation",
+      "title": "Нарушение",
+      "text": "Нарушение состоит в следующем: {violation_facts}."
+    },
+    {
+      "id": "rights",
+      "title": "Нарушенные права",
+      "text": "Указанными действиями (бездействием) нарушены права заявителя: {violated_rights}."
+    },
+    {
+      "id": "law",
+      "title": "Правовые основания",
+      "text": "Согласно статье 124 Уголовно-процессуального кодекса РФ прокурор и руководитель следственного органа рассматривают жалобу в течение трёх суток, а в исключительных случаях — в течение десяти суток. Действия (бездействие) и решения следователя могут быть обжалованы в суд в порядке статьи 125 Кодекса. Полномочия следователя и руководителя следственного органа установлены статьями 38 и 39 Кодекса."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу: {request}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_email",
+    "recipient",
+    "investigator_name",
+    "case_number",
+    "violation_facts",
+    "violated_rights",
+    "request"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34481/",
+  "sources": [
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "124",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34481/"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "125",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34481/"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "38",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34481/"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "39",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34481/"
+    }
+  ],
+  "generated_by": "templates-500-government"
+}

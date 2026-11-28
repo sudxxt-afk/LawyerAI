@@ -1,0 +1,171 @@
+{
+  "slug": "pretenziya-nekachestvennaya-dostavka",
+  "title": "Претензия о некачественной доставке",
+  "category": "consumer_protection",
+  "version": 1,
+  "description": "Доставка товара (груза) выполнена с нарушением срока или с повреждением: требование о возмещении убытков и неустойке (ст. 28, 29 Закона о защите прав потребителей, ст. 393 ГК РФ).",
+  "subcategory": "Услуги",
+  "legal_basis": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "28"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "29"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "31"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "393"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "respondent_name",
+      "label": "Продавец / исполнитель — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "respondent_address",
+      "label": "Продавец / исполнитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "delivery_info",
+      "label": "Доставка — номер заказа, маршрут, дата",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "delivery_price",
+      "label": "Стоимость доставки",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "violation_desc",
+      "label": "Описание нарушения (просрочка доставки / повреждение товара)",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "losses_amount",
+      "label": "Сумма убытков",
+      "type": "sum",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "В адрес: {respondent_name}, {respondent_address}. От: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Дата: {doc_date}, г. {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "Между мной и {respondent_name} заключён договор доставки: {delivery_info}. Стоимость доставки составила {delivery_price} рублей ({delivery_price_words}), оплата произведена полностью."
+    },
+    {
+      "id": "violation",
+      "title": "Нарушение",
+      "text": "Доставка выполнена с нарушением обязательств: {violation_desc}."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое основание",
+      "text": "Согласно пункту 1 статьи 28 Закона РФ от 07.02.1992 № 2300-1 «О защите прав потребителей» при нарушении сроков оказания услуги потребитель вправе потребовать уменьшения цены, отказаться от исполнения договора и потребовать полного возмещения убытков. Согласно пункту 1 статьи 29 того же Закона при обнаружении недостатков оказанной услуги потребитель вправе потребовать их безвозмездного устранения либо соответствующего уменьшения цены."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Требую возместить причинённые убытки в размере {losses_amount} рублей ({losses_amount_words}) и соразмерно уменьшить цену доставки в течение десяти дней со дня предъявления настоящей претензии (пункт 1 статьи 31 Закона о защите прав потребителей)."
+    },
+    {
+      "id": "penalty",
+      "title": "Неустойка и убытки",
+      "text": "За нарушение сроков оказания услуги исполнитель уплачивает неустойку в размере трёх процентов цены оказания услуги за каждый день просрочки (пункт 5 статьи 28 Закона о защите прав потребителей). Убытки подлежат возмещению в полном объёме (статья 393 Гражданского кодекса РФ)."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: копия заказа, копия чека об оплате, фотографии повреждений (при наличии), копия настоящей претензии. Подпись: {applicant_name}, {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "respondent_name",
+    "respondent_address",
+    "delivery_info",
+    "delivery_price",
+    "violation_desc",
+    "losses_amount"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_305/f190d8f6c0d4f03af399cc0efcc722d87a0f83a6/",
+  "sources": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "28",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/f190d8f6c0d4f03af399cc0efcc722d87a0f83a6/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "29",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/41fd88c62c89ddba445ff85149b17a63b9679810/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "31",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/30aa7e1b7d9fe18928b8e9bce991ec6ba0d284e2/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "393",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/c1cbc60ba2b77d2acc7884f02c80b239e0a5e810/"
+    }
+  ],
+  "generated_by": "templates-500-consumer"
+}

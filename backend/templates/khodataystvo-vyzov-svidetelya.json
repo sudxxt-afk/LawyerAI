@@ -1,0 +1,190 @@
+{
+  "slug": "khodataystvo-vyzov-svidetelya",
+  "title": "Ходатайство о вызове свидетеля",
+  "category": "government",
+  "version": 1,
+  "description": "Просьба вызвать в судебное заседание свидетеля, который может подтвердить обстоятельства, имеющие значение для дела.",
+  "subcategory": "Суды",
+  "legal_basis": [
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "69"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "35"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "56"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true,
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1"
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false,
+      "placeholder": "+7 900 000-00-00"
+    },
+    {
+      "key": "applicant_email",
+      "label": "Заявитель — e-mail",
+      "type": "email",
+      "required": false,
+      "placeholder": "ivanov@example.com"
+    },
+    {
+      "key": "court_name",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "___ районный суд г. ___"
+    },
+    {
+      "key": "case_number",
+      "label": "Номер дела",
+      "type": "text",
+      "required": true,
+      "placeholder": "№ 2-___/2026"
+    },
+    {
+      "key": "party_role",
+      "label": "Процессуальная роль заявителя",
+      "type": "select",
+      "required": true,
+      "options": [
+        {
+          "value": "Истец",
+          "label": "Истец"
+        },
+        {
+          "value": "Ответчик",
+          "label": "Ответчик"
+        },
+        {
+          "value": "Третье лицо",
+          "label": "Третье лицо"
+        },
+        {
+          "value": "Представитель",
+          "label": "Представитель"
+        }
+      ]
+    },
+    {
+      "key": "witness_name",
+      "label": "Свидетель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "witness_address",
+      "label": "Свидетель — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "witness_facts",
+      "label": "Какие обстоятельства подтвердит свидетель",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "request",
+      "label": "Что просите",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Изложить требования по существу"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Ходатайство подаётся в {court_name} по делу № {case_number}. Заявитель ({party_role}): {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "witness",
+      "title": "Свидетель",
+      "text": "Прошу вызвать в судебное заседание свидетеля: {witness_name}, адрес: {witness_address}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "Свидетель может подтвердить следующие обстоятельства, имеющие значение для дела: {witness_facts}."
+    },
+    {
+      "id": "law",
+      "title": "Правовые основания",
+      "text": "Согласно статье 69 Гражданского процессуального кодекса РФ свидетелем является лицо, которому могут быть известны какие-либо сведения об обстоятельствах, имеющих значение для рассмотрения и разрешения дела. Каждая сторона должна доказать те обстоятельства, на которые она ссылается (статья 56 Кодекса). Лица, участвующие в деле, вправе заявлять ходатайства (статья 35 Кодекса)."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу: {request}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_email",
+    "court_name",
+    "case_number",
+    "party_role",
+    "witness_name",
+    "witness_address",
+    "witness_facts",
+    "request"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_39570/",
+  "sources": [
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "69",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "35",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "56",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    }
+  ],
+  "generated_by": "templates-500-government"
+}

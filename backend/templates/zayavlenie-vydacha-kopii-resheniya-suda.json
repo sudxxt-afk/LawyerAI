@@ -1,0 +1,161 @@
+{
+  "slug": "zayavlenie-vydacha-kopii-resheniya-suda",
+  "title": "Заявление о выдаче копии решения суда",
+  "category": "government",
+  "version": 1,
+  "description": "Заявление участника дела о выдаче копии решения суда, в том числе с отметкой о вступлении в законную силу.",
+  "subcategory": "Суды",
+  "legal_basis": [
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "214"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "35"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "199"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true,
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1"
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false,
+      "placeholder": "+7 900 000-00-00"
+    },
+    {
+      "key": "applicant_email",
+      "label": "Заявитель — e-mail",
+      "type": "email",
+      "required": false,
+      "placeholder": "ivanov@example.com"
+    },
+    {
+      "key": "court_name",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "___ районный суд г. ___"
+    },
+    {
+      "key": "case_number",
+      "label": "Номер дела",
+      "type": "text",
+      "required": true,
+      "placeholder": "№ 2-___/2026"
+    },
+    {
+      "key": "decision_date",
+      "label": "Дата решения суда",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "copies_count",
+      "label": "Количество экземпляров",
+      "type": "text",
+      "required": true,
+      "placeholder": "1"
+    },
+    {
+      "key": "entry_force_mark",
+      "label": "Нужна отметка о вступлении в законную силу",
+      "type": "checkbox",
+      "required": false
+    },
+    {
+      "key": "request",
+      "label": "Что просите",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Изложить требования по существу"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Заявление подаётся в {court_name} по делу № {case_number}. Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "decision",
+      "title": "Решение суда",
+      "text": "Решением {court_name} от {decision_date} по делу № {case_number} рассмотрено дело с участием заявителя."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Прошу выдать копию решения суда от {decision_date} по делу № {case_number} в количестве {copies_count} экземпляров. Отметка о вступлении решения в законную силу: {entry_force_mark}. {request}."
+    },
+    {
+      "id": "law",
+      "title": "Правовые основания",
+      "text": "Согласно статье 214 Гражданского процессуального кодекса РФ копии решения суда высылаются лицам, участвующим в деле, а также их представителям. Лица, участвующие в деле, вправе знакомиться с материалами дела и получать копии решений (статья 35 Кодекса). Составление мотивированного решения регулируется статьёй 199 Кодекса."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_email",
+    "court_name",
+    "case_number",
+    "decision_date",
+    "copies_count",
+    "entry_force_mark",
+    "request"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_39570/",
+  "sources": [
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "214",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "35",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "199",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    }
+  ],
+  "generated_by": "templates-500-government"
+}

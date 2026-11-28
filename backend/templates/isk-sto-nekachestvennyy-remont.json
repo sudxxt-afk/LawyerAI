@@ -1,0 +1,212 @@
+{
+  "slug": "isk-sto-nekachestvennyy-remont",
+  "title": "Иск к СТО о некачественном ремонте автомобиля",
+  "category": "traffic",
+  "version": 1,
+  "description": "Иск в суд к автосервису о некачественном ремонте: устранение недостатков, уменьшение цены, неустойка, штраф и моральный вред.",
+  "subcategory": "Ремонт авто",
+  "legal_basis": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "29"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "31"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "737"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "15"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "333.19"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "claimant_name",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "claimant_address",
+      "label": "Истец — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "claimant_passport",
+      "label": "Истец — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "respondent",
+      "label": "Ответчик — СТО, адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Суд",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "order_ref",
+      "label": "Заказ-наряд: номер и дата",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "work_price",
+      "label": "Стоимость работ",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "defects",
+      "label": "Недостатки ремонта",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "claim_amount",
+      "label": "Цена иска",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "pretrial",
+      "label": "Досудебный порядок: претензия и ответ",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "car_details",
+      "label": "Транспортное средство: марка, модель, год, VIN, госномер",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Стороны",
+      "text": "В {court_name}. Истец: {claimant_name}, адрес: {claimant_address}. Ответчик: {respondent}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства дела",
+      "text": "По заказ-наряду {order_ref} ответчик выполнил ремонт автомобиля истца: {car_details}. Стоимость работ: {work_price} рублей ({work_price_words})."
+    },
+    {
+      "id": "defects",
+      "title": "Недостатки",
+      "text": "В выполненных работах выявлены недостатки: {defects}."
+    },
+    {
+      "id": "pretrial",
+      "title": "Досудебный порядок",
+      "text": "Претензия направлена ответчику, требования не удовлетворены: {pretrial}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Права потребителя при недостатках выполненной работы — статья 29 Закона о защите прав потребителей; качество работ по договору бытового подряда — статья 737 Гражданского кодекса РФ; убытки возмещаются в полном объёме — статья 15 Гражданского кодекса РФ."
+    },
+    {
+      "id": "demand",
+      "title": "Исковые требования",
+      "text": "Прошу взыскать с ответчика стоимость устранения недостатков, неустойку, штраф за неисполнение требований потребителя в добровольном порядке и компенсацию морального вреда. Цена иска: {claim_amount} рублей ({claim_amount_words})."
+    },
+    {
+      "id": "sign",
+      "title": "Подпись",
+      "text": "Дата составления: {doc_date}, город: {doc_city}. Истец: {claimant_name}, паспорт: {claimant_passport}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "claimant_name",
+    "claimant_address",
+    "claimant_passport",
+    "respondent",
+    "court_name",
+    "order_ref",
+    "work_price",
+    "defects",
+    "claim_amount",
+    "pretrial",
+    "car_details"
+  ],
+  "popularity": 37,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_305/41fd88c62c89ddba445ff85149b17a63b9679810/",
+  "sources": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "29",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/41fd88c62c89ddba445ff85149b17a63b9679810/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "31",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/30aa7e1b7d9fe18928b8e9bce991ec6ba0d284e2/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "737",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/d37197cf9693df199659033fcbf0f65f267044c5/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "15",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/4734407fbf4d5eec5306840f8b75b994e5d57090/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/69470b15e4eb033f5bfa691094e1d083f32238e9/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/c04bddd90fe8dd05299705ec675c65ecd0f668dc/"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "333.19",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/1cfcdcc5936cbfc3ea52f964201a1bb6002be313/"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

@@ -1,0 +1,184 @@
+{
+  "slug": "isk-vzyskanie-alimentov-byvshiy-suprug",
+  "title": "Иск о взыскании алиментов на бывшего супруга",
+  "category": "family",
+  "version": 1,
+  "description": "Иск бывшего супруга о взыскании алиментов после расторжения брака: нетрудоспособность, беременность, уход за общим ребёнком.",
+  "subcategory": "Алименты",
+  "legal_basis": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "90"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "91"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "92"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Суд (наименование)",
+      "type": "text",
+      "required": true,
+      "placeholder": "Районный суд г. Махачкалы"
+    },
+    {
+      "key": "plaintiff_name",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_phone",
+      "label": "Истец — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "defendant_name",
+      "label": "Ответчик — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "marriage_dates",
+      "label": "Даты заключения и расторжения брака",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "grounds",
+      "label": "Основание: нетрудоспособность, беременность, уход за ребёнком до 3 лет",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "alimony_amount",
+      "label": "Размер алиментов в месяц, руб.",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "income_info",
+      "label": "Доходы и материальное положение сторон",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Стороны",
+      "text": "В {court_name} обращается {plaintiff_name}, проживающий по адресу: {plaintiff_address}, телефон: {plaintiff_phone}. Ответчик: {defendant_name}, адрес: {defendant_address}."
+    },
+    {
+      "id": "subject",
+      "title": "Брак",
+      "text": "Стороны состояли в браке: {marriage_dates}. Брак расторгнут."
+    },
+    {
+      "id": "grounds",
+      "title": "Основание требования",
+      "text": "Основание требования алиментов: {grounds}"
+    },
+    {
+      "id": "income",
+      "title": "Материальное положение",
+      "text": "Доходы и материальное положение сторон: {income_info}"
+    },
+    {
+      "id": "amount",
+      "title": "Размер алиментов",
+      "text": "Прошу взыскать алименты в размере {alimony_amount} рублей ({alimony_amount_words}) ежемесячно."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу суд взыскать с ответчика {defendant_name} алименты на содержание истца в заявленном размере."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "Приложения: свидетельство о расторжении брака, документы о нетрудоспособности или рождении ребёнка, документы о доходах, копия иска для ответчика."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Дата: {doc_date}. Город: {doc_city}. Подпись истца: {plaintiff_name}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "court_name",
+    "plaintiff_name",
+    "plaintiff_address",
+    "plaintiff_phone",
+    "defendant_name",
+    "defendant_address",
+    "marriage_dates",
+    "grounds",
+    "alimony_amount",
+    "income_info"
+  ],
+  "popularity": 16,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_8982/",
+  "sources": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "90",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "91",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "92",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

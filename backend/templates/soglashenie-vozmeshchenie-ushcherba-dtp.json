@@ -1,0 +1,164 @@
+{
+  "slug": "soglashenie-vozmeshchenie-ushcherba-dtp",
+  "title": "Соглашение о возмещении ущерба при ДТП",
+  "category": "traffic",
+  "version": 1,
+  "description": "Мировое соглашение между участниками ДТП о добровольном возмещении ущерба: сумма, срок и порядок выплаты, отказ от дальнейших претензий по этому ДТП.",
+  "subcategory": "ДТП",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1064"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "15"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "421"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "party1_name",
+      "label": "Сторона 1 (потерпевший) — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "party1_details",
+      "label": "Сторона 1 — реквизиты",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "party2_name",
+      "label": "Сторона 2 (виновник) — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "party2_details",
+      "label": "Сторона 2 — реквизиты",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "dtp_date",
+      "label": "Дата ДТП",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "dtp_place",
+      "label": "Место ДТП",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "damage_desc",
+      "label": "Повреждения и ущерб",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Сумма возмещения",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "payment_terms",
+      "label": "Порядок и срок выплаты",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "car_details",
+      "label": "Транспортное средство: марка, модель, год, VIN, госномер",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Предмет соглашения",
+      "text": "Стороны урегулировали последствия ДТП, произошедшего {dtp_date} по адресу: {dtp_place}. Автомобиль потерпевшего: {car_details}. Ущерб: {damage_desc}."
+    },
+    {
+      "id": "amount",
+      "title": "Сумма возмещения",
+      "text": "Сторона 2 обязуется выплатить стороне 1 возмещение в размере {amount} рублей ({amount_words}). Порядок и срок выплаты: {payment_terms}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Соглашение заключено в порядке свободы договора (статья 421 Гражданского кодекса РФ). Вред подлежит возмещению в полном объёме (статья 1064 Гражданского кодекса РФ); убытки — статья 15 того же Кодекса."
+    },
+    {
+      "id": "waiver",
+      "title": "Отказ от претензий",
+      "text": "После полной выплаты суммы, указанной в соглашении, сторона 1 не имеет претензий к стороне 2 по данному ДТП."
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность",
+      "text": "При нарушении срока выплаты сторона 2 уплачивает неустойку в размере, установленном законом или соглашением сторон."
+    },
+    {
+      "id": "sign",
+      "title": "Подписи",
+      "text": "Дата: {doc_date}, город: {doc_city}. Сторона 1: {party1_name}, реквизиты: {party1_details}. Сторона 2: {party2_name}, реквизиты: {party2_details}. Соглашение составлено в двух экземплярах."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "party1_name",
+    "party1_details",
+    "party2_name",
+    "party2_details",
+    "dtp_date",
+    "dtp_place",
+    "damage_desc",
+    "amount",
+    "payment_terms",
+    "car_details"
+  ],
+  "popularity": 34,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/c511835e25e63740cf185038b1ad056526f814e9/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1064",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/c511835e25e63740cf185038b1ad056526f814e9/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "15",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/4734407fbf4d5eec5306840f8b75b994e5d57090/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "421",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/ad08909251f4d26ebc935648e4e708a31e160348/"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

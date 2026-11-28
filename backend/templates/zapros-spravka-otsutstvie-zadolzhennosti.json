@@ -1,0 +1,124 @@
+{
+  "slug": "zapros-spravka-otsutstvie-zadolzhennosti",
+  "title": "Запрос справки об отсутствии задолженности",
+  "category": "taxes",
+  "version": 1,
+  "description": "Запрос справки об исполнении обязанности по уплате налогов и отсутствии задолженности (ст. 32 НК РФ).",
+  "subcategory": "ФНС",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "32"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "request_purpose",
+      "label": "Цель получения справки",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "delivery_way",
+      "label": "Способ получения",
+      "type": "select",
+      "required": true,
+      "options": [
+        {
+          "value": "В налоговом органе",
+          "label": "В налоговом органе"
+        },
+        {
+          "value": "По почте",
+          "label": "По почте"
+        },
+        {
+          "value": "Через личный кабинет налогоплательщика",
+          "label": "Через личный кабинет налогоплательщика"
+        }
+      ]
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Запрос",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Прошу выдать справку об исполнении обязанности по уплате налогов, сборов, пеней, штрафов и об отсутствии задолженности. Цель: {request_purpose}."
+    },
+    {
+      "id": "delivery",
+      "title": "Получение",
+      "text": "Способ получения справки: {delivery_way}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К запросу прилагается документ, удостоверяющий личность заявителя."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "request_purpose",
+    "delivery_way"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "32",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

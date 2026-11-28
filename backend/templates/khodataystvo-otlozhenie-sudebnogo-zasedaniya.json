@@ -1,0 +1,196 @@
+{
+  "slug": "khodataystvo-otlozhenie-sudebnogo-zasedaniya",
+  "title": "Ходатайство об отложении судебного заседания",
+  "category": "government",
+  "version": 1,
+  "description": "Просьба отложить судебное разбирательство: болезнь, командировка, необходимость представить доказательства или ознакомиться с материалами дела.",
+  "subcategory": "Суды",
+  "legal_basis": [
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "167"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "169"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "35"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true,
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1"
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false,
+      "placeholder": "+7 900 000-00-00"
+    },
+    {
+      "key": "applicant_email",
+      "label": "Заявитель — e-mail",
+      "type": "email",
+      "required": false,
+      "placeholder": "ivanov@example.com"
+    },
+    {
+      "key": "court_name",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "___ районный суд г. ___"
+    },
+    {
+      "key": "case_number",
+      "label": "Номер дела",
+      "type": "text",
+      "required": true,
+      "placeholder": "№ 2-___/2026"
+    },
+    {
+      "key": "party_role",
+      "label": "Процессуальная роль заявителя",
+      "type": "select",
+      "required": true,
+      "options": [
+        {
+          "value": "Истец",
+          "label": "Истец"
+        },
+        {
+          "value": "Ответчик",
+          "label": "Ответчик"
+        },
+        {
+          "value": "Третье лицо",
+          "label": "Третье лицо"
+        },
+        {
+          "value": "Представитель",
+          "label": "Представитель"
+        }
+      ]
+    },
+    {
+      "key": "hearing_date",
+      "label": "Дата судебного заседания",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "postponement_reason",
+      "label": "Причина отложения",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Болезнь, командировка, необходимость представить доказательства..."
+    },
+    {
+      "key": "new_date_request",
+      "label": "Просимая дата заседания",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "1. Копия паспорта. 2. Документы, подтверждающие доводы."
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Ходатайство подаётся в {court_name} по делу № {case_number}. Заявитель ({party_role}): {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "hearing",
+      "title": "Судебное заседание",
+      "text": "Судебное заседание назначено на {hearing_date}. Просимая дата заседания: {new_date_request}."
+    },
+    {
+      "id": "reason",
+      "title": "Причина отложения",
+      "text": "Отложить судебное разбирательство необходимо по следующей причине: {postponement_reason}."
+    },
+    {
+      "id": "law",
+      "title": "Правовые основания",
+      "text": "Согласно статье 167 Гражданского процессуального кодекса РФ суд откладывает разбирательство дела в случае неявки кого-либо из лиц, участвующих в деле, в отношении которых отсутствуют сведения об их извещении, а также по ходатайству лица, участвующего в деле, в связи с невозможностью явки по уважительной причине. Отложение разбирательства дела допускается по основаниям, предусмотренным статьёй 169 Кодекса. Лица, участвующие в деле, имеют права, установленные статьёй 35 Кодекса."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу отложить судебное заседание по делу № {case_number}."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: {attachments}. Дата: {doc_date}. Подпись заявителя: ________________ / {applicant_name} /."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_email",
+    "court_name",
+    "case_number",
+    "party_role",
+    "hearing_date",
+    "postponement_reason",
+    "new_date_request",
+    "attachments"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_39570/",
+  "sources": [
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "167",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "169",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "35",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    }
+  ],
+  "generated_by": "templates-500-government"
+}

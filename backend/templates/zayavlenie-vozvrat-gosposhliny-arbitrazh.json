@@ -1,0 +1,154 @@
+{
+  "slug": "zayavlenie-vozvrat-gosposhliny-arbitrazh",
+  "title": "Заявление о возврате госпошлины из арбитражного суда",
+  "category": "taxes",
+  "version": 1,
+  "description": "Заявление о возврате государственной пошлины, уплаченной при обращении в арбитражный суд (ст. 333.40 НК РФ).",
+  "subcategory": "ФНС",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "333.40"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Арбитражный суд",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "fee_amount",
+      "label": "Сумма уплаченной госпошлины",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "payment_details",
+      "label": "Реквизиты платёжного документа",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "refund_reason",
+      "label": "Основание возврата",
+      "type": "select",
+      "required": true,
+      "options": [
+        {
+          "value": "Уплата в большем размере",
+          "label": "Уплата в большем размере"
+        },
+        {
+          "value": "Возвращение заявления",
+          "label": "Возвращение заявления"
+        },
+        {
+          "value": "Прекращение производства по делу",
+          "label": "Прекращение производства по делу"
+        },
+        {
+          "value": "Отказ в принятии заявления",
+          "label": "Отказ в принятии заявления"
+        }
+      ]
+    },
+    {
+      "key": "bank_details",
+      "label": "Банковские реквизиты для возврата",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Прошу возвратить государственную пошлину, уплаченную при обращении в арбитражный суд: {court_name}. Основание возврата: {refund_reason}."
+    },
+    {
+      "id": "amount",
+      "title": "Сумма",
+      "text": "Сумма уплаченной государственной пошлины составила {fee_amount} рублей ({fee_amount_words}). Платёжный документ: {payment_details}."
+    },
+    {
+      "id": "refund",
+      "title": "Реквизиты",
+      "text": "Возврат прошу произвести на счёт: {bank_details}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К заявлению прилагаются: платёжный документ, определение суда, справка суда о возврате пошлины."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "court_name",
+    "fee_amount",
+    "payment_details",
+    "refund_reason",
+    "bank_details"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "333.40",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

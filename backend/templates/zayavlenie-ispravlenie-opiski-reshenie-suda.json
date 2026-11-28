@@ -1,0 +1,153 @@
+{
+  "slug": "zayavlenie-ispravlenie-opiski-reshenie-suda",
+  "title": "Заявление об исправлении описки в решении суда",
+  "category": "government",
+  "version": 1,
+  "description": "Заявление об исправлении описок и явных арифметических ошибок в решении суда.",
+  "subcategory": "Суды",
+  "legal_basis": [
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "200"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true,
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1"
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false,
+      "placeholder": "+7 900 000-00-00"
+    },
+    {
+      "key": "applicant_email",
+      "label": "Заявитель — e-mail",
+      "type": "email",
+      "required": false,
+      "placeholder": "ivanov@example.com"
+    },
+    {
+      "key": "court_name",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "___ районный суд г. ___"
+    },
+    {
+      "key": "case_number",
+      "label": "Номер дела",
+      "type": "text",
+      "required": true,
+      "placeholder": "№ 2-___/2026"
+    },
+    {
+      "key": "decision_date",
+      "label": "Дата решения суда",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "error_description",
+      "label": "В чём состоит описка или ошибка",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "В решении неверно указаны фамилия, сумма, дата..."
+    },
+    {
+      "key": "correct_text",
+      "label": "Как должно быть указано",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "request",
+      "label": "Что просите",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Изложить требования по существу"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Заявление подаётся в {court_name} по делу № {case_number}. Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "decision",
+      "title": "Решение суда",
+      "text": "Решением {court_name} от {decision_date} по делу № {case_number} разрешён спор с участием заявителя."
+    },
+    {
+      "id": "error",
+      "title": "Описка (ошибка)",
+      "text": "В решении суда допущена описка (явная арифметическая ошибка): {error_description}."
+    },
+    {
+      "id": "correction",
+      "title": "Исправление",
+      "text": "Правильное указание: {correct_text}."
+    },
+    {
+      "id": "law",
+      "title": "Правовые основания",
+      "text": "Согласно статье 200 Гражданского процессуального кодекса РФ суд может по своей инициативе или по заявлению лиц, участвующих в деле, исправить допущенные в решении суда описки или явные арифметические ошибки. Вопрос об исправлении описок и явных арифметических ошибок рассматривается в судебном заседании."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу исправить описку (явную арифметическую ошибку) в решении суда от {decision_date} по делу № {case_number}. {request}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_email",
+    "court_name",
+    "case_number",
+    "decision_date",
+    "error_description",
+    "correct_text",
+    "request"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_39570/",
+  "sources": [
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "200",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    }
+  ],
+  "generated_by": "templates-500-government"
+}

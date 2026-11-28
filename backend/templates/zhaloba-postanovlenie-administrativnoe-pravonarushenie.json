@@ -1,0 +1,181 @@
+{
+  "slug": "zhaloba-postanovlenie-administrativnoe-pravonarushenie",
+  "title": "Жалоба на постановление по делу об административном правонарушении",
+  "category": "government",
+  "version": 1,
+  "description": "Жалоба на постановление по делу об административном правонарушении: подаётся в течение 10 суток со дня вручения копии постановления.",
+  "subcategory": "Суды",
+  "legal_basis": [
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "30.1"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "30.2"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "30.3"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "30.5"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true,
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1"
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false,
+      "placeholder": "+7 900 000-00-00"
+    },
+    {
+      "key": "applicant_email",
+      "label": "Заявитель — e-mail",
+      "type": "email",
+      "required": false,
+      "placeholder": "ivanov@example.com"
+    },
+    {
+      "key": "recipient",
+      "label": "Кому подаётся жалоба",
+      "type": "text",
+      "required": true,
+      "placeholder": "В ... районный суд / вышестоящему должностному лицу ..."
+    },
+    {
+      "key": "decision_date",
+      "label": "Дата постановления",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "decision_issuer",
+      "label": "Кто вынес постановление",
+      "type": "text",
+      "required": true,
+      "placeholder": "Должностное лицо / орган ..."
+    },
+    {
+      "key": "decision_summary",
+      "label": "Содержание постановления",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Какое правонарушение вменено, какое наказание назначено"
+    },
+    {
+      "key": "complaint_grounds",
+      "label": "Доводы жалобы",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Отсутствие состава правонарушения, недоказанность, процессуальные нарушения..."
+    },
+    {
+      "key": "request",
+      "label": "Что просите",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Изложить требования по существу"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Жалоба подаётся: {recipient}. Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "decision",
+      "title": "Обжалуемое постановление",
+      "text": "Постановлением от {decision_date}, вынесенным {decision_issuer}, постановлено: {decision_summary}."
+    },
+    {
+      "id": "grounds",
+      "title": "Доводы жалобы",
+      "text": "Постановление является незаконным и необоснованным: {complaint_grounds}."
+    },
+    {
+      "id": "law",
+      "title": "Правовые основания",
+      "text": "Согласно статье 30.1 Кодекса РФ об административных правонарушениях постановление по делу об административном правонарушении может быть обжаловано лицами, указанными в статьях 25.1–25.5 Кодекса. Порядок подачи жалобы установлен статьёй 30.2, срок обжалования — статьёй 30.3, сроки рассмотрения жалобы — статьёй 30.5 Кодекса."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу отменить постановление и прекратить производство по делу. {request}."
+    },
+    {
+      "id": "deadline",
+      "title": "Срок подачи",
+      "text": "Жалоба на постановление по делу об административном правонарушении может быть подана в течение десяти суток со дня вручения или получения копии постановления."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_email",
+    "recipient",
+    "decision_date",
+    "decision_issuer",
+    "decision_summary",
+    "complaint_grounds",
+    "request"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34661/",
+  "sources": [
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "30.1",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34661/"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "30.2",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34661/"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "30.3",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34661/"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "30.5",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34661/"
+    }
+  ],
+  "generated_by": "templates-500-government"
+}

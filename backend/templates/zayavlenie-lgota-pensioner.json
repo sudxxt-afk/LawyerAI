@@ -1,0 +1,126 @@
+{
+  "slug": "zayavlenie-lgota-pensioner",
+  "title": "Заявление пенсионера на льготы по имущественным налогам",
+  "category": "taxes",
+  "version": 1,
+  "description": "Заявление пенсионера о льготах по налогу на имущество и земельному налогу (ст. 407, 391 НК РФ).",
+  "subcategory": "ФНС",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "407"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "391"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "property_info",
+      "label": "Объекты (жильё, участок)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "pension_doc",
+      "label": "Пенсионное удостоверение или справка СФР",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "pension_start",
+      "label": "Дата назначения пенсии",
+      "type": "date",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Прошу предоставить мне как пенсионеру льготы по налогу на имущество физических лиц и земельному налогу в отношении объектов: {property_info}."
+    },
+    {
+      "id": "basis",
+      "title": "Основание",
+      "text": "Пенсия назначена с даты: {pension_start}. Документ: {pension_doc}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К заявлению прилагается пенсионное удостоверение или справка о назначении пенсии."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "property_info",
+    "pension_doc",
+    "pension_start"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "407",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "391",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

@@ -1,0 +1,181 @@
+{
+  "slug": "isk-vydelenie-supruzheskoy-doli-nasledstvo",
+  "title": "Иск о выделении супружеской доли в наследственном имуществе",
+  "category": "inheritance",
+  "version": 1,
+  "description": "Иск пережившего супруга о выделении его доли в общем имуществе супругов из состава наследства.",
+  "subcategory": "Наследство",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1150"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "256"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "34"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Суд (наименование)",
+      "type": "text",
+      "required": true,
+      "placeholder": "Районный суд г. Махачкалы"
+    },
+    {
+      "key": "plaintiff_name",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_phone",
+      "label": "Истец — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "defendant_name",
+      "label": "Ответчик — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "deceased_name",
+      "label": "Умерший супруг — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "deceased_death_date",
+      "label": "Дата смерти супруга",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "marriage_date",
+      "label": "Дата заключения брака",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "property_desc",
+      "label": "Общее имущество супругов",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "property_value",
+      "label": "Стоимость общего имущества, руб.",
+      "type": "sum",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Стороны",
+      "text": "В {court_name} обращается {plaintiff_name}, проживающий по адресу: {plaintiff_address}, телефон: {plaintiff_phone}. Ответчик: {defendant_name}, адрес: {defendant_address}."
+    },
+    {
+      "id": "subject",
+      "title": "Брак",
+      "text": "Истец состоял в браке с {deceased_name} с {marriage_date}. Супруг умер {deceased_death_date}."
+    },
+    {
+      "id": "property",
+      "title": "Имущество",
+      "text": "Общее имущество супругов, нажитое в браке: {property_desc} Общая стоимость: {property_value} рублей ({property_value_words})."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу суд выделить супружескую долю истца в общем имуществе супругов и исключить её из состава наследства после смерти {deceased_name}."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "Приложения: свидетельство о заключении брака, свидетельство о смерти, документы на имущество, оценка стоимости, копия иска для ответчика."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Дата: {doc_date}. Город: {doc_city}. Подпись истца: {plaintiff_name}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "court_name",
+    "plaintiff_name",
+    "plaintiff_address",
+    "plaintiff_phone",
+    "defendant_name",
+    "defendant_address",
+    "deceased_name",
+    "deceased_death_date",
+    "marriage_date",
+    "property_desc",
+    "property_value"
+  ],
+  "popularity": 13,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34154/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1150",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "256",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "34",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

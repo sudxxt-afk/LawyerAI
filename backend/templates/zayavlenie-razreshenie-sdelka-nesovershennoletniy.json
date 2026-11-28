@@ -1,0 +1,162 @@
+{
+  "slug": "zayavlenie-razreshenie-sdelka-nesovershennoletniy",
+  "title": "Заявление в орган опеки о разрешении сделки с имуществом несовершеннолетнего",
+  "category": "family",
+  "version": 1,
+  "description": "Заявление законных представителей в орган опеки о предварительном разрешении сделки с имуществом несовершеннолетнего ребёнка.",
+  "subcategory": "Опека",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "37"
+    },
+    {
+      "act": "Федеральный закон от 24.04.2008 № 48-ФЗ «Об опеке и попечительстве»",
+      "article": "21"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "60"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "authority_name",
+      "label": "Орган опеки и попечительства",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "child_name",
+      "label": "Ребёнок — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "child_birth_date",
+      "label": "Ребёнок — дата рождения",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "property_desc",
+      "label": "Имущество несовершеннолетнего",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "deal_desc",
+      "label": "Сделка, на которую испрашивается разрешение",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "child_interest",
+      "label": "Как сделка отвечает интересам ребёнка",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат",
+      "text": "В {authority_name} от {applicant_name}, адрес: {applicant_address}, паспорт: {applicant_passport}."
+    },
+    {
+      "id": "subject",
+      "title": "Ребёнок и имущество",
+      "text": "Прошу разрешить сделку с имуществом несовершеннолетнего ребёнка {child_name}, дата рождения: {child_birth_date}. Имущество: {property_desc}"
+    },
+    {
+      "id": "deal",
+      "title": "Сделка",
+      "text": "Сделка, на которую испрашивается предварительное разрешение: {deal_desc}"
+    },
+    {
+      "id": "interest",
+      "title": "Интересы ребёнка",
+      "text": "Сделка совершается в интересах ребёнка, поскольку: {child_interest}"
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу выдать предварительное разрешение органа опеки и попечительства на совершение указанной сделки."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "Приложения: свидетельство о рождении ребёнка, документы на имущество, проект договора, оценка имущества."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Дата: {doc_date}. Город: {doc_city}. Подпись заявителя: {applicant_name}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "authority_name",
+    "applicant_name",
+    "applicant_address",
+    "applicant_passport",
+    "child_name",
+    "child_birth_date",
+    "property_desc",
+    "deal_desc",
+    "child_interest"
+  ],
+  "popularity": 12,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_5142/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "37",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Федеральный закон от 24.04.2008 № 48-ФЗ «Об опеке и попечительстве»",
+      "article": "21",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_76459/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "60",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

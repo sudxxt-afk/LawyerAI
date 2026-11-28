@@ -1,0 +1,144 @@
+{
+  "slug": "zayavlenie-postanovka-na-uchet-fizlitso",
+  "title": "Заявление о постановке на учёт физического лица",
+  "category": "taxes",
+  "version": 1,
+  "description": "Заявление о постановке на учёт в налоговом органе и присвоении ИНН (ст. 83, 84 НК РФ).",
+  "subcategory": "ФНС",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "83"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "84"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "passport_data",
+      "label": "Паспортные данные заявителя",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "registration_address",
+      "label": "Адрес регистрации по месту жительства",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "registration_reason",
+      "label": "Основание постановки на учёт",
+      "type": "select",
+      "required": true,
+      "options": [
+        {
+          "value": "Первичное получение ИНН",
+          "label": "Первичное получение ИНН"
+        },
+        {
+          "value": "Смена места жительства",
+          "label": "Смена места жительства"
+        },
+        {
+          "value": "Начало деятельности ИП",
+          "label": "Начало деятельности ИП"
+        },
+        {
+          "value": "Иное",
+          "label": "Иное"
+        }
+      ]
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Прошу поставить меня на учёт в налоговом органе. Основание: {registration_reason}."
+    },
+    {
+      "id": "details",
+      "title": "Сведения",
+      "text": "Паспортные данные: {passport_data}. Адрес регистрации по месту жительства: {registration_address}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К заявлению прилагается копия документа, удостоверяющего личность."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "passport_data",
+    "registration_address",
+    "registration_reason"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "83",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "84",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

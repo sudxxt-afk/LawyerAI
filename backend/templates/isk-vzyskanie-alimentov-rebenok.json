@@ -1,0 +1,215 @@
+{
+  "slug": "isk-vzyskanie-alimentov-rebenok",
+  "title": "Исковое заявление о взыскании алиментов на ребёнка",
+  "category": "family",
+  "version": 1,
+  "description": "Иск в суд о взыскании алиментов на содержание несовершеннолетнего ребёнка с родителя, который не предоставляет средства добровольно.",
+  "subcategory": "Алименты",
+  "legal_basis": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "80"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "81"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "83"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Суд (наименование)",
+      "type": "text",
+      "required": true,
+      "placeholder": "Районный суд г. Махачкалы"
+    },
+    {
+      "key": "plaintiff_name",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_phone",
+      "label": "Истец — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "defendant_name",
+      "label": "Ответчик — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "child_name",
+      "label": "Ребёнок — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "child_birth_date",
+      "label": "Ребёнок — дата рождения",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "marriage_info",
+      "label": "Сведения о браке с ответчиком",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Брак зарегистрирован / расторгнут, дата"
+    },
+    {
+      "key": "alimony_amount",
+      "label": "Размер алиментов в месяц, руб.",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "alimony_start_date",
+      "label": "Взыскивать с даты",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "grounds",
+      "label": "Обстоятельства: почему ответчик не содержит ребёнка",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "income_info",
+      "label": "Сведения о доходах ответчика",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Стороны",
+      "text": "В {court_name} обращается {plaintiff_name}, проживающий по адресу: {plaintiff_address}, телефон: {plaintiff_phone}. Ответчик: {defendant_name}, адрес: {defendant_address}."
+    },
+    {
+      "id": "subject",
+      "title": "Ребёнок",
+      "text": "Я являюсь родителем несовершеннолетнего ребёнка {child_name}, дата рождения: {child_birth_date}. {marriage_info}"
+    },
+    {
+      "id": "grounds",
+      "title": "Основания",
+      "text": "Ответчик не предоставляет средства на содержание ребёнка. {grounds}"
+    },
+    {
+      "id": "income",
+      "title": "Доходы ответчика",
+      "text": "Сведения о доходах ответчика: {income_info}"
+    },
+    {
+      "id": "amount",
+      "title": "Размер алиментов",
+      "text": "Прошу взыскать алименты в размере {alimony_amount} рублей ({alimony_amount_words}) ежемесячно, начиная с {alimony_start_date}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу суд взыскать с ответчика {defendant_name} алименты на содержание ребёнка {child_name} в заявленном размере."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "Приложения: свидетельство о рождении ребёнка, документы о доходах сторон, копия искового заявления для ответчика."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Дата: {doc_date}. Город: {doc_city}. Подпись истца: {plaintiff_name}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "court_name",
+    "plaintiff_name",
+    "plaintiff_address",
+    "plaintiff_phone",
+    "defendant_name",
+    "defendant_address",
+    "child_name",
+    "child_birth_date",
+    "marriage_info",
+    "alimony_amount",
+    "alimony_start_date",
+    "grounds",
+    "income_info"
+  ],
+  "popularity": 28,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_8982/",
+  "sources": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "80",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "81",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "83",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

@@ -1,0 +1,174 @@
+{
+  "slug": "zayavlenie-vozvrat-voditelskogo-udostovereniya",
+  "title": "Заявление о возврате водительского удостоверения",
+  "category": "traffic",
+  "version": 1,
+  "description": "Заявление в ГИБДД о возврате водительского удостоверения после истечения срока лишения: после сдачи экзамена по ПДД и уплаты штрафов.",
+  "subcategory": "Водительское удостоверение",
+  "legal_basis": [
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "32.6"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "32.7"
+    },
+    {
+      "act": "Федеральный закон от 10.12.1995 № 196-ФЗ «О безопасности дорожного движения»",
+      "article": "28"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "gibdd",
+      "label": "Подразделение ГИБДД",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "resolution",
+      "label": "Постановление о лишении: номер, дата, суд",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "license_number",
+      "label": "Номер водительского удостоверения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "deprivation_end",
+      "label": "Дата истечения срока лишения",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "exam",
+      "label": "Сведения о сдаче экзамена по ПДД",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "fines_paid",
+      "label": "Штрафы уплачены",
+      "type": "select",
+      "required": true,
+      "options": [
+        {
+          "value": "Да, все штрафы уплачены",
+          "label": "Да, все штрафы уплачены"
+        },
+        {
+          "value": "Нет неоплаченных штрафов",
+          "label": "Нет неоплаченных штрафов"
+        }
+      ]
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Обращение",
+      "text": "В {gibdd} от {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "facts",
+      "title": "Основание",
+      "text": "Постановлением {resolution} я был лишён права управления транспортными средствами. Водительское удостоверение № {license_number}. Срок лишения истёк {deprivation_end}."
+    },
+    {
+      "id": "conditions",
+      "title": "Условия возврата выполнены",
+      "text": "Экзамен на знание Правил дорожного движения сдан: {exam}. {fines_paid}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Возврат водительского удостоверения после истечения срока лишения производится в порядке статьи 32.6 Кодекса РФ об административных правонарушениях после проверки знаний ПДД и уплаты штрафов; исчисление срока лишения — статья 32.7 того же Кодекса."
+    },
+    {
+      "id": "demand",
+      "title": "Просьба",
+      "text": "Прошу вернуть мне водительское удостоверение № {license_number}."
+    },
+    {
+      "id": "sign",
+      "title": "Подпись",
+      "text": "Дата составления: {doc_date}, город: {doc_city}. Заявитель: {applicant_name}, паспорт: {applicant_passport}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_passport",
+    "gibdd",
+    "resolution",
+    "license_number",
+    "deprivation_end",
+    "exam",
+    "fines_paid"
+  ],
+  "popularity": 35,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34661/",
+  "sources": [
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "32.6",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34661/"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "32.7",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34661/"
+    },
+    {
+      "act": "Федеральный закон от 10.12.1995 № 196-ФЗ «О безопасности дорожного движения»",
+      "article": "28",
+      "url": "http://www.kremlin.ru/acts/bank/8592/print"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

@@ -1,0 +1,118 @@
+{
+  "slug": "zayavlenie-soglasie-otzyv-iz-otpuska",
+  "title": "Заявление о согласии на отзыв из ежегодного отпуска",
+  "category": "work",
+  "version": 1,
+  "description": "Заявление работника о согласии на отзыв из ежегодного оплачиваемого отпуска. Отзыв из отпуска допускается только с согласия работника.",
+  "subcategory": "Отпуск",
+  "legal_basis": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "125"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "employee_fio",
+      "label": "Работник — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "employee_position",
+      "label": "Должность работника",
+      "type": "text",
+      "required": true,
+      "placeholder": "менеджер"
+    },
+    {
+      "key": "employer_name",
+      "label": "Работодатель — наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "ООО \"Пример\""
+    },
+    {
+      "key": "employer_head",
+      "label": "Руководитель — ФИО и должность",
+      "type": "text",
+      "required": true,
+      "placeholder": "Петров Пётр Петрович, генеральный директор"
+    },
+    {
+      "key": "leave_start",
+      "label": "Отпуск начался",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "return_date",
+      "label": "Дата выхода на работу",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "consent",
+      "label": "Согласен на отзыв из отпуска",
+      "type": "checkbox",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Руководителю {employer_name}: {employer_head}. От работника: {employee_fio}, должность: {employee_position}."
+    },
+    {
+      "id": "statement",
+      "title": "Заявление",
+      "text": "Выражаю согласие на отзыв меня из ежегодного оплачиваемого отпуска, начавшегося {leave_start}, и обязуюсь выйти на работу {return_date}. Согласие на отзыв из отпуска: подтверждаю — {consent}."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое обоснование",
+      "text": "Согласно части второй статьи 125 Трудового кодекса Российской Федерации отзыв работника из отпуска допускается только с его согласия. Неиспользованная в связи с отзывом часть отпуска должна быть предоставлена по выбору работника в удобное для него время в течение текущего рабочего года или присоединена к отпуску за следующий рабочий год."
+    },
+    {
+      "id": "final",
+      "title": "Подпись",
+      "text": "Дата подачи документа: {doc_date}. Город: {doc_city}. Подпись работника: _____________ / {employee_fio} /"
+    }
+  ],
+  "variables": [
+    "doc_date",
+    "doc_city",
+    "employee_fio",
+    "employee_position",
+    "employer_name",
+    "employer_head",
+    "leave_start",
+    "return_date",
+    "consent"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "125",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    }
+  ],
+  "generated_by": "templates-500-labor"
+}

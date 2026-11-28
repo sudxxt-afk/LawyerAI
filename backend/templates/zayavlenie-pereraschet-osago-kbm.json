@@ -1,0 +1,164 @@
+{
+  "slug": "zayavlenie-pereraschet-osago-kbm",
+  "title": "Заявление о перерасчёте ОСАГО (КБМ)",
+  "category": "traffic",
+  "version": 1,
+  "description": "Заявление страховщику о перерасчёте коэффициента бонус-малус и возврате излишне уплаченной премии по ОСАГО.",
+  "subcategory": "ОСАГО",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "article": "9"
+    },
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "article": "15"
+    },
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "article": "12"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "insurer",
+      "label": "Страховщик — наименование и адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "policy_number",
+      "label": "Номер полиса ОСАГО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "kbm_applied",
+      "label": "Применённый КБМ",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "kbm_correct",
+      "label": "Правильный КБМ",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "overpaid",
+      "label": "Излишне уплаченная премия",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "grounds",
+      "label": "Основания для перерасчёта",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Обращение",
+      "text": "В страховую компанию {insurer} от {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "facts",
+      "title": "Договор",
+      "text": "Договор ОСАГО № {policy_number}. При заключении договора применён коэффициент бонус-малус {kbm_applied}, тогда как правильный КБМ составляет {kbm_correct}."
+    },
+    {
+      "id": "grounds",
+      "title": "Основания",
+      "text": "Основания для перерасчёта: {grounds}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Страховые тарифы по ОСАГО, включая коэффициент бонус-малус, устанавливаются в порядке статьи 9 Закона об ОСАГО; порядок осуществления обязательного страхования — статья 15 того же Закона."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Прошу произвести перерасчёт страховой премии с учётом правильного КБМ и вернуть излишне уплаченную сумму {overpaid} рублей ({overpaid_words})."
+    },
+    {
+      "id": "sign",
+      "title": "Подпись",
+      "text": "Дата составления: {doc_date}, город: {doc_city}. Заявитель: {applicant_name}, паспорт: {applicant_passport}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_passport",
+    "insurer",
+    "policy_number",
+    "kbm_applied",
+    "kbm_correct",
+    "overpaid",
+    "grounds"
+  ],
+  "popularity": 34,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_36528/",
+  "sources": [
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "article": "9",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_36528/"
+    },
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "article": "15",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_36528/"
+    },
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "article": "12",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_36528/60bee7e4ad3be3f0b98febf9dd92c0b78e0525d5/"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

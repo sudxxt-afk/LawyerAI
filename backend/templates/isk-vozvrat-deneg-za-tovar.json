@@ -1,0 +1,247 @@
+{
+  "slug": "isk-vozvrat-deneg-za-tovar",
+  "title": "Исковое заявление о возврате денег за товар",
+  "category": "consumer_protection",
+  "version": 1,
+  "description": "Иск о расторжении договора купли-продажи и возврате денег за товар с недостатком, с неустойкой и компенсацией морального вреда (ст. 18, 22, 23 Закона о защите прав потребителей).",
+  "subcategory": "Иски",
+  "legal_basis": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "18"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "22"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "23"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "13"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "17"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "333.36"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Суд — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "court_address",
+      "label": "Суд — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "plaintiff_name",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "plaintiff_phone",
+      "label": "Истец — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "defendant_name",
+      "label": "Ответчик — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "product_name",
+      "label": "Товар — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "purchase_date",
+      "label": "Дата покупки",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "product_price",
+      "label": "Цена товара",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "defect_desc",
+      "label": "Описание недостатка товара",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "penalty_amount",
+      "label": "Неустойка к взысканию",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "moral_amount",
+      "label": "Компенсация морального вреда",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "pretrial_info",
+      "label": "Сведения о досудебной претензии",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "В суд",
+      "text": "В {court_name}, {court_address}. Истец: {plaintiff_name}, адрес: {plaintiff_address}, телефон: {plaintiff_phone}. Ответчик: {defendant_name}, адрес: {defendant_address}. Цена иска: {product_price} рублей ({product_price_words}). Дата: {doc_date}, г. {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства дела",
+      "text": "{purchase_date} я приобрёл(а) у ответчика товар: {product_name} по цене {product_price} рублей ({product_price_words})."
+    },
+    {
+      "id": "defect",
+      "title": "Недостаток товара",
+      "text": "В товаре обнаружен недостаток: {defect_desc}. Недостаток возник до передачи товара потребителю либо по причинам, возникшим до этого момента."
+    },
+    {
+      "id": "pretrial",
+      "title": "Досудебный порядок",
+      "text": "До обращения в суд мной направлялась претензия ответчику: {pretrial_info}. Требования в добровольном порядке не удовлетворены."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое основание",
+      "text": "Согласно пункту 1 статьи 18 Закона РФ от 07.02.1992 № 2300-1 «О защите прав потребителей» при обнаружении в товаре недостатков потребитель вправе отказаться от исполнения договора купли-продажи и потребовать возврата уплаченной за товар суммы. Согласно статье 22 Закона требование подлежит удовлетворению в течение десяти дней."
+    },
+    {
+      "id": "demand",
+      "title": "Прошу суд",
+      "text": "Прошу суд: расторгнуть договор купли-продажи товара {product_name}, взыскать с ответчика в мою пользу уплаченную за товар сумму {product_price} рублей ({product_price_words}), неустойку в размере {penalty_amount} рублей ({penalty_amount_words}) по пункту 1 статьи 23 Закона, компенсацию морального вреда в размере {moral_amount} рублей ({moral_amount_words}), а также штраф по пункту 6 статьи 13 Закона."
+    },
+    {
+      "id": "jurisdiction",
+      "title": "Подсудность и пошлина",
+      "text": "Согласно пункту 2 статьи 17 Закона о защите прав потребителей иск предъявляется в суд по месту жительства истца. Согласно пункту 3 статьи 17 Закона и статье 333.36 Налогового кодекса РФ истцы по искам о защите прав потребителей освобождаются от уплаты государственной пошлины."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: копия искового заявления для ответчика, копия чека о покупке, копия претензии и ответа на неё, расчёт неустойки, копия настоящего искового заявления. Подпись: {plaintiff_name}, {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "court_name",
+    "court_address",
+    "plaintiff_name",
+    "plaintiff_address",
+    "plaintiff_phone",
+    "defendant_name",
+    "defendant_address",
+    "product_name",
+    "purchase_date",
+    "product_price",
+    "defect_desc",
+    "penalty_amount",
+    "moral_amount",
+    "pretrial_info"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_305/76ae101b731ecc22467fd9f1f14cb9e2b8799026/",
+  "sources": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "18",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/76ae101b731ecc22467fd9f1f14cb9e2b8799026/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "22",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/00616d1e160d7ff7ac8d5a6a8e4525fb75e3b486/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "23",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/fc23b9aa3a5541bc13d6610671e6e66117de2f65/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "13",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/a17036bc6fe93af48d6e24afea40ebfc1775cf34/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "17",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/e38dd0dc96d081c4325d34a3d2a1cd3d037e7fec/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/69470b15e4eb033f5bfa691094e1d083f32238e9/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/c04bddd90fe8dd05299705ec675c65ecd0f668dc/"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "333.36",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/61fdaaad02ecf7772dc9e0331d21c7ddc3323d4f/"
+    }
+  ],
+  "generated_by": "templates-500-consumer"
+}

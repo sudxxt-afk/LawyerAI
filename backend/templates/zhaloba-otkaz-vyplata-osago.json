@@ -1,0 +1,178 @@
+{
+  "slug": "zhaloba-otkaz-vyplata-osago",
+  "title": "Жалоба на отказ в выплате по ОСАГО",
+  "category": "traffic",
+  "version": 1,
+  "description": "Жалоба на необоснованный отказ страховщика в выплате страхового возмещения по ОСАГО с требованием пересмотреть решение и произвести выплату.",
+  "subcategory": "ОСАГО",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "article": "12"
+    },
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "article": "16.1"
+    },
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "article": "7"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "car_details",
+      "label": "Транспортное средство: марка, модель, год, VIN, госномер",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "insurer",
+      "label": "Страховщик — наименование и адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "policy_number",
+      "label": "Номер полиса ОСАГО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "dtp_date",
+      "label": "Дата ДТП",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "refusal_date",
+      "label": "Дата и номер отказа страховщика",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "refusal_reason",
+      "label": "Причина отказа, указанная страховщиком",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "claim_amount",
+      "label": "Сумма страхового возмещения",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "counter_args",
+      "label": "Доводы против отказа",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Обращение",
+      "text": "В страховую компанию {insurer} от {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "Страховой случай произошёл {dtp_date}, полис ОСАГО № {policy_number}. Автомобиль: {car_details}. Страховщик отказал в выплате письмом {refusal_date}."
+    },
+    {
+      "id": "refusal",
+      "title": "Причина отказа",
+      "text": "Отказ мотивирован следующим: {refusal_reason}."
+    },
+    {
+      "id": "args",
+      "title": "Возражения",
+      "text": "Отказ является необоснованным: {counter_args}. Страховая сумма по договору ОСАГО и порядок выплаты установлены статьями 7 и 12 Закона об ОСАГО."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Прошу отменить отказ, признать случай страховым и выплатить страховое возмещение в размере {claim_amount} рублей ({claim_amount_words}) в течение 10 календарных дней со дня получения настоящей жалобы."
+    },
+    {
+      "id": "sign",
+      "title": "Подпись",
+      "text": "Дата составления: {doc_date}, город: {doc_city}. Заявитель: {applicant_name}, паспорт: {applicant_passport}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_passport",
+    "car_details",
+    "insurer",
+    "policy_number",
+    "dtp_date",
+    "refusal_date",
+    "refusal_reason",
+    "claim_amount",
+    "counter_args"
+  ],
+  "popularity": 37,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_36528/",
+  "sources": [
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "article": "12",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_36528/60bee7e4ad3be3f0b98febf9dd92c0b78e0525d5/"
+    },
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "article": "16.1",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_36528/0d93e8ea8486b165e2cb13b540beb4284b4b7115/"
+    },
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "article": "7",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_36528/"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

@@ -1,0 +1,171 @@
+{
+  "slug": "zayavlenie-vozvrat-deneg-otmenennoe-meropriyatie",
+  "title": "Заявление о возврате денег за отменённое мероприятие (билеты)",
+  "category": "consumer_protection",
+  "version": 1,
+  "description": "Мероприятие отменено, заменено или перенесено организатором: посетитель вправе потребовать возврата полной стоимости билета (ч. 9 ст. 52.1 Основ законодательства о культуре, ст. 32, 31 Закона о защите прав потребителей).",
+  "subcategory": "Услуги",
+  "legal_basis": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "32"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "31"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "782"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "779"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "respondent_name",
+      "label": "Продавец / исполнитель — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "respondent_address",
+      "label": "Продавец / исполнитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "event_name",
+      "label": "Мероприятие — название, дата, место",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "ticket_price",
+      "label": "Стоимость билета",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "ticket_info",
+      "label": "Билет — номер, дата покупки",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "cancel_info",
+      "label": "Сведения об отмене (замене, переносе) мероприятия",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "В адрес: {respondent_name}, {respondent_address}. От: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Дата: {doc_date}, г. {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "Мной приобретён билет на мероприятие: {event_name}, билет: {ticket_info}, стоимость билета {ticket_price} рублей ({ticket_price_words})."
+    },
+    {
+      "id": "cancel",
+      "title": "Отмена мероприятия",
+      "text": "Мероприятие отменено (заменено, перенесено) по инициативе организатора. Сведения об отмене: {cancel_info}."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое основание",
+      "text": "Согласно части 9 статьи 52.1 Основ законодательства Российской Федерации о культуре (утверждены Верховным Советом РФ 09.10.1992 № 3612-1) при отмене, замене или переносе зрелищного мероприятия посетитель вправе по собственной инициативе потребовать возврата полной стоимости билета. Согласно статье 32 Закона РФ от 07.02.1992 № 2300-1 «О защите прав потребителей» потребитель вправе отказаться от исполнения договора об оказании услуг в любое время."
+    },
+    {
+      "id": "demand",
+      "title": "Требование о возврате денег",
+      "text": "Требую возвратить полную стоимость билета в размере {ticket_price} рублей ({ticket_price_words}) в течение десяти дней со дня предъявления настоящего заявления (пункт 1 статьи 31 Закона о защите прав потребителей). Билет готов(а) возвратить организатору (продавцу)."
+    },
+    {
+      "id": "penalty",
+      "title": "Неустойка и ответственность",
+      "text": "За нарушение десятидневного срока исполнитель уплачивает неустойку в размере трёх процентов цены оказания услуги за каждый день просрочки (пункт 5 статьи 28 Закона о защите прав потребителей). При отказе буду вынужден(а) обратиться в суд с взысканием денег, неустойки, морального вреда и штрафа по пункту 6 статьи 13 Закона."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: копия билета, копия чека об оплате, сообщение организатора об отмене, копия настоящего заявления. Подпись: {applicant_name}, {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "respondent_name",
+    "respondent_address",
+    "event_name",
+    "ticket_price",
+    "ticket_info",
+    "cancel_info"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_305/758e2cfdf136a621c8f66dcb3372b772c7b5e6e8/",
+  "sources": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "32",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/758e2cfdf136a621c8f66dcb3372b772c7b5e6e8/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "31",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/30aa7e1b7d9fe18928b8e9bce991ec6ba0d284e2/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "782",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "779",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/a397ec4ca2dd0c96c211ee4e4436628f0cf581a3/"
+    }
+  ],
+  "generated_by": "templates-500-consumer"
+}

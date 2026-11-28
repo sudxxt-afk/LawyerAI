@@ -1,0 +1,182 @@
+{
+  "slug": "pretenziya-plesen-syrost-kvartira",
+  "title": "Претензия о плесени и сырости в квартире",
+  "category": "housing_utilities",
+  "version": 1,
+  "description": "Плесень и сырость — следствие ненадлежащего содержания общего имущества; управляющая компания обязана устранить причину и последствия (ст. 161 ЖК РФ).",
+  "subcategory": "ЖКХ",
+  "legal_basis": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "161"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "162"
+    },
+    {
+      "act": "Правила содержания общего имущества в многоквартирном доме (утв. Постановлением Правительства РФ от 13.08.2006 № 491)",
+      "article": "10"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "29"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Адрес жилого помещения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "uk_name",
+      "label": "Управляющая организация / ТСЖ — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "uk_address",
+      "label": "Управляющая организация / ТСЖ — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "violation",
+      "label": "Описание нарушения",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "period",
+      "label": "Период нарушения",
+      "type": "text",
+      "required": true,
+      "placeholder": "с 01.01.2026 по 15.01.2026"
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "term_days",
+      "label": "Срок исполнения требования, дней",
+      "type": "text",
+      "required": true,
+      "placeholder": "10"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Управляющая организация: {uk_name}, адрес: {uk_address}. Жилое помещение: {property_address}. Дата: {doc_date}, город: {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "В период {period} в жилом помещении по адресу {property_address} выявлены плесень и сырость: {violation}. Доказательства: {evidence}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Согласно статье 161 Жилищного кодекса РФ управление многоквартирным домом должно обеспечивать благоприятные и безопасные условия проживания. Статья 162 Жилищного кодекса РФ обязывает управляющую организацию оказывать услуги по содержанию общего имущества. Пункт 10 Правил содержания общего имущества (Постановление Правительства РФ от 13.08.2006 № 491) требует содержать общее имущество в состоянии, обеспечивающем безопасность для жизни и здоровья граждан. Статья 29 Закона о защите прав потребителей даёт право требовать устранения недостатков услуги."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Требую: {demand}. Устранить причину сырости и плесени, выполнить ремонт повреждённых поверхностей и возместить причинённый ущерб."
+    },
+    {
+      "id": "term",
+      "title": "Срок исполнения",
+      "text": "Требование подлежит исполнению в течение {term_days} дней со дня получения настоящей претензии. В случае бездействия обращусь в жилищную инспекцию, Роспотребнадзор и в суд."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Заявитель: {applicant_name}. Дата: {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "property_address",
+    "uk_name",
+    "uk_address",
+    "violation",
+    "period",
+    "demand",
+    "evidence",
+    "term_days"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_51057/71c7149b7b2a7693ca3f88b93580da0a5376e041/",
+  "sources": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "161",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/71c7149b7b2a7693ca3f88b93580da0a5376e041/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "162",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Правила содержания общего имущества в многоквартирном доме (утв. Постановлением Правительства РФ от 13.08.2006 № 491)",
+      "article": "10",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_62293/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "29",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/41fd88c62c89ddba445ff85149b17a63b9679810/"
+    }
+  ],
+  "generated_by": "templates-500-housing"
+}

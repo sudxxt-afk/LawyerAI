@@ -1,0 +1,178 @@
+{
+  "slug": "dogovor-sotsialnogo-nayma-zhilogo-pomeshcheniya",
+  "title": "Договор социального найма жилого помещения",
+  "category": "housing_utilities",
+  "version": 1,
+  "description": "По договору социального найма наймодатель передаёт нанимателю жилое помещение во владение и пользование для проживания (ст. 60–63, 67, 69 ЖК РФ).",
+  "subcategory": "Соцнайм и учёт",
+  "legal_basis": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "60"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "61"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "62"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "63"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "67"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "69"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "landlord_name",
+      "label": "Наймодатель — наименование органа",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "tenant_name",
+      "label": "Наниматель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "tenant_address",
+      "label": "Наниматель — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Адрес жилого помещения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "room_description",
+      "label": "Описание жилого помещения",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "family_members",
+      "label": "Состав семьи",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "rent_amount",
+      "label": "Плата за наём, руб. в месяц",
+      "type": "sum",
+      "required": false
+    },
+    {
+      "key": "term_days",
+      "label": "Срок исполнения требования, дней",
+      "type": "text",
+      "required": true,
+      "placeholder": "10"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Наймодатель: {landlord_name}. Наниматель: {tenant_name}, адрес: {tenant_address}. Дата: {doc_date}, город: {doc_city}."
+    },
+    {
+      "id": "subject",
+      "title": "Предмет договора",
+      "text": "Наймодатель передаёт нанимателю во владение и пользование жилое помещение по адресу {property_address}. Описание помещения: {room_description}. Совместно с нанимателем вселяются члены его семьи: {family_members}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Согласно статье 60 Жилищного кодекса РФ по договору социального найма наймодатель передаёт нанимателю жилое помещение во владение и пользование для проживания. Статья 61 Жилищного кодекса РФ регулирует пользование жилым помещением. Статья 62 определяет предмет договора, статья 63 — его форму. Статья 67 Жилищного кодекса РФ устанавливает права и обязанности нанимателя, статья 69 — права членов его семьи."
+    },
+    {
+      "id": "payment",
+      "title": "Плата за наём",
+      "text": "Плата за наём жилого помещения составляет {rent_amount} рублей ({rent_amount_words}) в месяц и вносится в срок, установленный договором."
+    },
+    {
+      "id": "term",
+      "title": "Срок договора",
+      "text": "Договор социального найма заключается бессрочно. Изменение и расторжение договора возможны в случаях, предусмотренных Жилищным кодексом РФ."
+    },
+    {
+      "id": "signatures",
+      "title": "Подписи",
+      "text": "Наймодатель: {landlord_name}. Наниматель: {tenant_name}. Дата: {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "landlord_name",
+    "tenant_name",
+    "tenant_address",
+    "property_address",
+    "room_description",
+    "family_members",
+    "rent_amount",
+    "term_days"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_51057/",
+  "sources": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "60",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "61",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "62",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "63",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "67",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "69",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    }
+  ],
+  "generated_by": "templates-500-housing"
+}

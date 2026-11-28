@@ -1,0 +1,199 @@
+{
+  "slug": "isk-rastorzhenie-braka-s-razdelom",
+  "title": "Иск о расторжении брака с разделом имущества",
+  "category": "family",
+  "version": 1,
+  "description": "Иск о расторжении брака с одновременным разделом общего имущества супругов и разрешением связанных вопросов.",
+  "subcategory": "Развод",
+  "legal_basis": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "21"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "24"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "38"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Суд (наименование)",
+      "type": "text",
+      "required": true,
+      "placeholder": "Районный суд г. Махачкалы"
+    },
+    {
+      "key": "plaintiff_name",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_phone",
+      "label": "Истец — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "defendant_name",
+      "label": "Ответчик — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "marriage_date",
+      "label": "Дата заключения брака",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "children_info",
+      "label": "Общие несовершеннолетние дети",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Детей нет / ФИО и даты рождения детей"
+    },
+    {
+      "key": "grounds",
+      "label": "Причины распада семьи",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "property_list",
+      "label": "Перечень общего имущества",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "property_value",
+      "label": "Общая стоимость имущества, руб.",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "division_terms",
+      "label": "Предлагаемый порядок раздела",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Стороны",
+      "text": "В {court_name} обращается {plaintiff_name}, проживающий по адресу: {plaintiff_address}, телефон: {plaintiff_phone}. Ответчик: {defendant_name}, адрес: {defendant_address}."
+    },
+    {
+      "id": "subject",
+      "title": "Брак",
+      "text": "Брак между сторонами заключён {marriage_date}. Общие несовершеннолетние дети: {children_info}"
+    },
+    {
+      "id": "grounds",
+      "title": "Причины",
+      "text": "Семейные отношения прекращены по следующим причинам: {grounds}"
+    },
+    {
+      "id": "property",
+      "title": "Имущество",
+      "text": "Общее имущество супругов: {property_list} Общая стоимость: {property_value} рублей ({property_value_words})."
+    },
+    {
+      "id": "terms",
+      "title": "Порядок раздела",
+      "text": "Предлагаемый порядок раздела имущества: {division_terms}"
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу суд расторгнуть брак между сторонами и произвести раздел общего имущества супругов."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "Приложения: свидетельство о заключении брака, свидетельства о рождении детей, документы на имущество, оценка стоимости, квитанция об уплате госпошлины, копия иска для ответчика."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Дата: {doc_date}. Город: {doc_city}. Подпись истца: {plaintiff_name}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "court_name",
+    "plaintiff_name",
+    "plaintiff_address",
+    "plaintiff_phone",
+    "defendant_name",
+    "defendant_address",
+    "marriage_date",
+    "children_info",
+    "grounds",
+    "property_list",
+    "property_value",
+    "division_terms"
+  ],
+  "popularity": 21,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_8982/",
+  "sources": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "21",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "24",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "38",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

@@ -1,0 +1,147 @@
+{
+  "slug": "zhaloba-trebovanie-ob-uplate-naloga",
+  "title": "Жалоба на требование об уплате налога",
+  "category": "taxes",
+  "version": 1,
+  "description": "Жалоба на требование об уплате налога, направленное с нарушением порядка или срока (ст. 69, 70, 137 НК РФ).",
+  "subcategory": "ФНС",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "69"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "70"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "137"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "demand_details",
+      "label": "Требование (номер, дата)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "demand_amount",
+      "label": "Сумма по требованию",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "violation_text",
+      "label": "Нарушения в требовании",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "complaint_request",
+      "label": "Требование заявителя",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Жалоба",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Обжалуется требование об уплате налога: {demand_details}. Сумма по требованию: {demand_amount} рублей ({demand_amount_words})."
+    },
+    {
+      "id": "violation",
+      "title": "Нарушение",
+      "text": "Требование направлено с нарушениями: {violation_text}."
+    },
+    {
+      "id": "request",
+      "title": "Требование",
+      "text": "Прошу: {complaint_request}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К жалобе прилагаются: копия требования, документы, подтверждающие доводы."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "demand_details",
+    "demand_amount",
+    "violation_text",
+    "complaint_request"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "69",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "70",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "137",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

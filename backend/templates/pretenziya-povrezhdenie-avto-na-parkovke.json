@@ -1,0 +1,179 @@
+{
+  "slug": "pretenziya-povrezhdenie-avto-na-parkovke",
+  "title": "Претензия о повреждении автомобиля на парковке",
+  "category": "traffic",
+  "version": 1,
+  "description": "Претензия владельцу парковки или виновнику о повреждении автомобиля на парковке: царапины, вмятины, повреждение шлагбаумом или чужим автомобилем.",
+  "subcategory": "Парковка",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1064"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "15"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1079"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "car_details",
+      "label": "Транспортное средство: марка, модель, год, VIN, госномер",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "respondent_name",
+      "label": "Адресат претензии — ФИО / организация",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "respondent_address",
+      "label": "Адресат — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "parking",
+      "label": "Парковка: адрес, оператор",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "event_date",
+      "label": "Дата и время повреждения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "damage_desc",
+      "label": "Повреждения автомобиля",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "damage_amount",
+      "label": "Размер ущерба",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "term_days",
+      "label": "Срок добровольной выплаты, дней",
+      "type": "text",
+      "required": false,
+      "placeholder": "10"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Обращение",
+      "text": "Адресату: {respondent_name}, адрес: {respondent_address}, от {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "На парковке {parking} {event_date} моему автомобилю {car_details} причинён ущерб. Повреждения: {damage_desc}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Вред, причинённый имуществу, подлежит возмещению в полном объёме лицом, причинившим вред (статья 1064 Гражданского кодекса РФ); убытки возмещаются в полном объёме (статья 15 Гражданского кодекса РФ)."
+    },
+    {
+      "id": "calc",
+      "title": "Размер ущерба",
+      "text": "Размер ущерба составляет {damage_amount} рублей ({damage_amount_words})."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Прошу в течение {term_days} дней добровольно возместить ущерб в размере {damage_amount} рублей. В противном случае обращусь в суд с взысканием также судебных расходов."
+    },
+    {
+      "id": "sign",
+      "title": "Подпись",
+      "text": "Дата составления: {doc_date}, город: {doc_city}. Заявитель: {applicant_name}, паспорт: {applicant_passport}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_passport",
+    "car_details",
+    "respondent_name",
+    "respondent_address",
+    "parking",
+    "event_date",
+    "damage_desc",
+    "damage_amount",
+    "term_days"
+  ],
+  "popularity": 35,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1064",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/c511835e25e63740cf185038b1ad056526f814e9/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "15",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/4734407fbf4d5eec5306840f8b75b994e5d57090/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1079",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

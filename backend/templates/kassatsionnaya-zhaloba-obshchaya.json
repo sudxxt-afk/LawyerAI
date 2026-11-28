@@ -1,0 +1,194 @@
+{
+  "slug": "kassatsionnaya-zhaloba-obshchaya",
+  "title": "Кассационная жалоба (общая форма)",
+  "category": "government",
+  "version": 1,
+  "description": "Кассационная жалоба на вступившие в законную силу судебные постановления. Подаётся в течение трёх месяцев со дня вступления решения в законную силу.",
+  "subcategory": "Суды",
+  "legal_basis": [
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "376"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "377"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "378"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "35"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true,
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1"
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false,
+      "placeholder": "+7 900 000-00-00"
+    },
+    {
+      "key": "applicant_email",
+      "label": "Заявитель — e-mail",
+      "type": "email",
+      "required": false,
+      "placeholder": "ivanov@example.com"
+    },
+    {
+      "key": "cassation_court",
+      "label": "Кассационный суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "Кассационный суд общей юрисдикции ..."
+    },
+    {
+      "key": "case_number",
+      "label": "Номер дела",
+      "type": "text",
+      "required": true,
+      "placeholder": "№ 2-___/2026"
+    },
+    {
+      "key": "decision_date",
+      "label": "Дата обжалуемого решения",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "prior_appeals",
+      "label": "Апелляционное обжалование",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "Апелляционное определение ... суда от ..., результат рассмотрения"
+    },
+    {
+      "key": "cassation_grounds",
+      "label": "Существенные нарушения норм права",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Существенные нарушения норм материального или процессуального права, повлиявшие на исход дела..."
+    },
+    {
+      "key": "request",
+      "label": "Что просите",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Изложить требования по существу"
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "1. Копия паспорта. 2. Документы, подтверждающие доводы."
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Кассационная жалоба подаётся в {cassation_court}. Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}, e-mail: {applicant_email}. Дело № {case_number}."
+    },
+    {
+      "id": "decision",
+      "title": "Обжалуемые судебные постановления",
+      "text": "Обжалуется решение суда от {decision_date} по делу № {case_number}. Апелляционное обжалование: {prior_appeals}."
+    },
+    {
+      "id": "grounds",
+      "title": "Доводы жалобы",
+      "text": "Судебными постановлениями допущены существенные нарушения норм материального и процессуального права: {cassation_grounds}."
+    },
+    {
+      "id": "law",
+      "title": "Правовые основания",
+      "text": "Согласно статье 376 Гражданского процессуального кодекса РФ вступившие в законную силу судебные постановления могут быть обжалованы в кассационном порядке. Кассационная жалоба подаётся в кассационный суд общей юрисдикции через суд первой инстанции в срок, установленный статьёй 377 Кодекса. Требования к содержанию кассационной жалобы установлены статьёй 378 Кодекса."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу: {request}."
+    },
+    {
+      "id": "deadline",
+      "title": "Срок подачи",
+      "text": "Кассационная жалоба может быть подана в течение трёх месяцев со дня вступления в законную силу обжалуемого судебного постановления."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: {attachments}. Дата: {doc_date}. Подпись заявителя: ________________ / {applicant_name} /."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_email",
+    "cassation_court",
+    "case_number",
+    "decision_date",
+    "prior_appeals",
+    "cassation_grounds",
+    "request",
+    "attachments"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_39570/",
+  "sources": [
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "376",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "377",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "378",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "35",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    }
+  ],
+  "generated_by": "templates-500-government"
+}

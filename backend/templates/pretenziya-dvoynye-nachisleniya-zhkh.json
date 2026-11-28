@@ -1,0 +1,229 @@
+{
+  "slug": "pretenziya-dvoynye-nachisleniya-zhkh",
+  "title": "Претензия о двойных начислениях за жилищно-коммунальные услуги",
+  "category": "housing_utilities",
+  "version": 1,
+  "description": "Плата вносится один раз и в установленном размере; повторное начисление за уже оплаченную услугу незаконно (ст. 155, 157 ЖК РФ, п. 31 Правил № 354).",
+  "subcategory": "ЖКХ",
+  "legal_basis": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "155"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "157"
+    },
+    {
+      "act": "Правила предоставления коммунальных услуг собственникам и пользователям помещений в многоквартирных домах и жилых домах (утв. Постановлением Правительства РФ от 06.05.2011 № 354)",
+      "article": "31"
+    },
+    {
+      "act": "Правила предоставления коммунальных услуг собственникам и пользователям помещений в многоквартирных домах и жилых домах (утв. Постановлением Правительства РФ от 06.05.2011 № 354)",
+      "article": "33"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Адрес жилого помещения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "uk_name",
+      "label": "Управляющая организация / ТСЖ — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "uk_address",
+      "label": "Управляющая организация / ТСЖ — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "service_name",
+      "label": "Коммунальная услуга",
+      "type": "select",
+      "required": true,
+      "options": [
+        {
+          "value": "Отопление",
+          "label": "Отопление"
+        },
+        {
+          "value": "Горячее водоснабжение",
+          "label": "Горячее водоснабжение"
+        },
+        {
+          "value": "Холодное водоснабжение",
+          "label": "Холодное водоснабжение"
+        },
+        {
+          "value": "Водоотведение",
+          "label": "Водоотведение"
+        },
+        {
+          "value": "Электроснабжение",
+          "label": "Электроснабжение"
+        },
+        {
+          "value": "Газоснабжение",
+          "label": "Газоснабжение"
+        }
+      ]
+    },
+    {
+      "key": "period",
+      "label": "Период нарушения",
+      "type": "text",
+      "required": true,
+      "placeholder": "с 01.01.2026 по 15.01.2026"
+    },
+    {
+      "key": "amount",
+      "label": "Сумма требования, руб.",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "calculation",
+      "label": "Расчёт суммы требования",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "term_days",
+      "label": "Срок исполнения требования, дней",
+      "type": "text",
+      "required": true,
+      "placeholder": "10"
+    },
+    {
+      "key": "account_number",
+      "label": "Номер лицевого счёта",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Управляющая организация: {uk_name}, адрес: {uk_address}. Жилое помещение: {property_address}. Лицевой счёт: {account_number}. Дата: {doc_date}, город: {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "За период {period} услуга «{service_name}» начислена дважды: {evidence}. Сумма двойного начисления: {amount} рублей ({amount_words}). Расчёт: {calculation}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Согласно статье 155 Жилищного кодекса РФ плата за жилое помещение и коммунальные услуги вносится ежемесячно в установленном размере. Статья 157 Жилищного кодекса РФ определяет размер платы за коммунальные услуги. Пункт 31 Правил предоставления коммунальных услуг (Постановление Правительства РФ от 06.05.2011 № 354) обязывает исполнителя производить расчёт платы правильно, а пункт 33 тех же Правил закрепляет права потребителя."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Требую: {demand}. Отменить двойное начисление за услугу «{service_name}» за период {period} и вернуть излишне уплаченную сумму {amount} рублей ({amount_words})."
+    },
+    {
+      "id": "term",
+      "title": "Срок исполнения",
+      "text": "Требование подлежит исполнению в течение {term_days} дней со дня получения настоящей претензии. В случае отказа обращусь в жилищную инспекцию и в суд."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Заявитель: {applicant_name}. Дата: {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "property_address",
+    "uk_name",
+    "uk_address",
+    "service_name",
+    "period",
+    "amount",
+    "calculation",
+    "demand",
+    "evidence",
+    "term_days",
+    "account_number"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_51057/",
+  "sources": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "155",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "157",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Правила предоставления коммунальных услуг собственникам и пользователям помещений в многоквартирных домах и жилых домах (утв. Постановлением Правительства РФ от 06.05.2011 № 354)",
+      "article": "31",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_114247/"
+    },
+    {
+      "act": "Правила предоставления коммунальных услуг собственникам и пользователям помещений в многоквартирных домах и жилых домах (утв. Постановлением Правительства РФ от 06.05.2011 № 354)",
+      "article": "33",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_114247/"
+    }
+  ],
+  "generated_by": "templates-500-housing"
+}

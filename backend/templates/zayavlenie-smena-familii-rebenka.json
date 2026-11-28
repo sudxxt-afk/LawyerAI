@@ -1,0 +1,178 @@
+{
+  "slug": "zayavlenie-smena-familii-rebenka",
+  "title": "Заявление о перемене фамилии ребёнка",
+  "category": "family",
+  "version": 1,
+  "description": "Заявление в ЗАГС о перемене фамилии несовершеннолетнего ребёнка — по просьбе родителей или одного из них.",
+  "subcategory": "Дети",
+  "legal_basis": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "58"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "59"
+    },
+    {
+      "act": "Федеральный закон от 15.11.1997 № 143-ФЗ «Об актах гражданского состояния»",
+      "article": "58"
+    },
+    {
+      "act": "Федеральный закон от 15.11.1997 № 143-ФЗ «Об актах гражданского состояния»",
+      "article": "59"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "zags_name",
+      "label": "Орган ЗАГС",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "child_name",
+      "label": "Ребёнок — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "child_birth_date",
+      "label": "Ребёнок — дата рождения",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "current_surname",
+      "label": "Нынешняя фамилия ребёнка",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "new_surname",
+      "label": "Новая фамилия ребёнка",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "grounds",
+      "label": "Основания перемены фамилии",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "other_parent_consent",
+      "label": "Согласие второго родителя получено",
+      "type": "checkbox",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат",
+      "text": "В {zags_name} от {applicant_name}, адрес: {applicant_address}, паспорт: {applicant_passport}."
+    },
+    {
+      "id": "subject",
+      "title": "Ребёнок",
+      "text": "Прошу переменить фамилию несовершеннолетнего ребёнка {child_name}, дата рождения: {child_birth_date}, с фамилии {current_surname} на фамилию {new_surname}."
+    },
+    {
+      "id": "grounds",
+      "title": "Основания",
+      "text": "Основания перемены фамилии ребёнка: {grounds}"
+    },
+    {
+      "id": "consent",
+      "title": "Согласие второго родителя",
+      "text": "Согласие второго родителя на перемену фамилии ребёнка получено: {other_parent_consent}"
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу произвести государственную регистрацию перемены фамилии ребёнка и выдать соответствующее свидетельство."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "Приложения: свидетельство о рождении ребёнка, паспорта родителей, согласие второго родителя, квитанция об уплате госпошлины."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Дата: {doc_date}. Город: {doc_city}. Подпись заявителя: {applicant_name}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "zags_name",
+    "applicant_name",
+    "applicant_address",
+    "applicant_passport",
+    "child_name",
+    "child_birth_date",
+    "current_surname",
+    "new_surname",
+    "grounds",
+    "other_parent_consent"
+  ],
+  "popularity": 13,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_8982/",
+  "sources": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "58",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "59",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Федеральный закон от 15.11.1997 № 143-ФЗ «Об актах гражданского состояния»",
+      "article": "58",
+      "url": "http://www.kremlin.ru/acts/bank/11681/print"
+    },
+    {
+      "act": "Федеральный закон от 15.11.1997 № 143-ФЗ «Об актах гражданского состояния»",
+      "article": "59",
+      "url": "http://www.kremlin.ru/acts/bank/11681/print"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

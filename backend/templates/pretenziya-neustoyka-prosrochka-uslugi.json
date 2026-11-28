@@ -1,0 +1,176 @@
+{
+  "slug": "pretenziya-neustoyka-prosrochka-uslugi",
+  "title": "Претензия о взыскании неустойки за просрочку оказания услуги",
+  "category": "consumer_protection",
+  "version": 1,
+  "description": "Неустойка за нарушение сроков оказания услуги: три процента цены услуги за каждый день просрочки, но не более цены отдельного вида услуги (абз. 4 п. 5 ст. 28 Закона о защите прав потребителей).",
+  "subcategory": "Услуги",
+  "legal_basis": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "28"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "27"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "31"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "respondent_name",
+      "label": "Продавец / исполнитель — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "respondent_address",
+      "label": "Продавец / исполнитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "service_name",
+      "label": "Услуга — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "contract_date",
+      "label": "Дата договора",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "deadline_date",
+      "label": "Срок оказания услуги по договору",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "service_price",
+      "label": "Цена услуги",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "delay_days",
+      "label": "Количество дней просрочки",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "penalty_amount",
+      "label": "Сумма неустойки к взысканию",
+      "type": "sum",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "В адрес: {respondent_name}, {respondent_address}. От: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Дата: {doc_date}, г. {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "{contract_date} между мной и {respondent_name} заключён договор об оказании услуги: {service_name}. Цена услуги составила {service_price} рублей ({service_price_words}). Срок оказания услуги по договору — {deadline_date}."
+    },
+    {
+      "id": "violation",
+      "title": "Просрочка",
+      "text": "Услуга в установленный срок не оказана. Просрочка составляет {delay_days} дней на дату настоящей претензии."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое основание",
+      "text": "Согласно пункту 5 статьи 28 Закона РФ от 07.02.1992 № 2300-1 «О защите прав потребителей» при нарушении сроков оказания услуги исполнитель уплачивает потребителю за каждый день просрочки неустойку в размере трёх процентов цены оказания услуги. При этом сумма взысканной потребителем неустойки не может превышать цену отдельного вида выполнения работы (оказания услуги) или общую цену заказа, если цена выполнения отдельного вида работы (оказания услуги) не определена договором (абзац четвёртый пункта 5 статьи 28 Закона)."
+    },
+    {
+      "id": "demand",
+      "title": "Требование о неустойке",
+      "text": "Требую уплатить неустойку за просрочку оказания услуги в размере {penalty_amount} рублей ({penalty_amount_words}) с учётом установленного законом потолка — не более цены услуги {service_price} рублей ({service_price_words}) — в течение десяти дней со дня предъявления настоящей претензии (пункт 1 статьи 31 Закона о защите прав потребителей)."
+    },
+    {
+      "id": "penalty",
+      "title": "Последствия отказа",
+      "text": "При отказе от добровольного удовлетворения требований буду вынужден(а) обратиться в суд с взысканием неустойки, убытков, компенсации морального вреда и штрафа по пункту 6 статьи 13 Закона о защите прав потребителей."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: копия договора, копия чека об оплате, расчёт неустойки, копия настоящей претензии. Подпись: {applicant_name}, {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "respondent_name",
+    "respondent_address",
+    "service_name",
+    "contract_date",
+    "deadline_date",
+    "service_price",
+    "delay_days",
+    "penalty_amount"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_305/f190d8f6c0d4f03af399cc0efcc722d87a0f83a6/",
+  "sources": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "28",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/f190d8f6c0d4f03af399cc0efcc722d87a0f83a6/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "27",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/50865dba506be37ff44fa8df0819a8c598b25282/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "31",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/30aa7e1b7d9fe18928b8e9bce991ec6ba0d284e2/"
+    }
+  ],
+  "generated_by": "templates-500-consumer"
+}

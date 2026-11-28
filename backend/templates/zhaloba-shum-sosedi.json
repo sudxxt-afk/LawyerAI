@@ -1,0 +1,153 @@
+{
+  "slug": "zhaloba-shum-sosedi",
+  "title": "Жалоба на шум соседей (участковому уполномоченному и в управляющую компанию)",
+  "category": "housing_utilities",
+  "version": 1,
+  "description": "Собственник обязан соблюдать права соседей и правила пользования жилым помещением (ст. 17, 30 ЖК РФ); систематическое нарушение — основание для мер к нарушителю.",
+  "subcategory": "Соседи",
+  "legal_basis": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "17"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "30"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "293"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Адрес жилого помещения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "neighbors_name",
+      "label": "Соседи-нарушители — ФИО, квартира",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "noise_description",
+      "label": "Описание шума и времени нарушений",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "period",
+      "label": "Период нарушения",
+      "type": "text",
+      "required": true,
+      "placeholder": "с 01.01.2026 по 15.01.2026"
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Нарушители: {neighbors_name}. Жилое помещение заявителя: {property_address}. Дата: {doc_date}, город: {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "В период {period} соседи {neighbors_name} систематически нарушают тишину и покой: {noise_description}. Доказательства: {evidence}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Согласно части 4 статьи 17 Жилищного кодекса РФ пользование жилым помещением осуществляется с учётом соблюдения прав и законных интересов соседей и требований пожарной безопасности и санитарно-гигиенических норм. Статья 30 Жилищного кодекса РФ обязывает собственника не нарушать права соседей. Статья 293 Гражданского кодекса РФ предусматривает последствия бесхозяйственного содержания жилого помещения."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Прошу: {demand}. Провести проверку, привлечь нарушителей к ответственности и принять меры к прекращению нарушений."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Заявитель: {applicant_name}. Дата: {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "property_address",
+    "neighbors_name",
+    "noise_description",
+    "period",
+    "demand",
+    "evidence"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_51057/",
+  "sources": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "17",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "30",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "293",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    }
+  ],
+  "generated_by": "templates-500-housing"
+}

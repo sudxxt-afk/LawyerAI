@@ -1,0 +1,192 @@
+{
+  "slug": "dogovor-kupli-prodazhi-mototsikla",
+  "title": "Договор купли-продажи мотоцикла",
+  "category": "traffic",
+  "version": 1,
+  "description": "Договор купли-продажи мотоцикла между физическими лицами с актом приёма-передачи, ценой, порядком оплаты и обязанностью продавца передать документы и ключи.",
+  "subcategory": "Купля-продажа авто",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "454"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "456"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "469"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "475"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "486"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "seller_name",
+      "label": "Продавец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "seller_passport",
+      "label": "Продавец — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "seller_address",
+      "label": "Продавец — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "buyer_name",
+      "label": "Покупатель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "buyer_passport",
+      "label": "Покупатель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "buyer_address",
+      "label": "Покупатель — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "moto_details",
+      "label": "Мотоцикл: марка, модель, год, VIN, госномер",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "price",
+      "label": "Цена мотоцикла",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "payment_terms",
+      "label": "Порядок оплаты",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "transfer_terms",
+      "label": "Порядок передачи мотоцикла и документов",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Предмет договора",
+      "text": "Продавец {seller_name} обязуется передать в собственность покупателя {buyer_name} мотоцикл: {moto_details}, а покупатель обязуется принять его и уплатить цену, установленную договором."
+    },
+    {
+      "id": "price",
+      "title": "Цена и порядок оплаты",
+      "text": "Цена мотоцикла составляет {price} рублей ({price_words}). Порядок оплаты: {payment_terms}."
+    },
+    {
+      "id": "quality",
+      "title": "Качество",
+      "text": "Продавец передаёт мотоцикл, качество которого соответствует договору; при передаче товара ненадлежащего качества применяются статьи 469 и 475 Гражданского кодекса РФ."
+    },
+    {
+      "id": "transfer",
+      "title": "Передача",
+      "text": "Передача мотоцикла и документов производится в порядке: {transfer_terms}. Право собственности переходит к покупателю с момента передачи мотоцикла."
+    },
+    {
+      "id": "seller_duty",
+      "title": "Обязанности продавца",
+      "text": "Продавец обязан передать мотоцикл свободным от прав третьих лиц, с документами и ключами (статья 456 Гражданского кодекса РФ)."
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая обязательства по договору, несёт ответственность в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "disputes",
+      "title": "Споры",
+      "text": "Споры разрешаются путём переговоров, а при недостижении согласия — в суде."
+    },
+    {
+      "id": "sign",
+      "title": "Подписи",
+      "text": "Дата: {doc_date}, город: {doc_city}. Продавец: {seller_name}, паспорт: {seller_passport}. Покупатель: {buyer_name}, паспорт: {buyer_passport}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "seller_name",
+    "seller_passport",
+    "seller_address",
+    "buyer_name",
+    "buyer_passport",
+    "buyer_address",
+    "moto_details",
+    "price",
+    "payment_terms",
+    "transfer_terms"
+  ],
+  "popularity": 36,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "454",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/c715ad796be8dcabecb564bcfa554f539136660d/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "456",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "469",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/75352c409dc3995da91ca1d11c49dddf7b78571e/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "475",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/17c385541834fe9a0d0996c1da3f0df8816438d0/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "486",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

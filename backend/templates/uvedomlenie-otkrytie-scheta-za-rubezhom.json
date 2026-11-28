@@ -1,0 +1,124 @@
+{
+  "slug": "uvedomlenie-otkrytie-scheta-za-rubezhom",
+  "title": "Уведомление об открытии счёта за рубежом",
+  "category": "taxes",
+  "version": 1,
+  "description": "Уведомление налогового органа об открытии счёта в банке за пределами РФ (ст. 12 Закона № 173-ФЗ).",
+  "subcategory": "ФНС",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 10.12.2003 № 173-ФЗ «О валютном регулировании и валютном контроле»",
+      "article": "12"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "foreign_bank",
+      "label": "Иностранный банк и страна",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "account_number",
+      "label": "Номер счёта",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "account_open_date",
+      "label": "Дата открытия счёта",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "account_currency",
+      "label": "Валюта счёта",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Уведомление",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "request",
+      "title": "Уведомление",
+      "text": "Уведомляю об открытии счёта в банке, расположенном за пределами территории Российской Федерации."
+    },
+    {
+      "id": "details",
+      "title": "Сведения",
+      "text": "Банк и страна: {foreign_bank}. Номер счёта: {account_number}. Дата открытия: {account_open_date}. Валюта счёта: {account_currency}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К уведомлению прилагаются документы, подтверждающие открытие счёта."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "foreign_bank",
+    "account_number",
+    "account_open_date",
+    "account_currency"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_45458/15452676240afa2b4ce846308d8f9434eaac4019/",
+  "sources": [
+    {
+      "act": "Федеральный закон от 10.12.2003 № 173-ФЗ «О валютном регулировании и валютном контроле»",
+      "article": "12",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_45458/15452676240afa2b4ce846308d8f9434eaac4019/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

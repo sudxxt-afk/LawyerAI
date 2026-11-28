@@ -1,0 +1,157 @@
+{
+  "slug": "doverennost-na-prinyatie-nasledstva",
+  "title": "Доверенность на принятие наследства",
+  "category": "inheritance",
+  "version": 1,
+  "description": "Доверенность на представление интересов наследника при принятии наследства, включая подачу заявления нотариусу.",
+  "subcategory": "Наследство",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1153"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "185"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "principal_name",
+      "label": "Доверитель (наследник) — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "principal_passport",
+      "label": "Доверитель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "principal_address",
+      "label": "Доверитель — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "agent_name",
+      "label": "Представитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "agent_passport",
+      "label": "Представитель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "deceased_name",
+      "label": "Наследодатель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "deceased_death_date",
+      "label": "Дата смерти наследодателя",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "powers",
+      "label": "Полномочия представителя",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Подать заявление о принятии наследства, получить свидетельство о праве на наследство"
+    },
+    {
+      "key": "term",
+      "label": "Срок доверенности",
+      "type": "text",
+      "required": true,
+      "placeholder": "Один год"
+    },
+    {
+      "key": "notary_name",
+      "label": "Нотариус (ФИО, округ)",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Доверитель",
+      "text": "Я, {principal_name}, паспорт: {principal_passport}, адрес: {principal_address}, настоящей доверенностью уполномочиваю {agent_name}, паспорт: {agent_passport}."
+    },
+    {
+      "id": "subject",
+      "title": "Наследство",
+      "text": "Доверенность выдаётся для принятия наследства после смерти наследодателя {deceased_name}, умершего {deceased_death_date}."
+    },
+    {
+      "id": "powers",
+      "title": "Полномочия",
+      "text": "Представитель вправе: {powers}"
+    },
+    {
+      "id": "term",
+      "title": "Срок",
+      "text": "Настоящая доверенность выдана сроком на: {term}."
+    },
+    {
+      "id": "notary",
+      "title": "Удостоверение",
+      "text": "Настоящая доверенность подлежит нотариальному удостоверению. Нотариус: {notary_name}."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Доверенность составлена в городе {doc_city} {doc_date} в двух экземплярах, имеющих равную юридическую силу."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "principal_name",
+    "principal_passport",
+    "principal_address",
+    "agent_name",
+    "agent_passport",
+    "deceased_name",
+    "deceased_death_date",
+    "powers",
+    "term",
+    "notary_name"
+  ],
+  "popularity": 13,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34154/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1153",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "185",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

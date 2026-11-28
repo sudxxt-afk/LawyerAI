@@ -1,0 +1,175 @@
+{
+  "slug": "khodataystvo-ekspertiza-dtp",
+  "title": "Ходатайство о назначении экспертизы по ДТП",
+  "category": "traffic",
+  "version": 1,
+  "description": "Ходатайство в суд о назначении автотехнической или оценочной экспертизы по делу о ДТП: вопросы эксперту, кандидатура экспертной организации.",
+  "subcategory": "ДТП",
+  "legal_basis": [
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "79"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "35"
+    },
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "article": "12.1"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "claimant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "claimant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Суд",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "case_number",
+      "label": "Номер дела",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "expert_type",
+      "label": "Вид экспертизы",
+      "type": "select",
+      "required": true,
+      "options": [
+        {
+          "value": "Автотехническая экспертиза",
+          "label": "Автотехническая экспертиза"
+        },
+        {
+          "value": "Оценочная экспертиза стоимости ремонта",
+          "label": "Оценочная экспертиза стоимости ремонта"
+        },
+        {
+          "value": "Трасологическая экспертиза",
+          "label": "Трасологическая экспертиза"
+        },
+        {
+          "value": "Комплексная экспертиза",
+          "label": "Комплексная экспертиза"
+        }
+      ]
+    },
+    {
+      "key": "questions",
+      "label": "Вопросы эксперту",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "expert_org",
+      "label": "Экспертная организация",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "facts",
+      "label": "Обстоятельства дела",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "car_details",
+      "label": "Транспортное средство: марка, модель, год, VIN, госномер",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Обращение",
+      "text": "В {court_name} от {claimant_name}, адрес: {claimant_address}, по делу № {case_number}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства дела",
+      "text": "{facts} Автомобиль: {car_details}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "При возникновении вопросов, требующих специальных знаний, суд назначает экспертизу (статья 79 Гражданского процессуального кодекса РФ). Лица, участвующие в деле, вправе предлагать вопросы эксперту и кандидатуру экспертной организации (статья 35 того же Кодекса). Независимая техническая экспертиза по ОСАГО — статья 12.1 Закона об ОСАГО."
+    },
+    {
+      "id": "demand",
+      "title": "Просьба",
+      "text": "Прошу назначить {expert_type} в {expert_org} и поставить перед экспертом вопросы: {questions}."
+    },
+    {
+      "id": "costs",
+      "title": "Расходы",
+      "text": "Расходы на экспертизу прошу возложить на сторону, по ходатайству которой она назначена, с последующим распределением по итогам рассмотрения дела."
+    },
+    {
+      "id": "sign",
+      "title": "Подпись",
+      "text": "Дата составления: {doc_date}, город: {doc_city}. Заявитель: {claimant_name}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "claimant_name",
+    "claimant_address",
+    "court_name",
+    "case_number",
+    "expert_type",
+    "questions",
+    "expert_org",
+    "facts",
+    "car_details"
+  ],
+  "popularity": 32,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_39570/",
+  "sources": [
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "79",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "35",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "article": "12.1",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_36528/"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

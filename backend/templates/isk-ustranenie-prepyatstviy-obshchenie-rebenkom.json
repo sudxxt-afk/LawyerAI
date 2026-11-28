@@ -1,0 +1,170 @@
+{
+  "slug": "isk-ustranenie-prepyatstviy-obshchenie-rebenkom",
+  "title": "Иск об устранении препятствий в общении с ребёнком",
+  "category": "family",
+  "version": 1,
+  "description": "Иск родителя, проживающего отдельно, об устранении препятствий в общении с ребёнком и определении порядка общения.",
+  "subcategory": "Дети",
+  "legal_basis": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "66"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "67"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Суд (наименование)",
+      "type": "text",
+      "required": true,
+      "placeholder": "Районный суд г. Махачкалы"
+    },
+    {
+      "key": "plaintiff_name",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_phone",
+      "label": "Истец — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "defendant_name",
+      "label": "Ответчик — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "child_name",
+      "label": "Ребёнок — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "child_birth_date",
+      "label": "Ребёнок — дата рождения",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "grounds",
+      "label": "Препятствия в общении: что именно мешает",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "visitation_terms",
+      "label": "Предлагаемый порядок общения",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Стороны",
+      "text": "В {court_name} обращается {plaintiff_name}, проживающий по адресу: {plaintiff_address}, телефон: {plaintiff_phone}. Ответчик: {defendant_name}, адрес: {defendant_address}."
+    },
+    {
+      "id": "subject",
+      "title": "Ребёнок",
+      "text": "Истец является родителем несовершеннолетнего ребёнка {child_name}, дата рождения: {child_birth_date}, проживающего с ответчиком."
+    },
+    {
+      "id": "grounds",
+      "title": "Препятствия",
+      "text": "Ответчик чинит препятствия в общении истца с ребёнком: {grounds}"
+    },
+    {
+      "id": "terms",
+      "title": "Порядок общения",
+      "text": "Предлагаемый порядок общения с ребёнком: {visitation_terms}"
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу суд обязать ответчика не чинить препятствий в общении истца с ребёнком и определить порядок общения."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "Приложения: свидетельство о рождении ребёнка, доказательства препятствий, заключение органа опеки, копия иска для ответчика."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Дата: {doc_date}. Город: {doc_city}. Подпись истца: {plaintiff_name}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "court_name",
+    "plaintiff_name",
+    "plaintiff_address",
+    "plaintiff_phone",
+    "defendant_name",
+    "defendant_address",
+    "child_name",
+    "child_birth_date",
+    "grounds",
+    "visitation_terms"
+  ],
+  "popularity": 17,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_8982/",
+  "sources": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "66",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "67",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

@@ -1,0 +1,188 @@
+{
+  "slug": "isk-ustranenie-prepyatstviy-polzovanie-zhilem",
+  "title": "Исковое заявление об устранении препятствий в пользовании жилым помещением",
+  "category": "housing_utilities",
+  "version": 1,
+  "description": "Собственник вправе требовать устранения всяких нарушений его права, хотя бы и не соединённых с лишением владения (ст. 304 ГК РФ).",
+  "subcategory": "Вселение и выселение",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "304"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "305"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "30"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "court",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "Мировой судья судебного участка № ..."
+    },
+    {
+      "key": "plaintiff",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant",
+      "label": "Ответчик — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Адрес жилого помещения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "circumstances",
+      "label": "Обстоятельства",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресаты",
+      "text": "В суд: {court}. Истец: {plaintiff}, адрес: {plaintiff_address}. Ответчик: {defendant}, адрес: {defendant_address}. Дата: {doc_date}, город: {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства дела",
+      "text": "{circumstances}. Истец является собственником (пользователем) жилого помещения по адресу {property_address}. Ответчик чинит препятствия в пользовании жилым помещением."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Согласно статье 304 Гражданского кодекса РФ собственник может требовать устранения всяких нарушений его права, хотя бы эти нарушения и не были соединены с лишением владения. Статья 305 Гражданского кодекса РФ распространяет такую защиту на законного владельца. Статья 30 Жилищного кодекса РФ обязывает собственника жилого помещения соблюдать права соседей и не чинить препятствий в пользовании жильём."
+    },
+    {
+      "id": "evidence",
+      "title": "Доказательства",
+      "text": "Исковые требования подтверждаются: {evidence}."
+    },
+    {
+      "id": "demand",
+      "title": "Прошу суд",
+      "text": "Прошу: {demand}. Обязать ответчика {defendant} устранить препятствия в пользовании жилым помещением по адресу {property_address} и не чинить их впредь."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "К исковому заявлению прилагаются: {attachments}."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Истец: {plaintiff}. Дата: {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "court",
+    "plaintiff",
+    "plaintiff_address",
+    "defendant",
+    "defendant_address",
+    "property_address",
+    "circumstances",
+    "evidence",
+    "demand",
+    "attachments"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_5142/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "304",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "305",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "30",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/69470b15e4eb033f5bfa691094e1d083f32238e9/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/c04bddd90fe8dd05299705ec675c65ecd0f668dc/"
+    }
+  ],
+  "generated_by": "templates-500-housing"
+}

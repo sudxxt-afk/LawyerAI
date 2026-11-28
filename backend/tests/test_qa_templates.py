@@ -32,6 +32,8 @@ EXPECTED_CATEGORIES = {
 FRONTEND_CATEGORIES = {
     "Бизнес", "Работа", "Частные", "Недвижимость", "Семья", "Наследство",
     "Претензии", "Заявления", "Иски", "Финансы",
+    "Налоги", "Жильё и ЖКХ", "Авто и ПДД", "Защита потребителей",
+    "Госорганы и суды",
 }
 WHITELIST_HINTS = ("pravo.gov.ru", "vsrf.ru", "ksrf.ru", "sudact.ru",
                    "kad.arbitr.ru", "consultant.ru", "garant.ru", "minjust",

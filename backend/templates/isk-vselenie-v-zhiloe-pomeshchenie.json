@@ -1,0 +1,195 @@
+{
+  "slug": "isk-vselenie-v-zhiloe-pomeshchenie",
+  "title": "Исковое заявление о вселении в жилое помещение",
+  "category": "housing_utilities",
+  "version": 1,
+  "description": "Член семьи собственника или нанимателя, которому чинят препятствия в проживании, вправе требовать вселения через суд (ст. 31, 69, 70 ЖК РФ).",
+  "subcategory": "Вселение и выселение",
+  "legal_basis": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "31"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "69"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "70"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "court",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "Мировой судья судебного участка № ..."
+    },
+    {
+      "key": "plaintiff",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant",
+      "label": "Ответчик — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Адрес жилого помещения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "living_reason",
+      "label": "Основание проживания в жилом помещении",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "circumstances",
+      "label": "Обстоятельства",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресаты",
+      "text": "В суд: {court}. Истец: {plaintiff}, адрес: {plaintiff_address}. Ответчик: {defendant}, адрес: {defendant_address}. Дата: {doc_date}, город: {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства дела",
+      "text": "{circumstances}. Истец имеет право пользования жилым помещением по адресу {property_address}. Основание: {living_reason}. Ответчик чинит препятствия во вселении и проживании."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Согласно статье 31 Жилищного кодекса РФ члены семьи собственника имеют право пользования жилым помещением наравне с собственником. Статьи 69 и 70 Жилищного кодекса РФ определяют права членов семьи нанимателя и порядок их вселения."
+    },
+    {
+      "id": "evidence",
+      "title": "Доказательства",
+      "text": "Исковые требования подтверждаются: {evidence}."
+    },
+    {
+      "id": "demand",
+      "title": "Прошу суд",
+      "text": "Прошу: {demand}. Вселить истца {plaintiff} в жилое помещение по адресу {property_address} и обязать ответчика {defendant} не чинить препятствий в пользовании жилым помещением."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "К исковому заявлению прилагаются: {attachments}."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Истец: {plaintiff}. Дата: {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "court",
+    "plaintiff",
+    "plaintiff_address",
+    "defendant",
+    "defendant_address",
+    "property_address",
+    "living_reason",
+    "circumstances",
+    "evidence",
+    "demand",
+    "attachments"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_51057/7b18082b2397114d3abca2fd14d7f22230aece1e/",
+  "sources": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "31",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/7b18082b2397114d3abca2fd14d7f22230aece1e/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "69",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "70",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/69470b15e4eb033f5bfa691094e1d083f32238e9/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/c04bddd90fe8dd05299705ec675c65ecd0f668dc/"
+    }
+  ],
+  "generated_by": "templates-500-housing"
+}

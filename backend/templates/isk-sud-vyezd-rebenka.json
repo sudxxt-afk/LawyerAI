@@ -1,0 +1,174 @@
+{
+  "slug": "isk-sud-vyezd-rebenka",
+  "title": "Исковое заявление о разрешении выезда ребёнка за границу",
+  "category": "family",
+  "version": 1,
+  "description": "Иск в суд о разрешении выезда несовершеннолетнего ребёнка за границу при несогласии второго родителя.",
+  "subcategory": "Дети",
+  "legal_basis": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "65"
+    },
+    {
+      "act": "Федеральный закон от 15.08.1996 № 114-ФЗ «О порядке выезда из Российской Федерации и въезда в Российскую Федерацию»",
+      "article": "20"
+    },
+    {
+      "act": "Федеральный закон от 15.08.1996 № 114-ФЗ «О порядке выезда из Российской Федерации и въезда в Российскую Федерацию»",
+      "article": "21"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Суд (наименование)",
+      "type": "text",
+      "required": true,
+      "placeholder": "Районный суд г. Махачкалы"
+    },
+    {
+      "key": "plaintiff_name",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_phone",
+      "label": "Истец — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "defendant_name",
+      "label": "Ответчик — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "child_name",
+      "label": "Ребёнок — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "child_birth_date",
+      "label": "Ребёнок — дата рождения",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "trip_info",
+      "label": "Поездка: страна, сроки, цель",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "grounds",
+      "label": "Обстоятельства: почему выезд отвечает интересам ребёнка",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Стороны",
+      "text": "В {court_name} обращается {plaintiff_name}, проживающий по адресу: {plaintiff_address}, телефон: {plaintiff_phone}. Ответчик: {defendant_name}, адрес: {defendant_address}."
+    },
+    {
+      "id": "subject",
+      "title": "Ребёнок и поездка",
+      "text": "Речь идёт о выезде несовершеннолетнего ребёнка {child_name}, дата рождения: {child_birth_date}, за границу. Поездка: {trip_info}"
+    },
+    {
+      "id": "grounds",
+      "title": "Несогласие ответчика",
+      "text": "Ответчик заявил о несогласии на выезд ребёнка, однако выезд отвечает интересам ребёнка: {grounds}"
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу суд разрешить выезд ребёнка {child_name} за границу в соответствии с указанными сроками и целью поездки."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "Приложения: свидетельство о рождении ребёнка, документы о поездке, заявление ответчика о несогласии, заключение органа опеки, копия иска для ответчика."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Дата: {doc_date}. Город: {doc_city}. Подпись истца: {plaintiff_name}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "court_name",
+    "plaintiff_name",
+    "plaintiff_address",
+    "plaintiff_phone",
+    "defendant_name",
+    "defendant_address",
+    "child_name",
+    "child_birth_date",
+    "trip_info",
+    "grounds"
+  ],
+  "popularity": 9,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_8982/",
+  "sources": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "65",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Федеральный закон от 15.08.1996 № 114-ФЗ «О порядке выезда из Российской Федерации и въезда в Российскую Федерацию»",
+      "article": "20",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102043016"
+    },
+    {
+      "act": "Федеральный закон от 15.08.1996 № 114-ФЗ «О порядке выезда из Российской Федерации и въезда в Российскую Федерацию»",
+      "article": "21",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102043016"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

@@ -1,0 +1,144 @@
+{
+  "slug": "uvedomlenie-perekhod-usn",
+  "title": "Уведомление о переходе на УСН",
+  "category": "taxes",
+  "version": 1,
+  "description": "Уведомление о переходе организации или ИП на упрощённую систему налогообложения (ст. 346.13 НК РФ).",
+  "subcategory": "ФНС",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "346.13"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "taxpayer_type",
+      "label": "Налогоплательщик",
+      "type": "select",
+      "required": true,
+      "options": [
+        {
+          "value": "Индивидуальный предприниматель",
+          "label": "Индивидуальный предприниматель"
+        },
+        {
+          "value": "Организация",
+          "label": "Организация"
+        }
+      ]
+    },
+    {
+      "key": "usn_object",
+      "label": "Объект налогообложения",
+      "type": "select",
+      "required": true,
+      "options": [
+        {
+          "value": "Доходы",
+          "label": "Доходы"
+        },
+        {
+          "value": "Доходы минус расходы",
+          "label": "Доходы минус расходы"
+        }
+      ]
+    },
+    {
+      "key": "transition_date",
+      "label": "Дата перехода на УСН",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "income_amount",
+      "label": "Доходы за 9 месяцев (для перехода)",
+      "type": "sum",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Уведомление",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "request",
+      "title": "Уведомление",
+      "text": "Уведомляю о переходе на упрощённую систему налогообложения с даты: {transition_date}. Налогоплательщик: {taxpayer_type}."
+    },
+    {
+      "id": "object",
+      "title": "Объект",
+      "text": "Выбранный объект налогообложения: {usn_object}. Доходы за 9 месяцев составили {income_amount} рублей ({income_amount_words})."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К уведомлению прилагаются документы, подтверждающие право на применение УСН."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "taxpayer_type",
+    "usn_object",
+    "transition_date",
+    "income_amount"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "346.13",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

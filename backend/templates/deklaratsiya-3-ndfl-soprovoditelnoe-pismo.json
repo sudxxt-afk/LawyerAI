@@ -1,0 +1,149 @@
+{
+  "slug": "deklaratsiya-3-ndfl-soprovoditelnoe-pismo",
+  "title": "Сопроводительное письмо к декларации 3-НДФЛ",
+  "category": "taxes",
+  "version": 1,
+  "description": "Сопроводительное письмо при подаче декларации 3-НДФЛ в налоговый орган (ст. 80, 229 НК РФ).",
+  "subcategory": "НДФЛ",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "80"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "229"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "tax_year",
+      "label": "Налоговый период (год)",
+      "type": "text",
+      "required": true,
+      "placeholder": "2025"
+    },
+    {
+      "key": "declaration_reason",
+      "label": "Основание подачи декларации",
+      "type": "select",
+      "required": true,
+      "options": [
+        {
+          "value": "Продажа имущества",
+          "label": "Продажа имущества"
+        },
+        {
+          "value": "Получение дохода от аренды",
+          "label": "Получение дохода от аренды"
+        },
+        {
+          "value": "Заявление налогового вычета",
+          "label": "Заявление налогового вычета"
+        },
+        {
+          "value": "Доход от источников за рубежом",
+          "label": "Доход от источников за рубежом"
+        },
+        {
+          "value": "Иное",
+          "label": "Иное"
+        }
+      ]
+    },
+    {
+      "key": "pages_count",
+      "label": "Количество листов декларации",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Письмо",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "request",
+      "title": "Суть",
+      "text": "Направляю налоговую декларацию по налогу на доходы физических лиц по форме 3-НДФЛ за {tax_year} год. Основание подачи: {declaration_reason}."
+    },
+    {
+      "id": "details",
+      "title": "Сведения",
+      "text": "Количество листов декларации: {pages_count}. Прошу принять декларацию и провести камеральную проверку в установленный срок."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "Приложение: декларация 3-НДФЛ с подтверждающими документами."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "tax_year",
+    "declaration_reason",
+    "pages_count"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "80",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "229",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

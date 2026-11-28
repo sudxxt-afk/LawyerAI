@@ -1,0 +1,188 @@
+{
+  "slug": "zhaloba-otkaz-vozbuzhdenie-ugolovnogo-dela",
+  "title": "Жалоба на отказ в возбуждении уголовного дела",
+  "category": "government",
+  "version": 1,
+  "description": "Жалоба прокурору или в суд на постановление об отказе в возбуждении уголовного дела. Подаётся по ст. 124 или ст. 125 УПК РФ.",
+  "subcategory": "Полиция",
+  "legal_basis": [
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "148"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "124"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "125"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "144"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true,
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1"
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false,
+      "placeholder": "+7 900 000-00-00"
+    },
+    {
+      "key": "applicant_email",
+      "label": "Заявитель — e-mail",
+      "type": "email",
+      "required": false,
+      "placeholder": "ivanov@example.com"
+    },
+    {
+      "key": "recipient",
+      "label": "Кому подаётся жалоба",
+      "type": "text",
+      "required": true,
+      "placeholder": "Прокурору ... района / в ... районный суд"
+    },
+    {
+      "key": "refusal_date",
+      "label": "Дата постановления об отказе",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "refusal_issuer",
+      "label": "Кто вынес постановление об отказе",
+      "type": "text",
+      "required": true,
+      "placeholder": "Следователь / дознаватель ..., отдел ..."
+    },
+    {
+      "key": "refusal_grounds",
+      "label": "Основания отказа по постановлению",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "counter_arguments",
+      "label": "Почему отказ незаконен",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Проверка проведена неполно, не опрошены свидетели, не истребованы документы..."
+    },
+    {
+      "key": "request",
+      "label": "Что просите",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Изложить требования по существу"
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "1. Копия паспорта. 2. Документы, подтверждающие доводы."
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Жалоба подаётся: {recipient}. Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}, e-mail: {applicant_email}."
+    },
+    {
+      "id": "refusal",
+      "title": "Постановление об отказе",
+      "text": "Постановлением от {refusal_date}, вынесенным {refusal_issuer}, отказано в возбуждении уголовного дела. Основания отказа: {refusal_grounds}."
+    },
+    {
+      "id": "arguments",
+      "title": "Доводы о незаконности отказа",
+      "text": "Постановление об отказе является незаконным и необоснованным: {counter_arguments}."
+    },
+    {
+      "id": "law",
+      "title": "Правовые основания",
+      "text": "Согласно статье 148 Уголовно-процессуального кодекса РФ при отсутствии основания для возбуждения уголовного дела выносится постановление об отказе, которое может быть обжаловано прокурору, руководителю следственного органа или в суд в порядке, установленном статьями 124 и 125 того же Кодекса. Проверка сообщения о преступлении проводится в порядке статьи 144 Кодекса."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу: {request}."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: {attachments}. Дата: {doc_date}. Подпись заявителя: ________________ / {applicant_name} /."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_email",
+    "recipient",
+    "refusal_date",
+    "refusal_issuer",
+    "refusal_grounds",
+    "counter_arguments",
+    "request",
+    "attachments"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34481/",
+  "sources": [
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "148",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34481/"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "124",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34481/"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "125",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34481/"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "144",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34481/"
+    }
+  ],
+  "generated_by": "templates-500-government"
+}

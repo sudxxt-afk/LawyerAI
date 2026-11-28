@@ -1,0 +1,164 @@
+{
+  "slug": "zayavlenie-prinyatie-nasledstva-po-zaveshchaniyu",
+  "title": "Заявление о принятии наследства по завещанию",
+  "category": "inheritance",
+  "version": 1,
+  "description": "Заявление наследника по завещанию о принятии наследства: ссылка на завещание и его реквизиты.",
+  "subcategory": "Наследство",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1118"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1120"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1152"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1153"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "notary_name",
+      "label": "Нотариус (ФИО, округ)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "deceased_name",
+      "label": "Наследодатель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "deceased_death_date",
+      "label": "Дата смерти наследодателя",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "will_info",
+      "label": "Завещание: дата, нотариус, реквизиты",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "estate_desc",
+      "label": "Завещанное имущество",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат",
+      "text": "Нотариусу {notary_name} от {applicant_name}, адрес: {applicant_address}, паспорт: {applicant_passport}."
+    },
+    {
+      "id": "subject",
+      "title": "Наследодатель",
+      "text": "Наследодатель {deceased_name} умер {deceased_death_date}."
+    },
+    {
+      "id": "will",
+      "title": "Завещание",
+      "text": "Завещание наследодателя: {will_info}"
+    },
+    {
+      "id": "estate",
+      "title": "Имущество",
+      "text": "Завещанное имущество: {estate_desc}"
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу принять настоящее заявление о принятии наследства по завещанию после смерти {deceased_name}."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "Приложения: свидетельство о смерти, завещание, документы на имущество."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Дата: {doc_date}. Город: {doc_city}. Подпись заявителя: {applicant_name}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "notary_name",
+    "applicant_name",
+    "applicant_address",
+    "applicant_passport",
+    "deceased_name",
+    "deceased_death_date",
+    "will_info",
+    "estate_desc"
+  ],
+  "popularity": 23,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34154/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1118",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1120",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1152",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1153",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

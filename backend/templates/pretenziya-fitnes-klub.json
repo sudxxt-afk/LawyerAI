@@ -1,0 +1,178 @@
+{
+  "slug": "pretenziya-fitnes-klub",
+  "title": "Претензия фитнес-клубу (салону) о возврате денег за неиспользованные услуги",
+  "category": "consumer_protection",
+  "version": 1,
+  "description": "Отказ от абонемента фитнес-клуба или салона красоты: потребитель вправе в любое время отказаться от услуги с возвратом денег за неиспользованный период, за вычетом фактически понесённых исполнителем расходов (ст. 32 Закона о защите прав потребителей).",
+  "subcategory": "Услуги",
+  "legal_basis": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "32"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "29"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "31"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "782"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "respondent_name",
+      "label": "Продавец / исполнитель — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "respondent_address",
+      "label": "Продавец / исполнитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "service_name",
+      "label": "Услуга — абонемент / курс (наименование)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "contract_date",
+      "label": "Дата заключения договора",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "service_price",
+      "label": "Цена абонемента (курса)",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "refund_amount",
+      "label": "Сумма к возврату за неиспользованный период",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "refusal_reason",
+      "label": "Причина отказа (по желанию / некачественное оказание услуг)",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "В адрес: {respondent_name}, {respondent_address}. От: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Дата: {doc_date}, г. {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "{contract_date} между мной и {respondent_name} заключён договор: {service_name} по цене {service_price} рублей ({service_price_words}), оплата произведена полностью."
+    },
+    {
+      "id": "refusal",
+      "title": "Отказ от услуги",
+      "text": "Заявляю об отказе от исполнения договора. Причина: {refusal_reason}. Услуга использована частично, неиспользованный период подлежит возврату."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое основание",
+      "text": "Согласно статье 32 Закона РФ от 07.02.1992 № 2300-1 «О защите прав потребителей» потребитель вправе отказаться от исполнения договора о выполнении работ (оказании услуг) в любое время при условии оплаты исполнителю фактически понесённых им расходов, связанных с исполнением обязательств по данному договору. Удержание платы за неоказанные услуги недопустимо."
+    },
+    {
+      "id": "demand",
+      "title": "Требование о возврате денег",
+      "text": "Требую возвратить денежные средства за неиспользованный период в размере {refund_amount} рублей ({refund_amount_words}) в течение десяти дней со дня предъявления настоящей претензии (пункт 1 статьи 31 Закона о защите прав потребителей)."
+    },
+    {
+      "id": "penalty",
+      "title": "Неустойка и ответственность",
+      "text": "За нарушение десятидневного срока исполнитель уплачивает неустойку в размере трёх процентов цены оказания услуги за каждый день просрочки (пункт 5 статьи 28 Закона о защите прав потребителей). При отказе буду вынужден(а) обратиться в суд и в Роспотребнадзор."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: копия договора, копия чека об оплате, копия настоящей претензии. Подпись: {applicant_name}, {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "respondent_name",
+    "respondent_address",
+    "service_name",
+    "contract_date",
+    "service_price",
+    "refund_amount",
+    "refusal_reason"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_305/758e2cfdf136a621c8f66dcb3372b772c7b5e6e8/",
+  "sources": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "32",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/758e2cfdf136a621c8f66dcb3372b772c7b5e6e8/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "29",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/41fd88c62c89ddba445ff85149b17a63b9679810/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "31",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/30aa7e1b7d9fe18928b8e9bce991ec6ba0d284e2/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "782",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "templates-500-consumer"
+}

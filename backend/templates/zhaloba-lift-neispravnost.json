@@ -1,0 +1,182 @@
+{
+  "slug": "zhaloba-lift-neispravnost",
+  "title": "Жалоба на неисправность лифта в многоквартирном доме",
+  "category": "housing_utilities",
+  "version": 1,
+  "description": "Лифт — часть общего имущества дома; управляющая компания обязана обеспечить его исправную работу (ст. 36 ЖК РФ, п. 2, 10 Правил № 491).",
+  "subcategory": "ЖКХ",
+  "legal_basis": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "36"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "161"
+    },
+    {
+      "act": "Правила содержания общего имущества в многоквартирном доме (утв. Постановлением Правительства РФ от 13.08.2006 № 491)",
+      "article": "2"
+    },
+    {
+      "act": "Правила содержания общего имущества в многоквартирном доме (утв. Постановлением Правительства РФ от 13.08.2006 № 491)",
+      "article": "10"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Адрес жилого помещения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "uk_name",
+      "label": "Управляющая организация / ТСЖ — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "uk_address",
+      "label": "Управляющая организация / ТСЖ — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "violation",
+      "label": "Описание нарушения",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "period",
+      "label": "Период нарушения",
+      "type": "text",
+      "required": true,
+      "placeholder": "с 01.01.2026 по 15.01.2026"
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "term_days",
+      "label": "Срок исполнения требования, дней",
+      "type": "text",
+      "required": true,
+      "placeholder": "10"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Управляющая организация: {uk_name}, адрес: {uk_address}. Дом: {property_address}. Дата: {doc_date}, город: {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "В период {period} лифт в доме по адресу {property_address} неисправен: {violation}. Доказательства: {evidence}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Согласно статье 36 Жилищного кодекса РФ лифты входят в состав общего имущества многоквартирного дома. Статья 161 Жилищного кодекса РФ обязывает обеспечить безопасные условия проживания. Пункт 2 Правил содержания общего имущества (Постановление Правительства РФ от 13.08.2006 № 491) относит лифты к общему имуществу. Пункт 10 тех же Правил требует содержать общее имущество в состоянии, обеспечивающем безопасность граждан."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Требую: {demand}. Незамедлительно восстановить работу лифта и обеспечить его безопасную эксплуатацию."
+    },
+    {
+      "id": "term",
+      "title": "Срок исполнения",
+      "text": "Требование подлежит исполнению в течение {term_days} дней со дня получения настоящей жалобы. В случае бездействия обращусь в жилищную инспекцию и в суд."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Заявитель: {applicant_name}. Дата: {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "property_address",
+    "uk_name",
+    "uk_address",
+    "violation",
+    "period",
+    "demand",
+    "evidence",
+    "term_days"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_51057/",
+  "sources": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "36",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "161",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/71c7149b7b2a7693ca3f88b93580da0a5376e041/"
+    },
+    {
+      "act": "Правила содержания общего имущества в многоквартирном доме (утв. Постановлением Правительства РФ от 13.08.2006 № 491)",
+      "article": "2",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_62293/"
+    },
+    {
+      "act": "Правила содержания общего имущества в многоквартирном доме (утв. Постановлением Правительства РФ от 13.08.2006 № 491)",
+      "article": "10",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_62293/"
+    }
+  ],
+  "generated_by": "templates-500-housing"
+}

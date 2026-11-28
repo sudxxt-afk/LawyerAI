@@ -1,0 +1,178 @@
+{
+  "slug": "pretenziya-neustoyka-dogovor",
+  "title": "Претензия о взыскании неустойки по договору",
+  "category": "business",
+  "version": 1,
+  "description": "Досудебная претензия о выплате неустойки за нарушение договора: расчёт, срок ответа и последствия неудовлетворения.",
+  "subcategory": "Претензии и уведомления",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "330"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "331"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "332"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "333"
+    },
+    {
+      "act": "Арбитражный процессуальный кодекс РФ",
+      "article": "4, ч. 5"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "side_a_name",
+      "label": "Заявитель (кредитор)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "side_a_details",
+      "label": "Заявитель (кредитор) — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "ИНН, ОГРН, адрес"
+    },
+    {
+      "key": "side_b_name",
+      "label": "Должник",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "side_b_details",
+      "label": "Должник — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "ИНН, ОГРН, адрес"
+    },
+    {
+      "key": "contract_info",
+      "label": "Договор: реквизиты и предмет",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "violation",
+      "label": "Нарушение обязательства",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "penalty_amount",
+      "label": "Сумма неустойки",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "penalty_calc",
+      "label": "Расчёт неустойки",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "reply_days",
+      "label": "Срок ответа на претензию, календарных дней",
+      "type": "text",
+      "required": true,
+      "placeholder": "30"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Основание претензии",
+      "text": "Между заявителем и должником заключён договор: {contract_info}. Должником допущено нарушение обязательства: {violation}. Настоящая претензия направляется в порядке обязательного досудебного урегулирования спора."
+    },
+    {
+      "id": "penalty",
+      "title": "Неустойка",
+      "text": "Неустойкой (штрафом, пеней) признаётся определённая законом или договором денежная сумма, которую должник обязан уплатить кредитору в случае неисполнения или ненадлежащего исполнения обязательства. Сумма неустойки составляет {penalty_amount} рублей ({penalty_amount_words}). Расчёт: {penalty_calc}."
+    },
+    {
+      "id": "form",
+      "title": "Форма соглашения",
+      "text": "Соглашение о неустойке должно быть совершено в письменной форме независимо от формы основного обязательства. Несоблюдение письменной формы влечёт недействительность соглашения о неустойке."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Требую в течение {reply_days} календарных дней с даты получения настоящей претензии уплатить неустойку в размере {penalty_amount} рублей. При несоразмерности неустойки последствиям нарушения обязательства суд вправе уменьшить её, однако это не освобождает должника от обязанности уплатить неустойку."
+    },
+    {
+      "id": "court",
+      "title": "Судебный порядок",
+      "text": "В случае неудовлетворения претензии в установленный срок спор подлежит рассмотрению в арбитражном суде. По спору, возникающему из гражданских правоотношений, может быть подан иск после принятия сторонами мер по досудебному урегулированию по истечении тридцати календарных дней со дня направления претензии."
+    },
+    {
+      "id": "sign",
+      "title": "Подпись",
+      "text": "Заявитель: {side_a_name}. Дата: {doc_date}, город: {doc_city}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "side_a_name",
+    "side_a_details",
+    "side_b_name",
+    "side_b_details",
+    "contract_info",
+    "violation",
+    "penalty_amount",
+    "penalty_calc",
+    "reply_days"
+  ],
+  "popularity": 10,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_5142/b4e192e502ea85e2cf31e682d6dbd8ad395a5012/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "330",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/b4e192e502ea85e2cf31e682d6dbd8ad395a5012/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "331",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "332",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "333",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Арбитражный процессуальный кодекс РФ",
+      "article": "4, ч. 5",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_37800/4d77fceae32b76a1cc26db3a1c64857d59045fdc/"
+    }
+  ],
+  "generated_by": "templates-500-business"
+}

@@ -1,0 +1,183 @@
+{
+  "slug": "zhaloba-git-nezakonnoe-uvolnenie",
+  "title": "Жалоба в государственную инспекцию труда на незаконное увольнение",
+  "category": "work",
+  "version": 1,
+  "description": "Жалоба в государственную инспекцию труда на увольнение без законного основания или с нарушением порядка увольнения. Инспекция вправе провести проверку и выдать предписание.",
+  "subcategory": "Жалоба в ГИТ",
+  "legal_basis": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "77"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "81"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "356"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "357"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "employee_fio",
+      "label": "Работник — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "employee_position",
+      "label": "Должность работника",
+      "type": "text",
+      "required": true,
+      "placeholder": "менеджер"
+    },
+    {
+      "key": "employer_name",
+      "label": "Работодатель — наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "ООО \"Пример\""
+    },
+    {
+      "key": "employer_head",
+      "label": "Руководитель — ФИО и должность",
+      "type": "text",
+      "required": true,
+      "placeholder": "Петров Пётр Петрович, генеральный директор"
+    },
+    {
+      "key": "git_name",
+      "label": "Государственная инспекция труда — наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "Государственная инспекция труда в Республике Дагестан"
+    },
+    {
+      "key": "employee_address",
+      "label": "Работник — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "employee_phone",
+      "label": "Работник — телефон",
+      "type": "phone",
+      "required": true,
+      "placeholder": "+7 900 000-00-00"
+    },
+    {
+      "key": "circumstances",
+      "label": "Обстоятельства нарушения",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Изложите факты: даты, события, документы"
+    },
+    {
+      "key": "demand",
+      "label": "Требования заявителя",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Провести проверку и восстановить нарушенные права"
+    },
+    {
+      "key": "dismissal_date",
+      "label": "Дата увольнения",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "dismissal_order",
+      "label": "Приказ об увольнении — реквизиты",
+      "type": "text",
+      "required": true,
+      "placeholder": "№, дата, основание увольнения"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "В {git_name}. От работника: {employee_fio}, должность: {employee_position}. Работодатель: {employer_name}, руководитель: {employer_head}. Адрес и телефон заявителя: {employee_address}, {employee_phone}."
+    },
+    {
+      "id": "statement",
+      "title": "Суть жалобы",
+      "text": "Я был уволен {dismissal_date} приказом {dismissal_order}. Считаю увольнение незаконным, так как основание увольнения не соответствует закону и порядок увольнения нарушен. Обстоятельства: {circumstances}."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое обоснование",
+      "text": "Согласно статьям 77 и 81 Трудового кодекса Российской Федерации трудовой договор может быть расторгнут только по основаниям, предусмотренным Кодексом, с соблюдением установленного порядка увольнения. Статьи 356 и 357 Трудового кодекса Российской Федерации наделяют государственную инспекцию труда полномочиями по проверке соблюдения трудового законодательства и выдаче обязательных для исполнения предписаний."
+    },
+    {
+      "id": "demand",
+      "title": "Требования",
+      "text": "Прошу провести проверку законности моего увольнения работодателем {employer_name} и принять меры к восстановлению нарушенных прав. Требование заявителя: {demand}."
+    },
+    {
+      "id": "final",
+      "title": "Подпись",
+      "text": "Дата подачи документа: {doc_date}. Город: {doc_city}. Подпись работника: _____________ / {employee_fio} /"
+    }
+  ],
+  "variables": [
+    "doc_date",
+    "doc_city",
+    "employee_fio",
+    "employee_position",
+    "employer_name",
+    "employer_head",
+    "git_name",
+    "employee_address",
+    "employee_phone",
+    "circumstances",
+    "demand",
+    "dismissal_date",
+    "dismissal_order"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "77",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "81",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "356",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "357",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    }
+  ],
+  "generated_by": "templates-500-labor"
+}

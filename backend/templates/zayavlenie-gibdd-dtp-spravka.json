@@ -1,0 +1,166 @@
+{
+  "slug": "zayavlenie-gibdd-dtp-spravka",
+  "title": "Заявление в ГИБДД о ДТП (справка о ДТП)",
+  "category": "traffic",
+  "version": 1,
+  "description": "Заявление в ГИБДД о выдаче справки о ДТП и копий материалов для страховой компании после оформления происшествия сотрудниками полиции.",
+  "subcategory": "ДТП",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "article": "11"
+    },
+    {
+      "act": "Правила дорожного движения Российской Федерации (утв. Постановлением Совета Министров — Правительства РФ от 23.10.1993 № 1090)",
+      "article": "2.5"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "12.27"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "car_details",
+      "label": "Транспортное средство: марка, модель, год, VIN, госномер",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "gibdd",
+      "label": "Подразделение ГИБДД",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "dtp_date",
+      "label": "Дата и время ДТП",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "dtp_place",
+      "label": "Место ДТП",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "other_driver",
+      "label": "Второй участник — ФИО, автомобиль",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "damage_desc",
+      "label": "Повреждения автомобиля",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "insurer",
+      "label": "Страховая компания",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Обращение",
+      "text": "В {gibdd} от {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства ДТП",
+      "text": "ДТП произошло {dtp_date} по адресу: {dtp_place}. Второй участник: {other_driver}. Мой автомобиль: {car_details}. Повреждения: {damage_desc}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "При ДТП водитель обязан остановить транспортное средство, включить аварийную сигнализацию и выставить знак аварийной остановки (пункт 2.5 Правил дорожного движения). Участники ДТП обязаны сообщить о нём страховщику (статья 11 Закона об ОСАГО). Оставление места ДТП влечёт ответственность по статье 12.27 КоАП РФ."
+    },
+    {
+      "id": "demand",
+      "title": "Просьба",
+      "text": "Прошу выдать справку о дорожно-транспортном происшествии и копии материалов для представления в страховую компанию {insurer}."
+    },
+    {
+      "id": "sign",
+      "title": "Подпись",
+      "text": "Дата составления: {doc_date}, город: {doc_city}. Заявитель: {applicant_name}, паспорт: {applicant_passport}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_passport",
+    "car_details",
+    "gibdd",
+    "dtp_date",
+    "dtp_place",
+    "other_driver",
+    "damage_desc",
+    "insurer"
+  ],
+  "popularity": 36,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_36528/",
+  "sources": [
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "article": "11",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_36528/"
+    },
+    {
+      "act": "Правила дорожного движения Российской Федерации (утв. Постановлением Совета Министров — Правительства РФ от 23.10.1993 № 1090)",
+      "article": "2.5",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_2709/"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "12.27",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34661/"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

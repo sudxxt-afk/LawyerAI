@@ -1,0 +1,161 @@
+{
+  "slug": "uvedomlenie-rastorzhenie-dogovora",
+  "title": "Уведомление о расторжении договора",
+  "category": "business",
+  "version": 1,
+  "description": "Уведомление контрагента о расторжении договора: основание, дата прекращения и последствия для сторон.",
+  "subcategory": "Претензии и уведомления",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "450"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "450.1"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "452"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "453"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "side_a_name",
+      "label": "Отправитель",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "side_a_details",
+      "label": "Отправитель — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "ИНН, ОГРН, адрес"
+    },
+    {
+      "key": "side_b_name",
+      "label": "Получатель",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "side_b_details",
+      "label": "Получатель — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "ИНН, ОГРН, адрес"
+    },
+    {
+      "key": "contract_info",
+      "label": "Договор: реквизиты и предмет",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "reason",
+      "label": "Основание расторжения",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "terminate_date",
+      "label": "Дата прекращения договора",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "settlement",
+      "label": "Порядок расчётов при расторжении",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Уведомление",
+      "text": "Настоящим уведомляю о расторжении договора: {contract_info}. Основание расторжения: {reason}. Договор считается расторгнутым с даты: {terminate_date}."
+    },
+    {
+      "id": "grounds",
+      "title": "Основания изменения и расторжения",
+      "text": "Изменение и расторжение договора возможны по соглашению сторон, если иное не предусмотрено законом или договором. По требованию одной из сторон договор может быть изменён или расторгнут по решению суда при существенном нарушении договора другой стороной."
+    },
+    {
+      "id": "refusal",
+      "title": "Односторонний отказ",
+      "text": "Право на односторонний отказ от договора может быть осуществлено управомоченной стороной путём уведомления другой стороны. Договор прекращается с момента получения данного уведомления, если иное не предусмотрено законом или договором."
+    },
+    {
+      "id": "procedure",
+      "title": "Порядок расторжения",
+      "text": "Соглашение об изменении или о расторжении договора совершается в той же форме, что и договор, если из закона, иных правовых актов, договора или обычаев не вытекает иное. Требование об изменении или о расторжении договора может быть заявлено в суд только после получения отказа другой стороны либо неполучения ответа в установленный срок."
+    },
+    {
+      "id": "consequences",
+      "title": "Последствия расторжения",
+      "text": "При расторжении договора обязательства сторон прекращаются, если иное не предусмотрено законом, договором или не вытекает из существа обязательства. Порядок расчётов при расторжении: {settlement}. Стороны обязаны возвратить полученное по договору либо возместить его стоимость в соответствии с законом."
+    },
+    {
+      "id": "sign",
+      "title": "Подпись",
+      "text": "Отправитель: {side_a_name}. Дата: {doc_date}, город: {doc_city}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "side_a_name",
+    "side_a_details",
+    "side_b_name",
+    "side_b_details",
+    "contract_info",
+    "reason",
+    "terminate_date",
+    "settlement"
+  ],
+  "popularity": 10,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_5142/c231822b9f355b8c760b3389e80269f0d987870e/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "450",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/c231822b9f355b8c760b3389e80269f0d987870e/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "450.1",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "452",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "453",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    }
+  ],
+  "generated_by": "templates-500-business"
+}

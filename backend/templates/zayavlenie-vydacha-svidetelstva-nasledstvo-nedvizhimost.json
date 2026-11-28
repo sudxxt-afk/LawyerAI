@@ -1,0 +1,142 @@
+{
+  "slug": "zayavlenie-vydacha-svidetelstva-nasledstvo-nedvizhimost",
+  "title": "Заявление о выдаче свидетельства о праве на наследство на недвижимость",
+  "category": "inheritance",
+  "version": 1,
+  "description": "Заявление нотариусу о выдаче свидетельства о праве на наследство на объект недвижимости наследодателя.",
+  "subcategory": "Наследство",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "131"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1162"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "notary_name",
+      "label": "Нотариус (ФИО, округ)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "deceased_name",
+      "label": "Наследодатель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "deceased_death_date",
+      "label": "Дата смерти наследодателя",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Недвижимость: адрес и кадастровый номер",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "relation",
+      "label": "Основание наследования",
+      "type": "text",
+      "required": true,
+      "placeholder": "По закону / по завещанию"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат",
+      "text": "Нотариусу {notary_name} от {applicant_name}, адрес: {applicant_address}, паспорт: {applicant_passport}."
+    },
+    {
+      "id": "subject",
+      "title": "Наследодатель",
+      "text": "Наследодатель {deceased_name} умер {deceased_death_date}. Заявитель наследует: {relation}."
+    },
+    {
+      "id": "property",
+      "title": "Недвижимость",
+      "text": "Объект недвижимости, входящий в состав наследства: {property_address}"
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу выдать свидетельство о праве на наследство на указанный объект недвижимости после смерти {deceased_name}."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "Приложения: свидетельство о смерти, документы о родстве или завещание, выписка из ЕГРН, оценка недвижимости."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Дата: {doc_date}. Город: {doc_city}. Подпись заявителя: {applicant_name}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "notary_name",
+    "applicant_name",
+    "applicant_address",
+    "applicant_passport",
+    "deceased_name",
+    "deceased_death_date",
+    "property_address",
+    "relation"
+  ],
+  "popularity": 19,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_5142/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1162",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

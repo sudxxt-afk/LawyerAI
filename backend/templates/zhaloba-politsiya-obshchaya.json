@@ -1,0 +1,190 @@
+{
+  "slug": "zhaloba-politsiya-obshchaya",
+  "title": "Жалоба в полицию",
+  "category": "government",
+  "version": 1,
+  "description": "Общая жалоба в орган внутренних дел о нарушении прав и законных интересов: нарушение общественного порядка, хулиганство, шум и иные правонарушения.",
+  "subcategory": "Полиция",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 02.05.2006 № 59-ФЗ «О порядке рассмотрения обращений граждан Российской Федерации»",
+      "article": "4"
+    },
+    {
+      "act": "Федеральный закон от 02.05.2006 № 59-ФЗ «О порядке рассмотрения обращений граждан Российской Федерации»",
+      "article": "5"
+    },
+    {
+      "act": "Федеральный закон от 02.05.2006 № 59-ФЗ «О порядке рассмотрения обращений граждан Российской Федерации»",
+      "article": "7"
+    },
+    {
+      "act": "Федеральный закон от 02.05.2006 № 59-ФЗ «О порядке рассмотрения обращений граждан Российской Федерации»",
+      "article": "12"
+    },
+    {
+      "act": "Федеральный закон от 07.02.2011 № 3-ФЗ «О полиции»",
+      "article": "12"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true,
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1"
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false,
+      "placeholder": "+7 900 000-00-00"
+    },
+    {
+      "key": "applicant_email",
+      "label": "Заявитель — e-mail",
+      "type": "email",
+      "required": false,
+      "placeholder": "ivanov@example.com"
+    },
+    {
+      "key": "police_department",
+      "label": "Отдел полиции",
+      "type": "text",
+      "required": true,
+      "placeholder": "Отдел МВД России по ... району"
+    },
+    {
+      "key": "violator_name",
+      "label": "Лицо, нарушающее права",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "violation_facts",
+      "label": "Обстоятельства нарушения",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Дата, место, суть нарушения, доказательства"
+    },
+    {
+      "key": "violated_law",
+      "label": "Нарушенные нормы закона",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "Ст. ... КоАП РФ, ст. ... УК РФ"
+    },
+    {
+      "key": "request",
+      "label": "Что просите",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Изложить требования по существу"
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "1. Копия паспорта. 2. Документы, подтверждающие доводы."
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Жалоба подаётся в {police_department}. Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}, e-mail: {applicant_email}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства нарушения",
+      "text": "Нарушение совершает: {violator_name}. Обстоятельства нарушения: {violation_facts}."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовые основания",
+      "text": "Указанными действиями нарушены следующие нормы закона: {violated_law}. Согласно статье 12 Федерального закона «О полиции» полиция обязана принимать и регистрировать заявления и сообщения о преступлениях, об административных правонарушениях, о происшествиях и принимать по ним меры."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу: {request}."
+    },
+    {
+      "id": "deadline",
+      "title": "Срок рассмотрения",
+      "text": "Письменное обращение подлежит обязательной регистрации и рассматривается в течение 30 дней со дня его регистрации. Ответ должен быть мотивированным."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: {attachments}. Дата: {doc_date}. Подпись заявителя: ________________ / {applicant_name} /."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_email",
+    "police_department",
+    "violator_name",
+    "violation_facts",
+    "violated_law",
+    "request",
+    "attachments"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_59999/",
+  "sources": [
+    {
+      "act": "Федеральный закон от 02.05.2006 № 59-ФЗ «О порядке рассмотрения обращений граждан Российской Федерации»",
+      "article": "4",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_59999/"
+    },
+    {
+      "act": "Федеральный закон от 02.05.2006 № 59-ФЗ «О порядке рассмотрения обращений граждан Российской Федерации»",
+      "article": "5",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_59999/"
+    },
+    {
+      "act": "Федеральный закон от 02.05.2006 № 59-ФЗ «О порядке рассмотрения обращений граждан Российской Федерации»",
+      "article": "7",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_59999/"
+    },
+    {
+      "act": "Федеральный закон от 02.05.2006 № 59-ФЗ «О порядке рассмотрения обращений граждан Российской Федерации»",
+      "article": "12",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_59999/"
+    },
+    {
+      "act": "Федеральный закон от 07.02.2011 № 3-ФЗ «О полиции»",
+      "article": "12",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_110165/"
+    }
+  ],
+  "generated_by": "templates-500-government"
+}

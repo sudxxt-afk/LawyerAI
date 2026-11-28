@@ -1,0 +1,193 @@
+{
+  "slug": "khodataystvo-priobshchenie-dokazatelstv",
+  "title": "Ходатайство о приобщении доказательств к материалам дела",
+  "category": "government",
+  "version": 1,
+  "description": "Просьба приобщить к материалам дела письменные доказательства, аудио- и видеозаписи, заключения и иные документы.",
+  "subcategory": "Суды",
+  "legal_basis": [
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "55"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "56"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "57"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "35"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true,
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1"
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false,
+      "placeholder": "+7 900 000-00-00"
+    },
+    {
+      "key": "applicant_email",
+      "label": "Заявитель — e-mail",
+      "type": "email",
+      "required": false,
+      "placeholder": "ivanov@example.com"
+    },
+    {
+      "key": "court_name",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "___ районный суд г. ___"
+    },
+    {
+      "key": "case_number",
+      "label": "Номер дела",
+      "type": "text",
+      "required": true,
+      "placeholder": "№ 2-___/2026"
+    },
+    {
+      "key": "party_role",
+      "label": "Процессуальная роль заявителя",
+      "type": "select",
+      "required": true,
+      "options": [
+        {
+          "value": "Истец",
+          "label": "Истец"
+        },
+        {
+          "value": "Ответчик",
+          "label": "Ответчик"
+        },
+        {
+          "value": "Третье лицо",
+          "label": "Третье лицо"
+        },
+        {
+          "value": "Представитель",
+          "label": "Представитель"
+        }
+      ]
+    },
+    {
+      "key": "evidence_list",
+      "label": "Перечень доказательств",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "1. Договор от ... 2. Выписка ... 3. Фотографии ..."
+    },
+    {
+      "key": "evidence_relevance",
+      "label": "Какие обстоятельства подтверждают доказательства",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "request",
+      "label": "Что просите",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Изложить требования по существу"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Ходатайство подаётся в {court_name} по делу № {case_number}. Заявитель ({party_role}): {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "evidence",
+      "title": "Доказательства",
+      "text": "Прошу приобщить к материалам дела следующие доказательства: {evidence_list}."
+    },
+    {
+      "id": "relevance",
+      "title": "Относимость доказательств",
+      "text": "Указанные доказательства подтверждают следующие обстоятельства, имеющие значение для дела: {evidence_relevance}."
+    },
+    {
+      "id": "law",
+      "title": "Правовые основания",
+      "text": "Согласно статье 55 Гражданского процессуального кодекса РФ доказательствами по делу являются полученные в предусмотренном законом порядке сведения о фактах. Каждая сторона должна доказать те обстоятельства, на которые она ссылается (статья 56 Кодекса). Суд оказывает содействие в собирании и истребовании доказательств (статья 57 Кодекса). Лица, участвующие в деле, вправе заявлять ходатайства (статья 35 Кодекса)."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу: {request}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_email",
+    "court_name",
+    "case_number",
+    "party_role",
+    "evidence_list",
+    "evidence_relevance",
+    "request"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_39570/",
+  "sources": [
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "55",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "56",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "57",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "35",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    }
+  ],
+  "generated_by": "templates-500-government"
+}

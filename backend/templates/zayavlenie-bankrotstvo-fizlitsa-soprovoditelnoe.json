@@ -1,0 +1,173 @@
+{
+  "slug": "zayavlenie-bankrotstvo-fizlitsa-soprovoditelnoe",
+  "title": "Сопроводительное заявление к заявлению о банкротстве физического лица",
+  "category": "government",
+  "version": 1,
+  "description": "Сопроводительное письмо к заявлению гражданина о признании его банкротом: перечень прилагаемых документов по пункту 3 статьи 213.4 Закона о банкротстве.",
+  "subcategory": "Банкротство",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 26.10.2002 № 127-ФЗ «О несостоятельности (банкротстве)»",
+      "article": "213.4"
+    },
+    {
+      "act": "Федеральный закон от 26.10.2002 № 127-ФЗ «О несостоятельности (банкротстве)»",
+      "article": "213.3"
+    },
+    {
+      "act": "Федеральный закон от 26.10.2002 № 127-ФЗ «О несостоятельности (банкротстве)»",
+      "article": "213.9"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true,
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1"
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false,
+      "placeholder": "+7 900 000-00-00"
+    },
+    {
+      "key": "applicant_email",
+      "label": "Заявитель — e-mail",
+      "type": "email",
+      "required": false,
+      "placeholder": "ivanov@example.com"
+    },
+    {
+      "key": "court_name",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "___ районный суд г. ___"
+    },
+    {
+      "key": "total_debt",
+      "label": "Общая сумма задолженности",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "creditors_list",
+      "label": "Список кредиторов",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Наименование кредитора, сумма задолженности, основание возникновения"
+    },
+    {
+      "key": "documents_list",
+      "label": "Перечень прилагаемых документов",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "1. Документы о задолженности. 2. Выписка из ЕГРИП. 3. Списки кредиторов и должников. 4. Опись имущества..."
+    },
+    {
+      "key": "property_info",
+      "label": "Сведения об имуществе",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "income_info",
+      "label": "Сведения о доходах за 3 года",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "request",
+      "label": "Что просите",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Изложить требования по существу"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Заявление подаётся в {court_name}. Заявитель (должник-гражданин): {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}, e-mail: {applicant_email}."
+    },
+    {
+      "id": "debt",
+      "title": "Задолженность",
+      "text": "Общая сумма задолженности гражданина составляет {total_debt} рублей ({total_debt_words}). Кредиторы: {creditors_list}."
+    },
+    {
+      "id": "property",
+      "title": "Имущество и доходы",
+      "text": "Сведения об имуществе: {property_info}. Сведения о доходах за трёхлетний период: {income_info}."
+    },
+    {
+      "id": "documents",
+      "title": "Прилагаемые документы",
+      "text": "К заявлению о признании гражданина банкротом прилагаются документы, предусмотренные пунктом 3 статьи 213.4 Федерального закона «О несостоятельности (банкротстве)»: {documents_list}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании статей 213.3 и 213.4 Федерального закона «О несостоятельности (банкротстве)» прошу принять заявление о признании гражданина банкротом к производству. {request}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_email",
+    "court_name",
+    "total_debt",
+    "creditors_list",
+    "documents_list",
+    "property_info",
+    "income_info",
+    "request"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_39331/",
+  "sources": [
+    {
+      "act": "Федеральный закон от 26.10.2002 № 127-ФЗ «О несостоятельности (банкротстве)»",
+      "article": "213.4",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39331/"
+    },
+    {
+      "act": "Федеральный закон от 26.10.2002 № 127-ФЗ «О несостоятельности (банкротстве)»",
+      "article": "213.3",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39331/"
+    },
+    {
+      "act": "Федеральный закон от 26.10.2002 № 127-ФЗ «О несостоятельности (банкротстве)»",
+      "article": "213.9",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39331/"
+    }
+  ],
+  "generated_by": "templates-500-government"
+}

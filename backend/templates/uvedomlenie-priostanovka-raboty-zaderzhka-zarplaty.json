@@ -1,0 +1,125 @@
+{
+  "slug": "uvedomlenie-priostanovka-raboty-zaderzhka-zarplaty",
+  "title": "Уведомление о приостановке работы из-за задержки заработной платы",
+  "category": "work",
+  "version": 1,
+  "description": "Письменное уведомление работодателя о приостановке работы в связи с задержкой выплаты заработной платы на срок более 15 дней. За время приостановки сохраняется средний заработок.",
+  "subcategory": "Зарплата",
+  "legal_basis": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "142"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "236"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "employee_fio",
+      "label": "Работник — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "employee_position",
+      "label": "Должность работника",
+      "type": "text",
+      "required": true,
+      "placeholder": "менеджер"
+    },
+    {
+      "key": "employer_name",
+      "label": "Работодатель — наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "ООО \"Пример\""
+    },
+    {
+      "key": "employer_head",
+      "label": "Руководитель — ФИО и должность",
+      "type": "text",
+      "required": true,
+      "placeholder": "Петров Пётр Петрович, генеральный директор"
+    },
+    {
+      "key": "delay_start_date",
+      "label": "Заработная плата не выплачивается с",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "debt_amount",
+      "label": "Сумма задолженности по зарплате",
+      "type": "sum",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Руководителю {employer_name}: {employer_head}. От работника: {employee_fio}, должность: {employee_position}. Уведомление."
+    },
+    {
+      "id": "statement",
+      "title": "Уведомление",
+      "text": "Уведомляю, что в связи с задержкой выплаты заработной платы с {delay_start_date} на срок более пятнадцати дней я приостанавливаю работу до выплаты задержанной суммы. Задолженность работодателя составляет {debt_amount} рублей ({debt_amount_words})."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое обоснование",
+      "text": "Согласно части второй статьи 142 Трудового кодекса Российской Федерации в случае задержки выплаты заработной платы на срок более 15 дней работник имеет право, известив работодателя в письменной форме, приостановить работу на весь период до выплаты задержанной суммы. В период приостановления работы за работником сохраняется средний заработок. Статья 236 Трудового кодекса Российской Федерации обязывает работодателя выплатить задержанные суммы с уплатой процентов за каждый день задержки."
+    },
+    {
+      "id": "note",
+      "title": "Возобновление работы",
+      "text": "Обязуюсь выйти на работу не позднее следующего рабочего дня после получения письменного уведомления работодателя о готовности произвести выплату задержанной заработной платы в день выхода работника на работу."
+    },
+    {
+      "id": "final",
+      "title": "Подпись",
+      "text": "Дата подачи документа: {doc_date}. Город: {doc_city}. Подпись работника: _____________ / {employee_fio} /"
+    }
+  ],
+  "variables": [
+    "doc_date",
+    "doc_city",
+    "employee_fio",
+    "employee_position",
+    "employer_name",
+    "employer_head",
+    "delay_start_date",
+    "debt_amount"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "142",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "236",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    }
+  ],
+  "generated_by": "templates-500-labor"
+}

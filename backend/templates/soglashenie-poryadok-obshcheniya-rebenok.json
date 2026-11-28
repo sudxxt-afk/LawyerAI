@@ -1,0 +1,153 @@
+{
+  "slug": "soglashenie-poryadok-obshcheniya-rebenok",
+  "title": "Соглашение о порядке общения с ребёнком",
+  "category": "family",
+  "version": 1,
+  "description": "Досудебное соглашение родителей о порядке общения с ребёнком, проживающим отдельно от одного из родителей.",
+  "subcategory": "Дети",
+  "legal_basis": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "65"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "66"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "parent1_name",
+      "label": "Родитель 1 — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "parent1_address",
+      "label": "Родитель 1 — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "parent2_name",
+      "label": "Родитель 2 — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "parent2_address",
+      "label": "Родитель 2 — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "child_name",
+      "label": "Ребёнок — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "child_birth_date",
+      "label": "Ребёнок — дата рождения",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "visitation_terms",
+      "label": "Порядок общения: дни, время, место",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "holidays_terms",
+      "label": "Порядок общения в праздники и каникулы",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "duties",
+      "label": "Обязанности родителей",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Стороны",
+      "text": "Настоящее соглашение заключено между {parent1_name} и {parent2_name} в городе {doc_city} {doc_date} в интересах ребёнка {child_name}, дата рождения: {child_birth_date}."
+    },
+    {
+      "id": "parties",
+      "title": "Адреса сторон",
+      "text": "Родитель 1: {parent1_name}, адрес: {parent1_address}. Родитель 2: {parent2_name}, адрес: {parent2_address}."
+    },
+    {
+      "id": "terms",
+      "title": "Порядок общения",
+      "text": "Порядок общения родителя, проживающего отдельно, с ребёнком: {visitation_terms}"
+    },
+    {
+      "id": "holidays",
+      "title": "Праздники и каникулы",
+      "text": "Порядок общения в праздничные дни и каникулы: {holidays_terms}"
+    },
+    {
+      "id": "duties",
+      "title": "Обязанности",
+      "text": "Обязанности родителей по настоящему соглашению: {duties}"
+    },
+    {
+      "id": "change",
+      "title": "Изменение соглашения",
+      "text": "Изменение настоящего соглашения возможно по взаимному согласию родителей, а при споре — в судебном порядке."
+    },
+    {
+      "id": "final",
+      "title": "Подписи",
+      "text": "Настоящее соглашение составлено в двух экземплярах, имеющих равную юридическую силу. Подписи: {parent1_name} / {parent2_name}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "parent1_name",
+    "parent1_address",
+    "parent2_name",
+    "parent2_address",
+    "child_name",
+    "child_birth_date",
+    "visitation_terms",
+    "holidays_terms",
+    "duties"
+  ],
+  "popularity": 20,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_8982/",
+  "sources": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "65",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "66",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

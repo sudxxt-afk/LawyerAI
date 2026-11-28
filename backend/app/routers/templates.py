@@ -26,6 +26,11 @@ CATEGORIES = {
     "applications": "Заявления",
     "lawsuits": "Иски",
     "finance": "Финансы",
+    "taxes": "Налоги",
+    "housing_utilities": "Жильё и ЖКХ",
+    "traffic": "Авто и ПДД",
+    "consumer_protection": "Защита потребителей",
+    "government": "Госорганы и суды",
 }
 
 # finance is an alias of money for clients that expect it

@@ -1,0 +1,226 @@
+{
+  "slug": "isk-kompensatsiya-moralnogo-vreda-potrebitelyu",
+  "title": "Исковое заявление о компенсации морального вреда потребителю",
+  "category": "consumer_protection",
+  "version": 1,
+  "description": "Иск о взыскании компенсации морального вреда, причинённого нарушением прав потребителя: взыскивается независимо от возмещения имущественного вреда (ст. 15 Закона о защите прав потребителей, ст. 151, 1099, 1101 ГК РФ).",
+  "subcategory": "Иски",
+  "legal_basis": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "15"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "13"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "151"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1099"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1101"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "333.36"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Суд — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "court_address",
+      "label": "Суд — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "plaintiff_name",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "plaintiff_phone",
+      "label": "Истец — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "defendant_name",
+      "label": "Ответчик — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "violation_desc",
+      "label": "Описание нарушения прав потребителя",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "suffering_desc",
+      "label": "Описание нравственных страданий",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "moral_amount",
+      "label": "Компенсация морального вреда",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "claim_amount",
+      "label": "Цена иска (имущественные требования, при наличии)",
+      "type": "sum",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "В суд",
+      "text": "В {court_name}, {court_address}. Истец: {plaintiff_name}, адрес: {plaintiff_address}, телефон: {plaintiff_phone}. Ответчик: {defendant_name}, адрес: {defendant_address}. Дата: {doc_date}, г. {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства дела",
+      "text": "Нарушение моих прав как потребителя выразилось в следующем: {violation_desc}."
+    },
+    {
+      "id": "suffering",
+      "title": "Нравственные страдания",
+      "text": "Вследствие нарушения моих прав мне причинены нравственные страдания: {suffering_desc}."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое основание",
+      "text": "Согласно статье 15 Закона РФ от 07.02.1992 № 2300-1 «О защите прав потребителей» моральный вред, причинённый потребителю вследствие нарушения продавцом (исполнителем) прав потребителя, предусмотренных законами и правовыми актами, подлежит компенсации причинителем вреда при наличии его вины. Размер компенсации морального вреда определяется судом и не зависит от размера возмещения имущественного вреда."
+    },
+    {
+      "id": "gk",
+      "title": "Гражданский кодекс",
+      "text": "Согласно статьям 151, 1099 и 1101 Гражданского кодекса РФ при определении размера компенсации морального вреда суд принимает во внимание степень вины нарушителя, характер и степень физических и нравственных страданий, связанных с индивидуальными особенностями лица, которому причинён вред, а также требования разумности и справедливости."
+    },
+    {
+      "id": "demand",
+      "title": "Прошу суд",
+      "text": "Прошу суд: взыскать с ответчика в мою пользу компенсацию морального вреда в размере {moral_amount} рублей ({moral_amount_words}), а также штраф по пункту 6 статьи 13 Закона о защите прав потребителей за несоблюдение в добровольном порядке удовлетворения требований потребителя."
+    },
+    {
+      "id": "jurisdiction",
+      "title": "Подсудность и пошлина",
+      "text": "Согласно пункту 2 статьи 17 Закона о защите прав потребителей иск предъявляется в суд по месту жительства истца. Согласно пункту 3 статьи 17 Закона и статье 333.36 Налогового кодекса РФ истцы по искам о защите прав потребителей освобождаются от уплаты государственной пошлины."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: копия искового заявления для ответчика, доказательства нарушения прав потребителя, копия претензии (при наличии), копия настоящего искового заявления. Подпись: {plaintiff_name}, {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "court_name",
+    "court_address",
+    "plaintiff_name",
+    "plaintiff_address",
+    "plaintiff_phone",
+    "defendant_name",
+    "defendant_address",
+    "violation_desc",
+    "suffering_desc",
+    "moral_amount",
+    "claim_amount"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_305/19c8339aa764510f25f4afcea83230cbf14cb9d3/",
+  "sources": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "15",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/19c8339aa764510f25f4afcea83230cbf14cb9d3/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "13",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/a17036bc6fe93af48d6e24afea40ebfc1775cf34/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "151",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/ec459f13483f7f47883f57fda6aace1b2cb86ac4/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1099",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/24d79364862d3c598a825b189d81411906bb1aed/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1101",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/4ab8e818d60c829ec478a89f8a1a787045f91018/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/69470b15e4eb033f5bfa691094e1d083f32238e9/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/c04bddd90fe8dd05299705ec675c65ecd0f668dc/"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "333.36",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/61fdaaad02ecf7772dc9e0331d21c7ddc3323d4f/"
+    }
+  ],
+  "generated_by": "templates-500-consumer"
+}

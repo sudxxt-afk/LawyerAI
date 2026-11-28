@@ -1,0 +1,154 @@
+{
+  "slug": "zayavlenie-otkaz-nasledstva-v-polzu-drugogo",
+  "title": "Заявление об отказе от наследства в пользу другого наследника",
+  "category": "inheritance",
+  "version": 1,
+  "description": "Заявление наследника нотариусу об отказе от наследства в пользу другого наследника по закону или по завещанию.",
+  "subcategory": "Наследство",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1157"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1158"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "notary_name",
+      "label": "Нотариус (ФИО, округ)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "deceased_name",
+      "label": "Наследодатель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "deceased_death_date",
+      "label": "Дата смерти наследодателя",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "beneficiary_name",
+      "label": "Наследник, в пользу которого совершается отказ — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "beneficiary_relation",
+      "label": "Родство выгодоприобретателя с наследодателем",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "relation",
+      "label": "Основание наследования заявителя",
+      "type": "text",
+      "required": true,
+      "placeholder": "По закону / по завещанию"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат",
+      "text": "Нотариусу {notary_name} от {applicant_name}, адрес: {applicant_address}, паспорт: {applicant_passport}."
+    },
+    {
+      "id": "subject",
+      "title": "Наследодатель",
+      "text": "Наследодатель {deceased_name} умер {deceased_death_date}. Заявитель является наследником: {relation}."
+    },
+    {
+      "id": "refusal",
+      "title": "Отказ",
+      "text": "Заявляю об отказе от наследства после смерти {deceased_name} в пользу наследника {beneficiary_name}."
+    },
+    {
+      "id": "beneficiary",
+      "title": "Выгодоприобретатель",
+      "text": "Наследник, в пользу которого совершается отказ: {beneficiary_name}, родство с наследодателем: {beneficiary_relation}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу принять настоящее заявление об отказе от наследства в пользу другого наследника."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "Приложения: свидетельство о смерти, документы о родстве, завещание (при наличии)."
+    },
+    {
+      "id": "signature",
+      "title": "Подпись",
+      "text": "Дата: {doc_date}. Город: {doc_city}. Подпись заявителя: {applicant_name}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "notary_name",
+    "applicant_name",
+    "applicant_address",
+    "applicant_passport",
+    "deceased_name",
+    "deceased_death_date",
+    "beneficiary_name",
+    "beneficiary_relation",
+    "relation"
+  ],
+  "popularity": 15,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34154/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1157",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1158",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    }
+  ],
+  "generated_by": "templates-500-family"
+}

@@ -1,0 +1,131 @@
+{
+  "slug": "zayavlenie-vozvrat-izlishne-uplachennogo-naloga",
+  "title": "Заявление о возврате излишне уплаченного налога",
+  "category": "taxes",
+  "version": 1,
+  "description": "Заявление о возврате суммы излишне уплаченного налога на счёт налогоплательщика (ст. 78 НК РФ).",
+  "subcategory": "ФНС",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "78"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "tax_type",
+      "label": "Вид налога",
+      "type": "text",
+      "required": true,
+      "placeholder": "НДФЛ"
+    },
+    {
+      "key": "overpaid_amount",
+      "label": "Сумма излишне уплаченного налога",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "tax_period",
+      "label": "Налоговый период",
+      "type": "text",
+      "required": true,
+      "placeholder": "2025"
+    },
+    {
+      "key": "bank_details",
+      "label": "Банковские реквизиты для возврата",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Прошу возвратить сумму излишне уплаченного налога: {tax_type} за {tax_period} год."
+    },
+    {
+      "id": "amount",
+      "title": "Сумма",
+      "text": "Сумма излишне уплаченного налога составила {overpaid_amount} рублей ({overpaid_amount_words})."
+    },
+    {
+      "id": "refund",
+      "title": "Реквизиты",
+      "text": "Возврат прошу произвести на счёт: {bank_details}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К заявлению прилагаются документы, подтверждающие переплату."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "tax_type",
+    "overpaid_amount",
+    "tax_period",
+    "bank_details"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "78",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

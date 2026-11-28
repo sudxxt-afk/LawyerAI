@@ -1,0 +1,203 @@
+{
+  "slug": "khodataystvo-priostanovlenie-ispolnitelnogo-proizvodstva",
+  "title": "Ходатайство о приостановлении исполнительного производства",
+  "category": "government",
+  "version": 1,
+  "description": "Просьба приостановить исполнительное производство на время оспаривания судебного акта, болезни должника, нахождения в командировке и в других случаях, предусмотренных законом.",
+  "subcategory": "Приставы",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "39"
+    },
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "40"
+    },
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "45"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true,
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1"
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false,
+      "placeholder": "+7 900 000-00-00"
+    },
+    {
+      "key": "applicant_email",
+      "label": "Заявитель — e-mail",
+      "type": "email",
+      "required": false,
+      "placeholder": "ivanov@example.com"
+    },
+    {
+      "key": "recipient",
+      "label": "Кому подаётся ходатайство",
+      "type": "text",
+      "required": true,
+      "placeholder": "В ... суд / судебному приставу-исполнителю ..."
+    },
+    {
+      "key": "bailiff_fio",
+      "label": "Судебный пристав-исполнитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "osp_name",
+      "label": "Отдел судебных приставов",
+      "type": "text",
+      "required": true,
+      "placeholder": "ОСП ... района г. ..."
+    },
+    {
+      "key": "enforcement_number",
+      "label": "Номер исполнительного производства",
+      "type": "text",
+      "required": true,
+      "placeholder": "___/26/___-ИП"
+    },
+    {
+      "key": "suspension_ground",
+      "label": "Основание приостановления",
+      "type": "select",
+      "required": true,
+      "options": [
+        {
+          "value": "Оспаривание судебного акта",
+          "label": "Оспаривание судебного акта"
+        },
+        {
+          "value": "Оспаривание исполнительного документа",
+          "label": "Оспаривание исполнительного документа"
+        },
+        {
+          "value": "Болезнь должника",
+          "label": "Болезнь должника"
+        },
+        {
+          "value": "Нахождение должника в длительной командировке",
+          "label": "Нахождение должника в длительной командировке"
+        },
+        {
+          "value": "Иное основание",
+          "label": "Иное основание"
+        }
+      ]
+    },
+    {
+      "key": "ground_details",
+      "label": "Обстоятельства, подтверждающие основание",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "request",
+      "label": "Что просите",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Изложить требования по существу"
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "1. Копия паспорта. 2. Документы, подтверждающие доводы."
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Ходатайство подаётся: {recipient}. Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Исполнительное производство № {enforcement_number} ведёт судебный пристав-исполнитель {bailiff_fio}, {osp_name}."
+    },
+    {
+      "id": "ground",
+      "title": "Основание приостановления",
+      "text": "Основание приостановления: {suspension_ground}. Обстоятельства: {ground_details}."
+    },
+    {
+      "id": "law",
+      "title": "Правовые основания",
+      "text": "Исполнительное производство подлежит приостановлению судом полностью или частично в случаях, предусмотренных статьёй 39 Федерального закона «Об исполнительном производстве», и приостанавливается судебным приставом-исполнителем в случаях, предусмотренных статьёй 40 того же Закона. Вопросы о приостановлении рассматриваются в порядке, установленном статьёй 45 Закона."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу: {request}."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: {attachments}. Дата: {doc_date}. Подпись заявителя: ________________ / {applicant_name} /."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_email",
+    "recipient",
+    "bailiff_fio",
+    "osp_name",
+    "enforcement_number",
+    "suspension_ground",
+    "ground_details",
+    "request",
+    "attachments"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_71450/",
+  "sources": [
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "39",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_71450/"
+    },
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "40",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_71450/"
+    },
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "45",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_71450/"
+    }
+  ],
+  "generated_by": "templates-500-government"
+}

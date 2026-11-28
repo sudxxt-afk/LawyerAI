@@ -1,0 +1,129 @@
+{
+  "slug": "zayavlenie-otpusk-mnogodetnyy-roditel",
+  "title": "Заявление о предоставлении отпуска многодетному родителю в удобное время",
+  "category": "work",
+  "version": 1,
+  "description": "Заявление работника, имеющего трёх и более детей в возрасте до восемнадцати лет, о предоставлении ежегодного оплачиваемого отпуска в удобное для него время.",
+  "subcategory": "Отпуск",
+  "legal_basis": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "123"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "262.2"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "employee_fio",
+      "label": "Работник — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "employee_position",
+      "label": "Должность работника",
+      "type": "text",
+      "required": true,
+      "placeholder": "менеджер"
+    },
+    {
+      "key": "employer_name",
+      "label": "Работодатель — наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "ООО \"Пример\""
+    },
+    {
+      "key": "employer_head",
+      "label": "Руководитель — ФИО и должность",
+      "type": "text",
+      "required": true,
+      "placeholder": "Петров Пётр Петрович, генеральный директор"
+    },
+    {
+      "key": "children_info",
+      "label": "Сведения о детях",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "ФИО и даты рождения трёх и более детей до 18 лет"
+    },
+    {
+      "key": "leave_start",
+      "label": "Начало отпуска",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "leave_days",
+      "label": "Число дней отпуска",
+      "type": "text",
+      "required": true,
+      "placeholder": "28"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Руководителю {employer_name}: {employer_head}. От работника: {employee_fio}, должность: {employee_position}."
+    },
+    {
+      "id": "statement",
+      "title": "Заявление",
+      "text": "Прошу предоставить мне ежегодный оплачиваемый отпуск продолжительностью {leave_days} календарных дней с {leave_start} в удобное для меня время. Сведения о детях: {children_info}."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое обоснование",
+      "text": "Согласно статье 262.2 Трудового кодекса Российской Федерации работникам, имеющим трёх и более детей в возрасте до восемнадцати лет, ежегодный оплачиваемый отпуск предоставляется по их желанию в удобное для них время до достижения младшим из детей возраста четырнадцати лет. Статья 123 Трудового кодекса Российской Федерации устанавливает, что очерёдность предоставления оплачиваемых отпусков определяется ежегодно в соответствии с графиком отпусков, а отдельным категориям работников отпуск предоставляется в удобное для них время."
+    },
+    {
+      "id": "final",
+      "title": "Подпись",
+      "text": "Дата подачи документа: {doc_date}. Город: {doc_city}. Подпись работника: _____________ / {employee_fio} /"
+    }
+  ],
+  "variables": [
+    "doc_date",
+    "doc_city",
+    "employee_fio",
+    "employee_position",
+    "employer_name",
+    "employer_head",
+    "children_info",
+    "leave_start",
+    "leave_days"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "123",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "262.2",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    }
+  ],
+  "generated_by": "templates-500-labor"
+}

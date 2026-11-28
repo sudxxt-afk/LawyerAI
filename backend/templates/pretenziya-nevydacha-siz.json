@@ -1,0 +1,135 @@
+{
+  "slug": "pretenziya-nevydacha-siz",
+  "title": "Претензия о невыдаче спецодежды и средств индивидуальной защиты",
+  "category": "work",
+  "version": 1,
+  "description": "Претензия работодателю о невыдаче специальной одежды, специальной обуви и других средств индивидуальной защиты, положенных работнику по нормам.",
+  "subcategory": "Претензия",
+  "legal_basis": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "214"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "221"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "employee_fio",
+      "label": "Работник — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "employee_position",
+      "label": "Должность работника",
+      "type": "text",
+      "required": true,
+      "placeholder": "менеджер"
+    },
+    {
+      "key": "employer_name",
+      "label": "Работодатель — наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "ООО \"Пример\""
+    },
+    {
+      "key": "employer_head",
+      "label": "Руководитель — ФИО и должность",
+      "type": "text",
+      "required": true,
+      "placeholder": "Петров Пётр Петрович, генеральный директор"
+    },
+    {
+      "key": "siz_list",
+      "label": "Не выданные средства защиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Перечень спецодежды, обуви, СИЗ по нормам"
+    },
+    {
+      "key": "circumstances",
+      "label": "Обстоятельства",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Когда должны были выдать, обращения к работодателю"
+    },
+    {
+      "key": "demand",
+      "label": "Требования",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Выдать положенные СИЗ в течение 10 дней"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Руководителю {employer_name}: {employer_head}. От работника: {employee_fio}, должность: {employee_position}."
+    },
+    {
+      "id": "statement",
+      "title": "Суть претензии",
+      "text": "Работодатель не выдал мне положенные по нормам средства индивидуальной защиты: {siz_list}. Обстоятельства: {circumstances}."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое обоснование",
+      "text": "Согласно статье 214 Трудового кодекса Российской Федерации работодатель обязан обеспечить безопасные условия и охрану труда, в том числе приобретение и выдачу за счёт собственных средств средств индивидуальной защиты. Статья 221 Трудового кодекса Российской Федерации обязывает работодателя бесплатно выдавать работникам специальную одежду, специальную обувь и другие средства индивидуальной защиты в соответствии с типовыми нормами, а также смывающие и обезвреживающие средства."
+    },
+    {
+      "id": "demand",
+      "title": "Требования",
+      "text": "Требую выдать мне положенные средства индивидуальной защиты в течение десяти календарных дней. Требование заявителя: {demand}. В случае отказа буду вынужден обратиться в государственную инспекцию труда."
+    },
+    {
+      "id": "final",
+      "title": "Подпись",
+      "text": "Дата подачи документа: {doc_date}. Город: {doc_city}. Подпись работника: _____________ / {employee_fio} /"
+    }
+  ],
+  "variables": [
+    "doc_date",
+    "doc_city",
+    "employee_fio",
+    "employee_position",
+    "employer_name",
+    "employer_head",
+    "siz_list",
+    "circumstances",
+    "demand"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "214",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "221",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    }
+  ],
+  "generated_by": "templates-500-labor"
+}

@@ -1,0 +1,202 @@
+{
+  "slug": "administrativnoe-iskovoe-zayavlenie-obshchee",
+  "title": "Административное исковое заявление (общая форма)",
+  "category": "government",
+  "version": 1,
+  "description": "Общая форма административного искового заявления о защите нарушенных прав в сфере административных и иных публичных правоотношений.",
+  "subcategory": "Суды",
+  "legal_basis": [
+    {
+      "act": "Кодекс административного судопроизводства Российской Федерации",
+      "article": "4"
+    },
+    {
+      "act": "Кодекс административного судопроизводства Российской Федерации",
+      "article": "124"
+    },
+    {
+      "act": "Кодекс административного судопроизводства Российской Федерации",
+      "article": "125"
+    },
+    {
+      "act": "Кодекс административного судопроизводства Российской Федерации",
+      "article": "126"
+    },
+    {
+      "act": "Кодекс административного судопроизводства Российской Федерации",
+      "article": "218"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true,
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1"
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false,
+      "placeholder": "+7 900 000-00-00"
+    },
+    {
+      "key": "applicant_email",
+      "label": "Заявитель — e-mail",
+      "type": "email",
+      "required": false,
+      "placeholder": "ivanov@example.com"
+    },
+    {
+      "key": "court_name",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "___ районный суд г. ___"
+    },
+    {
+      "key": "defendant_name",
+      "label": "Административный ответчик",
+      "type": "text",
+      "required": true,
+      "placeholder": "Орган / должностное лицо"
+    },
+    {
+      "key": "claim_facts",
+      "label": "Обстоятельства дела",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Какие решения, действия (бездействие) оспариваются, когда и кем совершены"
+    },
+    {
+      "key": "violated_rights",
+      "label": "Какие права и законные интересы нарушены",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "claim_amount",
+      "label": "Цена иска (если есть денежное требование)",
+      "type": "sum",
+      "required": false
+    },
+    {
+      "key": "request",
+      "label": "Что просите",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Изложить требования по существу"
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "1. Копия паспорта. 2. Документы, подтверждающие доводы."
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Стороны",
+      "text": "Административное исковое заявление подаётся в {court_name}. Административный истец: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}, e-mail: {applicant_email}. Административный ответчик: {defendant_name}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства дела",
+      "text": "Обстоятельства дела: {claim_facts}."
+    },
+    {
+      "id": "rights",
+      "title": "Нарушенные права",
+      "text": "Оспариваемыми решениями, действиями (бездействием) нарушены права и законные интересы административного истца: {violated_rights}."
+    },
+    {
+      "id": "amount",
+      "title": "Цена иска",
+      "text": "Цена иска составляет {claim_amount} рублей ({claim_amount_words})."
+    },
+    {
+      "id": "law",
+      "title": "Правовые основания",
+      "text": "Согласно статье 4 Кодекса административного судопроизводства Российской Федерации каждый заинтересованный гражданин вправе обратиться в суд за защитой нарушенных прав, свобод и законных интересов. Форма и содержание административного искового заявления установлены статьями 124–126 Кодекса. Оспаривание решений, действий (бездействия) органов, наделённых государственными полномочиями, осуществляется в порядке статьи 218 Кодекса."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу: {request}."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: {attachments}. Дата: {doc_date}. Подпись заявителя: ________________ / {applicant_name} /."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_email",
+    "court_name",
+    "defendant_name",
+    "claim_facts",
+    "violated_rights",
+    "claim_amount",
+    "request",
+    "attachments"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://ext.garant.ru/url/?/download/?/files/9/2/343529/garant_kas_rf.pdf",
+  "sources": [
+    {
+      "act": "Кодекс административного судопроизводства Российской Федерации",
+      "article": "4",
+      "url": "https://ext.garant.ru/url/?/download/?/files/9/2/343529/garant_kas_rf.pdf"
+    },
+    {
+      "act": "Кодекс административного судопроизводства Российской Федерации",
+      "article": "124",
+      "url": "https://ext.garant.ru/url/?/download/?/files/9/2/343529/garant_kas_rf.pdf"
+    },
+    {
+      "act": "Кодекс административного судопроизводства Российской Федерации",
+      "article": "125",
+      "url": "https://ext.garant.ru/url/?/download/?/files/9/2/343529/garant_kas_rf.pdf"
+    },
+    {
+      "act": "Кодекс административного судопроизводства Российской Федерации",
+      "article": "126",
+      "url": "https://ext.garant.ru/url/?/download/?/files/9/2/343529/garant_kas_rf.pdf"
+    },
+    {
+      "act": "Кодекс административного судопроизводства Российской Федерации",
+      "article": "218",
+      "url": "https://ext.garant.ru/url/?/download/?/files/9/2/343529/garant_kas_rf.pdf"
+    }
+  ],
+  "generated_by": "templates-500-government"
+}

@@ -1,0 +1,124 @@
+{
+  "slug": "zayavlenie-utochnenie-nalogovogo-platezha",
+  "title": "Заявление об уточнении налогового платежа",
+  "category": "taxes",
+  "version": 1,
+  "description": "Заявление об уточнении платежа при ошибке в реквизитах платёжного поручения (ст. 45 НК РФ).",
+  "subcategory": "ФНС",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "45"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "payment_details",
+      "label": "Платёжное поручение (номер, дата)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "payment_amount",
+      "label": "Сумма платежа",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "error_field",
+      "label": "Поле с ошибкой",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "correct_value",
+      "label": "Правильное значение",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Прошу уточнить платёж по поручению: {payment_details}. Сумма платежа: {payment_amount} рублей ({payment_amount_words})."
+    },
+    {
+      "id": "correction",
+      "title": "Исправление",
+      "text": "Ошибка допущена в поле: {error_field}. Правильное значение: {correct_value}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К заявлению прилагается копия платёжного поручения."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "payment_details",
+    "payment_amount",
+    "error_field",
+    "correct_value"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "45",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

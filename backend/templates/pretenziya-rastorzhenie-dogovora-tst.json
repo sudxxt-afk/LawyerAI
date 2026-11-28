@@ -1,0 +1,178 @@
+{
+  "slug": "pretenziya-rastorzhenie-dogovora-tst",
+  "title": "Претензия о расторжении договора купли-продажи технически сложного товара",
+  "category": "consumer_protection",
+  "version": 1,
+  "description": "Технически сложный товар с существенным недостатком, либо недостаток не устранён в срок, либо товаром нельзя пользоваться более 30 дней в гарантийный год: расторжение договора и возврат денег (п. 1 ст. 18 Закона о защите прав потребителей).",
+  "subcategory": "Возврат товара",
+  "legal_basis": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "18"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "22"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "23"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "503"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "respondent_name",
+      "label": "Продавец / исполнитель — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "respondent_address",
+      "label": "Продавец / исполнитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "product_name",
+      "label": "Товар — наименование и модель",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "purchase_date",
+      "label": "Дата покупки",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "product_price",
+      "label": "Цена товара",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "defect_desc",
+      "label": "Описание недостатка товара",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "circumstance",
+      "label": "Обстоятельство: существенный недостаток / нарушение срока ремонта / невозможность использования более 30 дней в году гарантии",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "В адрес: {respondent_name}, {respondent_address}. От: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Дата: {doc_date}, г. {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства покупки",
+      "text": "{purchase_date} я приобрёл(а) у {respondent_name} технически сложный товар: {product_name} по цене {product_price} рублей ({product_price_words}). Товар входит в Перечень технически сложных товаров, утверждённый Постановлением Правительства РФ от 10.11.2011 № 924."
+    },
+    {
+      "id": "defect",
+      "title": "Недостаток товара",
+      "text": "В товаре обнаружен недостаток: {defect_desc}. Обстоятельство, дающее право на расторжение договора: {circumstance}."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое основание",
+      "text": "Согласно абзацу восьмому пункта 1 статьи 18 Закона РФ от 07.02.1992 № 2300-1 «О защите прав потребителей» в отношении технически сложного товара потребитель вправе отказаться от исполнения договора купли-продажи и потребовать возврата уплаченной суммы при существенном недостатке, нарушении срока устранения недостатков либо невозможности использования товара в течение каждого года гарантийного срока в совокупности более чем тридцать дней вследствие неоднократного устранения его различных недостатков."
+    },
+    {
+      "id": "demand",
+      "title": "Требование о расторжении договора",
+      "text": "Требую расторгнуть договор купли-продажи и возвратить уплаченную за товар денежную сумму {product_price} рублей ({product_price_words}) в течение десяти дней со дня предъявления настоящей претензии (статья 22 Закона о защите прав потребителей). Товар готов(а) возвратить продавцу."
+    },
+    {
+      "id": "penalty",
+      "title": "Неустойка и ответственность",
+      "text": "За нарушение десятидневного срока продавец уплачивает неустойку в размере одного процента цены товара за каждый день просрочки (пункт 1 статьи 23 Закона о защите прав потребителей). При отказе буду вынужден(а) обратиться в суд с взысканием денег, неустойки, морального вреда и штрафа по пункту 6 статьи 13 Закона."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: копия чека о покупке, копии документов о ремонтах (при наличии), копия настоящей претензии. Подпись: {applicant_name}, {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "respondent_name",
+    "respondent_address",
+    "product_name",
+    "purchase_date",
+    "product_price",
+    "defect_desc",
+    "circumstance"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_305/76ae101b731ecc22467fd9f1f14cb9e2b8799026/",
+  "sources": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "18",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/76ae101b731ecc22467fd9f1f14cb9e2b8799026/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "22",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/00616d1e160d7ff7ac8d5a6a8e4525fb75e3b486/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "23",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/fc23b9aa3a5541bc13d6610671e6e66117de2f65/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "503",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "templates-500-consumer"
+}
