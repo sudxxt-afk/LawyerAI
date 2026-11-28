@@ -140,14 +140,18 @@ export interface User {
   name?: string
   user_type?: string
   is_admin?: boolean
+  totp_enabled?: boolean
   tariff?: string
 }
 
 export class ApiError extends Error {
   status: number
-  constructor(status: number, message: string) {
+  /** Machine-readable error code from the backend, e.g. "totp_required". */
+  code?: string
+  constructor(status: number, message: string, code?: string) {
     super(message)
     this.status = status
+    this.code = code
   }
 }
 
@@ -158,10 +162,6 @@ export function getToken(): string | null {
 }
 export function setToken(t: string | null) {
   if (import.meta.env.DEV) devToken = t
-}
-export function isLoggedIn(): boolean {
-  // Login state is determined by api.me(), not by a stored token.
-  return devToken !== null
 }
 
 /** Extract a human-readable message from an error body.
@@ -214,11 +214,16 @@ async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
   if (!res.ok) {
     let msg = `Ошибка ${res.status}`
+    let code: string | undefined
     try {
       const data = await res.json()
       msg = errorMessage(data, msg)
+      const detail = (data as Record<string, unknown>)?.detail
+      if (detail && typeof detail === 'object' && typeof (detail as Record<string, unknown>).detail === 'string') {
+        code = (detail as Record<string, unknown>).detail as string
+      }
     } catch { /* keep default */ }
-    throw new ApiError(res.status, msg)
+    throw new ApiError(res.status, msg, code)
   }
   if (res.status === 204) return undefined as T
   return res.json() as Promise<T>
@@ -227,10 +232,10 @@ async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
 export const api = {
   health: () => req<{ status: string }>('/health'),
   tariffs: () => req<Tariff[]>('/tariffs'),
-  register: (body: { email: string; password: string; name: string; user_type: string }) =>
+  register: (body: { email: string; password: string; name: string; user_type: string; consent?: boolean }) =>
     req<{ access_token: string; user: User }>('/auth/register', { method: 'POST', body: JSON.stringify(body) }),
-  login: (email: string, password: string) =>
-    req<{ access_token: string; user: User }>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
+  login: (email: string, password: string, totp_code?: string) =>
+    req<{ access_token: string; user: User }>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password, totp_code: totp_code || '' }) }),
   me: () => req<User>('/auth/me'),
   forgot: (email: string) => req<{ ok: boolean }>('/auth/forgot', { method: 'POST', body: JSON.stringify({ email }) }),
   reset: (token: string, password: string) =>
@@ -299,16 +304,50 @@ export const api = {
   getSettings: () => req<Record<string, unknown>>('/settings'),
   putSettings: (body: Record<string, unknown>) => req('/settings', { method: 'PUT', body: JSON.stringify(body) }),
   getAdminSettings: () => req<Record<string, unknown>>('/settings/admin'),
+  putAdminSettings: (body: Record<string, unknown>) => req('/settings/admin', { method: 'PUT', body: JSON.stringify(body) }),
   getPrompts: () => req<{ id: string; name: string; version: number; text: string }[]>('/prompts'),
   createPrompt: (body: { name: string; text: string }) => req('/prompts', { method: 'POST', body: JSON.stringify(body) }),
-  getInvoices: () => req<{ id: string; date: string; amount: number; tariff: string; status: string }[]>('/billing/invoices'),
-  subscribe: (tariff_id: string) => req<{ ok: boolean }>('/billing/subscribe', { method: 'POST', body: JSON.stringify({ tariff_id }) }),
+  getInvoices: () => req<{ id: string; date: string; amount: number; tariff: string; status: string; auto_renew?: boolean }[]>('/billing/invoices'),
+  subscribe: (tariff_id: string) => req<{ ok: boolean }>('/billing/subscribe', { method: 'POST', body: JSON.stringify({ tariff: tariff_id }) }),
   cancelAutorenew: () => req<{ ok: boolean }>('/billing/cancel-autorenew', { method: 'POST' }),
+  // Usage endpoint may not exist yet on the backend: a 404 is not an
+  // error here, the caller shows limits without the remaining balance.
+  getUsage: async (): Promise<Record<string, unknown> | null> => {
+    try { return await req<Record<string, unknown>>('/billing/usage') }
+    catch (err) { if (err instanceof ApiError && err.status === 404) return null; throw err }
+  },
+  setup2fa: () => req<{ secret: string; otpauth_url: string }>('/auth/2fa/setup', { method: 'POST' }),
+  enable2fa: (code: string) => req<{ ok: boolean; backup_codes?: string[] }>('/auth/2fa/enable', { method: 'POST', body: JSON.stringify({ code }) }),
+  disable2fa: (code: string) => req<{ ok: boolean }>('/auth/2fa/disable', { method: 'POST', body: JSON.stringify({ code }) }),
   adminStats: () => req<{ users: number; chats_today: number; documents: number; reviews: number }>('/admin/stats'),
   adminUsers: () => req<User[]>('/admin/users'),
   adminQuality: () => req<{ id: string; question: string; answer: string; rating: number | null; created_at: string }[]>('/admin/quality'),
   adminAudit: () => req<{ id: string; action: string; user: string; created_at: string }[]>('/admin/audit'),
-  exportData: () => req<{ url?: string }>('/export', { method: 'POST' }),
+  // POST /export returns a ZIP archive (application/zip), not JSON and
+  // not an email link: the file is downloaded immediately.
+  exportData: async () => {
+    const headers: Record<string, string> = { 'X-Requested-With': 'XMLHttpRequest' }
+    const token = getToken()
+    if (token) headers['Authorization'] = `Bearer ${token}`
+    let res: Response
+    try {
+      res = await fetch(`${API_BASE}/export`, { method: 'POST', headers, credentials: 'include' })
+    } catch {
+      throw new ApiError(0, 'Сервер недоступен. Проверьте, что backend запущен на порту 8000.')
+    }
+    if (!res.ok) {
+      let msg = `Ошибка ${res.status}`
+      try { msg = errorMessage(await res.json(), msg) } catch { /* keep default */ }
+      throw new ApiError(res.status, msg)
+    }
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'lawyerai-export.zip'
+    document.body.appendChild(a); a.click(); a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  },
   deleteAccount: () => req('/account', { method: 'DELETE' }),
 }
 
@@ -317,7 +356,7 @@ export const api = {
 export async function streamChatMessage(
   chatId: string,
   content: string,
-  opts: { depth?: string; area?: string; region?: string; file?: File | null },
+  opts: { depth?: string; region?: string },
   onDelta: (text: string) => void,
   onSources: (s: Source[]) => void,
   signal: AbortSignal,
@@ -330,7 +369,7 @@ export async function streamChatMessage(
     res = await fetch(`${API_BASE}/chats/${chatId}/messages`, {
       method: 'POST',
       headers: { ...headers, 'X-Requested-With': 'XMLHttpRequest' },
-      body: JSON.stringify({ content, depth: opts.depth, area: opts.area, region: opts.region }),
+      body: JSON.stringify({ content, depth: opts.depth, region: opts.region }),
       signal,
       credentials: 'include',
     })

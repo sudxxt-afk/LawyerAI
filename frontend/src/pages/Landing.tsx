@@ -1,15 +1,24 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Header, Footer } from '../components/ui'
-import { api, shortTemplateDescription, type Tariff } from '../api'
+import { api, shortTemplateDescription, type Tariff, type Template } from '../api'
 import { VERIFIED_SOURCES, FALLBACK_TEMPLATES, FAQ, DEMO_CHAT } from '../data'
 
 export default function Landing() {
   const nav = useNavigate()
   const [tariffs, setTariffs] = useState<Tariff[]>([])
   const [tariffsDown, setTariffsDown] = useState(false)
+  const [templates, setTemplates] = useState<Template[]>([])
+  const [templatesStale, setTemplatesStale] = useState(false)
   useEffect(() => {
     api.tariffs().then((t) => { if (t.length) setTariffs(t) }).catch(() => setTariffsDown(true))
+  }, [])
+  useEffect(() => {
+    // Live catalogue from the server; the built-in list is only a
+    // last resort when the backend is down — and it says so.
+    api.listTemplates({ sort: 'popular' })
+      .then((list) => { if (list.length) setTemplates(list.slice(0, 6)); else setTemplatesStale(true) })
+      .catch(() => { setTemplates(FALLBACK_TEMPLATES.slice(0, 6) as unknown as Template[]); setTemplatesStale(true) })
   }, [])
   return (
     <>
@@ -72,12 +81,13 @@ export default function Landing() {
         <div className="container">
           <h2>Конструктор договоров</h2>
           <p className="muted">Ответьте на вопросы анкеты — документ соберётся сам. Скачивание в DOCX и PDF.</p>
+          {templatesStale && <p className="small muted">Показаны не все шаблоны: каталог недоступен, пока backend не запущен.</p>}
           <div className="grid grid-3">
-            {FALLBACK_TEMPLATES.slice(0, 6).map((t) => {
+            {templates.map((t) => {
               const desc = shortTemplateDescription(t.description)
               return (
               <Link key={t.slug} to={`/app/contracts/${t.slug}`} className="card mode-card" style={{ color: 'var(--text)' }}>
-                <span className="badge">{t.category}</span>
+                <span className="badge">{t.category_name || t.category}</span>
                 <h3 style={{ marginTop: '0.6rem' }}>{t.title}</h3>
                 {desc && desc !== t.title && (
                   <p className="small muted" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{desc}</p>
@@ -95,7 +105,7 @@ export default function Landing() {
         <div className="container">
           <h2>Как это работает</h2>
           <div className="grid grid-3">
-            <div className="card"><span className="step-num">1</span><h3 style={{ marginTop: '0.75rem' }}>Задайте вопрос</h3><p className="muted">Опишите ситуацию своими словами, прикрепите документ, если нужно.</p></div>
+            <div className="card"><span className="step-num">1</span><h3 style={{ marginTop: '0.75rem' }}>Задайте вопрос</h3><p className="muted">Опишите ситуацию своими словами.</p></div>
             <div className="card"><span className="step-num">2</span><h3 style={{ marginTop: '0.75rem' }}>Получите ответ с источниками</h3><p className="muted">Вывод, нормы закона, судебная практика, шаги и риски — с ссылками на официальные ресурсы.</p></div>
             <div className="card"><span className="step-num">3</span><h3 style={{ marginTop: '0.75rem' }}>Составьте или проверьте документ</h3><p className="muted">Соберите договор в конструкторе или загрузите чужой договор на проверку рисков.</p></div>
           </div>

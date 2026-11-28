@@ -29,7 +29,7 @@ export default function Review() {
 
   const exportPdf = () => {
     if (!reviewId) return
-    window.open(`/api/review/${reviewId}/export?format=pdf`, '_blank')
+    window.open(`/api/review/${reviewId}/report`, '_blank')
   }
 
   return (

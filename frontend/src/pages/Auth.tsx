@@ -21,13 +21,22 @@ export function Login() {
   const nav = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [totp, setTotp] = useState('')
+  const [needTotp, setNeedTotp] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     setError(''); setBusy(true)
-    try { await login(email.trim(), password); nav('/app') }
-    catch (err) { setError(err instanceof ApiError ? err.message : 'Не удалось войти. Проверьте данные и попробуйте снова.') }
+    try { await login(email.trim(), password, needTotp ? totp.trim() : undefined); nav('/app') }
+    catch (err) {
+      if (err instanceof ApiError && err.code === 'totp_required') {
+        setNeedTotp(true)
+        setError('Включена двухфакторная защита. Введите код из приложения-аутентификатора.')
+      } else {
+        setError(err instanceof ApiError ? err.message : 'Не удалось войти. Проверьте данные и попробуйте снова.')
+      }
+    }
     finally { setBusy(false) }
   }
   return (
@@ -38,6 +47,11 @@ export function Login() {
           <input id="email" className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.ru" autoComplete="email" /></div>
         <div className="field"><label htmlFor="password">Пароль</label>
           <input id="password" className="input" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" /></div>
+        {needTotp && (
+          <div className="field"><label htmlFor="totp">Код двухфакторной защиты</label>
+            <input id="totp" className="input" inputMode="numeric" autoComplete="one-time-code" required value={totp} onChange={(e) => setTotp(e.target.value.replace(/\D/g, '').slice(0, 8))} placeholder="6 цифр из приложения" />
+            <div className="hint">Подойдёт и одноразовый резервный код.</div></div>
+        )}
         <button className="btn btn-block" disabled={busy}>{busy ? 'Вход…' : 'Войти'}</button>
       </form>
       <p className="small" style={{ marginTop: '1rem', textAlign: 'center' }}>
@@ -61,13 +75,15 @@ export function Register() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [userType, setUserType] = useState('individual')
+  const [consent, setConsent] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (password.length < 8) { setError('Пароль должен быть не короче 8 символов.'); return }
+    if (!consent) { setError('Для регистрации нужно согласие на обработку персональных данных.'); return }
     setError(''); setBusy(true)
-    try { await register({ email: email.trim(), password, name: name.trim(), user_type: userType }); nav('/app') }
+    try { await register({ email: email.trim(), password, name: name.trim(), user_type: userType, consent: true }); nav('/app') }
     catch (err) { setError(err instanceof ApiError ? err.message : 'Не удалось зарегистрироваться. Попробуйте снова.') }
     finally { setBusy(false) }
   }
@@ -86,6 +102,12 @@ export function Register() {
           <select id="utype" className="select" value={userType} onChange={(e) => setUserType(e.target.value)}>
             {USER_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
           </select></div>
+        <div className="field">
+          <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-start' }}>
+            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+            <span className="small">Соглашаюсь на обработку персональных данных в соответствии с <Link to="/privacy" target="_blank" rel="noreferrer">Политикой конфиденциальности</Link> (152-ФЗ).</span>
+          </label>
+        </div>
         <button className="btn btn-block" disabled={busy}>{busy ? 'Регистрация…' : 'Создать аккаунт'}</button>
       </form>
       <p className="small" style={{ marginTop: '1rem', textAlign: 'center' }}>
@@ -106,13 +128,17 @@ export function Forgot() {
     try {
       await api.forgot(email.trim())
       setSent(true)
-    } catch (err) { setError(err instanceof ApiError ? err.message : 'Не удалось отправить письмо. Попробуйте снова.') }
+    } catch (err) { setError(err instanceof ApiError ? err.message : 'Не удалось отправить запрос. Попробуйте снова.') }
     finally { setBusy(false) }
   }
   return (
     <AuthShell title="Восстановление пароля">
+      <div className="alert alert-warn" style={{ marginBottom: '1rem' }}>
+        Восстановление пароля по почте временно недоступно: отправка писем ещё не подключена.
+        Если вы не можете войти в аккаунт, попробуйте позже — письмо придёт, когда отправка заработает.
+      </div>
       {sent ? (
-        <div className="alert alert-info">Если такой адрес зарегистрирован, мы отправили на него письмо со ссылкой для сброса пароля. Проверьте почту.</div>
+        <div className="alert alert-info">Заявка принята. Обратите внимание: письмо со ссылкой пока не отправляется, так как отправка писем ещё не подключена.</div>
       ) : (
         <form onSubmit={submit}>
           {error && <div className="alert alert-error">{error}</div>}

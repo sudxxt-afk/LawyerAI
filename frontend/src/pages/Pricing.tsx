@@ -4,7 +4,7 @@ import { api, backendDownMessage, ApiError, type Tariff } from '../api'
 import { useAuth } from '../auth'
 
 export function Pricing() {
-  const { user } = useAuth()
+  const { user, refreshUser } = useAuth()
   const [tariffs, setTariffs] = useState<Tariff[]>([])
   const [loading, setLoading] = useState(true)
   const [msg, setMsg] = useState('')
@@ -16,7 +16,7 @@ export function Pricing() {
 
   const choose = async (id: string) => {
     if (!user) { window.location.href = '/register'; return }
-    try { await api.subscribe(id); setMsg('Тариф оформлен. Детали — в разделе «Тариф и оплата».') }
+    try { await api.subscribe(id); await refreshUser(); setMsg('Тариф оформлен. Детали — в разделе «Тариф и оплата».') }
     catch (err) { setError(err instanceof ApiError ? err.message : backendDownMessage()) }
   }
 
@@ -55,14 +55,18 @@ export function Pricing() {
 export function Billing() {
   const { user } = useAuth()
   const [tariffs, setTariffs] = useState<Tariff[]>([])
-  const [invoices, setInvoices] = useState<{ id: string; date: string; amount: number; tariff: string; status: string }[]>([])
-  const [autorenew, setAutorenew] = useState(true)
+  const [invoices, setInvoices] = useState<{ id: string; date: string; amount: number; tariff: string; status: string; auto_renew?: boolean }[]>([])
+  const [autorenew, setAutorenew] = useState<boolean | null>(null)
   const [error, setError] = useState('')
   const [msg, setMsg] = useState('')
 
   useEffect(() => {
     api.tariffs().then((t) => { if (t.length) setTariffs(t) }).catch(() => {})
-    api.getInvoices().then(setInvoices).catch((err) => setError(err instanceof ApiError && err.status === 0 ? backendDownMessage() : 'История платежей недоступна.'))
+    api.getInvoices().then((inv) => {
+      setInvoices(inv)
+      // Auto-renew state comes from the latest payment, not a hardcoded default.
+      if (inv.length) setAutorenew(typeof inv[0].auto_renew === 'boolean' ? inv[0].auto_renew : true)
+    }).catch((err) => setError(err instanceof ApiError && err.status === 0 ? backendDownMessage() : 'История платежей недоступна.'))
   }, [])
 
   const tariff = tariffs.find((t) => t.id === (user?.tariff || 'free')) || null
@@ -88,10 +92,13 @@ export function Billing() {
         )}
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
           <Link className="btn" to="/pricing">Сменить тариф</Link>
-          {tariff && tariff.price > 0 && (
+          {tariff && tariff.price > 0 && autorenew === true && (
             <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-              <input type="checkbox" checked={autorenew} onChange={() => { if (autorenew) cancel(); else setAutorenew(true) }} /> Автопродление
+              <input type="checkbox" checked={autorenew} onChange={() => cancel()} /> Автопродление
             </label>
+          )}
+          {tariff && tariff.price > 0 && autorenew === false && (
+            <span className="small muted">Автопродление отключено. Включить его снова пока нельзя: подключение платёжного провайдера ещё не завершено.</span>
           )}
         </div>
       </div>

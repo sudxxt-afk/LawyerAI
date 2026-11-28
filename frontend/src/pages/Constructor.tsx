@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, backendDownMessage, ApiError, type Template } from '../api'
-import { FALLBACK_TEMPLATES } from '../data'
-import { SLUG_ALIASES } from '../researchTemplates'
 import { ContractPreview } from '../components/chat'
 
 export default function Constructor() {
@@ -22,11 +20,10 @@ export default function Constructor() {
     api.getTemplate(slug)
       .then((t) => { setTemplate(t); setLoading(false) })
       .catch(() => {
-        const local = FALLBACK_TEMPLATES.find((t) => t.slug === slug)
-          || FALLBACK_TEMPLATES.find((t) => t.slug === SLUG_ALIASES[slug]) || null
-        setTemplate(local)
-        if (!local) setError('Шаблон не найден.')
-        else setError(backendDownMessage())
+        // No fallback to the built-in stale catalogue: filling a
+        // questionnaire for an outdated template would fail at creation.
+        setTemplate(null)
+        setError('Шаблон недоступен: каталог шаблонов недоступен, пока backend не запущен.')
         setLoading(false)
       })
   }, [slug])
@@ -183,7 +180,7 @@ export default function Constructor() {
         </div>
         <div>
           <h3 className="small muted" style={{ textTransform: 'uppercase' }}>Предпросмотр документа</h3>
-          <ContractPreview title={template.title} fields={template.fields} answers={previewAnswers} clauses={template.clauses} />
+          <ContractPreview title={template.title} fields={template.fields} answers={previewAnswers} clauses={template.clauses} kind={template.category} slug={template.slug} />
         </div>
       </div>
     </div>
