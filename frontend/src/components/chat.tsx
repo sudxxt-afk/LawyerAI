@@ -59,23 +59,55 @@ export function ContractPreview({ title, fields, answers, clauses }: {
   answers: Record<string, string>
   clauses: { id: string; title: string; text: string }[]
 }) {
-  const val = (key: string) => answers[key]?.trim() || '________________'
+  const BLANK = '________________'
+  // Поле может называться по-разному в разных версиях шаблонов
+  // (city/doc_city, party_a/principal_name и т.д.) — берём первое заполненное.
+  const fieldVal = (...keys: string[]) => {
+    for (const k of keys) {
+      const v = answers[k]?.trim()
+      if (v) return v
+    }
+    return BLANK
+  }
+  // Значение плейсхолдера {key}: заполненное значение, для производных
+  // {amount_words} — значение базового числового поля, иначе null (пустое поле).
+  const resolvePlaceholder = (key: string): string | null => {
+    const v = answers[key]?.trim()
+    if (v) return v
+    if (key.endsWith('_words')) {
+      const base = answers[key.slice(0, -'_words'.length)]?.trim()
+      if (base) return base
+    }
+    return null
+  }
+  // Подстановка {var} в тексте: заполненные — значением, пустые — подчёркнутым полем.
+  // Сырые плейсхолдеры вида {name} пользователю не показываются никогда.
+  const renderText = (text: string) => {
+    const parts = text.split(/\{([a-zA-Z0-9_]+)\}/g)
+    return parts.map((part, i) => {
+      if (i % 2 === 1) {
+        const v = resolvePlaceholder(part)
+        return <span key={i} className="doc-field">{v ?? BLANK}</span>
+      }
+      return <span key={i}>{part}</span>
+    })
+  }
   const today = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })
   return (
     <div className="a4">
-      <h2>{title}</h2>
-      <p>г. <span className="doc-field">{val('city')}</span>, <span className="doc-field">{answers.date || today}</span></p>
-      <p><span className="doc-field">{val('party_a')}</span>, именуемое в дальнейшем «Сторона 1», с одной стороны, и <span className="doc-field">{val('party_b')}</span>, именуемое в дальнейшем «Сторона 2», с другой стороны, заключили настоящий договор о нижеследующем:</p>
+      <h2>{renderText(title)}</h2>
+      <p>г. <span className="doc-field">{fieldVal('city', 'doc_city')}</span>, <span className="doc-field">{answers.date || answers.doc_date || today}</span></p>
+      <p><span className="doc-field">{fieldVal('party_a', 'principal_name')}</span>, именуемое в дальнейшем «Сторона 1», с одной стороны, и <span className="doc-field">{fieldVal('party_b', 'agent_name')}</span>, именуемое в дальнейшем «Сторона 2», с другой стороны, заключили настоящий договор о нижеследующем:</p>
       {clauses.map((c) => (
         <div key={c.id}>
           <h3>{c.title}</h3>
-          <p>{c.text}</p>
+          <p>{renderText(c.text)}</p>
         </div>
       ))}
       {answers.amount && <p>Сумма договора: <span className="doc-field">{answers.amount} ₽</span>.</p>}
       <h3>Реквизиты и подписи сторон</h3>
-      <p>Сторона 1: <span className="doc-field">{val('party_a')}</span> &nbsp;&nbsp; _____________ / подпись /</p>
-      <p>Сторона 2: <span className="doc-field">{val('party_b')}</span> &nbsp;&nbsp; _____________ / подпись /</p>
+      <p>Сторона 1: <span className="doc-field">{fieldVal('party_a', 'principal_name')}</span> &nbsp;&nbsp; _____________ / подпись /</p>
+      <p>Сторона 2: <span className="doc-field">{fieldVal('party_b', 'agent_name')}</span> &nbsp;&nbsp; _____________ / подпись /</p>
       <p className="small muted" style={{ marginTop: '2rem' }}>Поля, выделенные цветом, заполняются из анкеты слева. Документ формируется в DOCX и PDF.</p>
     </div>
   )
