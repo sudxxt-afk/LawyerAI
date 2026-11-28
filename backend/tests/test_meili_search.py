@@ -622,6 +622,22 @@ def test_chat_router_does_not_use_meilisearch():
     assert "search_chunks_meili_or_rag" not in src
 
 
+# --- /lawyer/search is RAG-only (hybrid decision) -----------------------
+#
+# Same rule as the lawyer chat: /lawyer/search retrieves from the local
+# hybrid KnowledgeBase. Meilisearch serves the template catalogue only.
+# Guard: the search router must not reference the Meili helper at all,
+# so enabling Meili can never silently change /lawyer/search answers.
+
+def test_search_router_does_not_use_meilisearch():
+    import pathlib
+    src = pathlib.Path(__file__).resolve().parent.parent.joinpath(
+        "app", "routers", "search.py").read_text(encoding="utf-8")
+    assert "meili_search" not in src
+    assert "search_chunks_meili_or_rag" not in src
+    assert "MeilisearchSearch" not in src
+
+
 # --- live node -----------------------------------------------------------
 #
 # Runs only when a Meilisearch node is up on 127.0.0.1:7700 with the

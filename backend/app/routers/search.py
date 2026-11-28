@@ -12,7 +12,6 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..deps import get_current_user
-from ..meili_search import search_chunks_meili_or_rag_async
 from ..models import SearchLog, User
 from ..rag import get_kb
 from ..search import (WHITELIST, WebSearchProvider, get_search_settings,
@@ -43,10 +42,12 @@ async def lawyer_search(data: SearchIn, user: User = Depends(get_current_user),
     top_k = 5 if data.depth == "deep" else 3
 
     async def rag_search():
-        # Meilisearch when enabled+reachable, else local RAG (same
-        # chunk dicts). Returns (chunks, search_backend).
-        return await search_chunks_meili_or_rag_async(
-            data.query, top_k, kb)
+        # RAG-only by design (hybrid decision 2026-11-28): the lawyer
+        # search uses the same local hybrid KnowledgeBase as the lawyer
+        # chat (TF-IDF + embeddings + reranker, HyDE when LLM is
+        # available). Meilisearch serves the template catalogue only
+        # and must never change /lawyer/search answers.
+        return await asyncio.to_thread(kb.search, data.query, top_k=top_k)
 
     async def web_search():
         if not flags["web_search_enabled"]:
@@ -58,8 +59,9 @@ async def lawyer_search(data: SearchIn, user: User = Depends(get_current_user),
             provider.search_with_meta, data.query, None,
             int(settings.get("max_sources", 5) or 5))
 
-    (chunks, search_backend), (web_results, web_meta) = await asyncio.gather(
+    chunks, (web_results, web_meta) = await asyncio.gather(
         rag_search(), web_search())
+    search_backend = "rag"  # RAG-only: /lawyer/search never uses Meili.
 
     def p3_allowed(url: str) -> bool:
         if not is_p3(url):
