@@ -1,62 +1,73 @@
-"""Индексация базы знаний и шаблонов LawyerAI в Elasticsearch.
+"""Индексация базы знаний и шаблонов LawyerAI в Meilisearch.
 
 Usage (из каталога backend/):
-    python scripts/index_to_elasticsearch.py --full
-    python scripts/index_to_elasticsearch.py --incremental
-    python scripts/index_to_elasticsearch.py --check-only
-    python scripts/index_to_elasticsearch.py --dry-run
+    python scripts/index_to_meilisearch.py --full
+    python scripts/index_to_meilisearch.py --incremental
+    python scripts/index_to_meilisearch.py --check-only
+    python scripts/index_to_meilisearch.py --dry-run
 
 Режимы:
-    --full         удалить индексы (если есть), создать с маппингами
-                   из backend/app/es_mappings.py и загрузить всё bulk.
+    --full         удалить индексы (если есть), создать с настройками
+                   из backend/app/meili_settings.py и загрузить всё.
     --incremental  обновить только документы из файлов, чей хеш
                    изменился с прошлого запуска (по умолчанию, если
                    не указан ни один режим). Хеши хранятся в
-                   backend/data/es_index_state.json.
+                   backend/data/meili_index_state.json.
     --check-only   только сверить количество документов в индексах
                    с файлами на диске, ничего не записывать.
     --dry-run      показать, что было бы сделано, без подключения
                    к ноде и без записи.
 
 В конце --full/--incremental выполняется сверка: документов в индексе
-должно быть столько же, сколько чанков (512) и шаблонов (203) на диске.
+должно быть столько же, сколько чанков (512) и шаблонов (500) на диске.
 Несовпадение — exit code 1. Недоступная нода — понятная ошибка
 и exit code 2, без трейсбека.
 
-Требует ELASTICSEARCH_URL (см. backend/.env.example). Аутентификация:
-ELASTICSEARCH_API_KEY либо ELASTICSEARCH_USERNAME/ELASTICSEARCH_PASSWORD.
+Все операции в Meilisearch асинхронны: каждый вызов возвращает
+задачу, документы появляются в поиске только после
+``status: succeeded``. Поэтому после КАЖДОЙ операции делается
+``wait_for_task`` — без этого --check-only сразу после --full
+показал бы 0 документов (главная ловушка миграции с ES, где
+был синхронный ``refresh()``).
+
+Требует MEILISEARCH_URL (см. backend/.env.example). Аутентификация:
+MEILISEARCH_API_KEY (ключ с правами search/documents/settings/
+stats/tasks/indexes.create+delete; в локальной разработке допустим
+master key).
 """
 
 import argparse
+import asyncio
 import hashlib
 import json
 import os
-import ssl
 import sys
 from pathlib import Path
-from urllib.parse import urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app import config as app_config  # noqa: E402
-from app.es_mappings import (  # noqa: E402
-    KB_MAPPING,
-    TEMPLATES_MAPPING,
+from app.meili_settings import (  # noqa: E402
     kb_index,
+    kb_settings,
     templates_index,
+    templates_settings,
+    to_iso_date,
 )
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 KB_DIR = BACKEND_DIR / "data" / "knowledge"
 TEMPLATES_DIR = BACKEND_DIR / "templates"
-STATE_FILE = BACKEND_DIR / "data" / "es_index_state.json"
+STATE_FILE = BACKEND_DIR / "data" / "meili_index_state.json"
 
 EXIT_MISMATCH = 1
 EXIT_NODE_UNAVAILABLE = 2
+_BATCH_SIZE = 100
+_TASK_TIMEOUT_MS = 120_000
 
 
 class NodeUnavailableError(Exception):
-    """Нода Elasticsearch недоступна или не отвечает."""
+    """Нода Meilisearch недоступна или не отвечает."""
 
 
 def _sha256(path: Path) -> str:
@@ -67,6 +78,8 @@ def load_kb_docs() -> tuple[list[dict], dict[str, list[str]]]:
     """Все чанки базы знаний.
 
     Возвращает (документы, {файл: [id чанков из него]}).
+    Даты — ISO-строками (в файлах БЗ 'ДД.ММ.ГГГГ'); пустые даты
+    не отправляются вовсе.
     """
     docs: list[dict] = []
     per_file: dict[str, list[str]] = {}
@@ -74,9 +87,6 @@ def load_kb_docs() -> tuple[list[dict], dict[str, list[str]]]:
         chunks = json.loads(path.read_text(encoding="utf-8"))
         ids: list[str] = []
         for chunk in chunks:
-            # Пустые даты не отправляем вовсе: ES-поле date reject'ит
-            # пустые строки (347 чанков без verified_at), а отсутствие
-            # поля — валидно.
             doc = {
                 "id": chunk["id"],
                 "act": chunk.get("act", ""),
@@ -84,9 +94,9 @@ def load_kb_docs() -> tuple[list[dict], dict[str, list[str]]]:
                 "part": str(chunk.get("part", "") or ""),
                 "text": chunk.get("text", ""),
                 "tags": chunk.get("tags", []),
-                "edition_date": chunk.get("edition_date", ""),
+                "edition_date": to_iso_date(chunk.get("edition_date", "")),
                 "source_url": chunk.get("source_url", ""),
-                "verified_at": chunk.get("verified_at", ""),
+                "verified_at": to_iso_date(chunk.get("verified_at", "")),
             }
             for date_field in ("edition_date", "verified_at"):
                 if not doc[date_field]:
@@ -102,7 +112,9 @@ def load_template_docs() -> tuple[list[dict], dict[str, list[str]]]:
 
     Возвращает (документы, {файл: [slug из него]}). Поле ``text`` —
     сводный текст для полнотекстового поиска: заголовок + описание +
-    тексты всех clauses.
+    тексты всех clauses. ``legal_basis`` сплющивается в массив строк
+    ``"Акт — ст. N"`` (nested-объектов в Meilisearch нет); ``sources``
+    в индекс не кладётся — URL берутся из JSON-файла по slug.
     """
     docs: list[dict] = []
     per_file: dict[str, list[str]] = {}
@@ -113,24 +125,21 @@ def load_template_docs() -> tuple[list[dict], dict[str, list[str]]]:
         text_parts += [
             f"{c.get('title', '')} {c.get('text', '')}" for c in clauses
         ]
+        legal_basis = []
+        for b in tpl.get("legal_basis", []) or []:
+            act = (b.get("act", "") or "").strip()
+            article = str(b.get("article", "") or "").strip()
+            if act and article:
+                legal_basis.append(f"{act} — ст. {article}")
+            elif act:
+                legal_basis.append(act)
         docs.append({
             "slug": tpl["slug"],
             "title": tpl.get("title", ""),
             "category": tpl.get("category", ""),
             "subcategory": tpl.get("subcategory", "") or "",
             "description": tpl.get("description", ""),
-            "legal_basis": [
-                {"act": b.get("act", ""), "article": str(b.get("article", ""))}
-                for b in tpl.get("legal_basis", []) or []
-            ],
-            "sources": [
-                {
-                    "act": s.get("act", ""),
-                    "article": str(s.get("article", "")),
-                    "url": s.get("url", ""),
-                }
-                for s in tpl.get("sources", []) or []
-            ],
+            "legal_basis": legal_basis,
             "text": " ".join(p for p in text_parts if p),
             "popularity": int(tpl.get("popularity", 0) or 0),
         })
@@ -169,117 +178,125 @@ def file_hashes(directory: Path) -> dict[str, str]:
     }
 
 
-def build_client():
-    """Ленивое создание клиента; при недоступной ноде — NodeUnavailableError."""
-    from elasticsearch import Elasticsearch
+async def _wait(client, task, label: str) -> None:
+    """Дождаться задачи; неуспех — ошибка ноды (exit 2)."""
+    try:
+        result = await client.wait_for_task(
+            task.task_uid, timeout_in_ms=_TASK_TIMEOUT_MS,
+            raise_for_status=True)
+    except Exception as exc:  # noqa: BLE001 — любой сбой задачи = exit 2
+        raise NodeUnavailableError(
+            f"Задача Meilisearch не завершена ({label}): {exc}.") from None
+    if getattr(result, "status", "") != "succeeded":
+        raise NodeUnavailableError(
+            f"Задача Meilisearch завершилась со статусом "
+            f"{getattr(result, 'status', '?')} ({label}).")
 
-    url = app_config.elasticsearch_url()
+
+async def build_client():
+    """Создать AsyncClient; при недоступной ноде — NodeUnavailableError."""
+    from meilisearch_python_sdk import AsyncClient
+
+    url = app_config.meilisearch_url()
     if not url:
         raise NodeUnavailableError(
-            "ELASTICSEARCH_URL не задан. Укажите URL ноды в backend/.env "
-            "(например ELASTICSEARCH_URL=http://localhost:9200) или "
+            "MEILISEARCH_URL не задан. Укажите URL ноды в backend/.env "
+            "(например MEILISEARCH_URL=http://127.0.0.1:7700) или "
             "переменной окружения."
         )
-    kwargs: dict = {"hosts": [url], "request_timeout": 30}
-    api_key = app_config.elasticsearch_api_key()
-    username = app_config.elasticsearch_username()
-    password = app_config.elasticsearch_password()
-    if api_key:
-        kwargs["api_key"] = api_key
-    elif username:
-        kwargs["basic_auth"] = (username, password)
-    # Локальная нода из docker-compose работает по http; если задан
-    # https на localhost — это, как правило, самоподписанный сертификат
-    # авто-конфигурации ES, проверку которого отключаем только для
-    # локального адреса (в проде — https + валидный CA).
-    parsed = urlparse(url)
-    if parsed.scheme == "https" and parsed.hostname in (
-            "localhost", "127.0.0.1", "::1"):
-        ctx = ssl.create_default_context()
-        ctx.check_hostname = False
-        ctx.verify_mode = ssl.CERT_NONE
-        kwargs["ssl_context"] = ctx
-        print("Предупреждение: https на localhost — проверка TLS-сертификата "
-              "отключена (самоподписанный сертификат локальной ноды).")
-    client = Elasticsearch(**kwargs)
+    api_key = app_config.meilisearch_api_key() or None
+    client = AsyncClient(url, api_key=api_key)
     try:
-        if not client.ping():
+        health = await client.health()
+        status = getattr(health, "status", None)
+        if status != "available":
             raise NodeUnavailableError(
-                f"Нода Elasticsearch недоступна: {url} не отвечает на ping. "
-                "Поднимите её (docker compose --profile search up -d) "
-                "и проверьте ELASTICSEARCH_URL."
+                f"Нода Meilisearch недоступна: {url} вернула "
+                f"health status {status!r}. Поднимите её "
+                "(docker compose --profile search up -d) "
+                "и проверьте MEILISEARCH_URL."
             )
     except NodeUnavailableError:
+        await client.aclose()
         raise
     except Exception as exc:  # noqa: BLE001 — любой сбой сети = exit 2
+        await client.aclose()
         raise NodeUnavailableError(
-            f"Не удалось подключиться к Elasticsearch ({url}): {exc}. "
-            "Проверьте, что нода запущена и ELASTICSEARCH_URL верный."
+            f"Не удалось подключиться к Meilisearch ({url}): {exc}. "
+            "Проверьте, что нода запущена и MEILISEARCH_URL верный."
         ) from None
     return client
 
 
-def bulk_index(client, index: str, docs: list[dict], id_field: str,
-               label: str) -> int:
-    """Bulk-загрузка с прогрессом каждые 50 документов."""
-    from elasticsearch import helpers
-
-    total = len(docs)
-    done = 0
-
-    def actions():
-        nonlocal done
-        for doc in docs:
-            yield {
-                "_index": index,
-                "_id": doc[id_field],
-                "_source": doc,
-            }
-            done += 1
-            if done % 50 == 0 or done == total:
-                print(f"  {label}: {done}/{total}")
-
-    success, errors = helpers.bulk(client, actions(), chunk_size=100,
-                                   raise_on_error=False)
-    if errors:
-        print(f"  {label}: ошибок при загрузке: {len(errors)}")
-        for err in errors[:5]:
-            print(f"    {err}")
-    return success
+async def _index_exists(client, uid: str) -> bool:
+    try:
+        await client.get_index(uid)
+        return True
+    except Exception:
+        return False
 
 
-def ensure_index(client, index: str, mapping: dict, recreate: bool) -> None:
+async def ensure_index(client, uid: str, primary_key: str,
+                       settings, recreate: bool) -> None:
     """Создать индекс, если его нет (или пересоздать при --full).
 
-    Ошибка создания (например, невалидный маппинг) — это ошибка ноды,
-    а не падение с трейсбеком: пробрасываем NodeUnavailableError,
-    которую main() печатает чисто с exit code 2.
+    Настройки применяются ДО загрузки документов. Ошибка создания —
+    это ошибка ноды, а не падение с трейсбеком.
     """
     try:
-        if recreate and client.indices.exists(index=index):
-            client.indices.delete(index=index)
-            print(f"  Индекс {index} удалён.")
-        if not client.indices.exists(index=index):
-            client.indices.create(index=index, body=mapping)
-            print(f"  Индекс {index} создан.")
+        if recreate:
+            await client.delete_index_if_exists(uid)
+            print(f"  Индекс {uid} удалён (если был).")
+            await client.create_index(uid, primary_key,
+                                      settings=settings, wait=True)
+            print(f"  Индекс {uid} создан с настройками.")
+        elif not await _index_exists(client, uid):
+            await client.create_index(uid, primary_key,
+                                      settings=settings, wait=True)
+            print(f"  Индекс {uid} создан с настройками.")
         else:
-            print(f"  Индекс {index} уже существует.")
-    except Exception as exc:  # noqa: BLE001 — любая ошибка ES = exit 2
+            task = await client.index(uid).update_settings(settings)
+            await _wait(client, task, f"настройки {uid}")
+            print(f"  Индекс {uid} уже существует, настройки обновлены.")
+    except NodeUnavailableError:
+        raise
+    except Exception as exc:  # noqa: BLE001 — любая ошибка Meili = exit 2
         raise NodeUnavailableError(
-            f"Не удалось создать индекс {index}: {exc}. "
-            "Проверьте маппинг и права пользователя Elasticsearch."
+            f"Не удалось создать индекс {uid}: {exc}. "
+            "Проверьте настройки и права ключа Meilisearch."
         ) from None
 
 
-def verify_counts(client, kb_idx: str, tpl_idx: str,
-                  expected_kb: int, expected_tpl: int) -> bool:
+async def add_documents(client, uid: str, docs: list[dict],
+                        primary_key: str, label: str) -> int:
+    """Загрузка батчами по 100 с wait_for_task после каждого батча."""
+    index = client.index(uid)
+    total = len(docs)
+    done = 0
+    for start in range(0, total, _BATCH_SIZE):
+        batch = docs[start:start + _BATCH_SIZE]
+        task = await index.add_documents(batch, primary_key)
+        await _wait(client, task, f"загрузка {label}")
+        done += len(batch)
+        print(f"  {label}: {done}/{total}")
+    return done
+
+
+async def verify_counts(client, kb_idx: str, tpl_idx: str,
+                        expected_kb: int, expected_tpl: int) -> bool:
     """Сверка количества документов в индексах с файлами на диске."""
     ok = True
     for index, expected, label in (
             (kb_idx, expected_kb, "чанков БЗ"),
             (tpl_idx, expected_tpl, "шаблонов")):
         try:
-            actual = client.count(index=index)["count"]
+            stats = await client.index(index).get_stats()
+            actual = stats.number_of_documents
+            if stats.is_indexing:
+                print(f"Сверка {index}: индекс ещё индексируется — "
+                      "счётчик может быть промежуточным.")
+                ok = False
+                continue
         except Exception as exc:  # noqa: BLE001
             print(f"Сверка {index}: не удалось посчитать документы: {exc}")
             return False
@@ -291,22 +308,22 @@ def verify_counts(client, kb_idx: str, tpl_idx: str,
     return ok
 
 
-def cmd_full(client, prefix: str) -> int:
+async def cmd_full(client, prefix: str) -> int:
     kb_docs, kb_per_file = load_kb_docs()
     tpl_docs, tpl_per_file = load_template_docs()
     kb_idx, tpl_idx = kb_index(prefix), templates_index(prefix)
     print(f"Полная индексация: {len(kb_docs)} чанков, "
           f"{len(tpl_docs)} шаблонов.")
-    ensure_index(client, kb_idx, KB_MAPPING, recreate=True)
-    ensure_index(client, tpl_idx, TEMPLATES_MAPPING, recreate=True)
-    bulk_index(client, kb_idx, kb_docs, "id", "БЗ")
-    bulk_index(client, tpl_idx, tpl_docs, "slug", "Шаблоны")
-    client.indices.refresh(index=[kb_idx, tpl_idx])
+    await ensure_index(client, kb_idx, "id", kb_settings(), recreate=True)
+    await ensure_index(client, tpl_idx, "slug", templates_settings(),
+                       recreate=True)
+    await add_documents(client, kb_idx, kb_docs, "id", "БЗ")
+    await add_documents(client, tpl_idx, tpl_docs, "slug", "Шаблоны")
     save_state(file_hashes(KB_DIR), file_hashes(TEMPLATES_DIR),
                kb_per_file, tpl_per_file)
     print(f"Состояние сохранено в {STATE_FILE}.")
-    if not verify_counts(client, kb_idx, tpl_idx,
-                         len(kb_docs), len(tpl_docs)):
+    if not await verify_counts(client, kb_idx, tpl_idx,
+                               len(kb_docs), len(tpl_docs)):
         print("ОШИБКА: количество документов в индексах не совпадает "
               "с файлами на диске.")
         return EXIT_MISMATCH
@@ -314,7 +331,7 @@ def cmd_full(client, prefix: str) -> int:
     return 0
 
 
-def cmd_incremental(client, prefix: str) -> int:
+async def cmd_incremental(client, prefix: str) -> int:
     kb_docs, kb_per_file = load_kb_docs()
     tpl_docs, tpl_per_file = load_template_docs()
     kb_idx, tpl_idx = kb_index(prefix), templates_index(prefix)
@@ -336,8 +353,8 @@ def cmd_incremental(client, prefix: str) -> int:
     changed_tpl = changed(tpl_hashes, "templates")
     if not changed_kb and not changed_tpl:
         print("Изменений нет: все файлы совпадают с сохранённым состоянием.")
-        if not verify_counts(client, kb_idx, tpl_idx,
-                             len(kb_docs), len(tpl_docs)):
+        if not await verify_counts(client, kb_idx, tpl_idx,
+                                   len(kb_docs), len(tpl_docs)):
             print("ОШИБКА: количество документов в индексах не совпадает "
                   "с файлами на диске.")
             return EXIT_MISMATCH
@@ -346,20 +363,28 @@ def cmd_incremental(client, prefix: str) -> int:
 
     print(f"Инкрементальная индексация: изменено файлов БЗ: "
           f"{len(changed_kb)}, шаблонов: {len(changed_tpl)}.")
-    ensure_index(client, kb_idx, KB_MAPPING, recreate=False)
-    ensure_index(client, tpl_idx, TEMPLATES_MAPPING, recreate=False)
+    await ensure_index(client, kb_idx, "id", kb_settings(), recreate=False)
+    await ensure_index(client, tpl_idx, "slug", templates_settings(),
+                       recreate=False)
 
     # Удаление документов из файлов, исчезнувших с диска.
+    # add_documents — upsert по primary key, поэтому перезаписывать
+    # изменённые документы перед загрузкой не нужно.
     for name in sorted(changed_kb):
         if name not in kb_hashes:
-            for doc_id in state.get("kb", {}).get(name, {}).get("ids", []):
-                client.delete(index=kb_idx, id=doc_id, ignore=[404])
+            ids = state.get("kb", {}).get(name, {}).get("ids", [])
+            if ids:
+                task = await client.index(kb_idx).delete_documents(ids)
+                await _wait(client, task, f"удаление {name}")
             print(f"  БЗ: удалены документы из исчезнувшего файла {name}.")
     for name in sorted(changed_tpl):
         if name not in tpl_hashes:
-            for doc_id in state.get("templates", {}).get(name, {}).get("ids", []):
-                client.delete(index=tpl_idx, id=doc_id, ignore=[404])
-            print(f"  Шаблоны: удалены документы из исчезнувшего файла {name}.")
+            ids = state.get("templates", {}).get(name, {}).get("ids", [])
+            if ids:
+                task = await client.index(tpl_idx).delete_documents(ids)
+                await _wait(client, task, f"удаление {name}")
+            print(f"  Шаблоны: удалены документы из исчезнувшего "
+                  f"файла {name}.")
 
     kb_to_index = [d for d in kb_docs
                    if d["id"] in {
@@ -372,14 +397,13 @@ def cmd_incremental(client, prefix: str) -> int:
                         for i in tpl_per_file[name]
                     }]
     if kb_to_index:
-        bulk_index(client, kb_idx, kb_to_index, "id", "БЗ")
+        await add_documents(client, kb_idx, kb_to_index, "id", "БЗ")
     if tpl_to_index:
-        bulk_index(client, tpl_idx, tpl_to_index, "slug", "Шаблоны")
-    client.indices.refresh(index=[kb_idx, tpl_idx])
+        await add_documents(client, tpl_idx, tpl_to_index, "slug", "Шаблоны")
     save_state(kb_hashes, tpl_hashes, kb_per_file, tpl_per_file)
     print(f"Состояние сохранено в {STATE_FILE}.")
-    if not verify_counts(client, kb_idx, tpl_idx,
-                         len(kb_docs), len(tpl_docs)):
+    if not await verify_counts(client, kb_idx, tpl_idx,
+                               len(kb_docs), len(tpl_docs)):
         print("ОШИБКА: количество документов в индексах не совпадает "
               "с файлами на диске.")
         return EXIT_MISMATCH
@@ -387,22 +411,19 @@ def cmd_incremental(client, prefix: str) -> int:
     return 0
 
 
-def cmd_check_only(client, prefix: str) -> int:
+async def cmd_check_only(client, prefix: str) -> int:
     kb_docs, _ = load_kb_docs()
     tpl_docs, _ = load_template_docs()
     kb_idx, tpl_idx = kb_index(prefix), templates_index(prefix)
     print(f"Сверка без загрузки: на диске {len(kb_docs)} чанков "
           f"и {len(tpl_docs)} шаблонов.")
-    if not client.indices.exists(index=kb_idx):
-        print(f"ОШИБКА: индекс {kb_idx} не существует — "
-              "сначала выполните --full.")
-        return EXIT_MISMATCH
-    if not client.indices.exists(index=tpl_idx):
-        print(f"ОШИБКА: индекс {tpl_idx} не существует — "
-              "сначала выполните --full.")
-        return EXIT_MISMATCH
-    if not verify_counts(client, kb_idx, tpl_idx,
-                         len(kb_docs), len(tpl_docs)):
+    for idx in (kb_idx, tpl_idx):
+        if not await _index_exists(client, idx):
+            print(f"ОШИБКА: индекс {idx} не существует — "
+                  "сначала выполните --full.")
+            return EXIT_MISMATCH
+    if not await verify_counts(client, kb_idx, tpl_idx,
+                               len(kb_docs), len(tpl_docs)):
         print("ОШИБКА: количество документов в индексах не совпадает "
               "с файлами на диске — выполните --full или --incremental.")
         return EXIT_MISMATCH
@@ -442,17 +463,32 @@ def cmd_dry_run(prefix: str) -> int:
             print(f"    Шаблон: {name}")
     else:
         print("  --incremental: сохранённого состояния нет "
-              "(backend/data/es_index_state.json отсутствует) — "
+              "(backend/data/meili_index_state.json отсутствует) — "
               "будет проиндексировано всё, как при --full.")
     print(f"  --check-only: сверить счётчики в {kb_idx} и {tpl_idx} "
           "с файлами на диске.")
     return 0
 
 
+async def _run(args) -> int:
+    prefix = args.prefix or app_config.meilisearch_index_prefix()
+    if args.dry_run:
+        return cmd_dry_run(prefix)
+    client = await build_client()
+    try:
+        if args.full:
+            return await cmd_full(client, prefix)
+        if args.check_only:
+            return await cmd_check_only(client, prefix)
+        return await cmd_incremental(client, prefix)
+    finally:
+        await client.aclose()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Индексация базы знаний и шаблонов LawyerAI "
-                    "в Elasticsearch.")
+                    "в Meilisearch.")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--full", action="store_true",
                        help="пересоздать индексы и загрузить всё")
@@ -465,19 +501,10 @@ def main(argv: list[str] | None = None) -> int:
                        help="показать план без подключения к ноде")
     parser.add_argument("--prefix", default=None,
                         help="префикс индексов (по умолчанию — "
-                             "ELASTICSEARCH_INDEX_PREFIX или 'lawyerai')")
+                             "MEILISEARCH_INDEX_PREFIX или 'lawyerai')")
     args = parser.parse_args(argv)
-    prefix = args.prefix or app_config.elasticsearch_index_prefix()
-
     try:
-        if args.dry_run:
-            return cmd_dry_run(prefix)
-        client = build_client()
-        if args.full:
-            return cmd_full(client, prefix)
-        if args.check_only:
-            return cmd_check_only(client, prefix)
-        return cmd_incremental(client, prefix)
+        return asyncio.run(_run(args))
     except NodeUnavailableError as exc:
         print(f"Ошибка: {exc}", file=sys.stderr)
         return EXIT_NODE_UNAVAILABLE

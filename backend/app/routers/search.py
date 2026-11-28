@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..deps import get_current_user
-from ..es_search import search_chunks_es_or_rag
+from ..meili_search import search_chunks_meili_or_rag_async
 from ..models import SearchLog, User
 from ..rag import get_kb
 from ..search import (WHITELIST, WebSearchProvider, get_search_settings,
@@ -43,10 +43,10 @@ async def lawyer_search(data: SearchIn, user: User = Depends(get_current_user),
     top_k = 5 if data.depth == "deep" else 3
 
     async def rag_search():
-        # Elasticsearch when enabled+reachable, else local RAG (same
+        # Meilisearch when enabled+reachable, else local RAG (same
         # chunk dicts). Returns (chunks, search_backend).
-        return await asyncio.to_thread(search_chunks_es_or_rag,
-                                       data.query, top_k, kb)
+        return await search_chunks_meili_or_rag_async(
+            data.query, top_k, kb)
 
     async def web_search():
         if not flags["web_search_enabled"]:
