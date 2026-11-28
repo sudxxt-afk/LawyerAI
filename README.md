@@ -197,6 +197,36 @@ cd backend && python -m pytest -q        # бэкенд: auth, RAG, чаты, ш
 cd frontend && npm run build             # фронт: tsc + vite build
 ```
 
+## Версии зависимостей
+
+Проверено 2026-11-27: всё на последних стабильных версиях, совместимых между собой.
+`requirements.txt` держит диапазоны `>=`, точные версии зафиксированы в
+`backend/requirements.lock`, `frontend/package-lock.json`, `mobile/package-lock.json`.
+
+| Компонент | Версия | Примечание |
+|---|---|---|
+| Python | 3.12 | `Dockerfile`: `python:3.12-slim` — версия, на которой прогнаны тесты; переход на 3.13/3.14 — только после проверки сборки Docker-образа |
+| FastAPI | 0.165.0 | |
+| SQLAlchemy | 2.1.9 | стиль 2.0 (`Session.get`, без `Query.get`) |
+| Pydantic | 2.14.4 | |
+| bcrypt | 5.0.0 | напрямую, без passlib (проект заброшен; `passlib` удалён). Старые хэши `$2b$12$` продолжают проверяться |
+| python-jose | 3.5.0 | JWT HS256 |
+| httpx | 0.29.0 | OpenRouter + фетчер |
+| reportlab / python-docx / pypdf | 5.1.2 / 1.2.0 / 7.2.0 | генерация DOCX/PDF, разбор PDF |
+| pytest | 9.2.0 | 86 тестов бэкенда |
+| Node.js | 24 | `docker-compose`: `node:24-alpine` |
+| React / React DOM | 19.3.1 | |
+| React Router | 7.18.7 | |
+| Vite / TypeScript | 8.4.0 / 7.0.2 | |
+| Expo SDK / React Native | 58.1.0 / 0.88.1 | |
+| AsyncStorage | 3.1.1 | только нечувствительные настройки; токен — только в SecureStore |
+| PostgreSQL | 18 | `docker-compose`: `postgres:18-alpine`. Внимание: существующий volume `pgdata` от PG16 на PG18 не поднимется — нужен dump/restore, для свежих установок не актуально |
+
+Что сознательно НЕ используется: `passlib` (заброшен, ломается на bcrypt ≥ 4.1),
+`email-validator` (в коде нет `EmailStr` — email проверяется как обычная строка,
+поэтому пакет не ставится). Устаревших API в коде нет: `datetime.utcnow()` и
+`Query.get()` заменены на `datetime.now(timezone.utc)` и `Session.get()`.
+
 ## Документация
 
 - [API.md](API.md) — полный контракт API: эндпоинты, модели, тарифы, структура ответа юриста

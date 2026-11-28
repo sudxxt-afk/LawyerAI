@@ -10,7 +10,7 @@
 """
 import hashlib
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import pyotp
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -210,7 +210,7 @@ def refresh(body: dict, request: Request, response: Response,
                                     expected_type="refresh")
     if not payload:
         raise HTTPException(401, "Недействительный refresh-токен")
-    user = db.query(User).get(int(payload["sub"]))
+    user = db.get(User, int(payload["sub"]))
     if not user:
         raise HTTPException(401, "Пользователь не найден")
     # rotation: revoke the old session row, issue a fresh pair
@@ -269,7 +269,7 @@ def forgot(data: ForgotIn, db: Session = Depends(get_db)):
         db.add(PasswordReset(
             email=data.email.lower(),
             code_hash=auth_mod.hash_reset_code(code),
-            expires_at=datetime.utcnow() + timedelta(minutes=10)))
+            expires_at=datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(minutes=10)))
         db.commit()
         # STUB: production sends the code by email; dev returns it for tests.
         return {"ok": True, "message": "Если такой email есть, код отправлен",
@@ -285,7 +285,7 @@ def reset(data: ResetIn, db: Session = Depends(get_db)):
     row = db.query(PasswordReset).filter_by(
         email=data.email.lower(), used=False).order_by(
         PasswordReset.created_at.desc()).first()
-    if not row or row.expires_at < datetime.utcnow():
+    if not row or row.expires_at < datetime.now(timezone.utc).replace(tzinfo=None):
         raise HTTPException(400, "Неверный или истёкший код")
     if row.attempts >= 5:
         row.used = True

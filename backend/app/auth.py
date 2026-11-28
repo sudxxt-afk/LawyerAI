@@ -10,10 +10,10 @@ import hashlib
 import re
 import secrets
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from jose import JWTError, jwt
-from passlib.context import CryptContext
+import bcrypt
 
 from . import config
 
@@ -22,8 +22,6 @@ ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 15
 REFRESH_TOKEN_EXPIRE_DAYS = 7
 MAX_SESSIONS_PER_USER = 5
-
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 COMMON_PASSWORDS = {
     "password", "12345678", "qwerty123", "123456789", "11111111", "123123123",
@@ -35,12 +33,15 @@ COMMON_PASSWORDS = {
 
 
 def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
+    """bcrypt $2b$ hash (same format passlib produced, so existing
+    password_hash values keep verifying)."""
+    return bcrypt.hashpw(password.encode("utf-8"),
+                         bcrypt.gensalt()).decode("utf-8")
 
 
 def verify_password(plain: str, hashed: str) -> bool:
     try:
-        return pwd_context.verify(plain, hashed)
+        return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
     except Exception:
         return False
 
@@ -59,7 +60,7 @@ def validate_password_policy(password: str):
 def _make_token(data: dict, expires: timedelta) -> tuple:
     jti = str(uuid.uuid4())
     payload = dict(data)
-    payload["exp"] = datetime.utcnow() + expires
+    payload["exp"] = datetime.now(timezone.utc) + expires
     payload["jti"] = jti
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM), jti
 

@@ -7,7 +7,6 @@ import hashlib
 import hmac
 import json
 import uuid
-from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
@@ -120,7 +119,7 @@ async def billing_webhook(request: Request, db: Session = Depends(get_db)):
                       external_id=external_id)
     db.add(payment)
     if status == "paid" and user_id:
-        user = db.query(User).get(int(user_id))
+        user = db.get(User, int(user_id))
         if user:
             user.tariff = tariff
     db.commit()
