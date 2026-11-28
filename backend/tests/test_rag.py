@@ -101,3 +101,15 @@ def test_kb_chunk_cap_1200():
                          "source_url": "", "tags": []}])
     results = kb.search("слово", top_k=1)
     assert len(results[0]["text"]) <= 1200
+
+
+def test_strip_bare_invented_article_is_removed_but_real_bare_survives():
+    # Bare "ст. 999" (no such article in any act) must be stripped,
+    # bare "ст. 25" (real: ЗоЗПП/ГК) must survive.
+    kb = get_kb()
+    assert strip_invented_citations("По ст. 999 требуйте возврат.", kb) == ""
+    assert "999" not in strip_invented_citations(
+        "Срок — по ст. 25. По ст. 999 ГК РФ требуйте возврат.", kb)
+    assert strip_invented_citations(
+        "Срок — по ст. 25. По ст. 999 ГК РФ требуйте возврат.",
+        kb) == "Срок — по ст. 25."

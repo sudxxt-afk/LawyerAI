@@ -334,9 +334,20 @@ def strip_invented_citations(text: str, kb: KnowledgeBase = None) -> str:
         last = m.end()
     sentences.append(text[last:])
     kept = []
+    kb = kb or get_kb()
+    known_articles = {str(ch.get("article", "")).strip() for ch in kb.chunks}
     for s in sentences:
         m = re.search(r"(?:ст\.?|статья)\s*(\d+)", s, re.IGNORECASE)
         if m and m.group(1) in bad_articles:
+            # check_citations flags every bare "ст. N" as unverified, but
+            # stripping must not eat real references: a bare citation is
+            # only dropped when its article number exists in NO act of
+            # the KB ("ст. 999"), while a real one ("ст. 25" — ЗоЗПП/ГК)
+            # survives even without an act named next to it.
+            bad = [c for c in invented if c["article"] == m.group(1)]
+            if all(c.get("bare") for c in bad) and m.group(1) in known_articles:
+                kept.append(s)
+                continue
             continue
         kept.append(s)
     return " ".join(kept)
