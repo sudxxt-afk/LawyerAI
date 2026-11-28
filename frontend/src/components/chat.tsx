@@ -23,8 +23,8 @@ export function ChatMessageView({ msg, chatId, onRated }: { msg: Msg; chatId: st
           <span>Оценка:</span>
           <button onClick={() => rate(1)} aria-label="Полезно" style={{ color: rating === 1 ? 'var(--accent)' : undefined }}>👍</button>
           <button onClick={() => rate(-1)} aria-label="Не полезно" style={{ color: rating === -1 ? 'var(--accent)' : undefined }}>👎</button>
-          {msg.model && <span>Модель: {msg.model}</span>}
-          {msg.tokens ? <span>{msg.tokens} токенов</span> : null}
+          {msg.model && <span>Модель: {msg.model === 'demo' ? 'Демо-режим' : msg.model}</span>}
+          {msg.model !== 'demo' && msg.tokens ? <span>{msg.tokens} токенов</span> : null}
         </div>
       )}
     </div>

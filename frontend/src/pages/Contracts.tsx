@@ -26,7 +26,7 @@ function TemplateCard({ t }: { t: Template }) {
   return (
     <Link to={`/app/contracts/${t.slug}`} className="card mode-card" style={{ color: 'var(--text)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>
-        <span className="badge">{t.category}</span>
+        <span className="badge">{t.category_name || t.category}</span>
         {t.popular && <span className="badge badge-amber">Популярный</span>}
       </div>
       <h3 style={{ marginTop: '0.6rem' }}>{t.title}</h3>

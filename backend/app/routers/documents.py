@@ -75,8 +75,19 @@ def _enrich_answers(template: dict, answers: dict) -> dict:
     return out
 
 
-def _doc_out(d: Document) -> dict:
+def _doc_out(d: Document, db: Session = None) -> dict:
+    """Frontend contract (DocItem): name, type, version.
+
+    type = title of the template the document was built from.
+    """
+    tpl_title = ""
+    if db is not None:
+        tpl = db.query(Template).filter_by(slug=d.template_slug).first()
+        if tpl:
+            tpl_title = tpl.title or ""
     return {"id": d.id, "template_slug": d.template_slug, "title": d.title,
+            "name": d.title, "type": tpl_title or d.template_slug,
+            "version": d.current_version,
             "status": d.status, "current_version": d.current_version,
             "favorite": d.favorite,
             "created_at": d.created_at.isoformat() if d.created_at else None,
@@ -101,7 +112,7 @@ def list_documents(status: str = "active", q: str = None,
         query = query.filter_by(status=status)
     if q:
         query = query.filter(Document.title.contains(q))
-    return [_doc_out(d) for d in query.order_by(Document.updated_at.desc()).all()]
+    return [_doc_out(d, db) for d in query.order_by(Document.updated_at.desc()).all()]
 
 
 @router.post("/documents", status_code=201)
@@ -122,7 +133,7 @@ def create_document(data: DocumentCreate, user: User = Depends(get_current_user)
                            docx_path=docx_path, pdf_path=pdf_path))
     db.commit()
     bump_counter(db, user.id, "docs")
-    return {**_doc_out(doc), "preview": render_template(template, answers)}
+    return {**_doc_out(doc, db), "preview": render_template(template, answers)}
 
 
 @router.get("/documents/{doc_id}")
@@ -133,7 +144,7 @@ def get_document(doc_id: int, user: User = Depends(get_current_user),
         raise HTTPException(404, "Документ не найден")
     versions = db.query(DocumentVersion).filter_by(document_id=doc.id).order_by(
         DocumentVersion.version).all()
-    out = _doc_out(doc)
+    out = _doc_out(doc, db)
     out["versions"] = [{"version": v.version,
                         "created_at": v.created_at.isoformat() if v.created_at else None,
                         "answers": json.loads(v.answers_json or "{}")}
@@ -162,7 +173,7 @@ def patch_document(doc_id: int, data: DocumentPatch,
                            answers_json=json.dumps(answers, ensure_ascii=False),
                            docx_path=docx_path, pdf_path=pdf_path))
     db.commit()
-    return _doc_out(doc)
+    return _doc_out(doc, db)
 
 
 @router.post("/documents/{doc_id}/download-link")
@@ -227,7 +238,7 @@ def restore_document(doc_id: int, user: User = Depends(get_current_user),
         raise HTTPException(404, "Документ не найден")
     doc.status = "active"
     db.commit()
-    return _doc_out(doc)
+    return _doc_out(doc, db)
 
 
 @router.post("/documents/{doc_id}/duplicate")
@@ -250,4 +261,4 @@ def duplicate_document(doc_id: int, user: User = Depends(get_current_user),
                            answers_json=json.dumps(answers, ensure_ascii=False),
                            docx_path=docx_path, pdf_path=pdf_path))
     db.commit()
-    return _doc_out(new)
+    return _doc_out(new, db)

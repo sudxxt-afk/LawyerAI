@@ -88,9 +88,11 @@ export function Billing() {
         )}
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
           <Link className="btn" to="/pricing">Сменить тариф</Link>
-          <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-            <input type="checkbox" checked={autorenew} onChange={() => { if (autorenew) cancel(); else setAutorenew(true) }} /> Автопродление
-          </label>
+          {tariff && tariff.price > 0 && (
+            <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+              <input type="checkbox" checked={autorenew} onChange={() => { if (autorenew) cancel(); else setAutorenew(true) }} /> Автопродление
+            </label>
+          )}
         </div>
       </div>
       <div className="card">

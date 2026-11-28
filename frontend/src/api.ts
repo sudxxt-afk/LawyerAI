@@ -52,6 +52,7 @@ export interface Template {
   slug: string
   title: string
   category: string
+  category_name?: string
   version: string
   updated_at?: string
   popular?: boolean
@@ -141,6 +142,40 @@ export function isLoggedIn(): boolean {
   return devToken !== null
 }
 
+/** Extract a human-readable message from an error body.
+
+ *  API errors come in several shapes and must never surface as
+ *  "[object Object]":
+ *  - detail: "plain string" (most HTTPExceptions)
+ *  - detail: {detail: "limit_exceeded", message: "..."} (402 limits)
+ *  - detail: {errors: {field: "msg"}} (422 answer validation)
+ *  - detail: [{loc: [...], msg: "..."}] (FastAPI request validation)
+ */
+function errorMessage(data: unknown, fallback: string): string {
+  if (!data || typeof data !== 'object') return fallback
+  const body = data as Record<string, unknown>
+  const detail = body.detail ?? body.message
+  if (typeof detail === 'string' && detail) return detail
+  if (Array.isArray(detail) && detail.length > 0) {
+    const first = detail[0] as Record<string, unknown>
+    if (typeof first?.msg === 'string') return first.msg
+    if (typeof first?.message === 'string') return first.message
+  }
+  if (detail && typeof detail === 'object') {
+    const d = detail as Record<string, unknown>
+    if (typeof d.message === 'string' && d.message) return d.message
+    if (typeof d.detail === 'string' && d.detail) return d.detail
+    if (d.errors && typeof d.errors === 'object') {
+      const parts = Object.entries(d.errors as Record<string, unknown>).map(
+        ([field, msg]) => `${field}: ${msg}`,
+      )
+      if (parts.length) return parts.join('; ')
+    }
+  }
+  if (typeof body.message === 'string' && body.message) return body.message
+  return fallback
+}
+
 async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
   const token = getToken()
@@ -159,7 +194,7 @@ async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
     let msg = `Ошибка ${res.status}`
     try {
       const data = await res.json()
-      msg = data.detail || data.message || msg
+      msg = errorMessage(data, msg)
     } catch { /* keep default */ }
     throw new ApiError(res.status, msg)
   }
@@ -276,7 +311,7 @@ export async function streamChatMessage(
   }
   if (!res.ok) {
     let msg = `Ошибка ${res.status}`
-    try { const d = await res.json(); msg = d.detail || d.message || msg } catch { /* noop */ }
+    try { const d = await res.json(); msg = errorMessage(d, msg) } catch { /* noop */ }
     throw new ApiError(res.status, msg)
   }
   const reader = res.body?.getReader()

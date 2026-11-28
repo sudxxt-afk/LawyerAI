@@ -291,6 +291,13 @@ def send_message(chat_id: int, data: MessageIn,
         answer, model, usage, cost = _general_answer(data.content, history, user)
         sources = []
 
+    if llm.is_mock_mode():
+        # No model was actually called: never show a model name or
+        # a token count for a demo answer.
+        model = "demo"
+        usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+        cost = 0.0
+
     assistant = Message(chat_id=chat.id, role="assistant", content=answer,
                         sources_json=json.dumps(sources, ensure_ascii=False),
                         model=model, tokens=usage.get("total_tokens", len(answer.split())))
@@ -353,6 +360,10 @@ def retry_message(chat_id: int, mid: int,
     else:
         answer, _, usage, cost = _general_answer(prev.content, [], user)
         sources = []
+    if llm.is_mock_mode():
+        msg.model = "demo"
+        usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+        cost = 0.0
     msg.content = answer
     msg.sources_json = json.dumps(sources, ensure_ascii=False)
     msg.tokens = usage.get("total_tokens", len(answer.split()))

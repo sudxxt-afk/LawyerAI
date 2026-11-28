@@ -4,6 +4,13 @@ import { api, backendDownMessage, ApiError } from '../api'
 import { useAuth } from '../auth'
 import { useToasts, ToastHost } from '../components/ui'
 
+const USER_TYPE_LABELS: Record<string, string> = {
+  individual: 'Частное лицо',
+  ip: 'ИП',
+  company: 'Компания',
+  lawyer: 'Юрист',
+}
+
 const TABS = [
   { id: 'profile', label: 'Профиль' },
   { id: 'chats', label: 'Чаты' },
@@ -74,7 +81,7 @@ export default function Settings() {
           <div className="field"><label htmlFor="s-email">Электронная почта</label>
             <input id="s-email" className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
           <div className="field"><label htmlFor="s-type">Тип пользователя</label>
-            <input id="s-type" className="input" value={user?.user_type || '—'} disabled /></div>
+            <input id="s-type" className="input" value={user?.user_type ? (USER_TYPE_LABELS[user.user_type] || user.user_type) : '—'} disabled /></div>
           <button className="btn" onClick={save} disabled={busy}>{busy ? 'Сохранение…' : 'Сохранить'}</button>
         </div>
       )}
