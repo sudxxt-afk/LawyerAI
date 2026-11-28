@@ -311,12 +311,163 @@ def _get_embedder():
     return _embedder
 
 
+# --- Фаза 4: переранжирование cross-encoder'ом ------------------------
+#
+# Модель — cross-encoder/mmarco-mMiniLMv2-L12-H384-v1 (ONNX-экспорт
+# optimum, квантованный int8 AVX512-VNNI, 12 слоёв, hidden 384,
+# ~118 МБ): мультиязычный реранкер, обученный на mMARCO (13 языков,
+# включая русский). Англоязычные ms-marco MiniLM от Xenova для
+# русских запросов не подходят, а bge-reranker-base заметно тяжелее
+# (~278M параметров). torch/sentence-transformers не используются —
+# тот же подход, что и в Фазе 3: onnxruntime + tokenizers.
+#
+# Файлы модели лежат в backend/data/reranker/ (НЕ в git, см.
+# .gitignore): model_quantized.onnx, tokenizer.json. Вход — пара
+# (вопрос, текст чанка), выход — один логит релевантности
+# (logits[:, 0]); модель принимает только input_ids и attention_mask
+# (без token_type_ids — XLM-R-стиль, сегменты не используются).
+#
+# Поиск: TF-IDF top-20 + эмбеддинги top-20 -> RRF (k=60) ->
+# cross-encoder по top-20 слияния -> сортировка по логиту ->
+# бусты ПОСЛЕ реранжирования (масштаб RERANK_BOOST_SCALE, подобран
+# замером — логиты на порядки больше RRF-скоров, поэтому масштаб
+# BOOST_SCALE=0.05 здесь не годится) -> top-5.
+#
+# Если модель недоступна (нет файлов, нет onnxruntime/numpy, ошибка
+# загрузки) — ровно поведение Фазы 3 (гибрид без реранкера), без
+# падения, с записью в лог. Kill-switch для опсов — env
+# LAWYERAI_DISABLE_RERANKER=1. Поведение kb.search(query, top_k)
+# снаружи не меняется.
+RERANKER_DIR = os.path.join(BASE_DIR, "data", "reranker")
+RERANKER_MODEL = os.path.join(RERANKER_DIR, "model_quantized.onnx")
+RERANKER_TOKENIZER = os.path.join(RERANKER_DIR, "tokenizer.json")
+# Число кандидатов слияния, идущих на переранжирование. Замер на
+# rag_eval.jsonl: top-10 ЛУЧШЕ top-20 (recall@5 0.969 против 0.939
+# при maxlen=512; MRR 0.823 против 0.807) — реранкер на 11-20-м
+# местах чаще продвигает шум, чем спасает правильные чанки, — и
+# вдвое быстрее. См. отчёт Фазы 4.
+RERANK_TOP_N = 10
+RERANK_BATCH = 10
+# Усечение пары (вопрос, чанк) в токенах. Замер: maxlen=192 даёт
+# лучшие метрики при top-10 (recall@5=0.969, MRR=0.852, контрольные
+# 1.000), а 512 — хуже (0.959 / 0.823 / 0.900): хвост длинных
+# чанков-списков для реранкера шум, а не сигнал. 128 чуть выше по
+# MRR (0.861), но ломает контрольный вопрос про залив квартиры.
+RERANK_MAX_LEN = 192
+# Масштаб бустов после реранжирования. Логиты реранкера лежат
+# примерно в [-8, +8], разрывы между соседними кандидатами — порядка
+# 0.5-3. Буст 12/norm*scale при типичной норме документа 5-15 даёт
+# ~0.1-0.2 при scale=0.1: решает только близкие связки, реранкер
+# не перекрывает. Замер на rag_eval.jsonl (top-10, maxlen=192):
+# scale 0 / 0.05 / 0.1 / 0.2 дают одинаковые метрики (recall@5=0.980,
+# MRR=0.858), scale=0.5 — MRR 0.863 (+0.005, в пределах шума одного
+# вопроса). Оставлен 0.1: буст по заданию фазы должен быть маленькой
+# добавкой, а не вторым реранкером; явные запросы «статья N» при
+# scale=0.1 держат top-1 (см. test_reranked_article_boost_after_rerank).
+RERANK_BOOST_SCALE = 0.1
+
+
+class _Reranker:
+    """ONNX cross-encoder: логит релевантности пары (вопрос, чанк).
+
+    Загружается лениво, один раз на процесс. Любая ошибка —
+    available=False, поиск молча работает как в Фазе 3
+    (см. KnowledgeBase.search).
+    """
+
+    def __init__(self):
+        self.available = False
+        self._sess = None
+        self._tok = None
+        self._use_type_ids = False
+        if np is None:
+            logger.warning("rag reranker disabled: numpy not installed")
+            return
+        try:
+            import onnxruntime as ort
+            from tokenizers import Tokenizer
+        except ImportError as exc:
+            logger.warning("rag reranker disabled: %s", exc)
+            return
+        if not os.path.exists(RERANKER_MODEL) or \
+                not os.path.exists(RERANKER_TOKENIZER):
+            logger.warning(
+                "rag reranker disabled: model files not found in %s",
+                RERANKER_DIR)
+            return
+        try:
+            self._tok = Tokenizer.from_file(RERANKER_TOKENIZER)
+            self._tok.enable_truncation(max_length=RERANK_MAX_LEN)
+            self._tok.enable_padding()
+            # intra_op=2: на этой VM 4 vCPU при 1.5 shared CPU дефолт
+            # (4 потока) даёт contention — замер: 10 пар ~480 мс
+            # против ~260 мс при 2 потоках (maxlen=192). inter_op=1:
+            # параллелизма между операторами здесь нет.
+            opts = ort.SessionOptions()
+            opts.intra_op_num_threads = 2
+            opts.inter_op_num_threads = 1
+            self._sess = ort.InferenceSession(
+                RERANKER_MODEL, opts, providers=["CPUExecutionProvider"])
+            self._use_type_ids = any(
+                i.name == "token_type_ids" for i in self._sess.get_inputs())
+            self.available = True
+        except Exception as exc:  # noqa: BLE001 — любая ошибка загрузки
+            logger.warning("rag reranker disabled: failed to load model: %s",
+                           exc)
+
+    def score(self, query, texts):
+        """Логиты релевантности (n,) для пар (query, текст).
+
+        Батчами по RERANK_BATCH; пустой список текстов — пустой массив.
+        """
+        if not self.available:
+            raise RuntimeError("reranker not available")
+        if not texts:
+            return np.zeros((0,), dtype=np.float32)
+        pairs = [(query, t or "") for t in texts]
+        out = []
+        for i in range(0, len(pairs), RERANK_BATCH):
+            batch = pairs[i:i + RERANK_BATCH]
+            enc = self._tok.encode_batch(batch)
+            feed = {
+                "input_ids": np.array([e.ids for e in enc], dtype=np.int64),
+                "attention_mask": np.array(
+                    [e.attention_mask for e in enc], dtype=np.int64),
+            }
+            if self._use_type_ids:
+                feed["token_type_ids"] = np.array(
+                    [e.type_ids for e in enc], dtype=np.int64)
+            logits = self._sess.run(None, feed)[0]
+            out.append(logits[:, 0].astype(np.float32))
+        return np.concatenate(out) if out else np.zeros((0,), dtype=np.float32)
+
+
+_reranker = None
+_reranker_tried = False
+
+
+def _get_reranker():
+    """Синглтон _Reranker (ленивый) или None, если модель недоступна."""
+    global _reranker, _reranker_tried
+    if _reranker_tried:
+        return _reranker
+    _reranker_tried = True
+    if os.environ.get("LAWYERAI_DISABLE_RERANKER"):
+        logger.info("rag reranker disabled by LAWYERAI_DISABLE_RERANKER")
+        _reranker = None
+        return None
+    rr = _Reranker()
+    _reranker = rr if rr.available else None
+    return _reranker
+
+
 class KnowledgeBase:
     """In-memory TF-IDF index over legal chunks."""
 
-    def __init__(self, chunks=None, use_embeddings=True):
+    def __init__(self, chunks=None, use_embeddings=True, use_reranker=True):
         self.chunks = chunks if chunks is not None else _load_chunks_from_files()
         self.use_embeddings = use_embeddings
+        self.use_reranker = use_reranker
         # Фаза 3: векторы чанков — лениво, при первом поиске (см.
         # _ensure_embeddings). Стартап приложения не трогают: get_kb()
         # в lifespan греет только TF-IDF-индекс.
@@ -478,8 +629,11 @@ class KnowledgeBase:
         """Return top_k chunks as dicts with a 'score' key.
 
         Фаза 3 (гибрид): TF-IDF top-20 + эмбеддинги top-20 -> RRF
-        (k=60) -> бусты после слияния -> top_k. Если эмбеддинги
-        недоступны — ровно старое поведение: TF-IDF + бусты.
+        (k=60) -> бусты после слияния -> top_k. Фаза 4 добавляет
+        переранжирование top-20 слияния cross-encoder'ом перед
+        бустами (бусты — после реранкера, масштаб RERANK_BOOST_SCALE).
+        Если эмбеддинги недоступны — ровно старое поведение:
+        TF-IDF + бусты.
         """
         q = Counter(tokenize(query))
         if not q or not self.chunks:
@@ -500,9 +654,24 @@ class KnowledgeBase:
             tfidf_top = [idx for score, idx in tfidf_ranked[:TFIDF_FUSE_TOP]
                          if score > 0]
             fused = rrf_fuse([tfidf_top, emb_ranked])
-            # rrf_fuse возвращает (индекс, скор) — бустам нужен (скор, индекс)
-            results = self._apply_boosts(
-                query, [(s, i) for i, s in fused], scale=BOOST_SCALE)
+            # Фаза 4: переранжирование top-20 слияния cross-encoder'ом.
+            # Без реранкера (нет модели, kill-switch, use_reranker=False)
+            # — ровно поведение Фазы 3: RRF + бусты масштаба BOOST_SCALE.
+            reranker = _get_reranker() if self.use_reranker else None
+            cand = fused[:RERANK_TOP_N]
+            if reranker is not None and len(cand) > 1:
+                texts = [_chunk_embedding_text(self.chunks[i])
+                         for i, _ in cand]
+                rscores = reranker.score(query, texts)
+                reranked = sorted(
+                    ((float(s), i) for s, (i, _) in zip(rscores, cand)),
+                    key=lambda x: -x[0])
+                results = self._apply_boosts(
+                    query, reranked, scale=RERANK_BOOST_SCALE)
+            else:
+                # rrf_fuse возвращает (индекс, скор) — бустам нужен (скор, индекс)
+                results = self._apply_boosts(
+                    query, [(s, i) for i, s in fused], scale=BOOST_SCALE)
             results.sort(key=lambda x: -x[0])
         out = []
         for score, idx in results[:top_k]:

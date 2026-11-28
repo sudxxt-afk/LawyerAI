@@ -32,3 +32,4 @@ storage/
 .vscode/
 *.swp
 backend/data/embeddings/
+backend/data/reranker/

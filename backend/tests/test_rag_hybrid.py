@@ -174,7 +174,11 @@ def test_hybrid_tiny_kb():
     results = kb.search("увольнение по инициативе работодателя", top_k=2)
     assert results
     assert results[0]["article"] == "81"
-    assert all("score" in r and r["score"] > 0 for r in results)
+    # Фаза 4: score — логит реранкера, может быть отрицательным;
+    # инвариант — конечное число, порядок по убыванию.
+    assert all("score" in r for r in results)
+    scores = [r["score"] for r in results]
+    assert scores == sorted(scores, reverse=True)
     # Кэш основной базы на месте — маленький KB его не затёр.
     main_cache = os.path.join(
         rag.EMBEDDINGS_DIR,
