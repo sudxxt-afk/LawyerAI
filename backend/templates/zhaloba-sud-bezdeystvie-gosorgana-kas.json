@@ -1,0 +1,185 @@
+{
+  "slug": "zhaloba-sud-bezdeystvie-gosorgana-kas",
+  "title": "Жалоба в суд на бездействие государственного органа (КАС РФ)",
+  "category": "government",
+  "version": 1,
+  "description": "Административное исковое заявление об оспаривании бездействия государственного органа, органа местного самоуправления или должностного лица.",
+  "subcategory": "Суды",
+  "legal_basis": [
+    {
+      "act": "Кодекс административного судопроизводства Российской Федерации",
+      "article": "218"
+    },
+    {
+      "act": "Кодекс административного судопроизводства Российской Федерации",
+      "article": "219"
+    },
+    {
+      "act": "Кодекс административного судопроизводства Российской Федерации",
+      "article": "227"
+    },
+    {
+      "act": "Кодекс административного судопроизводства Российской Федерации",
+      "article": "4"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true,
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1"
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false,
+      "placeholder": "+7 900 000-00-00"
+    },
+    {
+      "key": "applicant_email",
+      "label": "Заявитель — e-mail",
+      "type": "email",
+      "required": false,
+      "placeholder": "ivanov@example.com"
+    },
+    {
+      "key": "court_name",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "___ районный суд г. ___"
+    },
+    {
+      "key": "authority_name",
+      "label": "Орган (должностное лицо), чьё бездействие оспаривается",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "inaction_facts",
+      "label": "В чём состоит бездействие",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Орган не рассмотрел обращение, не выдал документ, не совершил действия в установленный срок..."
+    },
+    {
+      "key": "violated_rights",
+      "label": "Какие права и законные интересы нарушены",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "prior_appeals",
+      "label": "Обращения в орган до суда",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "Заявление от ..., ответ ... / ответ не получен"
+    },
+    {
+      "key": "request",
+      "label": "Что просите",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Изложить требования по существу"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Административное исковое заявление подаётся в {court_name}. Административный истец: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}, e-mail: {applicant_email}. Административный ответчик: {authority_name}."
+    },
+    {
+      "id": "inaction",
+      "title": "Бездействие органа",
+      "text": "Бездействие административного ответчика состоит в следующем: {inaction_facts}."
+    },
+    {
+      "id": "rights",
+      "title": "Нарушенные права",
+      "text": "Указанным бездействием нарушены права и законные интересы административного истца: {violated_rights}."
+    },
+    {
+      "id": "appeals",
+      "title": "Досудебные обращения",
+      "text": "До обращения в суд административный истец обращался в орган: {prior_appeals}."
+    },
+    {
+      "id": "law",
+      "title": "Правовые основания",
+      "text": "Согласно статье 218 Кодекса административного судопроизводства Российской Федерации гражданин вправе обратиться в суд с административным исковым заявлением об оспаривании бездействия органа, наделённого государственными полномочиями. Сроки обращения в суд установлены статьёй 219 Кодекса, а требования к решению суда — статьёй 227 Кодекса. Право на обращение в суд с административным исковым заявлением установлено статьёй 4 Кодекса."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу признать бездействие незаконным и обязать совершить необходимые действия. {request}."
+    },
+    {
+      "id": "deadline",
+      "title": "Срок обращения",
+      "text": "Административное исковое заявление может быть подано в течение трёх месяцев со дня, когда гражданину стало известно о нарушении его прав, свобод и законных интересов."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_email",
+    "court_name",
+    "authority_name",
+    "inaction_facts",
+    "violated_rights",
+    "prior_appeals",
+    "request"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://ext.garant.ru/url/?/download/?/files/9/2/343529/garant_kas_rf.pdf",
+  "sources": [
+    {
+      "act": "Кодекс административного судопроизводства Российской Федерации",
+      "article": "218",
+      "url": "https://ext.garant.ru/url/?/download/?/files/9/2/343529/garant_kas_rf.pdf"
+    },
+    {
+      "act": "Кодекс административного судопроизводства Российской Федерации",
+      "article": "219",
+      "url": "https://ext.garant.ru/url/?/download/?/files/9/2/343529/garant_kas_rf.pdf"
+    },
+    {
+      "act": "Кодекс административного судопроизводства Российской Федерации",
+      "article": "227",
+      "url": "https://ext.garant.ru/url/?/download/?/files/9/2/343529/garant_kas_rf.pdf"
+    },
+    {
+      "act": "Кодекс административного судопроизводства Российской Федерации",
+      "article": "4",
+      "url": "https://ext.garant.ru/url/?/download/?/files/9/2/343529/garant_kas_rf.pdf"
+    }
+  ],
+  "generated_by": "templates-500-government"
+}

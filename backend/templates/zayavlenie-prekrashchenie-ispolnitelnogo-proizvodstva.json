@@ -1,0 +1,175 @@
+{
+  "slug": "zayavlenie-prekrashchenie-ispolnitelnogo-proizvodstva",
+  "title": "Заявление о прекращении исполнительного производства",
+  "category": "government",
+  "version": 1,
+  "description": "Просьба прекратить исполнительное производство: отмена судебного акта, отказ взыскателя от взыскания, смерть должника, утрата возможности исполнения и иные основания.",
+  "subcategory": "Приставы",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "43"
+    },
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "44"
+    },
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "45"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true,
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1"
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false,
+      "placeholder": "+7 900 000-00-00"
+    },
+    {
+      "key": "applicant_email",
+      "label": "Заявитель — e-mail",
+      "type": "email",
+      "required": false,
+      "placeholder": "ivanov@example.com"
+    },
+    {
+      "key": "recipient",
+      "label": "Кому подаётся заявление",
+      "type": "text",
+      "required": true,
+      "placeholder": "В ... суд / судебному приставу-исполнителю ..."
+    },
+    {
+      "key": "bailiff_fio",
+      "label": "Судебный пристав-исполнитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "osp_name",
+      "label": "Отдел судебных приставов",
+      "type": "text",
+      "required": true,
+      "placeholder": "ОСП ... района г. ..."
+    },
+    {
+      "key": "enforcement_number",
+      "label": "Номер исполнительного производства",
+      "type": "text",
+      "required": true,
+      "placeholder": "___/26/___-ИП"
+    },
+    {
+      "key": "termination_ground",
+      "label": "Основание прекращения",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Отмена судебного акта",
+        "Отказ взыскателя от взыскания",
+        "Смерть должника",
+        "Утрата возможности исполнения",
+        "Иное основание"
+      ]
+    },
+    {
+      "key": "ground_details",
+      "label": "Обстоятельства, подтверждающие основание",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "request",
+      "label": "Что просите",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Изложить требования по существу"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Заявление подаётся: {recipient}. Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Исполнительное производство № {enforcement_number} ведёт судебный пристав-исполнитель {bailiff_fio}, {osp_name}."
+    },
+    {
+      "id": "ground",
+      "title": "Основание прекращения",
+      "text": "Основание прекращения: {termination_ground}. Обстоятельства: {ground_details}."
+    },
+    {
+      "id": "law",
+      "title": "Правовые основания",
+      "text": "Исполнительное производство прекращается судом в случаях, предусмотренных статьёй 43 Федерального закона «Об исполнительном производстве». Последствия прекращения установлены статьёй 44 того же Закона: отменяются меры принудительного исполнения, исполнительный документ возвращается, а в установленных случаях взыскатель вправе повторно предъявить его к исполнению. Порядок рассмотрения вопросов о прекращении установлен статьёй 45 Закона."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу прекратить исполнительное производство № {enforcement_number}. {request}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_email",
+    "recipient",
+    "bailiff_fio",
+    "osp_name",
+    "enforcement_number",
+    "termination_ground",
+    "ground_details",
+    "request"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_71450/",
+  "sources": [
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "43",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_71450/"
+    },
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "44",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_71450/"
+    },
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "45",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_71450/"
+    }
+  ],
+  "generated_by": "templates-500-government"
+}

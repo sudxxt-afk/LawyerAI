@@ -1,0 +1,176 @@
+{
+  "slug": "khodataystvo-rassmotrenie-dela-otsutstvie-storony",
+  "title": "Ходатайство о рассмотрении дела в отсутствие стороны",
+  "category": "government",
+  "version": 1,
+  "description": "Просьба рассмотреть дело в отсутствие истца или ответчика с указанием причины неявки и позиции по делу.",
+  "subcategory": "Суды",
+  "legal_basis": [
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "167"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "35"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true,
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1"
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false,
+      "placeholder": "+7 900 000-00-00"
+    },
+    {
+      "key": "applicant_email",
+      "label": "Заявитель — e-mail",
+      "type": "email",
+      "required": false,
+      "placeholder": "ivanov@example.com"
+    },
+    {
+      "key": "court_name",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "___ районный суд г. ___"
+    },
+    {
+      "key": "case_number",
+      "label": "Номер дела",
+      "type": "text",
+      "required": true,
+      "placeholder": "№ 2-___/2026"
+    },
+    {
+      "key": "party_role",
+      "label": "Процессуальная роль заявителя",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Истец",
+        "Ответчик",
+        "Третье лицо",
+        "Представитель"
+      ]
+    },
+    {
+      "key": "hearing_date",
+      "label": "Дата судебного заседания",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "absence_reason",
+      "label": "Причина неявки",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Командировка, болезнь, проживание в другом городе..."
+    },
+    {
+      "key": "position_summary",
+      "label": "Позиция по делу",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Исковые требования поддерживаю / не признаю, доводы..."
+    },
+    {
+      "key": "request",
+      "label": "Что просите",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Изложить требования по существу"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Ходатайство подаётся в {court_name} по делу № {case_number}. Заявитель ({party_role}): {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "hearing",
+      "title": "Судебное заседание",
+      "text": "Судебное заседание назначено на {hearing_date}."
+    },
+    {
+      "id": "reason",
+      "title": "Причина неявки",
+      "text": "Явиться в судебное заседание не могу по следующей причине: {absence_reason}."
+    },
+    {
+      "id": "position",
+      "title": "Позиция по делу",
+      "text": "Моя позиция по делу: {position_summary}."
+    },
+    {
+      "id": "law",
+      "title": "Правовые основания",
+      "text": "Согласно статье 167 Гражданского процессуального кодекса РФ лица, участвующие в деле, обязаны известить суд о причинах неявки и представить доказательства уважительности этих причин. Суд вправе рассмотреть дело в случае неявки кого-либо из лиц, участвующих в деле, извещённых о времени и месте судебного заседания, если ими не представлены сведения о причинах неявки или суд признает причины их неявки неуважительными. Лица, участвующие в деле, вправе заявлять ходатайства (статья 35 Кодекса)."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу рассмотреть дело № {case_number} в моё отсутствие. {request}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_email",
+    "court_name",
+    "case_number",
+    "party_role",
+    "hearing_date",
+    "absence_reason",
+    "position_summary",
+    "request"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_39570/",
+  "sources": [
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "167",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "35",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    }
+  ],
+  "generated_by": "templates-500-government"
+}

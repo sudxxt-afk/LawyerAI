@@ -1,0 +1,210 @@
+{
+  "slug": "zayavlenie-snyatie-aresta-scheta",
+  "title": "Заявление о снятии ареста со счёта",
+  "category": "government",
+  "version": 1,
+  "description": "Заявление судебному приставу-исполнителю о снятии ареста с банковского счёта, на который поступают доходы, не подлежащие взысканию, либо после погашения задолженности.",
+  "subcategory": "Приставы",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "80"
+    },
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "81"
+    },
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "101"
+    },
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "99"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true,
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1"
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false,
+      "placeholder": "+7 900 000-00-00"
+    },
+    {
+      "key": "applicant_email",
+      "label": "Заявитель — e-mail",
+      "type": "email",
+      "required": false,
+      "placeholder": "ivanov@example.com"
+    },
+    {
+      "key": "bailiff_fio",
+      "label": "Судебный пристав-исполнитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "osp_name",
+      "label": "Отдел судебных приставов",
+      "type": "text",
+      "required": true,
+      "placeholder": "ОСП ... района г. ..."
+    },
+    {
+      "key": "enforcement_number",
+      "label": "Номер исполнительного производства",
+      "type": "text",
+      "required": true,
+      "placeholder": "___/26/___-ИП"
+    },
+    {
+      "key": "bank_name",
+      "label": "Банк",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "account_number",
+      "label": "Номер счёта",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "income_type",
+      "label": "Вид дохода, поступающего на счёт",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Заработная плата",
+        "Пенсия",
+        "Пособие на детей",
+        "Алименты",
+        "Социальная выплата",
+        "Иной доход"
+      ]
+    },
+    {
+      "key": "debt_status",
+      "label": "Состояние задолженности",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Задолженность погашена / не погашена, остаток ... рублей"
+    },
+    {
+      "key": "request",
+      "label": "Что просите",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Изложить требования по существу"
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "1. Копия паспорта. 2. Документы, подтверждающие доводы."
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Заявление подаётся судебному приставу-исполнителю {bailiff_fio}, {osp_name}. Заявитель: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "case",
+      "title": "Исполнительное производство",
+      "text": "Исполнительное производство № {enforcement_number}. В рамках производства наложен арест на счёт № {account_number} в банке {bank_name}."
+    },
+    {
+      "id": "income",
+      "title": "Доходы на счёте",
+      "text": "На указанный счёт поступают доходы вида: {income_type}. Состояние задолженности: {debt_status}."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовые основания",
+      "text": "Согласно статье 101 Федерального закона «Об исполнительном производстве» взыскание не может быть обращено на ряд видов доходов, в том числе пособия на детей, алименты и социальные выплаты. Размер удержаний из заработной платы и иных доходов ограничен статьёй 99 того же Закона. Арест имущества и денежных средств регулируется статьями 80 и 81 Закона."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу: {request}."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: {attachments}. Дата: {doc_date}. Подпись заявителя: ________________ / {applicant_name} /."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_email",
+    "bailiff_fio",
+    "osp_name",
+    "enforcement_number",
+    "bank_name",
+    "account_number",
+    "income_type",
+    "debt_status",
+    "request",
+    "attachments"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_71450/",
+  "sources": [
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "80",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_71450/"
+    },
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "81",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_71450/"
+    },
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "101",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_71450/"
+    },
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "99",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_71450/"
+    }
+  ],
+  "generated_by": "templates-500-government"
+}

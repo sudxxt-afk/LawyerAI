@@ -1,0 +1,182 @@
+{
+  "slug": "khodataystvo-sledstvennye-deystviya",
+  "title": "Ходатайство о проведении следственных действий",
+  "category": "government",
+  "version": 1,
+  "description": "Ходатайство следователю о проведении допроса, очной ставки, осмотра, экспертизы или иного следственного действия по уголовному делу.",
+  "subcategory": "Полиция",
+  "legal_basis": [
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "119"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "120"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "159"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "38"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true,
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1"
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false,
+      "placeholder": "+7 900 000-00-00"
+    },
+    {
+      "key": "applicant_email",
+      "label": "Заявитель — e-mail",
+      "type": "email",
+      "required": false,
+      "placeholder": "ivanov@example.com"
+    },
+    {
+      "key": "investigator_name",
+      "label": "Следователь — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "case_number",
+      "label": "Номер уголовного дела",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_status",
+      "label": "Статус заявителя",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Потерпевший",
+        "Подозреваемый",
+        "Обвиняемый",
+        "Свидетель",
+        "Защитник",
+        "Представитель потерпевшего"
+      ]
+    },
+    {
+      "key": "action_type",
+      "label": "Следственное действие",
+      "type": "text",
+      "required": true,
+      "placeholder": "Допрос свидетеля / очная ставка / осмотр / экспертиза"
+    },
+    {
+      "key": "action_reason",
+      "label": "Зачем нужно следственное действие",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Какие обстоятельства оно установит и почему это важно для дела"
+    },
+    {
+      "key": "request",
+      "label": "Что просите",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Изложить требования по существу"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Ходатайство подаётся следователю {investigator_name}. Заявитель ({applicant_status}): {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Уголовное дело № {case_number}."
+    },
+    {
+      "id": "action",
+      "title": "Следственное действие",
+      "text": "Прошу провести следственное действие: {action_type}."
+    },
+    {
+      "id": "reason",
+      "title": "Обоснование",
+      "text": "Проведение указанного следственного действия необходимо, поскольку: {action_reason}."
+    },
+    {
+      "id": "law",
+      "title": "Правовые основания",
+      "text": "Согласно статье 119 Уголовно-процессуального кодекса РФ подозреваемый, обвиняемый, потерпевший и другие участники уголовного судопроизводства вправе заявлять ходатайства о производстве процессуальных действий. Следователь обязан рассмотреть ходатайство и разрешить его в порядке, установленном статьями 120 и 159 того же Кодекса."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу: {request}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_email",
+    "investigator_name",
+    "case_number",
+    "applicant_status",
+    "action_type",
+    "action_reason",
+    "request"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34481/",
+  "sources": [
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "119",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34481/"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "120",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34481/"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "159",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34481/"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "38",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34481/"
+    }
+  ],
+  "generated_by": "templates-500-government"
+}

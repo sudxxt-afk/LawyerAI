@@ -1,0 +1,190 @@
+{
+  "slug": "zayavlenie-snizhenie-uderzhaniy-ispolnitelnyy-list",
+  "title": "Заявление о снижении размера удержаний по исполнительному листу",
+  "category": "government",
+  "version": 1,
+  "description": "Просьба снизить размер удержаний из заработной платы и иных доходов по исполнительному производству при тяжёлом материальном положении должника.",
+  "subcategory": "Приставы",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "99"
+    },
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "101"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "203"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "text",
+      "required": true,
+      "placeholder": "г. Москва, ул. ..., д. 1, кв. 1"
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false,
+      "placeholder": "+7 900 000-00-00"
+    },
+    {
+      "key": "applicant_email",
+      "label": "Заявитель — e-mail",
+      "type": "email",
+      "required": false,
+      "placeholder": "ivanov@example.com"
+    },
+    {
+      "key": "recipient",
+      "label": "Кому подаётся заявление",
+      "type": "text",
+      "required": true,
+      "placeholder": "Старшему судебному приставу ОСП ... / в ... суд"
+    },
+    {
+      "key": "bailiff_fio",
+      "label": "Судебный пристав-исполнитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "osp_name",
+      "label": "Отдел судебных приставов",
+      "type": "text",
+      "required": true,
+      "placeholder": "ОСП ... района г. ..."
+    },
+    {
+      "key": "enforcement_number",
+      "label": "Номер исполнительного производства",
+      "type": "text",
+      "required": true,
+      "placeholder": "___/26/___-ИП"
+    },
+    {
+      "key": "income_amount",
+      "label": "Ежемесячный доход должника",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "current_percent",
+      "label": "Текущий размер удержаний",
+      "type": "text",
+      "required": true,
+      "placeholder": "50%"
+    },
+    {
+      "key": "requested_percent",
+      "label": "Просимый размер удержаний",
+      "type": "text",
+      "required": true,
+      "placeholder": "25%"
+    },
+    {
+      "key": "family_circumstances",
+      "label": "Обстоятельства тяжёлого материального положения",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "На иждивении несовершеннолетние дети, расходы на лечение, размер дохода ниже прожиточного минимума..."
+    },
+    {
+      "key": "request",
+      "label": "Что просите",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Изложить требования по существу"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Заявление подаётся: {recipient}. Заявитель (должник): {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Исполнительное производство ведёт судебный пристав-исполнитель {bailiff_fio}, {osp_name}."
+    },
+    {
+      "id": "case",
+      "title": "Исполнительное производство и удержания",
+      "text": "Исполнительное производство № {enforcement_number}. Ежемесячный доход должника составляет {income_amount} рублей ({income_amount_words}). Текущий размер удержаний — {current_percent}."
+    },
+    {
+      "id": "circumstances",
+      "title": "Материальное положение",
+      "text": "Обстоятельства, свидетельствующие о тяжёлом материальном положении: {family_circumstances}."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовые основания",
+      "text": "Согласно статье 99 Федерального закона «Об исполнительном производстве» при исполнении исполнительного документа с должника-гражданина может быть удержано не более пятидесяти процентов заработной платы и иных доходов, а сохранение заработной платы и иных доходов ежемесячно в размере прожиточного минимума трудоспособного населения является принципом исполнительного производства. Суд вправе отсрочить или рассрочить исполнение решения суда, изменить способ и порядок его исполнения (статья 203 Гражданского процессуального кодекса РФ)."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании изложенного прошу снизить размер удержаний до {requested_percent} и: {request}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_email",
+    "recipient",
+    "bailiff_fio",
+    "osp_name",
+    "enforcement_number",
+    "income_amount",
+    "current_percent",
+    "requested_percent",
+    "family_circumstances",
+    "request"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_71450/",
+  "sources": [
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "99",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_71450/"
+    },
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "101",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_71450/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "203",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    }
+  ],
+  "generated_by": "templates-500-government"
+}
