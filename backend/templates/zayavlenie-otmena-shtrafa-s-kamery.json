@@ -1,0 +1,192 @@
+{
+  "slug": "zayavlenie-otmena-shtrafa-s-kamery",
+  "title": "Заявление об отмене штрафа с камеры фотофиксации",
+  "category": "traffic",
+  "version": 1,
+  "description": "Заявление об отмене штрафа, вынесенного по данным камеры: автомобилем управляло другое лицо, автомобиль продан, ошибка распознавания номера.",
+  "subcategory": "Штрафы",
+  "legal_basis": [
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "28.6"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "30.1"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "30.3"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "12.9"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "car_details",
+      "label": "Транспортное средство: марка, модель, год, VIN, госномер",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "authority",
+      "label": "Орган, куда подаётся жалоба",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "resolution",
+      "label": "Постановление: номер, дата",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "fine_amount",
+      "label": "Сумма штрафа",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "event_place",
+      "label": "Место и время фиксации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "reason",
+      "label": "Причина отмены",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Автомобилем управляло другое лицо",
+        "Автомобиль продан до даты нарушения",
+        "Ошибка распознавания номера",
+        "Дублирующее постановление",
+        "Иное"
+      ]
+    },
+    {
+      "key": "grounds",
+      "label": "Обстоятельства и доказательства",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Обращение",
+      "text": "В {authority} от {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "facts",
+      "title": "Обжалуемое постановление",
+      "text": "Обжалуется постановление {resolution} о штрафе в размере {fine_amount} рублей ({fine_amount_words}). Место и время фиксации: {event_place}. Автомобиль: {car_details}."
+    },
+    {
+      "id": "reason",
+      "title": "Причина отмены",
+      "text": "Причина отмены постановления: {reason}."
+    },
+    {
+      "id": "grounds",
+      "title": "Обстоятельства",
+      "text": "Обстоятельства и доказательства: {grounds}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Постановление по данным автоматической фиксации выносится без составления протокола (часть 3 статьи 28.6 Кодекса РФ об административных правонарушениях). Собственник освобождается от ответственности, если докажет, что в момент фиксации автомобилем управляло другое лицо. Жалоба подаётся в порядке статей 30.1 и 30.3 того же Кодекса."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Прошу отменить обжалуемое постановление и прекратить производство по делу."
+    },
+    {
+      "id": "sign",
+      "title": "Подпись",
+      "text": "Дата составления: {doc_date}, город: {doc_city}. Заявитель: {applicant_name}, паспорт: {applicant_passport}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_passport",
+    "car_details",
+    "authority",
+    "resolution",
+    "fine_amount",
+    "event_place",
+    "reason",
+    "grounds"
+  ],
+  "popularity": 42,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34661/",
+  "sources": [
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "28.6",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34661/"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "30.1",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34661/"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "30.3",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34661/"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "12.9",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34661/"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

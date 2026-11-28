@@ -1,0 +1,180 @@
+{
+  "slug": "dogovor-kupli-prodazhi-avto-v-rassrochku",
+  "title": "Договор купли-продажи автомобиля в рассрочку",
+  "category": "traffic",
+  "version": 1,
+  "description": "Договор купли-продажи автомобиля с оплатой в рассрочку: график платежей, переход права собственности, последствия просрочки.",
+  "subcategory": "Купля-продажа авто",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "454"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "488"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "489"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "486"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "seller_name",
+      "label": "Продавец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "seller_passport",
+      "label": "Продавец — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "seller_address",
+      "label": "Продавец — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "buyer_name",
+      "label": "Покупатель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "buyer_passport",
+      "label": "Покупатель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "buyer_address",
+      "label": "Покупатель — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "price",
+      "label": "Цена автомобиля",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "down_payment",
+      "label": "Первоначальный взнос",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "schedule",
+      "label": "График платежей в рассрочку",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "late_terms",
+      "label": "Последствия просрочки платежа",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "car_details",
+      "label": "Транспортное средство: марка, модель, год, VIN, госномер",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Предмет договора",
+      "text": "Продавец {seller_name} обязуется передать в собственность покупателя {buyer_name} автомобиль: {car_details}, а покупатель обязуется принять его и уплатить цену в рассрочку."
+    },
+    {
+      "id": "price",
+      "title": "Цена и рассрочка",
+      "text": "Цена автомобиля составляет {price} рублей ({price_words}). Первоначальный взнос: {down_payment} рублей ({down_payment_words}). График платежей: {schedule}. Оплата товара в рассрочку — статья 489 Гражданского кодекса РФ; продажа в кредит — статья 488 того же Кодекса."
+    },
+    {
+      "id": "transfer",
+      "title": "Передача и право собственности",
+      "text": "Автомобиль передаётся покупателю после уплаты первоначального взноса; право собственности переходит с момента передачи, если договором не установлено иное."
+    },
+    {
+      "id": "late",
+      "title": "Просрочка",
+      "text": "Последствия просрочки очередного платежа: {late_terms}."
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая обязательства по договору, несёт ответственность в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "sign",
+      "title": "Подписи",
+      "text": "Дата: {doc_date}, город: {doc_city}. Продавец: {seller_name}, паспорт: {seller_passport}. Покупатель: {buyer_name}, паспорт: {buyer_passport}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "seller_name",
+    "seller_passport",
+    "seller_address",
+    "buyer_name",
+    "buyer_passport",
+    "buyer_address",
+    "price",
+    "down_payment",
+    "schedule",
+    "late_terms",
+    "car_details"
+  ],
+  "popularity": 35,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "454",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/c715ad796be8dcabecb564bcfa554f539136660d/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "488",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "489",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "486",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

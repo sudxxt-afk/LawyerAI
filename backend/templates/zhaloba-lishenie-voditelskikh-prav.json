@@ -1,0 +1,178 @@
+{
+  "slug": "zhaloba-lishenie-voditelskikh-prav",
+  "title": "Жалоба на лишение водительских прав",
+  "category": "traffic",
+  "version": 1,
+  "description": "Жалоба на постановление суда о лишении права управления транспортными средствами с требованием отменить его или смягчить наказание.",
+  "subcategory": "Водительское удостоверение",
+  "legal_basis": [
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "30.1"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "30.3"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "32.7"
+    },
+    {
+      "act": "Федеральный закон от 10.12.1995 № 196-ФЗ «О безопасности дорожного движения»",
+      "article": "28"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "court",
+      "label": "Суд, вынесший постановление",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "resolution",
+      "label": "Постановление: номер, дата",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "article",
+      "label": "Статья КоАП, по которой назначено наказание",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "term",
+      "label": "Срок лишения",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "grounds",
+      "label": "Доводы жалобы",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства и смягчающие обстоятельства",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Обращение",
+      "text": "В вышестоящий суд через {court} от {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "facts",
+      "title": "Обжалуемое постановление",
+      "text": "Обжалуется постановление {resolution} о лишении права управления транспортными средствами на срок {term} по статье {article} КоАП РФ."
+    },
+    {
+      "id": "grounds",
+      "title": "Доводы",
+      "text": "Постановление подлежит отмене или изменению: {grounds}."
+    },
+    {
+      "id": "evidence",
+      "title": "Доказательства",
+      "text": "Смягчающие обстоятельства и доказательства: {evidence}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Постановление по делу об административном правонарушении может быть обжаловано в течение десяти суток со дня вручения его копии (статьи 30.1, 30.3 Кодекса РФ об административных правонарушениях). Исчисление срока лишения — статья 32.7 того же Кодекса; основания прекращения права на управление — статья 28 Федерального закона «О безопасности дорожного движения»."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Прошу отменить постановление о лишении права управления транспортными средствами, а при невозможности — смягчить наказание."
+    },
+    {
+      "id": "sign",
+      "title": "Подпись",
+      "text": "Дата составления: {doc_date}, город: {doc_city}. Заявитель: {applicant_name}, паспорт: {applicant_passport}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_passport",
+    "court",
+    "resolution",
+    "article",
+    "term",
+    "grounds",
+    "evidence"
+  ],
+  "popularity": 36,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34661/",
+  "sources": [
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "30.1",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34661/"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "30.3",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34661/"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "32.7",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34661/"
+    },
+    {
+      "act": "Федеральный закон от 10.12.1995 № 196-ФЗ «О безопасности дорожного движения»",
+      "article": "28",
+      "url": "http://www.kremlin.ru/acts/bank/8592/print"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

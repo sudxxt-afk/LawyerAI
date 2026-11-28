@@ -1,0 +1,198 @@
+{
+  "slug": "isk-vozmeshchenie-ushcherba-parkovka",
+  "title": "Иск о возмещении ущерба с парковки",
+  "category": "traffic",
+  "version": 1,
+  "description": "Иск в суд о возмещении ущерба, причинённого автомобилю на парковке, с неустойкой и компенсацией морального вреда.",
+  "subcategory": "Парковка",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1064"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "15"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1100"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "333.19"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "claimant_name",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "claimant_address",
+      "label": "Истец — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "claimant_passport",
+      "label": "Истец — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "respondent",
+      "label": "Ответчик — ФИО / организация, адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Суд",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "parking",
+      "label": "Парковка: адрес, оператор",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "event_date",
+      "label": "Дата повреждения",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "damage_desc",
+      "label": "Повреждения автомобиля",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "damage_amount",
+      "label": "Размер ущерба",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "claim_amount",
+      "label": "Цена иска",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "car_details",
+      "label": "Транспортное средство: марка, модель, год, VIN, госномер",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Стороны",
+      "text": "В {court_name}. Истец: {claimant_name}, адрес: {claimant_address}. Ответчик: {respondent}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства дела",
+      "text": "На парковке {parking} {event_date} автомобилю истца {car_details} причинён ущерб. Повреждения: {damage_desc}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Вред, причинённый имуществу, возмещается в полном объёме лицом, причинившим вред (статья 1064 Гражданского кодекса РФ); убытки — статья 15 того же Кодекса. Компенсация морального вреда — статья 1100 Гражданского кодекса РФ."
+    },
+    {
+      "id": "calc",
+      "title": "Размер ущерба",
+      "text": "Размер ущерба составляет {damage_amount} рублей ({damage_amount_words})."
+    },
+    {
+      "id": "demand",
+      "title": "Исковые требования",
+      "text": "Прошу взыскать с ответчика ущерб в размере {damage_amount} рублей, компенсацию морального вреда и судебные расходы. Цена иска: {claim_amount} рублей ({claim_amount_words})."
+    },
+    {
+      "id": "sign",
+      "title": "Подпись",
+      "text": "Дата составления: {doc_date}, город: {doc_city}. Истец: {claimant_name}, паспорт: {claimant_passport}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "claimant_name",
+    "claimant_address",
+    "claimant_passport",
+    "respondent",
+    "court_name",
+    "parking",
+    "event_date",
+    "damage_desc",
+    "damage_amount",
+    "claim_amount",
+    "car_details"
+  ],
+  "popularity": 33,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1064",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/c511835e25e63740cf185038b1ad056526f814e9/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "15",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/4734407fbf4d5eec5306840f8b75b994e5d57090/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1100",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/5499dca72b4e0c1dfdb4513d790a45bd580ea54d/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/69470b15e4eb033f5bfa691094e1d083f32238e9/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/c04bddd90fe8dd05299705ec675c65ecd0f668dc/"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "333.19",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/1cfcdcc5936cbfc3ea52f964201a1bb6002be313/"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

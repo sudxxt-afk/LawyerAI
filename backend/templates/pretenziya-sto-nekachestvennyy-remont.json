@@ -1,0 +1,195 @@
+{
+  "slug": "pretenziya-sto-nekachestvennyy-remont",
+  "title": "Претензия СТО о некачественном ремонте автомобиля",
+  "category": "traffic",
+  "version": 1,
+  "description": "Претензия автосервису о некачественном ремонте автомобиля: безвозмездное устранение недостатков, уменьшение цены, возмещение расходов на другой сервис.",
+  "subcategory": "Ремонт авто",
+  "legal_basis": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "29"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "31"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "35"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "730"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "737"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "car_details",
+      "label": "Транспортное средство: марка, модель, год, VIN, госномер",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "sto",
+      "label": "СТО — наименование и адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "order_ref",
+      "label": "Заказ-наряд: номер и дата",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "work_desc",
+      "label": "Выполненные работы",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "work_price",
+      "label": "Стоимость работ",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "defects",
+      "label": "Недостатки ремонта",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand_type",
+      "label": "Требование",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Безвозмездное устранение недостатков",
+        "Соразмерное уменьшение цены работ",
+        "Возмещение расходов на устранение в другом сервисе",
+        "Расторжение договора и возврат денег"
+      ]
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Обращение",
+      "text": "В {sto} от {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "facts",
+      "title": "Договор",
+      "text": "По заказ-наряду {order_ref} выполнен ремонт автомобиля: {car_details}. Работы: {work_desc}. Стоимость работ: {work_price} рублей ({work_price_words})."
+    },
+    {
+      "id": "defects",
+      "title": "Недостатки",
+      "text": "В выполненных работах выявлены недостатки: {defects}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "При обнаружении недостатков выполненной работы потребитель вправе требовать их безвозмездного устранения, уменьшения цены, возмещения расходов или расторжения договора (статья 29 Закона о защите прав потребителей; статьи 730, 737 Гражданского кодекса РФ о бытовом подряде). За сохранность автомобиля отвечает исполнитель (статья 35 Закона о защите прав потребителей)."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Требую: {demand_type}. Срок удовлетворения требования — в порядке статьи 31 Закона о защите прав потребителей."
+    },
+    {
+      "id": "sign",
+      "title": "Подпись",
+      "text": "Дата составления: {doc_date}, город: {doc_city}. Заявитель: {applicant_name}, паспорт: {applicant_passport}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_passport",
+    "car_details",
+    "sto",
+    "order_ref",
+    "work_desc",
+    "work_price",
+    "defects",
+    "demand_type"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_305/",
+  "sources": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "29",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/41fd88c62c89ddba445ff85149b17a63b9679810/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "31",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/30aa7e1b7d9fe18928b8e9bce991ec6ba0d284e2/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "35",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "730",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/28e9350147c65bfef403106a5b858c86f94fa747/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "737",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/d37197cf9693df199659033fcbf0f65f267044c5/"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

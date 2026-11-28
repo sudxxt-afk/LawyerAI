@@ -1,0 +1,197 @@
+{
+  "slug": "pretenziya-kasko-otkaz-vyplata",
+  "title": "Претензия по КАСКО (отказ в выплате)",
+  "category": "traffic",
+  "version": 1,
+  "description": "Досудебная претензия страховщику по договору добровольного страхования КАСКО при отказе в выплате или занижении возмещения за повреждение автомобиля.",
+  "subcategory": "КАСКО",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "927"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "929"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "930"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "934"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "942"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "car_details",
+      "label": "Транспортное средство: марка, модель, год, VIN, госномер",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "insurer",
+      "label": "Страховщик — наименование и адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "policy_number",
+      "label": "Номер полиса КАСКО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "event_date",
+      "label": "Дата страхового события",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "event_desc",
+      "label": "Описание события и повреждений",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "claim_amount",
+      "label": "Сумма возмещения",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "refusal",
+      "label": "Отказ страховщика: дата, номер, причина",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "term_days",
+      "label": "Срок ответа на претензию, дней",
+      "type": "text",
+      "required": false,
+      "placeholder": "10"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Обращение",
+      "text": "В страховую компанию {insurer} от {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "facts",
+      "title": "Договор и событие",
+      "text": "Договор добровольного страхования КАСКО № {policy_number}. Страховое событие произошло {event_date}: {event_desc}. Автомобиль: {car_details}."
+    },
+    {
+      "id": "refusal",
+      "title": "Отказ страховщика",
+      "text": "Отказ страховщика в выплате: {refusal}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "По договору имущественного страхования страховщик обязан выплатить страховое возмещение при наступлении страхового случая (статьи 927, 929, 930 Гражданского кодекса РФ). Отказ без законных оснований противоречит условиям договора и статье 942 Гражданского кодекса РФ о существенных условиях договора страхования."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Прошу выплатить страховое возмещение в размере {claim_amount} рублей ({claim_amount_words}) в течение {term_days} дней со дня получения претензии, либо представить мотивированный отказ."
+    },
+    {
+      "id": "sign",
+      "title": "Подпись",
+      "text": "Дата составления: {doc_date}, город: {doc_city}. Заявитель: {applicant_name}, паспорт: {applicant_passport}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_passport",
+    "car_details",
+    "insurer",
+    "policy_number",
+    "event_date",
+    "event_desc",
+    "claim_amount",
+    "refusal",
+    "term_days"
+  ],
+  "popularity": 36,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "927",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "929",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "930",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "934",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "942",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

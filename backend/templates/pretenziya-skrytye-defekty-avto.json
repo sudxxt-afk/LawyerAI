@@ -1,0 +1,200 @@
+{
+  "slug": "pretenziya-skrytye-defekty-avto",
+  "title": "Претензия о скрытых дефектах автомобиля",
+  "category": "traffic",
+  "version": 1,
+  "description": "Претензия продавцу о скрытых дефектах подержанного автомобиля, выявленных после покупки: уменьшение цены или расторжение договора.",
+  "subcategory": "Купля-продажа авто",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "475"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "476"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "477"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "469"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "car_details",
+      "label": "Транспортное средство: марка, модель, год, VIN, госномер",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "seller_name",
+      "label": "Продавец — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "seller_address",
+      "label": "Продавец — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "contract_ref",
+      "label": "Договор купли-продажи: дата и номер",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "price",
+      "label": "Цена автомобиля",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "purchase_date",
+      "label": "Дата покупки",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "defects",
+      "label": "Скрытые дефекты",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "defect_date",
+      "label": "Дата выявления дефектов",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "demand_type",
+      "label": "Требование",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Соразмерное уменьшение цены",
+        "Безвозмездное устранение недостатков",
+        "Возмещение расходов на ремонт",
+        "Расторжение договора и возврат денег"
+      ]
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Обращение",
+      "text": "Продавцу: {seller_name}, адрес: {seller_address}, от {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "facts",
+      "title": "Договор",
+      "text": "По договору {contract_ref} от {purchase_date} мною приобретён автомобиль: {car_details}, цена {price} рублей ({price_words})."
+    },
+    {
+      "id": "defects",
+      "title": "Скрытые дефекты",
+      "text": "После покупки выявлены скрытые дефекты, которые не могли быть обнаружены при обычном осмотре: {defects}. Дефекты выявлены {defect_date}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Продавец отвечает за недостатки товара, возникшие до его передачи покупателю (статья 476 Гражданского кодекса РФ). При передаче товара ненадлежащего качества покупатель вправе требовать уменьшения цены, устранения недостатков или возмещения расходов (статья 475 Гражданского кодекса РФ). Сроки обнаружения недостатков — статья 477 того же Кодекса; качество товара — статья 469."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Требую: {demand_type}."
+    },
+    {
+      "id": "sign",
+      "title": "Подпись",
+      "text": "Дата составления: {doc_date}, город: {doc_city}. Заявитель: {applicant_name}, паспорт: {applicant_passport}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_passport",
+    "car_details",
+    "seller_name",
+    "seller_address",
+    "contract_ref",
+    "price",
+    "purchase_date",
+    "defects",
+    "defect_date",
+    "demand_type"
+  ],
+  "popularity": 37,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "475",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/17c385541834fe9a0d0996c1da3f0df8816438d0/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "476",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/a7a7735b0a899a45efb596983d7329469aed3f7d/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "477",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/8b7a38b6b8d64dd63196de24c7ab4376b8682765/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "469",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/75352c409dc3995da91ca1d11c49dddf7b78571e/"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

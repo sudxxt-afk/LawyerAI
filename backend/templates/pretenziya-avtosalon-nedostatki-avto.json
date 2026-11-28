@@ -1,0 +1,195 @@
+{
+  "slug": "pretenziya-avtosalon-nedostatki-avto",
+  "title": "Претензия автосалону о недостатках автомобиля",
+  "category": "traffic",
+  "version": 1,
+  "description": "Претензия автосалону о недостатках нового или подержанного автомобиля: безвозмездное устранение, соразмерное уменьшение цены, замена или возврат денег.",
+  "subcategory": "Купля-продажа авто",
+  "legal_basis": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "18"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "19"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "20"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "22"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "475"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "car_details",
+      "label": "Транспортное средство: марка, модель, год, VIN, госномер",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "dealer",
+      "label": "Автосалон — наименование и адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "contract_ref",
+      "label": "Договор купли-продажи: дата и номер",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "price",
+      "label": "Цена автомобиля",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "defects",
+      "label": "Выявленные недостатки",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "defect_date",
+      "label": "Дата выявления недостатков",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "demand_type",
+      "label": "Требование",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Безвозмездное устранение недостатков",
+        "Соразмерное уменьшение цены",
+        "Замена автомобиля",
+        "Расторжение договора и возврат денег"
+      ]
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Обращение",
+      "text": "В автосалон {dealer} от {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "facts",
+      "title": "Договор",
+      "text": "По договору купли-продажи {contract_ref} мною приобретён автомобиль: {car_details}, цена {price} рублей ({price_words})."
+    },
+    {
+      "id": "defects",
+      "title": "Недостатки",
+      "text": "Недостатки выявлены {defect_date}: {defects}. Недостатки возникли до передачи автомобиля покупателю либо по причинам, возникшим до этого момента."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Потребитель вправе требовать устранения недостатков, уменьшения цены, замены товара или возврата денег (статьи 18, 19 Закона о защите прав потребителей; статья 475 Гражданского кодекса РФ)."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Требую: {demand_type}. Срок удовлетворения требования — в порядке статьи 20 Закона о защите прав потребителей, возврат денег — в течение десяти дней со дня предъявления требования (статья 22 Закона)."
+    },
+    {
+      "id": "sign",
+      "title": "Подпись",
+      "text": "Дата составления: {doc_date}, город: {doc_city}. Заявитель: {applicant_name}, паспорт: {applicant_passport}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_passport",
+    "car_details",
+    "dealer",
+    "contract_ref",
+    "price",
+    "defects",
+    "defect_date",
+    "demand_type"
+  ],
+  "popularity": 41,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_305/",
+  "sources": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "18",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/76ae101b731ecc22467fd9f1f14cb9e2b8799026/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "19",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/2c9918ca490dc2eb68bb07347485443dc898183f/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "20",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/c771be122fddbc6e3087cbf43aa39a85a960a296/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "22",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/00616d1e160d7ff7ac8d5a6a8e4525fb75e3b486/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "475",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/17c385541834fe9a0d0996c1da3f0df8816438d0/"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

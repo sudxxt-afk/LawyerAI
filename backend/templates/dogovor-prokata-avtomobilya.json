@@ -1,0 +1,171 @@
+{
+  "slug": "dogovor-prokata-avtomobilya",
+  "title": "Договор проката автомобиля",
+  "category": "traffic",
+  "version": 1,
+  "description": "Договор проката автомобиля: краткосрочная аренда без экипажа для личных нужд, с арендной платой, залогом и ответственностью за повреждения.",
+  "subcategory": "Аренда авто",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "626"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "627"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "628"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "631"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "lessor_name",
+      "label": "Арендодатель — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "lessor_details",
+      "label": "Арендодатель — реквизиты",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "lessee_name",
+      "label": "Арендатор — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "lessee_details",
+      "label": "Арендатор — реквизиты",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "term",
+      "label": "Срок проката",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "rent_amount",
+      "label": "Арендная плата",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "deposit",
+      "label": "Залог",
+      "type": "sum",
+      "required": false
+    },
+    {
+      "key": "use_terms",
+      "label": "Условия использования автомобиля",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "car_details",
+      "label": "Транспортное средство: марка, модель, год, VIN, госномер",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Предмет договора",
+      "text": "Арендодатель {lessor_name} обязуется предоставить арендатору {lessee_name} во временное владение и пользование автомобиль: {car_details} (договор проката, статья 626 Гражданского кодекса РФ)."
+    },
+    {
+      "id": "term",
+      "title": "Срок",
+      "text": "Срок проката: {term}. Договор проката заключается на срок до одного года (статья 627 Гражданского кодекса РФ)."
+    },
+    {
+      "id": "price",
+      "title": "Плата и залог",
+      "text": "Арендная плата составляет {rent_amount} рублей ({rent_amount_words}). Залог: {deposit} рублей ({deposit_words}). Арендная плата устанавливается в виде твёрдой суммы (статья 628 Гражданского кодекса РФ)."
+    },
+    {
+      "id": "use",
+      "title": "Использование",
+      "text": "Порядок использования автомобиля: {use_terms}. Арендатор обязан вернуть автомобиль в том состоянии, в котором получил его, с учётом нормального износа (статья 631 Гражданского кодекса РФ)."
+    },
+    {
+      "id": "details",
+      "title": "Стороны",
+      "text": "Арендодатель — реквизиты: {lessor_details}. Арендатор — реквизиты: {lessee_details}."
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность",
+      "text": "Сторона, не исполнившая обязательства по договору, несёт ответственность в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "sign",
+      "title": "Подписи",
+      "text": "Дата: {doc_date}, город: {doc_city}. Арендодатель: {lessor_name}. Арендатор: {lessee_name}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "lessor_name",
+    "lessor_details",
+    "lessee_name",
+    "lessee_details",
+    "term",
+    "rent_amount",
+    "deposit",
+    "use_terms",
+    "car_details"
+  ],
+  "popularity": 34,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "626",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "627",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "628",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "631",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

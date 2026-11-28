@@ -1,0 +1,171 @@
+{
+  "slug": "evroprotokol-izveshchenie-dtp",
+  "title": "Извещение о ДТП (европротокол) — сопроводительный текст",
+  "category": "traffic",
+  "version": 1,
+  "description": "Сопроводительный текст к извещению о ДТП, оформленному без вызова ГИБДД: до 400 000 ₽ ущерба, вред только имуществу, оба водителя согласны с обстоятельствами.",
+  "subcategory": "ДТП",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "article": "11.1"
+    },
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "article": "11"
+    },
+    {
+      "act": "Правила дорожного движения Российской Федерации (утв. Постановлением Совета Министров — Правительства РФ от 23.10.1993 № 1090)",
+      "article": "2.6.1"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "car_details",
+      "label": "Транспортное средство: марка, модель, год, VIN, госномер",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "dtp_date",
+      "label": "Дата и время ДТП",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "dtp_place",
+      "label": "Место ДТП",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "other_driver",
+      "label": "Второй участник — ФИО, автомобиль, полис ОСАГО",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "damage_desc",
+      "label": "Повреждения автомобиля",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "insurer",
+      "label": "Страховщик, куда направляется извещение",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "policy_number",
+      "label": "Номер полиса ОСАГО",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Обращение",
+      "text": "В страховую компанию {insurer} от {applicant_name}, проживающего по адресу: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства ДТП",
+      "text": "Дорожно-транспортное происшествие произошло {dtp_date} по адресу: {dtp_place}. Вред причинён только имуществу, пострадавших нет. Второй участник: {other_driver}."
+    },
+    {
+      "id": "car",
+      "title": "Транспортное средство",
+      "text": "Автомобиль заявителя: {car_details}. Повреждения: {damage_desc}."
+    },
+    {
+      "id": "basis",
+      "title": "Основание оформления без ГИБДД",
+      "text": "ДТП оформлено без вызова сотрудников полиции в порядке статьи 11.1 Федерального закона об ОСАГО и пункта 2.6.1 Правил дорожного движения: обстоятельства не вызывают разногласий, вред причинён только имуществу."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Прошу принять настоящее извещение о ДТП и документы к нему, зарегистрировать страховой случай по полису ОСАГО № {policy_number} и организовать осмотр повреждённого транспортного средства."
+    },
+    {
+      "id": "sign",
+      "title": "Подпись",
+      "text": "Дата составления: {doc_date}, город: {doc_city}. Заявитель: {applicant_name}, паспорт: {applicant_passport}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_passport",
+    "car_details",
+    "dtp_date",
+    "dtp_place",
+    "other_driver",
+    "damage_desc",
+    "insurer",
+    "policy_number"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_36528/",
+  "sources": [
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "article": "11.1",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_36528/"
+    },
+    {
+      "act": "Федеральный закон от 25.04.2002 № 40-ФЗ «Об обязательном страховании гражданской ответственности владельцев транспортных средств»",
+      "article": "11",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_36528/"
+    },
+    {
+      "act": "Правила дорожного движения Российской Федерации (утв. Постановлением Совета Министров — Правительства РФ от 23.10.1993 № 1090)",
+      "article": "2.6.1",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_2709/"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

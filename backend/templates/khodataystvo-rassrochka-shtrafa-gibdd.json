@@ -1,0 +1,156 @@
+{
+  "slug": "khodataystvo-rassrochka-shtrafa-gibdd",
+  "title": "Ходатайство о рассрочке уплаты штрафа ГИБДД",
+  "category": "traffic",
+  "version": 1,
+  "description": "Ходатайство о рассрочке или отсрочке уплаты административного штрафа до трёх месяцев при тяжёлом материальном положении.",
+  "subcategory": "Штрафы",
+  "legal_basis": [
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "32.2"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "30.1"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "authority",
+      "label": "Орган, вынесший постановление",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "resolution",
+      "label": "Постановление: номер, дата",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "fine_amount",
+      "label": "Сумма штрафа",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "months",
+      "label": "Просимый срок рассрочки, месяцев",
+      "type": "text",
+      "required": true,
+      "placeholder": "3"
+    },
+    {
+      "key": "hardship",
+      "label": "Обстоятельства тяжёлого материального положения",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "payment_plan",
+      "label": "Предлагаемый график платежей",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Обращение",
+      "text": "В {authority} от {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "facts",
+      "title": "Постановление",
+      "text": "Постановлением {resolution} на меня наложен штраф в размере {fine_amount} рублей ({fine_amount_words})."
+    },
+    {
+      "id": "grounds",
+      "title": "Обстоятельства",
+      "text": "Уплатить штраф в установленный срок не могу по следующим причинам: {hardship}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Часть 2 статьи 32.2 Кодекса РФ об административных правонарушениях допускает рассрочку или отсрочку уплаты штрафа на срок до трёх месяцев при наличии обстоятельств, вследствие которых исполнение постановления невозможно в установленный срок."
+    },
+    {
+      "id": "demand",
+      "title": "Просьба",
+      "text": "Прошу предоставить рассрочку уплаты штрафа на {months} месяцев. Предлагаемый график платежей: {payment_plan}."
+    },
+    {
+      "id": "sign",
+      "title": "Подпись",
+      "text": "Дата составления: {doc_date}, город: {doc_city}. Заявитель: {applicant_name}, паспорт: {applicant_passport}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_passport",
+    "authority",
+    "resolution",
+    "fine_amount",
+    "months",
+    "hardship",
+    "payment_plan"
+  ],
+  "popularity": 33,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34661/",
+  "sources": [
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "32.2",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34661/"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "30.1",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34661/"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

@@ -1,0 +1,150 @@
+{
+  "slug": "akt-priema-peredachi-avtomobilya",
+  "title": "Акт приёма-передачи автомобиля",
+  "category": "traffic",
+  "version": 1,
+  "description": "Акт приёма-передачи автомобиля по договору купли-продажи: фиксирует передачу автомобиля, документов, ключей, пробег и отсутствие видимых повреждений.",
+  "subcategory": "Купля-продажа авто",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "454"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "458"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "469"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "seller_name",
+      "label": "Передающая сторона — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "buyer_name",
+      "label": "Принимающая сторона — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "contract_ref",
+      "label": "Договор: дата и номер",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "mileage",
+      "label": "Пробег автомобиля, км",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "docs_list",
+      "label": "Переданные документы и ключи",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "condition",
+      "label": "Состояние автомобиля и замечания",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "price",
+      "label": "Цена по договору",
+      "type": "sum",
+      "required": false
+    },
+    {
+      "key": "car_details",
+      "label": "Транспортное средство: марка, модель, год, VIN, госномер",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Передача",
+      "text": "По договору {contract_ref} передающая сторона {seller_name} передала, а принимающая сторона {buyer_name} приняла автомобиль: {car_details}."
+    },
+    {
+      "id": "mileage",
+      "title": "Пробег",
+      "text": "Пробег автомобиля на момент передачи: {mileage} км."
+    },
+    {
+      "id": "docs",
+      "title": "Документы и ключи",
+      "text": "Вместе с автомобилем переданы: {docs_list}."
+    },
+    {
+      "id": "condition",
+      "title": "Состояние",
+      "text": "Состояние автомобиля на момент передачи: {condition}. Качество автомобиля соответствует договору (статья 469 Гражданского кодекса РФ)."
+    },
+    {
+      "id": "price",
+      "title": "Цена",
+      "text": "Цена автомобиля по договору: {price} рублей ({price_words})."
+    },
+    {
+      "id": "sign",
+      "title": "Подписи",
+      "text": "Дата: {doc_date}, город: {doc_city}. Передал: {seller_name}. Принял: {buyer_name}. Акт составлен в двух экземплярах."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "seller_name",
+    "buyer_name",
+    "contract_ref",
+    "mileage",
+    "docs_list",
+    "condition",
+    "price",
+    "car_details"
+  ],
+  "popularity": 35,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "454",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/c715ad796be8dcabecb564bcfa554f539136660d/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "458",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "469",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/75352c409dc3995da91ca1d11c49dddf7b78571e/"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

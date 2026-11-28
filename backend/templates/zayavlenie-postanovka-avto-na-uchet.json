@@ -1,0 +1,161 @@
+{
+  "slug": "zayavlenie-postanovka-avto-na-uchet",
+  "title": "Заявление о постановке автомобиля на учёт",
+  "category": "traffic",
+  "version": 1,
+  "description": "Заявление в ГИБДД о постановке автомобиля на государственный учёт после покупки с перечнем прилагаемых документов.",
+  "subcategory": "Регистрация авто",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 03.08.2018 № 283-ФЗ",
+      "article": "8"
+    },
+    {
+      "act": "Федеральный закон от 03.08.2018 № 283-ФЗ",
+      "article": "10"
+    },
+    {
+      "act": "Федеральный закон от 03.08.2018 № 283-ФЗ",
+      "article": "15"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "car_details",
+      "label": "Транспортное средство: марка, модель, год, VIN, госномер",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "gibdd",
+      "label": "Регистрационное подразделение ГИБДД",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "contract_ref",
+      "label": "Документ о праве собственности: договор, дата и номер",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "pts",
+      "label": "Паспорт транспортного средства: серия и номер",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "keep_plate",
+      "label": "Сохранить прежний госномер",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Да, сохранить прежний госномер",
+        "Нет, получить новый госномер"
+      ]
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Обращение",
+      "text": "В {gibdd} от {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "facts",
+      "title": "Автомобиль",
+      "text": "Прошу поставить на государственный учёт транспортное средство: {car_details}. Документ о праве собственности: {contract_ref}."
+    },
+    {
+      "id": "docs",
+      "title": "Документы",
+      "text": "Паспорт транспортного средства: {pts}. К заявлению прилагаются: договор о праве собственности, паспорт транспортного средства, документ, удостоверяющий личность, полис ОСАГО."
+    },
+    {
+      "id": "plate",
+      "title": "Госномер",
+      "text": "Государственный регистрационный номер: {keep_plate}."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Владелец транспортного средства обязан обратиться с заявлением о совершении регистрационных действий (статья 8 Федерального закона № 283-ФЗ). Регистрационные действия и документы для их совершения — статьи 10 и 15 того же Закона."
+    },
+    {
+      "id": "sign",
+      "title": "Подпись",
+      "text": "Дата составления: {doc_date}, город: {doc_city}. Заявитель: {applicant_name}, паспорт: {applicant_passport}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_passport",
+    "car_details",
+    "gibdd",
+    "contract_ref",
+    "pts",
+    "keep_plate"
+  ],
+  "popularity": 39,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_192264/",
+  "sources": [
+    {
+      "act": "Федеральный закон от 03.08.2018 № 283-ФЗ",
+      "article": "8",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_192264/"
+    },
+    {
+      "act": "Федеральный закон от 03.08.2018 № 283-ФЗ",
+      "article": "10",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_192264/"
+    },
+    {
+      "act": "Федеральный закон от 03.08.2018 № 283-ФЗ",
+      "article": "15",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_192264/"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}

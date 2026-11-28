@@ -1,0 +1,164 @@
+{
+  "slug": "zhaloba-otkaz-registratsiya-avto",
+  "title": "Жалоба на отказ в регистрации автомобиля",
+  "category": "traffic",
+  "version": 1,
+  "description": "Жалоба на отказ в совершении регистрационных действий с автомобилем в ГИБДД с требованием отменить отказ и зарегистрировать транспортное средство.",
+  "subcategory": "Регистрация авто",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 03.08.2018 № 283-ФЗ",
+      "article": "20"
+    },
+    {
+      "act": "Федеральный закон от 03.08.2018 № 283-ФЗ",
+      "article": "8"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "30.1"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": false
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель — паспортные данные",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "car_details",
+      "label": "Транспортное средство: марка, модель, год, VIN, госномер",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "authority",
+      "label": "Орган, куда подаётся жалоба",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "gibdd",
+      "label": "Подразделение ГИБДД, отказавшее в регистрации",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "refusal",
+      "label": "Отказ: дата, номер, основание",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "grounds",
+      "label": "Доводы о незаконности отказа",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "contract_ref",
+      "label": "Документ о праве собственности",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Обращение",
+      "text": "В {authority} от {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "Подразделение ГИБДД {gibdd} отказало в регистрации автомобиля: {car_details}. Отказ: {refusal}. Документ о праве собственности: {contract_ref}."
+    },
+    {
+      "id": "grounds",
+      "title": "Доводы",
+      "text": "Отказ незаконен: {grounds}. Основания для отказа в совершении регистрационных действий перечислены в части 1 статьи 20 Федерального закона № 283-ФЗ и являются исчерпывающими."
+    },
+    {
+      "id": "law",
+      "title": "Правовое основание",
+      "text": "Права владельца транспортного средства при регистрации — статья 8 Федерального закона № 283-ФЗ. Решение должностного лица может быть обжаловано в порядке статьи 30.1 Кодекса РФ об административных правонарушениях и в судебном порядке."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Прошу отменить отказ в регистрации и совершить регистрационные действия в отношении указанного транспортного средства."
+    },
+    {
+      "id": "sign",
+      "title": "Подпись",
+      "text": "Дата составления: {doc_date}, город: {doc_city}. Заявитель: {applicant_name}, паспорт: {applicant_passport}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "applicant_passport",
+    "car_details",
+    "authority",
+    "gibdd",
+    "refusal",
+    "grounds",
+    "contract_ref"
+  ],
+  "popularity": 32,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_192264/",
+  "sources": [
+    {
+      "act": "Федеральный закон от 03.08.2018 № 283-ФЗ",
+      "article": "20",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_192264/"
+    },
+    {
+      "act": "Федеральный закон от 03.08.2018 № 283-ФЗ",
+      "article": "8",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_192264/"
+    },
+    {
+      "act": "Кодекс РФ об административных правонарушениях",
+      "article": "30.1",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34661/"
+    }
+  ],
+  "generated_by": "templates-500-traffic"
+}
