@@ -261,10 +261,6 @@
   "sources": [
     {
       "act": "Семейный кодекс РФ",
-      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
-    },
-    {
-      "act": "Семейный кодекс РФ",
       "article": "100",
       "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/22cd9bd49da536d2d2d633a2d0446bac75a539d9/"
     },
@@ -277,6 +273,36 @@
       "act": "Семейный кодекс РФ",
       "article": "83",
       "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/5f5e02ab5aa4bbb7cf81a3658468b192512e6c6a/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "99",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "101",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "102",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "103",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "104",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "80",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
     }
   ]
 }

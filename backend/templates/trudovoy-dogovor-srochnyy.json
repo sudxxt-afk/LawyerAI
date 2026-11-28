@@ -232,12 +232,13 @@
     },
     {
       "act": "Трудовой кодекс РФ",
-      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+      "article": "59",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/a462b0f18cb5c73ceb2ea1ff71ae88aed4d67e84/"
     },
     {
       "act": "Трудовой кодекс РФ",
-      "article": "59",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/a462b0f18cb5c73ceb2ea1ff71ae88aed4d67e84/"
+      "article": "58",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
     }
   ],
   "generated_by": "research/ingest_templates.py"

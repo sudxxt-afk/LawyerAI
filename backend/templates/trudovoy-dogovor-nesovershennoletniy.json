@@ -160,6 +160,22 @@
   "sources": [
     {
       "act": "Трудовой кодекс РФ",
+      "article": "63",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "265",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "266",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "267",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
     }
   ],

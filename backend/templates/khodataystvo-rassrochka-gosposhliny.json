@@ -134,10 +134,17 @@
   "sources": [
     {
       "act": "Налоговый кодекс РФ",
+      "article": "333.41",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102071208"
     },
     {
       "act": "Гражданский процессуальный кодекс РФ",
+      "article": "89",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "90",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
     }
   ],

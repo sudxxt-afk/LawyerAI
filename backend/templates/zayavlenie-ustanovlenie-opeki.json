@@ -155,10 +155,17 @@
   "sources": [
     {
       "act": "Семейный кодекс РФ",
+      "article": "145",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "146",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
     },
     {
       "act": "Федеральный закон от 24.04.2008 № 48-ФЗ «Об опеке и попечительстве»",
+      "article": "10",
       "url": "https://ds16-krasnoyarsk-r04.gosweb.gosuslugi.ru/netcat_files/57/119/Zakon_FZ_48_ob_opeke.pdf"
     }
   ],

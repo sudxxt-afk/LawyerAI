@@ -147,10 +147,6 @@
   "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34154/",
   "sources": [
     {
-      "act": "Гражданский кодекс РФ (часть 3)",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
-    },
-    {
       "act": "Гражданский кодекс РФ",
       "article": "1153",
       "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/94abf68feb51293584e2840db7929a6e98a5ce75/"
@@ -159,6 +155,11 @@
       "act": "Гражданский кодекс РФ",
       "article": "1154",
       "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/57ff7c52621b8b6da722f33d410158e02c436c32/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1152",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
     }
   ],
   "generated_by": "research/ingest_templates.py"

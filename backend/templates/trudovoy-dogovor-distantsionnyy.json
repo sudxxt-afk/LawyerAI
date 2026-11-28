@@ -229,12 +229,18 @@
   "sources": [
     {
       "act": "Трудовой кодекс РФ",
+      "article": "57",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/2debf15d9e8f632d1a9626d60877f94e84c1cb7c/"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "312.1",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
     },
     {
       "act": "Трудовой кодекс РФ",
-      "article": "57",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/2debf15d9e8f632d1a9626d60877f94e84c1cb7c/"
+      "article": "312.2",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
     }
   ],
   "generated_by": "research/ingest_templates.py"
