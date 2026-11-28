@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Header, Footer } from '../components/ui'
-import { api, type Tariff } from '../api'
+import { api, shortTemplateDescription, type Tariff } from '../api'
 import { VERIFIED_SOURCES, FALLBACK_TEMPLATES, FAQ, DEMO_CHAT } from '../data'
 
 export default function Landing() {
@@ -73,14 +73,19 @@ export default function Landing() {
           <h2>Конструктор договоров</h2>
           <p className="muted">Ответьте на вопросы анкеты — документ соберётся сам. Скачивание в DOCX и PDF.</p>
           <div className="grid grid-3">
-            {FALLBACK_TEMPLATES.slice(0, 6).map((t) => (
+            {FALLBACK_TEMPLATES.slice(0, 6).map((t) => {
+              const desc = shortTemplateDescription(t.description)
+              return (
               <Link key={t.slug} to={`/app/contracts/${t.slug}`} className="card mode-card" style={{ color: 'var(--text)' }}>
                 <span className="badge">{t.category}</span>
                 <h3 style={{ marginTop: '0.6rem' }}>{t.title}</h3>
-                <p className="small muted">{t.description}</p>
+                {desc && desc !== t.title && (
+                  <p className="small muted" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{desc}</p>
+                )}
                 <p className="small muted">Версия {t.version}</p>
               </Link>
-            ))}
+              )
+            })}
           </div>
           <p style={{ marginTop: '1.25rem' }}><Link className="btn btn-outline" to="/app/contracts">Все шаблоны →</Link></p>
         </div>

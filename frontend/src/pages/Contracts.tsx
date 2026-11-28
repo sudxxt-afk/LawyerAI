@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { api, backendDownMessage, ApiError, type Template, type TemplateCategory } from '../api'
+import { api, backendDownMessage, ApiError, shortTemplateDescription, type Template, type TemplateCategory } from '../api'
 import { FALLBACK_TEMPLATES, TEMPLATE_CATEGORIES } from '../data'
 
 type Sort = 'popular' | 'new' | 'name'
@@ -22,6 +22,7 @@ function filterLocal(list: Template[], q: string, category: string): Template[] 
 }
 
 function TemplateCard({ t }: { t: Template }) {
+  const desc = shortTemplateDescription(t.description)
   return (
     <Link to={`/app/contracts/${t.slug}`} className="card mode-card" style={{ color: 'var(--text)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>
@@ -29,7 +30,9 @@ function TemplateCard({ t }: { t: Template }) {
         {t.popular && <span className="badge badge-amber">Популярный</span>}
       </div>
       <h3 style={{ marginTop: '0.6rem' }}>{t.title}</h3>
-      <p className="small muted">{t.description}</p>
+      {desc && desc !== t.title && (
+        <p className="small muted" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{desc}</p>
+      )}
       <p className="small muted">Версия {t.version}{t.updated_at ? ` · обновлён ${new Date(t.updated_at).toLocaleDateString('ru-RU')}` : ''}</p>
     </Link>
   )
