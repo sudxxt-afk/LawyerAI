@@ -1,0 +1,129 @@
+{
+  "slug": "zayavlenie-nepolnoe-rabochee-vremya",
+  "title": "Заявление о переводе на неполное рабочее время",
+  "category": "work",
+  "version": 1,
+  "description": "Заявление работника о переводе на неполное рабочее время: неполный рабочий день, неполная рабочая неделя или сочетание обоих режимов.",
+  "subcategory": "Рабочее время",
+  "legal_basis": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "91"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "93"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "employee_fio",
+      "label": "Работник — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "employee_position",
+      "label": "Должность работника",
+      "type": "text",
+      "required": true,
+      "placeholder": "менеджер"
+    },
+    {
+      "key": "employer_name",
+      "label": "Работодатель — наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "ООО \"Пример\""
+    },
+    {
+      "key": "employer_head",
+      "label": "Руководитель — ФИО и должность",
+      "type": "text",
+      "required": true,
+      "placeholder": "Петров Пётр Петрович, генеральный директор"
+    },
+    {
+      "key": "schedule",
+      "label": "Желаемый режим работы",
+      "type": "text",
+      "required": true,
+      "placeholder": "неполный рабочий день, 4 часа в день"
+    },
+    {
+      "key": "start_date",
+      "label": "Перевести с",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "reason",
+      "label": "Причина",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Семейные обстоятельства"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Руководителю {employer_name}: {employer_head}. От работника: {employee_fio}, должность: {employee_position}."
+    },
+    {
+      "id": "statement",
+      "title": "Заявление",
+      "text": "Прошу перевести меня с {start_date} на неполное рабочее время по режиму: {schedule}. Причина: {reason}."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое обоснование",
+      "text": "Согласно статье 91 Трудового кодекса Российской Федерации нормальная продолжительность рабочего времени не может превышать 40 часов в неделю. Согласно статье 93 Трудового кодекса Российской Федерации по соглашению сторон трудового договора работнику может устанавливаться неполное рабочее время, а работодатель обязан установить неполное рабочее время по просьбе беременной женщины, одного из родителей ребёнка в возрасте до четырнадцати лет и других лиц, указанных в Кодексе."
+    },
+    {
+      "id": "final",
+      "title": "Подпись",
+      "text": "Дата подачи документа: {doc_date}. Город: {doc_city}. Подпись работника: _____________ / {employee_fio} /"
+    }
+  ],
+  "variables": [
+    "doc_date",
+    "doc_city",
+    "employee_fio",
+    "employee_position",
+    "employer_name",
+    "employer_head",
+    "schedule",
+    "start_date",
+    "reason"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "91",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "93",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    }
+  ],
+  "generated_by": "templates-500-labor"
+}

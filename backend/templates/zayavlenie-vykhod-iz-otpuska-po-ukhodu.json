@@ -1,0 +1,119 @@
+{
+  "slug": "zayavlenie-vykhod-iz-otpuska-po-ukhodu",
+  "title": "Заявление о досрочном выходе из отпуска по уходу за ребёнком",
+  "category": "work",
+  "version": 1,
+  "description": "Заявление о досрочном выходе на работу из отпуска по уходу за ребёнком до достижения им возраста трёх лет. Отпуск может быть использован полностью или по частям.",
+  "subcategory": "Отпуск",
+  "legal_basis": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "256"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "employee_fio",
+      "label": "Работник — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "employee_position",
+      "label": "Должность работника",
+      "type": "text",
+      "required": true,
+      "placeholder": "менеджер"
+    },
+    {
+      "key": "employer_name",
+      "label": "Работодатель — наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "ООО \"Пример\""
+    },
+    {
+      "key": "employer_head",
+      "label": "Руководитель — ФИО и должность",
+      "type": "text",
+      "required": true,
+      "placeholder": "Петров Пётр Петрович, генеральный директор"
+    },
+    {
+      "key": "return_date",
+      "label": "Дата выхода на работу",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "child_fio",
+      "label": "Ребёнок — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванова Анна Ивановна"
+    },
+    {
+      "key": "child_birth_date",
+      "label": "Дата рождения ребёнка",
+      "type": "date",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Руководителю {employer_name}: {employer_head}. От работника: {employee_fio}, должность: {employee_position}."
+    },
+    {
+      "id": "statement",
+      "title": "Заявление",
+      "text": "Прошу считать меня вышедшим из отпуска по уходу за ребёнком {child_fio}, дата рождения {child_birth_date}, с {return_date} и допустить меня к работе на прежней должности."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое обоснование",
+      "text": "Согласно статье 256 Трудового кодекса Российской Федерации отпуск по уходу за ребёнком может быть использован полностью или по частям. Работник, находящийся в отпуске по уходу за ребёнком, вправе в любое время прервать отпуск и выйти на работу, при этом работодатель обязан предоставить ему прежнюю работу (должность)."
+    },
+    {
+      "id": "final",
+      "title": "Подпись",
+      "text": "Дата подачи документа: {doc_date}. Город: {doc_city}. Подпись работника: _____________ / {employee_fio} /"
+    }
+  ],
+  "variables": [
+    "doc_date",
+    "doc_city",
+    "employee_fio",
+    "employee_position",
+    "employer_name",
+    "employer_head",
+    "return_date",
+    "child_fio",
+    "child_birth_date"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "256",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    }
+  ],
+  "generated_by": "templates-500-labor"
+}

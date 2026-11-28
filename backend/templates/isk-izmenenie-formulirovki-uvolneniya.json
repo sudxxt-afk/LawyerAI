@@ -1,0 +1,203 @@
+{
+  "slug": "isk-izmenenie-formulirovki-uvolneniya",
+  "title": "Иск об изменении формулировки основания и причины увольнения",
+  "category": "work",
+  "version": 1,
+  "description": "Исковое заявление об изменении формулировки основания увольнения и о взыскании среднего заработка за время вынужденного прогула при неправильной формулировке причины увольнения.",
+  "subcategory": "Иск",
+  "legal_basis": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "391"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "392"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "394"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "court",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "Мировой судья судебного участка № 1"
+    },
+    {
+      "key": "plaintiff",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant",
+      "label": "Ответчик — наименование работодателя",
+      "type": "text",
+      "required": true,
+      "placeholder": "ООО \"Пример\""
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "dismissal_date",
+      "label": "Дата увольнения",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Цена иска (сумма требований)",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "circumstances",
+      "label": "Обстоятельства дела",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Изложите факты: даты, события, документы"
+    },
+    {
+      "key": "demand",
+      "label": "Исковые требования",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Взыскать с ответчика указанную сумму"
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "Копия паспорта, трудовой договор, приказ об увольнении"
+    },
+    {
+      "key": "wrong_wording",
+      "label": "Неправильная формулировка увольнения",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Формулировка из приказа и трудовой книжки"
+    },
+    {
+      "key": "correct_wording",
+      "label": "Правильная формулировка увольнения",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Формулировка, соответствующая закону"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Стороны",
+      "text": "В {court}. Истец: {plaintiff}, адрес и телефон: {plaintiff_address}. Ответчик: {defendant}, адрес: {defendant_address}. Цена иска: {amount} рублей ({amount_words})."
+    },
+    {
+      "id": "circumstances",
+      "title": "Обстоятельства дела",
+      "text": "Я был уволен ответчиком {dismissal_date}. В приказе об увольнении и в трудовой книжке указана формулировка: {wrong_wording}. Считаю её неправильной и не соответствующей законодательству. Обстоятельства дела: {circumstances}."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое обоснование",
+      "text": "Согласно статье 391 Трудового кодекса Российской Федерации индивидуальные трудовые споры о восстановлении на работе и об изменении формулировки основания увольнения рассматриваются непосредственно в суде. Статья 392 Трудового кодекса Российской Федерации устанавливает сроки обращения в суд по спорам об увольнении. Согласно статье 394 Трудового кодекса Российской Федерации, если формулировка основания и (или) причины увольнения признана неправильной, суд изменяет её, а также взыскивает средний заработок за время вынужденного прогула."
+    },
+    {
+      "id": "demand",
+      "title": "Исковые требования",
+      "text": "Прошу изменить формулировку основания моего увольнения на следующую: {correct_wording}, и взыскать с ответчика {defendant} в мою пользу средний заработок за время вынужденного прогула в размере {amount} рублей ({amount_words}). Исковые требования: {demand}."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения",
+      "text": "К исковому заявлению прилагаются: {attachments}. Исковое заявление составлено в соответствии со статьями 131 и 132 Гражданского процессуального кодекса Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Подпись",
+      "text": "Дата подачи иска: {doc_date}. Город: {doc_city}. Подпись истца: _____________ / {plaintiff} /"
+    }
+  ],
+  "variables": [
+    "doc_date",
+    "doc_city",
+    "court",
+    "plaintiff",
+    "plaintiff_address",
+    "defendant",
+    "defendant_address",
+    "dismissal_date",
+    "amount",
+    "circumstances",
+    "demand",
+    "attachments",
+    "wrong_wording",
+    "correct_wording"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_39570/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "391",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "392",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "394",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    }
+  ],
+  "generated_by": "templates-500-labor"
+}

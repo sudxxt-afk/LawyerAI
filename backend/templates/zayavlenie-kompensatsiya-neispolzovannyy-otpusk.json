@@ -1,0 +1,122 @@
+{
+  "slug": "zayavlenie-kompensatsiya-neispolzovannyy-otpusk",
+  "title": "Заявление о компенсации за неиспользованный отпуск",
+  "category": "work",
+  "version": 1,
+  "description": "Заявление о замене денежной компенсацией части ежегодного оплачиваемого отпуска, превышающей 28 календарных дней, или о выплате компенсации за все неиспользованные отпуска при увольнении.",
+  "subcategory": "Отпуск",
+  "legal_basis": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "126"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "127"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "employee_fio",
+      "label": "Работник — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "employee_position",
+      "label": "Должность работника",
+      "type": "text",
+      "required": true,
+      "placeholder": "менеджер"
+    },
+    {
+      "key": "employer_name",
+      "label": "Работодатель — наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "ООО \"Пример\""
+    },
+    {
+      "key": "employer_head",
+      "label": "Руководитель — ФИО и должность",
+      "type": "text",
+      "required": true,
+      "placeholder": "Петров Пётр Петрович, генеральный директор"
+    },
+    {
+      "key": "unused_days",
+      "label": "Число дней неиспользованного отпуска",
+      "type": "text",
+      "required": true,
+      "placeholder": "7"
+    },
+    {
+      "key": "vacation_year",
+      "label": "Рабочий год",
+      "type": "text",
+      "required": true,
+      "placeholder": "2025–2026"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Руководителю {employer_name}: {employer_head}. От работника: {employee_fio}, должность: {employee_position}."
+    },
+    {
+      "id": "statement",
+      "title": "Заявление",
+      "text": "Прошу заменить денежной компенсацией часть моего ежегодного оплачиваемого отпуска за рабочий год {vacation_year} в количестве {unused_days} календарных дней, превышающую 28 календарных дней."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое обоснование",
+      "text": "Согласно статье 126 Трудового кодекса Российской Федерации часть ежегодного оплачиваемого отпуска, превышающая 28 календарных дней, по письменному заявлению работника может быть заменена денежной компенсацией. Согласно статье 127 Трудового кодекса Российской Федерации при увольнении работнику выплачивается денежная компенсация за все неиспользованные отпуска."
+    },
+    {
+      "id": "final",
+      "title": "Подпись",
+      "text": "Дата подачи документа: {doc_date}. Город: {doc_city}. Подпись работника: _____________ / {employee_fio} /"
+    }
+  ],
+  "variables": [
+    "doc_date",
+    "doc_city",
+    "employee_fio",
+    "employee_position",
+    "employer_name",
+    "employer_head",
+    "unused_days",
+    "vacation_year"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "126",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "127",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    }
+  ],
+  "generated_by": "templates-500-labor"
+}

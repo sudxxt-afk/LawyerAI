@@ -1,0 +1,191 @@
+{
+  "slug": "zhaloba-git-zaderzhka-zarplaty",
+  "title": "Жалоба в государственную инспекцию труда на задержку заработной платы",
+  "category": "work",
+  "version": 1,
+  "description": "Жалоба в государственную инспекцию труда на невыплату заработной платы в установленный срок. Работник вправе требовать выплаты задолженности и денежной компенсации за задержку.",
+  "subcategory": "Жалоба в ГИТ",
+  "legal_basis": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "136"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "142"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "236"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "356"
+    },
+    {
+      "act": "Кодекс Российской Федерации об административных правонарушениях",
+      "article": "5.27, ч. 6"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "employee_fio",
+      "label": "Работник — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "employee_position",
+      "label": "Должность работника",
+      "type": "text",
+      "required": true,
+      "placeholder": "менеджер"
+    },
+    {
+      "key": "employer_name",
+      "label": "Работодатель — наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "ООО \"Пример\""
+    },
+    {
+      "key": "employer_head",
+      "label": "Руководитель — ФИО и должность",
+      "type": "text",
+      "required": true,
+      "placeholder": "Петров Пётр Петрович, генеральный директор"
+    },
+    {
+      "key": "git_name",
+      "label": "Государственная инспекция труда — наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "Государственная инспекция труда в Республике Дагестан"
+    },
+    {
+      "key": "employee_address",
+      "label": "Работник — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "employee_phone",
+      "label": "Работник — телефон",
+      "type": "phone",
+      "required": true,
+      "placeholder": "+7 900 000-00-00"
+    },
+    {
+      "key": "circumstances",
+      "label": "Обстоятельства нарушения",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Изложите факты: даты, события, документы"
+    },
+    {
+      "key": "demand",
+      "label": "Требования заявителя",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Провести проверку и восстановить нарушенные права"
+    },
+    {
+      "key": "salary_delay_start",
+      "label": "Заработная плата не выплачивается с",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "debt_amount",
+      "label": "Сумма задолженности по зарплате",
+      "type": "sum",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "В {git_name}. От работника: {employee_fio}, должность: {employee_position}. Работодатель: {employer_name}, руководитель: {employer_head}. Адрес и телефон заявителя: {employee_address}, {employee_phone}."
+    },
+    {
+      "id": "statement",
+      "title": "Суть жалобы",
+      "text": "Заработная плата мне не выплачивается с {salary_delay_start}. Задолженность работодателя составляет {debt_amount} рублей ({debt_amount_words}). Обстоятельства нарушения: {circumstances}."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое обоснование",
+      "text": "Согласно статье 136 Трудового кодекса Российской Федерации заработная плата выплачивается не реже чем каждые полмесяца в день, установленный правилами внутреннего трудового распорядка, коллективным договором или трудовым договором. Нарушение срока выплаты влечёт ответственность работодателя, предусмотренную статьями 142 и 236 Трудового кодекса Российской Федерации, а также частью 6 статьи 5.27 Кодекса Российской Федерации об административных правонарушениях."
+    },
+    {
+      "id": "demand",
+      "title": "Требования",
+      "text": "Прошу провести проверку работодателя {employer_name}, обязать его выплатить задолженность по заработной плате и денежную компенсацию за задержку выплаты. Требование заявителя: {demand}."
+    },
+    {
+      "id": "final",
+      "title": "Подпись",
+      "text": "Дата подачи документа: {doc_date}. Город: {doc_city}. Подпись работника: _____________ / {employee_fio} /"
+    }
+  ],
+  "variables": [
+    "doc_date",
+    "doc_city",
+    "employee_fio",
+    "employee_position",
+    "employer_name",
+    "employer_head",
+    "git_name",
+    "employee_address",
+    "employee_phone",
+    "circumstances",
+    "demand",
+    "salary_delay_start",
+    "debt_amount"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "136",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "142",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "236",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "356",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    },
+    {
+      "act": "Кодекс Российской Федерации об административных правонарушениях",
+      "article": "5.27, ч. 6",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34661/"
+    }
+  ],
+  "generated_by": "templates-500-labor"
+}

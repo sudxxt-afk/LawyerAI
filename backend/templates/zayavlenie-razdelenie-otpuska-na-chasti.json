@@ -1,0 +1,113 @@
+{
+  "slug": "zayavlenie-razdelenie-otpuska-na-chasti",
+  "title": "Заявление о разделении ежегодного отпуска на части",
+  "category": "work",
+  "version": 1,
+  "description": "Заявление о разделении ежегодного оплачиваемого отпуска на части по соглашению с работодателем. Одна из частей отпуска должна быть не менее 14 календарных дней.",
+  "subcategory": "Отпуск",
+  "legal_basis": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "125"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "employee_fio",
+      "label": "Работник — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "employee_position",
+      "label": "Должность работника",
+      "type": "text",
+      "required": true,
+      "placeholder": "менеджер"
+    },
+    {
+      "key": "employer_name",
+      "label": "Работодатель — наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "ООО \"Пример\""
+    },
+    {
+      "key": "employer_head",
+      "label": "Руководитель — ФИО и должность",
+      "type": "text",
+      "required": true,
+      "placeholder": "Петров Пётр Петрович, генеральный директор"
+    },
+    {
+      "key": "leave_parts",
+      "label": "Части отпуска с датами",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Первая часть: 14 календарных дней с 01.07.2027; вторая часть: 14 календарных дней с 01.09.2027"
+    },
+    {
+      "key": "total_days",
+      "label": "Общая продолжительность отпуска, дней",
+      "type": "text",
+      "required": true,
+      "placeholder": "28"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Руководителю {employer_name}: {employer_head}. От работника: {employee_fio}, должность: {employee_position}."
+    },
+    {
+      "id": "statement",
+      "title": "Заявление",
+      "text": "Прошу разделить мой ежегодный оплачиваемый отпуск общей продолжительностью {total_days} календарных дней на части следующим образом: {leave_parts}."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое обоснование",
+      "text": "Согласно части первой статьи 125 Трудового кодекса Российской Федерации по соглашению между работником и работодателем ежегодный оплачиваемый отпуск может быть разделён на части, при этом хотя бы одна из частей этого отпуска должна быть не менее 14 календарных дней."
+    },
+    {
+      "id": "final",
+      "title": "Подпись",
+      "text": "Дата подачи документа: {doc_date}. Город: {doc_city}. Подпись работника: _____________ / {employee_fio} /"
+    }
+  ],
+  "variables": [
+    "doc_date",
+    "doc_city",
+    "employee_fio",
+    "employee_position",
+    "employer_name",
+    "employer_head",
+    "leave_parts",
+    "total_days"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "125",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    }
+  ],
+  "generated_by": "templates-500-labor"
+}

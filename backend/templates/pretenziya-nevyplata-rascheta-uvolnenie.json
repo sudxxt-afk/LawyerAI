@@ -1,0 +1,159 @@
+{
+  "slug": "pretenziya-nevyplata-rascheta-uvolnenie",
+  "title": "Претензия о невыплате расчёта при увольнении",
+  "category": "work",
+  "version": 1,
+  "description": "Претензия работодателю о невыплате в день увольнения заработной платы и компенсации за неиспользованный отпуск, с требованием выплатить задолженность и проценты за задержку.",
+  "subcategory": "Претензия",
+  "legal_basis": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "84.1"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "127"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "140"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "236"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "employee_fio",
+      "label": "Работник — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "employee_position",
+      "label": "Должность работника",
+      "type": "text",
+      "required": true,
+      "placeholder": "менеджер"
+    },
+    {
+      "key": "employer_name",
+      "label": "Работодатель — наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "ООО \"Пример\""
+    },
+    {
+      "key": "employer_head",
+      "label": "Руководитель — ФИО и должность",
+      "type": "text",
+      "required": true,
+      "placeholder": "Петров Пётр Петрович, генеральный директор"
+    },
+    {
+      "key": "dismissal_date",
+      "label": "Дата увольнения",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "debt_amount",
+      "label": "Сумма задолженности по расчёту",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "circumstances",
+      "label": "Обстоятельства",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Дата увольнения, что не выплачено"
+    },
+    {
+      "key": "demand",
+      "label": "Требования",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Выплатить задолженность и компенсацию за задержку"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "Руководителю {employer_name}: {employer_head}. От бывшего работника: {employee_fio}, должность: {employee_position}."
+    },
+    {
+      "id": "statement",
+      "title": "Суть претензии",
+      "text": "Я был уволен {dismissal_date}. В день прекращения трудового договора работодатель не произвёл со мной полный расчёт. Задолженность составляет {debt_amount} рублей ({debt_amount_words}). Обстоятельства: {circumstances}."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое обоснование",
+      "text": "Согласно статье 84.1 Трудового кодекса Российской Федерации в день прекращения трудового договора работодатель обязан выдать работнику трудовую книжку и произвести с ним расчёт. Статья 140 Трудового кодекса Российской Федерации требует выплатить все причитающиеся работнику суммы в день увольнения, статья 127 — выплатить компенсацию за все неиспользованные отпуска, а статья 236 — уплатить проценты за задержку выплаты."
+    },
+    {
+      "id": "demand",
+      "title": "Требования",
+      "text": "Требую в течение десяти календарных дней выплатить задолженность по расчёту при увольнении и денежную компенсацию за задержку выплаты. Требование заявителя: {demand}. В случае отказа буду вынужден обратиться в государственную инспекцию труда и в суд."
+    },
+    {
+      "id": "final",
+      "title": "Подпись",
+      "text": "Дата подачи документа: {doc_date}. Город: {doc_city}. Подпись работника: _____________ / {employee_fio} /"
+    }
+  ],
+  "variables": [
+    "doc_date",
+    "doc_city",
+    "employee_fio",
+    "employee_position",
+    "employer_name",
+    "employer_head",
+    "dismissal_date",
+    "debt_amount",
+    "circumstances",
+    "demand"
+  ],
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "84.1",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "127",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "140",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "236",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/"
+    }
+  ],
+  "generated_by": "templates-500-labor"
+}
