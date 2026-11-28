@@ -29,7 +29,6 @@ from app import meili_search
 from app.meili_search import (
     MeilisearchSearch,
     get_meili_client,
-    meili_enabled,
     meili_template_slugs_sync,
 )
 

@@ -13,7 +13,7 @@ from validation import (
     validate_snils,
     validate_sum,
 )
-from qa_reference import make_valid_inn12, make_valid_snils
+from qa_reference import make_valid_snils
 
 
 class TestINN:

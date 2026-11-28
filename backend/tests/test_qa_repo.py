@@ -120,7 +120,6 @@ class TestMobileCompleteness:
         assert any(c.exists() for c in candidates), "no mobile API client"
 
     def test_mobile_has_tabs(self):
-        app_tsx = (MOBILE / "App.tsx").read_text()
         src = "".join(p.read_text(errors="ignore")
                       for p in MOBILE.rglob("*.tsx") if "node_modules" not in str(p))
         for tab in ("Чаты", "Договоры", "Документы", "Профиль"):

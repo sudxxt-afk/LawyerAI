@@ -10,7 +10,6 @@ Two layers:
 2. CONTRACT tests — same assertions against the builder's generator;
    SKIPPED until backend/app/documents.py (or generation.py) exists.
 """
-import re
 from pathlib import Path
 
 import pytest

@@ -7,8 +7,6 @@ is covered by backend/scripts/smoke_web_search.py instead.
 """
 import json
 
-import pytest
-
 from app.search import (
     DuckDuckGoSearchProvider,
     WebSearchProvider,
@@ -16,7 +14,6 @@ from app.search import (
     _parse_ddg_html,
     get_provider,
     get_search_settings,
-    is_whitelisted,
     resolve_conflicts,
 )
 

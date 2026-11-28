@@ -3,7 +3,6 @@
 Module under test: backend/app/num2words_ru.py (exists).
 Plan §9/§14: sum digits must match sum in words in every generated contract.
 """
-import sys
 from decimal import Decimal
 
 import pytest
