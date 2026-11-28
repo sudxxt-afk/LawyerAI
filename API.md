@@ -21,6 +21,14 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   `POST /api/auth/login`, `POST /api/auth/refresh`, `GET /api/auth/me`,
   `POST /api/auth/forgot`, `POST /api/auth/reset`, `GET /api/auth/sessions`,
   `DELETE /api/auth/sessions/{id}`. All other /api/* require Bearer except /health, /api/tariffs.
+- Metrics (IDEAS.md #12): `GET /api/metrics` — текст Prometheus 0.0.4, только для
+  админа (без токена 401, обычный пользователь 403; доступен и в maintenance mode).
+  Счётчики из middleware на каждый запрос (метод, шаблон пути, статус, latency
+  p50/p95, 5xx, uptime); стоимость модели — из реальных `UsageCounter` в БД
+  (`lawyerai_model_cost_usd_total`, `lawyerai_model_cost_usd_average_per_call`).
+  Без новых зависимостей (stdlib). Prometheus: `scrape_configs: [{job_name:
+  lawyerai, bearer_token: <admin JWT>, static_configs: [{targets: [host:8000]}]}]`
+  (токен администратора протухает — для постоянного скрейпа обновляйте его).
 - Chats: `GET/POST /api/chats?mode=general|lawyer`, `GET/PATCH/DELETE /api/chats/{id}`,
   `POST /api/chats/{id}/pin`, `POST /api/chats/{id}/messages` (SSE stream),
   `GET /api/chats/{id}/messages`, `POST /api/chats/{id}/messages/{mid}/rate`,
