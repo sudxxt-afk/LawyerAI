@@ -172,10 +172,9 @@ def test_index_names_default_prefix():
 # --- Live-verification regressions --------------------------------------
 # Found 2026-11-28 against a REAL Elasticsearch 9.5.1 single node
 # (mocked unit tests cannot see these: the client mock accepts any
-# mapping). Each test is xfail(strict=True) until the mapping/indexer
-# fix lands — then the marker must be removed (XPASS would fail).
-# The fixes are NOT applied here: es_mappings.py and
-# scripts/index_to_elasticsearch.py are owned by the ES workers.
+# mapping). The fixes landed in es_mappings.py / index_to_elasticsearch.py
+# (commit: live-verification fixes); these tests now assert the fixed
+# behaviour directly, no xfail markers.
 
 # Built-in ES token filters (a filter name NOT defined in
 # settings.analysis.filter must be one of these, otherwise index
@@ -192,10 +191,6 @@ BUILTIN_FILTERS = {
 }
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "LIVE 9.5.1: index creation fails — 'failed to find filter under "
-    "name [russian_stop]' and '[russian_stemmer]'; both must be defined "
-    "in settings.analysis.filter (stop/_russian_, stemmer/russian)"))
 def test_all_referenced_filters_are_defined_or_builtin():
     defined = set(SETTINGS["analysis"]["filter"].keys())
     for mapping in (KB_MAPPING, TEMPLATES_MAPPING):
@@ -206,20 +201,11 @@ def test_all_referenced_filters_are_defined_or_builtin():
                     f"analyzer {name} references undefined filter {filt!r}"
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "LIVE 9.5.1: synonym parsing fails — 'Invalid synonym rule at line "
-    "16 ... постановка на учёт ... position increment != 1': the "
-    "synonym filter runs AFTER russian_stop, which drops 'на' while "
-    "parsing the rule; ru_law_synonym must precede russian_stop"))
 def test_synonym_filter_precedes_stop_filter():
     filters = SETTINGS["analysis"]["analyzer"]["ru_law"]["filter"]
     assert filters.index("ru_law_synonym") < filters.index("russian_stop")
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "LIVE 9.5.1: KB index creation fails — 'Invalid format: "
-    "[date_optional]: Unknown pattern letter: t'; the built-in format "
-    "is date_optional_time, not date_optional"))
 def test_date_format_uses_valid_es_format():
     for field in ("edition_date", "verified_at"):
         fmt = KB_MAPPING["mappings"]["properties"][field]["format"]
@@ -228,11 +214,6 @@ def test_date_format_uses_valid_es_format():
         assert "date_optional_time" in parts
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "LIVE 9.5.1: bulk index fails for 347/512 KB docs — 'failed to "
-    "parse field [verified_at] of type [date] ... cannot parse empty "
-    "datetime'; the indexer sends '' for missing dates, ES date fields "
-    "reject empty strings (omit the field or send null instead)"))
 def test_indexer_docs_have_no_empty_date_strings():
     import os
     import sys

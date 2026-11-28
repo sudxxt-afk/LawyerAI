@@ -45,11 +45,22 @@ LAW_SYNONYMS = [
 
 # Даты в базе знаний хранятся как "ДД.ММ.ГГГГ" (например "01.09.2024"),
 # поэтому date-поля принимают этот формат наряду со стандартным.
-RU_DATE_FORMAT = "dd.MM.yyyy||date_optional"
+RU_DATE_FORMAT = "dd.MM.yyyy||date_optional_time"
 
 SETTINGS = {
     "analysis": {
         "filter": {
+            # Встроенных имён "russian_stop"/"russian_stemmer" у ES нет —
+            # фильтры надо определять явно (иначе создание индекса падает
+            # с "failed to find filter under name").
+            "russian_stop": {
+                "type": "stop",
+                "stopwords": "_russian_",
+            },
+            "russian_stemmer": {
+                "type": "stemmer",
+                "language": "russian",
+            },
             "ru_law_synonym": {
                 "type": "synonym",
                 "synonyms": LAW_SYNONYMS,
@@ -64,10 +75,14 @@ SETTINGS = {
             "ru_law": {
                 "type": "custom",
                 "tokenizer": "standard",
+                # Порядок важен: синонимы ДО стоп-слов — иначе стоп-слово
+                # внутри синонимической группы ("постановка НА учёт")
+                # выбрасывается и правило становится невалидным
+                # ("Invalid synonym rule ... position increment != 1").
                 "filter": [
                     "lowercase",
-                    "russian_stop",
                     "ru_law_synonym",
+                    "russian_stop",
                     "russian_stemmer",
                 ],
             },

@@ -74,7 +74,10 @@ def load_kb_docs() -> tuple[list[dict], dict[str, list[str]]]:
         chunks = json.loads(path.read_text(encoding="utf-8"))
         ids: list[str] = []
         for chunk in chunks:
-            docs.append({
+            # Пустые даты не отправляем вовсе: ES-поле date reject'ит
+            # пустые строки (347 чанков без verified_at), а отсутствие
+            # поля — валидно.
+            doc = {
                 "id": chunk["id"],
                 "act": chunk.get("act", ""),
                 "article": str(chunk.get("article", "")),
@@ -84,7 +87,11 @@ def load_kb_docs() -> tuple[list[dict], dict[str, list[str]]]:
                 "edition_date": chunk.get("edition_date", ""),
                 "source_url": chunk.get("source_url", ""),
                 "verified_at": chunk.get("verified_at", ""),
-            })
+            }
+            for date_field in ("edition_date", "verified_at"):
+                if not doc[date_field]:
+                    del doc[date_field]
+            docs.append(doc)
             ids.append(chunk["id"])
         per_file[path.name] = ids
     return docs, per_file
@@ -242,14 +249,26 @@ def bulk_index(client, index: str, docs: list[dict], id_field: str,
 
 
 def ensure_index(client, index: str, mapping: dict, recreate: bool) -> None:
-    if recreate and client.indices.exists(index=index):
-        client.indices.delete(index=index)
-        print(f"  Индекс {index} удалён.")
-    if not client.indices.exists(index=index):
-        client.indices.create(index=index, body=mapping)
-        print(f"  Индекс {index} создан.")
-    else:
-        print(f"  Индекс {index} уже существует.")
+    """Создать индекс, если его нет (или пересоздать при --full).
+
+    Ошибка создания (например, невалидный маппинг) — это ошибка ноды,
+    а не падение с трейсбеком: пробрасываем NodeUnavailableError,
+    которую main() печатает чисто с exit code 2.
+    """
+    try:
+        if recreate and client.indices.exists(index=index):
+            client.indices.delete(index=index)
+            print(f"  Индекс {index} удалён.")
+        if not client.indices.exists(index=index):
+            client.indices.create(index=index, body=mapping)
+            print(f"  Индекс {index} создан.")
+        else:
+            print(f"  Индекс {index} уже существует.")
+    except Exception as exc:  # noqa: BLE001 — любая ошибка ES = exit 2
+        raise NodeUnavailableError(
+            f"Не удалось создать индекс {index}: {exc}. "
+            "Проверьте маппинг и права пользователя Elasticsearch."
+        ) from None
 
 
 def verify_counts(client, kb_idx: str, tpl_idx: str,

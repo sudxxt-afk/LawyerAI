@@ -33,3 +33,4 @@ storage/
 *.swp
 backend/data/embeddings/
 backend/data/reranker/
+backend/data/es_index_state.json

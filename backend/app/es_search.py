@@ -18,6 +18,7 @@ every search degrades to RAG (``available=False``).
 """
 import logging
 import os
+import re
 
 logger = logging.getLogger(__name__)
 
@@ -145,16 +146,27 @@ class ElasticsearchSearch:
             filters.append({"term": {"act.keyword": act}})
         if article is not None and str(article) != "":
             filters.append({"term": {"article": str(article)}})
+        # Статья, названная в самом вопросе ("ст. 421"), — тот же буст,
+        # что и в локальном RAG (_apply_boosts): без него BM25 часто
+        # ставит соседние статьи выше названной. Это только буст
+        # (minimum_should_match не задан): ничего не фильтруется.
+        should = []
+        for num in dict.fromkeys(
+                re.findall(r"ст\.?\s*(\d+(?:\.\d+)?)", query or "")):
+            should.append({"term": {"article": {"value": num, "boost": 8}}})
+        bool_query: dict = {
+            "must": [{"multi_match": {
+                "query": query,
+                "fields": ["act^2", "text^3", "tags"]}}],
+            "filter": filters}
+        if should:
+            bool_query["should"] = should
         # elasticsearch-py 9 removed the `body=` parameter: query parts
         # go as explicit kwargs (also valid on 8.x).
         resp = _response_dict(self.client.search(
             index=kb_index(self.prefix),
             size=max(1, int(top_k)),
-            query={"bool": {
-                "must": [{"multi_match": {
-                    "query": query,
-                    "fields": ["act^2", "text^3", "tags"]}}],
-                "filter": filters}},
+            query={"bool": bool_query},
             highlight={"fields": {"text": {"fragment_size": 300,
                                             "number_of_fragments": 1}}}))
         out = []

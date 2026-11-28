@@ -162,6 +162,26 @@ def test_search_chunks_no_filters_when_none():
     assert kwargs["query"]["bool"]["filter"] == []
 
 
+def test_search_chunks_boosts_article_named_in_query():
+    # "ст. 421" в вопросе — буст term по article (как _apply_boosts
+    # в rag.py): только буст, без фильтрации (minimum_should_match нет).
+    client = make_client()
+    es = ElasticsearchSearch(client=client)
+    es.search_chunks("что говорит ст. 421 о свободе договора", top_k=5)
+    _, kwargs = client.search.call_args
+    should = kwargs["query"]["bool"].get("should", [])
+    assert {"term": {"article": {"value": "421", "boost": 8}}} in should
+    assert "minimum_should_match" not in kwargs["query"]["bool"]
+
+
+def test_search_chunks_no_article_boost_without_article_mention():
+    client = make_client()
+    es = ElasticsearchSearch(client=client)
+    es.search_chunks("увольнение по инициативе работодателя", top_k=5)
+    _, kwargs = client.search.call_args
+    assert "should" not in kwargs["query"]["bool"]
+
+
 def test_search_chunks_missing_source_fields_default():
     client = make_client(search_response=es_hits(({"id": "only-id"}, None),))
     es = ElasticsearchSearch(client=client)
