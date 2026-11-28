@@ -1,5 +1,5 @@
 // Вход / регистрация: email + пароль, тип пользователя.
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Alert,
   Image,

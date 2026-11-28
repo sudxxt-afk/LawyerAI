@@ -13,8 +13,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const TOKEN_KEY = 'lawyerai_token';
 const REFRESH_TOKEN_KEY = 'lawyerai_refresh_token';
 const ONBOARDING_KEY = 'lawyerai_onboarding_seen';
-const SETTING_THEME_KEY = 'lawyerai_setting_theme';
-const SETTING_LANGUAGE_KEY = 'lawyerai_setting_language';
 
 export const SECURE_STORE_UNAVAILABLE_MESSAGE =
   'Не удалось безопасно сохранить сессию на этом устройстве. ' +
@@ -92,20 +90,4 @@ export async function markOnboardingSeen(): Promise<void> {
 
 export async function wasOnboardingSeen(): Promise<boolean> {
   return (await AsyncStorage.getItem(ONBOARDING_KEY)) === '1';
-}
-
-export async function setThemePreference(theme: 'light' | 'dark' | 'system'): Promise<void> {
-  await AsyncStorage.setItem(SETTING_THEME_KEY, theme);
-}
-
-export async function getThemePreference(): Promise<string | null> {
-  return AsyncStorage.getItem(SETTING_THEME_KEY);
-}
-
-export async function setLanguagePreference(language: string): Promise<void> {
-  await AsyncStorage.setItem(SETTING_LANGUAGE_KEY, language);
-}
-
-export async function getLanguagePreference(): Promise<string | null> {
-  return AsyncStorage.getItem(SETTING_LANGUAGE_KEY);
 }

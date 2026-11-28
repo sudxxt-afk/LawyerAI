@@ -1,7 +1,6 @@
 // Список документов: фильтры (все / корзина), поиск, pull-to-refresh.
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
-  Alert,
   FlatList,
   RefreshControl,
   StyleSheet,

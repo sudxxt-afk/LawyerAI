@@ -1,7 +1,6 @@
 // Навигация: React Navigation (выбор по заданию: Expo Router или React
 // Navigation — выбран React Navigation: проще, без file-based роутинга).
 // Корневой стек: онбординг → вход → вкладки → экраны второго уровня.
-import React from 'react';
 import { Text } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';

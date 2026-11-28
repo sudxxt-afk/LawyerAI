@@ -1,6 +1,6 @@
 // Анкета договора: один вопрос на экран, прогресс-бар, валидация.
 // После последнего вопроса — переход к предпросмотру.
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   ScrollView,

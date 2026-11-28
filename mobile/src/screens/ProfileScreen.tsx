@@ -1,12 +1,12 @@
 // Профиль: данные пользователя, тариф и лимиты, переход к настройкам и оплате.
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import * as api from '../api';
 import { ApiError, Tariff, Usage } from '../api';
 import { useAuth } from '../auth';
-import { colors, radius, spacing } from '../theme';
+import { colors, spacing } from '../theme';
 import { Button, Card, ErrorView, LoadingView } from '../components/ui';
 import { RootStackParamList } from '../navigation';
 

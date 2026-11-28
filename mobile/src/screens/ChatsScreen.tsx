@@ -1,6 +1,6 @@
 // Список чатов: табы Юрист / Обычный, поиск, долгое нажатие — меню
 // (закрепить, переименовать, удалить).
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ActionSheetIOS,
   Alert,
