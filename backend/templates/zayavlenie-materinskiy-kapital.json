@@ -132,17 +132,17 @@
   ],
   "popularity": 40,
   "created_at": "2026-11-27",
-  "source_url": "https://kryaradm.ru/phocadownload/deyatelnost/proekty/demografiya/o-dop-merakh-semyam-zakon.pdf",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_64872/",
   "sources": [
     {
       "act": "Федеральный закон от 29.12.2006 № 256-ФЗ «О дополнительных мерах государственной поддержки семей, имеющих детей»",
       "article": "5",
-      "url": "https://kryaradm.ru/phocadownload/deyatelnost/proekty/demografiya/o-dop-merakh-semyam-zakon.pdf"
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_64872/ce8ff4bbaeca84d8d167a65415c7a756f0b70bf4/"
     },
     {
       "act": "Федеральный закон от 29.12.2006 № 256-ФЗ «О дополнительных мерах государственной поддержки семей, имеющих детей»",
       "article": "7",
-      "url": "https://kryaradm.ru/phocadownload/deyatelnost/proekty/demografiya/o-dop-merakh-semyam-zakon.pdf"
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_64872/5b387355ab19399172e9285519334e1efb84ea37/"
     }
   ],
   "generated_by": "research/ingest_templates.py"

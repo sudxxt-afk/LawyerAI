@@ -8,7 +8,35 @@
   "legal_basis": [
     {
       "act": "Гражданский кодекс РФ",
-      "article": "506-524"
+      "article": "506"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "507"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "508"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "509"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "513"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "516"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "523"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "524"
     }
   ],
   "fields": [
@@ -155,8 +183,43 @@
   "sources": [
     {
       "act": "Гражданский кодекс РФ",
-      "article": "506-524",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+      "article": "506",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/f84987de733d13299eccd0532f4a45b13509548f/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "507",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/c15f443e0fdcbe2d06b078d23cd33f8d6056ee09/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "508",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/bccf54d1513408a4d95c09812c4a62ec17b58f0f/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "509",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/b3fd5f5010bd6340e8dfcefe77a551c41bed190b/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "513",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/01e5234912b40bb8dc9ac37b51bc7c9d173dfe68/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "516",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/1d54da4705a4a8bf9bbf7cf6891291972988e01e/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "523",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/c0a62e133ab20f06d1da531c5cbcfc4056478f55/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "524",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/cef221129822a7659b17f144e0e9dec54d44e60f/"
     }
   ],
   "generated_by": "research/ingest_templates.py"

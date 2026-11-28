@@ -179,6 +179,26 @@ def test_resolve_conflicts_p0_beats_p3():
     assert "pravo.gov.ru" in results[0]["url"]
 
 
+def test_resolve_conflicts_collapses_act_synonyms_v68():
+    # V-68: same article under different act spellings is one result.
+    results = resolve_conflicts([
+        {"act": "Трудовой кодекс Российской Федерации", "article": "81",
+         "priority": 3, "url": "https://www.consultant.ru/x"},
+        {"act": "Трудовой кодекс РФ", "article": "81", "priority": 0,
+         "url": "https://pravo.gov.ru/x"},
+    ])
+    assert len(results) == 1
+    assert "pravo.gov.ru" in results[0]["url"]
+    results = resolve_conflicts([
+        {"act": "Закон РФ «О защите прав потребителей»", "article": "25",
+         "priority": 3, "url": "https://www.consultant.ru/x"},
+        {"act": "О защите прав потребителей", "article": "25", "priority": 0,
+         "url": "https://pravo.gov.ru/x"},
+    ])
+    assert len(results) == 1
+    assert "pravo.gov.ru" in results[0]["url"]
+
+
 def test_search_settings_defaults_and_db_override():
     assert get_search_settings(None)["web_search_enabled"] is True
     assert get_search_settings(None)["provider"] == "duckduckgo"

@@ -222,7 +222,10 @@ class TestBackendRAG:
         rag = require_backend_module("rag")
         llm = require_backend_module("llm")
         kb = rag.get_kb()
-        sources = kb.search("меня уволили без причины", top_k=3)
+        # V-36/V-37 (legal-v3): в базе появились новые чанки об увольнении
+        # (ТК 74 ч. 5, ТК 80 ч. 4) — ст. 81 теперь на 4-м месте, поэтому
+        # top_k=5 вместо 3; смысл проверки (ст. 81 среди источников) тот же.
+        sources = kb.search("меня уволили без причины", top_k=5)
         answer = llm.mock_lawyer_answer("меня уволили без причины", sources)
         assert "Короткий вывод" in answer
         assert sources and any(s["article"] == "81" for s in sources)

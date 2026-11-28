@@ -175,17 +175,17 @@
   ],
   "popularity": 40,
   "created_at": "2026-11-27",
-  "source_url": "https://sh-erzinskaya-r93.gosweb.gosuslugi.ru/netcat_files/160/2780/10._Federal_nyy_zakon_ot_24.11.96_N_132_FZ_Ob_osnovah_turistskoy_deyatel_nosti_v_Rossiyskoy_Federatsii.pdf",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_12462/",
   "sources": [
     {
       "act": "Федеральный закон от 24.11.1996 № 132-ФЗ «Об основах туристской деятельности в Российской Федерации»",
       "article": "10",
-      "url": "https://sh-erzinskaya-r93.gosweb.gosuslugi.ru/netcat_files/160/2780/10._Federal_nyy_zakon_ot_24.11.96_N_132_FZ_Ob_osnovah_turistskoy_deyatel_nosti_v_Rossiyskoy_Federatsii.pdf"
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_12462/2070f6ea82fa7177009d4d07d2fbad8e5f6695a1/"
     },
     {
       "act": "Федеральный закон от 24.11.1996 № 132-ФЗ «Об основах туристской деятельности в Российской Федерации»",
       "article": "10.1",
-      "url": "https://sh-erzinskaya-r93.gosweb.gosuslugi.ru/netcat_files/160/2780/10._Federal_nyy_zakon_ot_24.11.96_N_132_FZ_Ob_osnovah_turistskoy_deyatel_nosti_v_Rossiyskoy_Federatsii.pdf"
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_12462/ae68aa5f7e0b8493847e5ad1c0a7fcf575e54d23/"
     }
   ],
   "generated_by": "research/ingest_templates.py"

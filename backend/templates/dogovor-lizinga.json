@@ -8,7 +8,27 @@
   "legal_basis": [
     {
       "act": "Гражданский кодекс РФ",
-      "article": "665-670"
+      "article": "665"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "666"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "667"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "668"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "669"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "670"
     }
   ],
   "fields": [
@@ -177,8 +197,33 @@
   "sources": [
     {
       "act": "Гражданский кодекс РФ",
-      "article": "665-670",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+      "article": "665",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/34ecc7b79293f29e40e4bf84047d4ea58c9cf3e6/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "666",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/1e065bff91cdb61f1c42c7444211fa24cac05a84/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "667",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/748a0a489e0c091159f7ce2ea6be8d8f5426226a/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "668",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/c0bff3f73e9920a315b27cb162a47f57e5fed85e/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "669",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/d682c9d437cf717201c25dcaf4ad7f271609e993/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "670",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/4d1c910a941932c22a39e2cee8a7412bdcf6897b/"
     }
   ],
   "generated_by": "research/ingest_templates.py"

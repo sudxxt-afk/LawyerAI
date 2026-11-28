@@ -15,22 +15,11 @@ from test_template_ingest import TEMPLATES_DIR, act_key, load_all
 # Pre-existing non-whitelist hosts (all from the original 177 catalogue,
 # none introduced by templates-expand). The test is a ratchet: no NEW
 # non-whitelist host may appear, and this set may only shrink.
-KNOWN_NON_WHITELIST_HOSTS = {
-    "www.mos.ru",            # 214-ФЗ (mos.ru blocks datacentre IPs, 403)
-    "deminform.ru",          # 353-ФЗ (dogovor-potrebitelskogo-kredita)
-    "favt.gov.ru",           # air-ticket claim PDF
-    "tatarstan.tpprf.ru",    # 218-ФЗ PDF (dead, 404 — see validation report)
-    "kryaradm.ru",           # 256-ФЗ PDF
-    "fguz-sm.ru",            # ЦБ 3854-У PDF
-    # gosuslugi.ru mirrors (59-ФЗ, 98-ФЗ PDFs)
-    "co30tula-r71.gosuslugi.ru",
-    "ds109-gorlovka-r897.gosweb.gosuslugi.ru",
-    "sh31-enakievo-r897.gosweb.gosuslugi.ru",
-    "sh-erzinskaya-r93.gosweb.gosuslugi.ru",
-    "sh2-ustilimsk-r138.gosweb.gosuslugi.ru",
-    "ds8-zaterechnyj-r07.gosweb.gosuslugi.ru",
-    "ds16-krasnoyarsk-r04.gosweb.gosuslugi.ru",
-}
+# 2026-11-28 (feature/legal-v3-fix-templates, V-32/V-45/V-46/V-47/V-48/V-61):
+# all 13 hosts eliminated — every source replaced with a whitelisted
+# ConsultantPlus article anchor / document root, or the official cbr.ru PDF
+# for 3854-U. The set is now empty: any non-whitelist host fails.
+KNOWN_NON_WHITELIST_HOSTS = set()
 
 
 def _host(url):
