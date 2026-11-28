@@ -25,6 +25,13 @@ export function ChatMessageView({ msg, chatId, onRated }: { msg: Msg; chatId: st
           <button onClick={() => rate(-1)} aria-label="Не полезно" style={{ color: rating === -1 ? 'var(--accent)' : undefined }}>👎</button>
           {msg.model && <span>Модель: {msg.model === 'demo' ? 'Демо-режим' : msg.model}</span>}
           {msg.model !== 'demo' && msg.tokens ? <span>{msg.tokens} токенов</span> : null}
+          {msg.web_search && (
+            <span>
+              Поиск в интернете: {msg.web_search.used
+                ? `использован (${msg.web_search.provider}, источников: ${msg.web_search.results_count}${msg.web_search.cached ? ', из кэша' : ''})`
+                : `недоступен${msg.web_search.reason ? ` — ${msg.web_search.reason}` : ''}`}
+            </span>
+          )}
         </div>
       )}
     </div>
@@ -40,10 +47,18 @@ export function SourcesPanel({ sources }: { sources: Source[] }) {
       ) : (
         sources.map((s, i) => (
           <div key={i} className="source-card">
-            <div className="src-act">{s.act}</div>
-            <div>Статья {s.article}{s.part ? `, часть ${s.part}` : ''}</div>
+            {s.act ? (
+              <>
+                <div className="src-act">{s.act}</div>
+                <div>Статья {s.article}{s.part ? `, часть ${s.part}` : ''}</div>
+              </>
+            ) : (
+              <div className="src-act">{s.title || s.source || s.url}</div>
+            )}
             {s.edition_date && <div className="muted small">Редакция: {s.edition_date}</div>}
-            {s.title && <div className="small">{s.title}</div>}
+            {s.snippet && <div className="small">{s.snippet.slice(0, 300)}</div>}
+            {s.aggregator && <div className="small muted">Агрегатор — сверьте норму с официальным источником.</div>}
+            {s.title && s.act && <div className="small">{s.title}</div>}
             {s.url && <a href={s.url} target="_blank" rel="noreferrer">{s.url}</a>}
           </div>
         ))

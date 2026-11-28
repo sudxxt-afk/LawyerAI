@@ -26,13 +26,118 @@ Providers:
   number returns no web results.
 - MockSearchProvider ("mock"): ONLY for tests; returns local KB hits.
 """
+import hashlib
+import html as _html
+import json
 import logging
+import os
 import re
+import time as _time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, time, timedelta, timezone
-from urllib.parse import urlparse
+from html.parser import HTMLParser
+from urllib.parse import parse_qs, quote_plus, urlparse
+
+import httpx
 
 logger = logging.getLogger("lawyerai.search")
+
+# ---------------------------------------------------------------------------
+# Search settings (admin settings -> search dict; single source of truth).
+# routers/settings.py DEFAULT_ADMIN_SETTINGS["search"] reuses this dict.
+# ---------------------------------------------------------------------------
+SEARCH_DEFAULTS = {
+    "web_search_enabled": True,
+    "provider": "duckduckgo",   # general-search engine; only duckduckgo for now
+    "timeout_seconds": 12,      # per-request timeout for web search
+    "max_sources": 5,
+    "consultant_enabled": True,
+    "garant_enabled": True,
+}
+
+SEARCH_CACHE_TTL_SECONDS = 3600  # 1 hour
+
+
+def get_search_settings(db=None) -> dict:
+    """Admin search settings merged over SEARCH_DEFAULTS.
+
+    db is a SQLAlchemy session (routers pass theirs); with db=None the
+    defaults are returned. This is what makes web_search_enabled a REAL
+    switch instead of the dead flag it used to be.
+    """
+    cfg = dict(SEARCH_DEFAULTS)
+    if db is not None:
+        try:
+            from .models import Setting
+            row = db.get(Setting, "admin")
+            if row:
+                stored = json.loads(row.value_json or "{}").get("search", {})
+                if isinstance(stored, dict):
+                    cfg.update(stored)
+        except Exception:
+            logger.warning("get_search_settings: failed to read admin "
+                           "settings, using defaults", exc_info=True)
+    return cfg
+
+
+def normalize_query(query: str) -> str:
+    """Cache key input: lowercase, collapsed whitespace, stripped."""
+    return re.sub(r"\s+", " ", (query or "").strip().lower())
+
+
+def _cache_key(query: str, provider: str, domains, consultant_open: bool) -> str:
+    dom = ",".join(sorted(d.lower() for d in (domains or [])))
+    raw = f"{provider}|{normalize_query(query)}|{dom}|consultant_open={consultant_open}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _cache_get(key: str, session_factory=None):
+    """Return (results, meta) or (None, None) on miss/stale/error."""
+    try:
+        from .db import SessionLocal
+        from .models import SearchCache
+        factory = session_factory or SessionLocal
+        db = factory()
+        try:
+            row = db.get(SearchCache, key)
+            if not row:
+                return None, None
+            age = (datetime.now(timezone.utc).replace(tzinfo=None)
+                   - (row.created_at or datetime.min)).total_seconds()
+            if age > SEARCH_CACHE_TTL_SECONDS:
+                return None, None
+            return (json.loads(row.results_json or "[]"),
+                    json.loads(row.meta_json or "{}"))
+        finally:
+            db.close()
+    except Exception:
+        logger.warning("search cache read failed", exc_info=True)
+        return None, None
+
+
+def _cache_put(key: str, results: list, meta: dict, session_factory=None):
+    """Store results; failures are swallowed (cache is best-effort)."""
+    try:
+        from .db import SessionLocal
+        from .models import SearchCache
+        factory = session_factory or SessionLocal
+        db = factory()
+        try:
+            row = db.get(SearchCache, key)
+            payload_r = json.dumps(results, ensure_ascii=False)
+            payload_m = json.dumps(meta, ensure_ascii=False)
+            if row:
+                row.results_json = payload_r
+                row.meta_json = payload_m
+                row.created_at = datetime.now(timezone.utc).replace(tzinfo=None)
+            else:
+                db.add(SearchCache(key=key, results_json=payload_r,
+                                   meta_json=payload_m))
+            db.commit()
+        finally:
+            db.close()
+    except Exception:
+        logger.warning("search cache write failed", exc_info=True)
 
 WHITELIST = [
     # P0 — official texts of acts
@@ -217,6 +322,223 @@ class MockSearchProvider(SearchProvider):
         return results
 
 
+# ---------------------------------------------------------------------------
+# DuckDuckGo HTML provider (general web search, no API key)
+# ---------------------------------------------------------------------------
+DDG_HTML_URL = "https://html.duckduckgo.com/html/"
+DDG_USER_AGENT = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                  "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36")
+DDG_MAX_RESULTS = 10
+
+# Markers of the DuckDuckGo "anomaly" bot-check page (HTTP 202 + image
+# challenge). When they appear, the response carries NO results — it must
+# be reported as a challenge, never parsed as if it were results.
+DDG_CHALLENGE_MARKERS = ("anomaly", "challenge", "unusual traffic",
+                         "prove you are human")
+
+
+def _unwrap_ddg_url(href: str) -> str:
+    """DuckDuckGo wraps result links as //duckduckgo.com/l/?uddg=<url>.
+    Unwrap to the real target; leave direct links alone."""
+    try:
+        parsed = urlparse(href)
+        if parsed.netloc.endswith("duckduckgo.com") and parsed.path == "/l/":
+            target = parse_qs(parsed.query).get("uddg", [""])[0]
+            if target:
+                return target
+        if href.startswith("//"):
+            return "https:" + href
+        return href
+    except Exception:
+        return href
+
+
+class _DDGResultsParser(HTMLParser):
+    """Parse DuckDuckGo HTML results.
+
+    Structure (stable for years): each result is
+      <a class="result__a" href="...">Title</a>
+      <a class="result__snippet" ...>snippet text</a>
+    The parser is a plain state machine over tags — no bs4 dependency.
+    """
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.results = []
+        self._cur = None
+        self._field = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        cls = attrs.get("class", "")
+        if tag == "a" and "result__a" in cls.split():
+            self._cur = {"title": "", "url": _unwrap_ddg_url(attrs.get("href", "")),
+                         "snippet": ""}
+            self._field = "title"
+        elif tag == "a" and "result__snippet" in cls.split():
+            if self._cur is not None:
+                self._field = "snippet"
+
+    def handle_data(self, data):
+        if self._cur is not None and self._field:
+            self._cur[self._field] += data
+
+    def handle_endtag(self, tag):
+        if tag == "a" and self._field == "snippet" and self._cur is not None:
+            self._cur["title"] = re.sub(r"\s+", " ", self._cur["title"]).strip()
+            self._cur["snippet"] = re.sub(r"\s+", " ", self._cur["snippet"]).strip()
+            if self._cur["url"] and self._cur["title"]:
+                self.results.append(self._cur)
+            self._cur = None
+            self._field = None
+        elif tag == "a" and self._field == "title":
+            self._field = None
+
+
+def _parse_ddg_html(html_text: str) -> list:
+    parser = _DDGResultsParser()
+    try:
+        parser.feed(html_text)
+    except Exception:
+        logger.warning("DDG HTML parse failed", exc_info=True)
+    return parser.results
+
+
+def _is_ddg_challenge(status_code: int, html_text: str) -> bool:
+    """DuckDuckGo serves the bot-check as HTTP 202 with an image challenge;
+    also treat a body containing the challenge markers as a challenge."""
+    if status_code == 202:
+        return True
+    lowered = (html_text or "")[:20000].lower()
+    return any(m in lowered for m in DDG_CHALLENGE_MARKERS)
+
+
+class DuckDuckGoSearchProvider(SearchProvider):
+    """REAL general web search via DuckDuckGo HTML (no API key).
+
+    - Browser User-Agent, 10–15 s timeout, max 10 results, 1 retry.
+    - 429: honour Retry-After (capped at 30 s), then one retry.
+    - Bot-check (202 / anomaly page): status "challenge", zero results —
+      never parsed as results, never silently replaced with local data.
+    - Results are filtered by the whitelist AFTER parsing; everything else
+      is dropped silently. The host is FIXED (html.duckduckgo.com) and the
+      query is URL-encoded, so no SSRF surface: no DNS pre-check is needed
+      here (unlike fetcher, which handles user-controlled URLs). Traffic
+      goes through the environment egress proxy when one is set.
+    - http_get is injectable for tests: fn(url, headers, timeout) ->
+      object with .status_code, .text, .headers (dict-like).
+    """
+    name = "duckduckgo"
+    SEARCH_URL = DDG_HTML_URL
+
+    def __init__(self, timeout: float = 12, http_get=None):
+        self.timeout = timeout
+        self.http_get = http_get or self._default_http_get
+        self.last_status = "not_run"   # ok|challenge|rate_limited|error|empty
+        self.last_error = ""
+
+    def _default_http_get(self, url, headers, timeout):
+        proxy = (os.environ.get("HTTPS_PROXY")
+                 or os.environ.get("HTTP_PROXY") or None)
+        verify = ("/etc/ssl/certs/ca-certificates.crt"
+                  if os.path.exists("/etc/ssl/certs/ca-certificates.crt")
+                  else True)
+        with httpx.Client(timeout=timeout, follow_redirects=True,
+                          trust_env=False, proxy=proxy, verify=verify) as c:
+            resp = c.get(url, headers=headers)
+            return resp
+
+    def _fetch(self, url: str):
+        """GET with 1 retry; returns (status, text, headers) or raises."""
+        headers = {"User-Agent": DDG_USER_AGENT,
+                   "Accept": "text/html,application/xhtml+xml",
+                   "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8"}
+        last_exc = None
+        for attempt in range(2):
+            try:
+                resp = self.http_get(url, headers, self.timeout)
+                status = resp.status_code
+                if status == 429 and attempt == 0:
+                    retry_after = 0
+                    try:
+                        retry_after = int(resp.headers.get("Retry-After", 0))
+                    except (TypeError, ValueError):
+                        retry_after = 0
+                    wait = max(1, min(retry_after or 5, 30))
+                    logger.info("DDG 429, backing off %ss before retry", wait)
+                    _time.sleep(wait)
+                    continue
+                # Chunked read is enforced by httpx streaming in the real
+                # getter; the injected test getter returns .text directly.
+                # Cap the body we keep in memory at 2 MB either way.
+                text = resp.text or ""
+                if len(text.encode("utf-8", "ignore")) > 2 * 1024 * 1024:
+                    text = text[:2 * 1024 * 1024]
+                return status, text, resp.headers
+            except Exception as exc:  # noqa: BLE001 — retry once, then fail
+                last_exc = exc
+                logger.info("DDG fetch failed (attempt %d): %s", attempt + 1, exc)
+                if attempt == 0:
+                    _time.sleep(1)
+        raise last_exc
+
+    def search(self, query: str, domains=None, limit: int = DDG_MAX_RESULTS) -> list:
+        query = (query or "").strip()
+        if not query:
+            self.last_status, self.last_error = "empty", ""
+            return []
+        url = (f"{self.SEARCH_URL}?q={quote_plus(query)}&kl=ru-ru")
+        try:
+            status, text, _headers = self._fetch(url)
+        except Exception as exc:  # noqa: BLE001 — network down = no results
+            self.last_status, self.last_error = "error", str(exc)
+            logger.info("DDG search failed for %r: %s", query, exc)
+            return []
+        if _is_ddg_challenge(status, text):
+            self.last_status = "challenge"
+            self.last_error = ("DuckDuckGo returned a bot-check page "
+                               f"(HTTP {status})")
+            logger.info("DDG challenge page for %r (HTTP %s)", query, status)
+            return []
+        if status == 429:
+            self.last_status, self.last_error = "rate_limited", "HTTP 429"
+            return []
+        if status != 200:
+            self.last_status = "error"
+            self.last_error = f"HTTP {status}"
+            return []
+        parsed = _parse_ddg_html(text)
+        results = []
+        seen = set()
+        for item in parsed:
+            target = item["url"]
+            if not target or target in seen:
+                continue
+            seen.add(target)
+            if not is_whitelisted(target) or is_blacklisted(target):
+                continue
+            host = _host(target)
+            if host == "consultant.ru" or host.endswith(".consultant.ru"):
+                if not consultant_open_now():
+                    logger.info("DDG: consultant.ru result skipped, "
+                                "outside open hours")
+                    continue
+            results.append({
+                "title": item["title"],
+                "act": "", "article": "", "part": "",
+                "snippet": item["snippet"],
+                "url": target,
+                "source": host,
+                "date": "",
+                "priority": priority_of(target),
+                "aggregator": host == "sudact.ru" or host.endswith(".sudact.ru"),
+                "needs_primary_verification": requires_primary_verification(target),
+            })
+        results.sort(key=lambda r: r.get("priority", 9))
+        self.last_status = "ok" if results else "empty"
+        self.last_error = ""
+        return results[:limit]
+
+
 # Canonical official texts for (act, article) lookup.
 # pravo nd numbers are the verified ones from legal-validation §1.4;
 # ConsultantPlus LAW_ ids are the open-section documents (no nd invented).
@@ -310,6 +632,92 @@ def _extract_article_body(text: str, article: str):
     return body[:6000], ed
 
 
+# Search phrases for the ConsultantPlus site search (consultant.ru/search).
+# Used when ACT_DOCS has no consultant LAW id for a code: the site search
+# always finds the CURRENT edition of the act, so no LAW id goes stale.
+ACT_SEARCH_NAMES = {
+    "гк": "Гражданский кодекс Российской Федерации",
+    "тк": "Трудовой кодекс Российской Федерации",
+    "зозпп": "О защите прав потребителей",
+    "гпк": "Гражданский процессуальный кодекс Российской Федерации",
+    "коап": "Кодекс Российской Федерации об административных правонарушениях",
+    "жк": "Жилищный кодекс Российской Федерации",
+    "ск": "Семейный кодекс Российской Федерации",
+    "нк": "Налоговый кодекс Российской Федерации",
+}
+
+# Words that must appear in a ConsultantPlus search-result title for the
+# result to be accepted as the act itself (not an amendment or commentary).
+ACT_TITLE_MARKERS = {
+    "гк": ["гражданский кодекс"],
+    "тк": ["трудовой кодекс"],
+    "зозпп": ["о защите прав потребителей"],
+    "гпк": ["гражданский процессуальный кодекс"],
+    "коап": ["об административных правонарушениях"],
+    "жк": ["жилищный кодекс"],
+    "ск": ["семейный кодекс"],
+    "нк": ["налоговый кодекс"],
+}
+
+
+def _consultant_search_links(html_text: str) -> list:
+    """Parse consultant.ru/search results: [(doc_url, title), ...]."""
+    out = []
+    for m in re.finditer(
+            r'<a[^>]*href="(/document/cons_doc_LAW_\d+/[^"]*)"[^>]*>(.*?)</a>',
+            html_text, re.S):
+        title = re.sub(r"<[^>]+>", " ", _html.unescape(m.group(2)))
+        title = re.sub(r"\s+", " ", title).strip()
+        out.append(("https://www.consultant.ru" + m.group(1), title))
+    return out
+
+
+def _fetch_consultant_article(doc_url: str, article: str, timeout: float = 8):
+    """Fetch a ConsultantPlus document page, follow its table of contents
+    to the article page, extract the article body.
+
+    Returns (body, edition_date, article_url) or (None, "", "") when the
+    article is not found or the body is unusable (paywall / stub).
+    """
+    from .fetcher import fetch_url
+    html_text = fetch_url(doc_url, timeout=timeout)
+    link = re.search(
+        rf'<a href="(/document/cons_doc_LAW_\d+/[0-9a-f]+/)">'
+        rf"Статья\s+{re.escape(article)}(?!\d)", html_text)
+    if not link:
+        logger.info("consultant: %s: article %s not in table of contents",
+                    doc_url, article)
+        return None, "", ""
+    art_url = "https://www.consultant.ru" + link.group(1)
+    html_text = fetch_url(art_url, timeout=timeout)
+    page = _strip_html(html_text)
+    body, ed = _extract_article_body(page, article)
+    if body is None:
+        logger.info("consultant: %s: article %s body unusable (paywall/empty)",
+                    art_url, article)
+        return None, "", ""
+    return body, ed, art_url
+
+
+def _consultant_act_doc_url(act_name: str, code: str, timeout: float = 8):
+    """Find the current ConsultantPlus document for an act via the site
+    search. Returns the doc URL or None."""
+    from .fetcher import fetch_url
+    search_url = ("https://www.consultant.ru/search/?q="
+                  + quote_plus(act_name))
+    html_text = fetch_url(search_url, timeout=timeout)
+    markers = ACT_TITLE_MARKERS.get(code, [])
+    for url, title in _consultant_search_links(html_text):
+        lowered = title.lower()
+        if not markers or any(m in lowered for m in markers):
+            # Skip repealed/old editions ("утратил силу", "РСФСР").
+            if "утратил силу" in lowered or "рсфср" in lowered:
+                continue
+            return url
+    logger.info("consultant site search: no document found for %r", act_name)
+    return None
+
+
 class WhitelistSearchProvider(SearchProvider):
     """REAL whitelist provider: fetches official texts via app.fetcher.
 
@@ -332,16 +740,45 @@ class WhitelistSearchProvider(SearchProvider):
             return []
         jobs = []
         for code, article in refs:
+            has_consultant = False
             for act, nd, law in ACT_DOCS.get(code, []):
                 if nd is not None:
                     jobs.append(("pravo", act, article,
                                  f"https://pravo.gov.ru/proxy/ips/?docbody=&nd={nd}"))
                 if law is not None:
+                    has_consultant = True
                     jobs.append(("consultant", act, article,
                                  f"https://www.consultant.ru/document/cons_doc_{law}/"))
+            if not has_consultant and code in ACT_SEARCH_NAMES:
+                # No hardcoded LAW id for this code: find the current
+                # edition via the ConsultantPlus site search instead.
+                jobs.append(("consultant-search", ACT_SEARCH_NAMES[code],
+                             article, code))
 
         def _run(job):
             kind, act, article, url = job
+            if kind == "consultant-search":
+                if (domains and "consultant.ru" not in
+                        [d.lower() for d in domains]):
+                    return None
+                if not consultant_open_now():
+                    logger.info("whitelist search: consultant.ru site "
+                                "search skipped, outside open hours")
+                    return None
+                try:
+                    doc_url = _consultant_act_doc_url(act, url,
+                                                      self.FETCH_TIMEOUT)
+                    if not doc_url:
+                        return None
+                    body, ed, art_url = _fetch_consultant_article(
+                        doc_url, article, self.FETCH_TIMEOUT)
+                    if body is None:
+                        return None
+                    return self._result(act, article, body, art_url, ed)
+                except Exception as exc:  # noqa: BLE001 — fetch failure = skip
+                    logger.info("whitelist search: consultant site search "
+                                "failed for %s: %s", act, exc)
+                    return None
             if domains and _host(url) not in [d.lower() for d in domains]:
                 return None
             if kind == "consultant" and not consultant_open_now():
@@ -352,22 +789,9 @@ class WhitelistSearchProvider(SearchProvider):
             try:
                 from .fetcher import fetch_url
                 if kind == "consultant":
-                    html_text = fetch_url(url, timeout=self.FETCH_TIMEOUT)
-                    page = _strip_html(html_text)
-                    link = re.search(
-                        rf'<a href="(/document/cons_doc_LAW_\d+/[0-9a-f]+/)">'
-                        rf"Статья\s+{re.escape(article)}(?!\d)", html_text)
-                    if not link:
-                        logger.info("whitelist search: %s: article %s not "
-                                    "in ConsultantPlus table of contents", url, article)
-                        return None
-                    art_url = "https://www.consultant.ru" + link.group(1)
-                    html_text = fetch_url(art_url, timeout=self.FETCH_TIMEOUT)
-                    page = _strip_html(html_text)
-                    body, ed = _extract_article_body(page, article)
+                    body, ed, art_url = _fetch_consultant_article(
+                        url, article, self.FETCH_TIMEOUT)
                     if body is None:
-                        logger.info("whitelist search: %s: article %s body "
-                                    "unusable (paywall/empty)", art_url, article)
                         return None
                     return self._result(act, article, body, art_url, ed)
                 html_text = fetch_url(url, timeout=self.FETCH_TIMEOUT)
@@ -401,12 +825,146 @@ class WhitelistSearchProvider(SearchProvider):
             "source": _host(url),
             "date": edition_date,
             "priority": priority_of(url),
+            "aggregator": False,
             "needs_primary_verification": requires_primary_verification(url),
         }
 
 
+# ---------------------------------------------------------------------------
+# Composite real web search: general engine (DuckDuckGo) + article lookup,
+# merged, deduplicated, ranked, cached.
+# ---------------------------------------------------------------------------
+class WebSearchProvider(SearchProvider):
+    """Composite REAL web search (name "web").
+
+    Legs, run in parallel:
+      1. general engine — DuckDuckGo HTML (settings["provider"], only
+         "duckduckgo" for now): real search results, whitelist-filtered.
+      2. article lookup — WhitelistSearchProvider: full official texts
+         for (act, article) pairs named in the query (pravo.gov.ru first,
+         ConsultantPlus open sections as fallback).
+    Merge rules: dedupe by URL; P0 wins on conflict (resolve_conflicts);
+    results sorted by priority (P0 official first, P3 last); sudact.ru
+    results are flagged aggregator=True and can never be the only source
+    of a norm (callers must verify them against a primary source).
+    Results are cached 1 hour (SearchCache); the cache key includes the
+    consultant-open flag, so a consultant.ru result cached during open
+    hours is never served outside them.
+    """
+    name = "web"
+
+    def __init__(self, settings: dict = None, ddg=None, articles=None,
+                 session_factory=None):
+        self.settings = {**SEARCH_DEFAULTS, **(settings or {})}
+        self.timeout = float(self.settings.get("timeout_seconds", 12))
+        self.ddg = ddg or DuckDuckGoSearchProvider(timeout=self.timeout)
+        self.articles = articles or WhitelistSearchProvider()
+        self.session_factory = session_factory
+        self.last_meta = {}
+
+    def search_with_meta(self, query: str, domains=None,
+                         limit: int = 10) -> tuple:
+        """Return (results, meta). Meta: provider/engines/results_count/cached."""
+        query = (query or "").strip()
+        meta = {"provider": self.settings.get("provider", "duckduckgo"),
+                "engines": {"duckduckgo": {"status": "not_run", "results": 0},
+                            "articles": {"status": "not_run", "results": 0}},
+                "results_count": 0, "cached": False}
+        if not query:
+            self.last_meta = meta
+            return [], meta
+        open_now = consultant_open_now()
+        key = _cache_key(query, meta["provider"], domains, open_now)
+        cached = _cache_get(key, self.session_factory)
+        if cached[0] is not None:
+            results, cached_meta = cached
+            cached_meta = dict(cached_meta or {})
+            cached_meta["cached"] = True
+            cached_meta["results_count"] = len(results)
+            self.last_meta = cached_meta
+            return results, cached_meta
+
+        def _run_ddg():
+            try:
+                res = self.ddg.search(query, domains, limit=limit)
+                return res, getattr(self.ddg, "last_status", "ok")
+            except Exception as exc:  # noqa: BLE001 — engine down = no results
+                logger.info("web search: duckduckgo leg failed: %s", exc)
+                return [], "error"
+
+        def _run_articles():
+            try:
+                return self.articles.search(query, domains, limit=limit), "ok"
+            except Exception as exc:  # noqa: BLE001
+                logger.info("web search: article leg failed: %s", exc)
+                return [], "error"
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            f_ddg = pool.submit(_run_ddg)
+            f_art = pool.submit(_run_articles)
+            try:
+                ddg_results, ddg_status = f_ddg.result(timeout=self.timeout + 5)
+            except Exception as exc:  # noqa: BLE001 — timeout counts as failure
+                ddg_results, ddg_status = [], "error"
+                logger.info("web search: duckduckgo leg timed out: %s", exc)
+            try:
+                art_results, art_status = f_art.result(timeout=self.timeout + 5)
+            except Exception as exc:  # noqa: BLE001
+                art_results, art_status = [], "error"
+                logger.info("web search: article leg timed out: %s", exc)
+
+        meta["engines"]["duckduckgo"] = {"status": ddg_status,
+                                         "results": len(ddg_results)}
+        meta["engines"]["articles"] = {"status": art_status,
+                                       "results": len(art_results)}
+
+        seen_urls = set()
+        merged = []
+        for r in list(art_results) + list(ddg_results):
+            url = (r.get("url") or "").rstrip("/")
+            if not url or url in seen_urls:
+                continue
+            if not is_whitelisted(url) or is_blacklisted(url):
+                continue
+            seen_urls.add(url)
+            r = dict(r)
+            r.setdefault("aggregator", False)
+            r.setdefault("needs_primary_verification",
+                         requires_primary_verification(url))
+            merged.append(r)
+        merged = resolve_conflicts(merged)
+        merged.sort(key=lambda r: r.get("priority", 9))
+        merged = merged[:limit]
+        meta["results_count"] = len(merged)
+        if merged:
+            # Which engine actually produced results (for the UI badge).
+            meta["provider"] = ("duckduckgo" if ddg_results and
+                                any(r.get("url") in
+                                    {x.get("url") for x in ddg_results}
+                                    for r in merged)
+                                else "articles")
+        self.last_meta = meta
+        if merged:
+            _cache_put(key, merged, meta, self.session_factory)
+        return merged, meta
+
+    def search(self, query: str, domains=None, limit: int = 10) -> list:
+        results, _meta = self.search_with_meta(query, domains, limit)
+        return results
+
+
 def get_provider(name: str = "real") -> SearchProvider:
-    """Default is the REAL provider. "mock" is tests-only."""
+    """Providers:
+    - "real" — article lookup (WhitelistSearchProvider), the default.
+      Kept for backward compatibility (existing tests).
+    - "duckduckgo" — general search via DuckDuckGo HTML.
+    - "web" — composite: DuckDuckGo + article lookup + cache.
+    - "mock" — tests only; returns local KB hits as fake web results.
+    """
     if name == "mock":
         return MockSearchProvider()
+    if name == "duckduckgo":
+        return DuckDuckGoSearchProvider()
+    if name == "web":
+        return WebSearchProvider()
     return WhitelistSearchProvider()

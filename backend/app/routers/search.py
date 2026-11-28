@@ -12,9 +12,10 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..deps import get_current_user
-from ..models import SearchLog, Setting, User
+from ..models import SearchLog, User
 from ..rag import get_kb
-from ..search import WHITELIST, get_provider, is_p3, priority_of
+from ..search import (WHITELIST, WebSearchProvider, get_search_settings,
+                      is_p3, priority_of)
 
 router = APIRouter(tags=["search"])
 
@@ -26,21 +27,17 @@ class SearchIn(BaseModel):
 
 
 def _search_flags(db: Session) -> dict:
-    row = db.get(Setting, "admin")
-    if row:
-        try:
-            cfg = json.loads(row.value_json or "{}").get("search", {})
-            return {"consultant_enabled": cfg.get("consultant_enabled", True),
-                    "garant_enabled": cfg.get("garant_enabled", True)}
-        except ValueError:
-            pass
-    return {"consultant_enabled": True, "garant_enabled": True}
+    cfg = get_search_settings(db)
+    return {"consultant_enabled": cfg.get("consultant_enabled", True),
+            "garant_enabled": cfg.get("garant_enabled", True),
+            "web_search_enabled": cfg.get("web_search_enabled", True)}
 
 
 @router.post("/lawyer/search")
 async def lawyer_search(data: SearchIn, user: User = Depends(get_current_user),
                         db: Session = Depends(get_db)):
     flags = _search_flags(db)
+    settings = get_search_settings(db)
     kb = get_kb()
     top_k = 5 if data.depth == "deep" else 3
 
@@ -48,10 +45,17 @@ async def lawyer_search(data: SearchIn, user: User = Depends(get_current_user),
         return await asyncio.to_thread(kb.search, data.query, top_k)
 
     async def web_search():
-        return await asyncio.to_thread(get_provider().search,
-                                       data.query, None, 5)
+        if not flags["web_search_enabled"]:
+            return [], {"enabled": False, "used": False,
+                        "provider": settings.get("provider", "duckduckgo"),
+                        "results_count": 0, "reason": "disabled", "engines": {}}
+        provider = WebSearchProvider(settings=settings)
+        return await asyncio.to_thread(
+            provider.search_with_meta, data.query, None,
+            int(settings.get("max_sources", 5) or 5))
 
-    chunks, web_results = await asyncio.gather(rag_search(), web_search())
+    chunks, (web_results, web_meta) = await asyncio.gather(rag_search(),
+                                                           web_search())
 
     def p3_allowed(url: str) -> bool:
         if not is_p3(url):
@@ -79,6 +83,7 @@ async def lawyer_search(data: SearchIn, user: User = Depends(get_current_user),
                      results_count=len(results)))
     db.commit()
     return {"results": results, "whitelist": WHITELIST,
-            "provider": "real",
+            "provider": web_meta.get("provider", "duckduckgo"),
+            "web_search": web_meta,
             "p3": {"consultant_enabled": flags["consultant_enabled"],
                    "garant_enabled": flags["garant_enabled"]}}
