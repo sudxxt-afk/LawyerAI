@@ -11,6 +11,8 @@ import os
 import re
 from collections import Counter
 
+from . import config
+
 logger = logging.getLogger(__name__)
 
 try:
@@ -218,9 +220,15 @@ def rrf_fuse(ranked_lists, k=RRF_K):
 
 
 def _chunk_embedding_text(ch):
-    """Тот же текст, что индексирует TF-IDF: акт + статья + текст + теги."""
+    """Тот же текст, что индексирует TF-IDF: акт + статья + теги + текст.
+
+    Теги — ВПЕРЕДИ текста: у длинных чанков-списков (ТК 81 ч. 1,
+    ~3200 знаков) хвост обрезается усечением энкодеров (эмбеддинги:
+    512 токенов; реранкер: 192 токена), и теги в конце до моделей
+    просто не доходят. Впереди они видны обеим моделям всегда.
+    """
     return " ".join([ch.get("act", ""), ch.get("article", ""),
-                     ch.get("text", ""), " ".join(ch.get("tags", []))])
+                     " ".join(ch.get("tags", [])), ch.get("text", "")])
 
 
 def _chunks_hash(chunks):
@@ -465,13 +473,101 @@ def _get_reranker():
         _reranker_tried = True
 
 
+# --- Фаза 5: HyDE (Hypothetical Document Embeddings) ------------------
+#
+# Перед поиском LLM пишет короткий гипотетический ответ на вопрос
+# (2–4 предложения, «как если бы знал закон»), его эмбеддинг ищется
+# по базе так же, как эмбеддинг вопроса, а кандидаты обоих поисков
+# сливаются RRF ДО реранкера. Черновик похож на текст нормы
+# (нормативная лексика, структура ответа), поэтому плотный поиск по
+# нему находит чанки, которые вопрос-коротышка эмбеддингом не дотягивает.
+#
+# Механизм HyDE-поиска — ТОЛЬКО эмбеддинги, без TF-IDF. Обоснование:
+# черновик — текст, похожий на пассаж, а не на запрос: плотная
+# близость здесь и есть сигнал. TF-IDF по черновику опасен: модель
+# может выдумать номер статьи или термин, а TF-IDF сопоставил бы
+# выдумку буквально и поднял бы неверный чанк (вплоть до буста за
+# номер статьи). Плюс один encode черновика — миллисекунды, а второй
+# TF-IDF-проход по базе — лишний.
+#
+# Graceful degradation (обязательно):
+# - флаг: HYDE_ENABLED (config, по умолчанию true) + kill-switch
+#   LAWYERAI_DISABLE_HYDE=1 на каждый запрос;
+# - по умолчанию HyDE включён ТОЛЬКО когда LLM реально доступен:
+#   в mock-режиме (нет OPENROUTER_API_KEY) hyde_available() False,
+#   и поиск работает ровно как раньше — ни одного вызова LLM;
+# - любая ошибка генерации черновика (таймаут, ошибка API, mock)
+#   — молчаливый откат на обычный поиск, без падения запроса;
+# - без эмбеддингов HyDE тоже не работает: в TF-IDF-fallback ветке
+#   поиска черновик вообще не генерируется (незачем тратить вызов
+#   LLM, когда его результат некуда применить).
+# Модели НЕ меняются: тот же e5-small, тот же реранкер.
+HYDE_SYSTEM_PROMPT = (
+    "Ты — юрист. Напиши краткий гипотетический ответ (2–4 предложения) "
+    "на вопрос пользователя так, как если бы ты знал закон. "
+    "Не придумывай номера статей, даты и названия актов: пиши только "
+    "общий смысл нормы своими словами."
+)
+HYDE_MAX_TOKENS = 300
+HYDE_TEMPERATURE = 0.3
+# Таймаут генерации черновика: это шаг внутри поиска, а не ответ
+# пользователю, — долгий висящий вызов хуже, чем его отсутствие.
+HYDE_TIMEOUT = 15.0
+
+
+def hyde_available() -> bool:
+    """Включён ли HyDE для этого запроса.
+
+    False, когда: выключен флагом HYDE_ENABLED=false, стоит kill-switch
+    LAWYERAI_DISABLE_HYDE, или LLM недоступен (mock-режим без ключа
+    OpenRouter — черновик сгенерировать нечем)."""
+    if os.environ.get("LAWYERAI_DISABLE_HYDE"):
+        return False
+    if not config.HYDE_ENABLED:
+        return False
+    try:
+        from .llm import is_mock_mode
+    except Exception:  # noqa: BLE001 — без llm черновика нет
+        return False
+    return not is_mock_mode()
+
+
+def _generate_hyde_draft(query: str):
+    """Гипотетический ответ на вопрос (2–4 предложения) или None.
+
+    None при ЛЮБОЙ проблеме (нет ключа, таймаут, ошибка API) —
+    вызывающий код молча откатывается на обычный поиск. Идёт через
+    llm.chat_complete с task='hyde' (дешёвая модель, см. CHEAP_TASKS),
+    поэтому персональные данные в запросе анонимизируются, как в
+    любом исходящем вызове.
+    """
+    try:
+        from .llm import chat_complete
+    except Exception as exc:  # noqa: BLE001 — без llm черновика нет
+        logger.warning("hyde draft unavailable (llm import): %s", exc)
+        return None
+    try:
+        text, _usage = chat_complete(
+            [{"role": "system", "content": HYDE_SYSTEM_PROMPT},
+             {"role": "user", "content": query}],
+            task="hyde", temperature=HYDE_TEMPERATURE,
+            max_tokens=HYDE_MAX_TOKENS, timeout=HYDE_TIMEOUT)
+        draft = (text or "").strip()
+        return draft or None
+    except Exception as exc:  # noqa: BLE001 — таймаут/API/mock: тихий откат
+        logger.warning("hyde draft failed, plain search: %s", exc)
+        return None
+
+
 class KnowledgeBase:
     """In-memory TF-IDF index over legal chunks."""
 
-    def __init__(self, chunks=None, use_embeddings=True, use_reranker=True):
+    def __init__(self, chunks=None, use_embeddings=True, use_reranker=True,
+                 use_hyde=True):
         self.chunks = chunks if chunks is not None else _load_chunks_from_files()
         self.use_embeddings = use_embeddings
         self.use_reranker = use_reranker
+        self.use_hyde = use_hyde
         # Фаза 3: векторы чанков — при первом поиске (см.
         # _ensure_embeddings) или заранее через warmup() из lifespan
         # (V-44): get_kb() в lifespan греет TF-IDF-индекс и модели.
@@ -559,6 +655,18 @@ class KnowledgeBase:
         sims = emb @ qvec
         order = np.argsort(-sims)[:top_n]
         return [int(i) for i in order]
+
+    def _hyde_ranked(self, query, top_n=EMBEDDING_FUSE_TOP):
+        """Top-N по эмбеддингу HyDE-черновика (только эмбеддинги,
+        без TF-IDF — см. комментарий к Фазе 5). Пустой список, когда
+        HyDE выключен (флаг/kill-switch/use_hyde=False/mock-режим),
+        черновик не сгенерировался или эмбеддинги недоступны."""
+        if not self.use_hyde or not hyde_available():
+            return []
+        draft = _generate_hyde_draft(query)
+        if not draft:
+            return []
+        return self._embedding_ranked(draft, top_n)
 
     def _build_index(self):
         self.doc_tokens = []
@@ -655,6 +763,11 @@ class KnowledgeBase:
         (k=60) -> бусты после слияния -> top_k. Фаза 4 добавляет
         переранжирование top-20 слияния cross-encoder'ом перед
         бустами (бусты — после реранкера, масштаб RERANK_BOOST_SCALE).
+        Фаза 5 (HyDE): когда LLM доступен, к слиянию добавляется
+        третий список — top-20 по эмбеддингу гипотетического ответа;
+        дедупликация — в самом RRF (скор индекса суммируется по всем
+        спискам, где он встретился, дублей нет), дальше пайплайн
+        как раньше. В mock-режиме HyDE молча отключён.
         Если эмбеддинги недоступны — ровно старое поведение:
         TF-IDF + бусты.
         """
@@ -676,7 +789,16 @@ class KnowledgeBase:
         else:
             tfidf_top = [idx for score, idx in tfidf_ranked[:TFIDF_FUSE_TOP]
                          if score > 0]
-            fused = rrf_fuse([tfidf_top, emb_ranked])
+            # Фаза 5: HyDE — третий список в RRF. Пустой, когда HyDE
+            # выключен или черновик не сгенерировался: тогда слияние
+            # ровно как в Фазе 3/4. Дедупликация — в rrf_fuse: каждый
+            # индекс встречается в слиянии один раз, его скор —
+            # сумма 1/(k+ранг) по спискам, где он есть.
+            ranked_lists = [tfidf_top, emb_ranked]
+            hyde_ranked = self._hyde_ranked(query)
+            if hyde_ranked:
+                ranked_lists.append(hyde_ranked)
+            fused = rrf_fuse(ranked_lists)
             # Фаза 4: переранжирование top-20 слияния cross-encoder'ом.
             # Без реранкера (нет модели, kill-switch, use_reranker=False)
             # — ровно поведение Фазы 3: RRF + бусты масштаба BOOST_SCALE.
