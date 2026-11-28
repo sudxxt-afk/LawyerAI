@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..deps import get_current_user
+from ..es_search import search_chunks_es_or_rag
 from ..models import SearchLog, User
 from ..rag import get_kb
 from ..search import (WHITELIST, WebSearchProvider, get_search_settings,
@@ -42,7 +43,10 @@ async def lawyer_search(data: SearchIn, user: User = Depends(get_current_user),
     top_k = 5 if data.depth == "deep" else 3
 
     async def rag_search():
-        return await asyncio.to_thread(kb.search, data.query, top_k)
+        # Elasticsearch when enabled+reachable, else local RAG (same
+        # chunk dicts). Returns (chunks, search_backend).
+        return await asyncio.to_thread(search_chunks_es_or_rag,
+                                       data.query, top_k, kb)
 
     async def web_search():
         if not flags["web_search_enabled"]:
@@ -54,8 +58,8 @@ async def lawyer_search(data: SearchIn, user: User = Depends(get_current_user),
             provider.search_with_meta, data.query, None,
             int(settings.get("max_sources", 5) or 5))
 
-    chunks, (web_results, web_meta) = await asyncio.gather(rag_search(),
-                                                           web_search())
+    (chunks, search_backend), (web_results, web_meta) = await asyncio.gather(
+        rag_search(), web_search())
 
     def p3_allowed(url: str) -> bool:
         if not is_p3(url):
@@ -84,6 +88,6 @@ async def lawyer_search(data: SearchIn, user: User = Depends(get_current_user),
     db.commit()
     return {"results": results, "whitelist": WHITELIST,
             "provider": web_meta.get("provider", "duckduckgo"),
-            "web_search": web_meta,
+            "web_search": web_meta, "search_backend": search_backend,
             "p3": {"consultant_enabled": flags["consultant_enabled"],
                    "garant_enabled": flags["garant_enabled"]}}

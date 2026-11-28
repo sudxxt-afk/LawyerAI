@@ -1,12 +1,16 @@
 """Templates catalogue: search / filter / sort / categories (update 2)."""
 import json
+import logging
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..deps import get_current_user
+from ..es_search import ElasticsearchSearch, es_enabled
 from ..models import Template, User
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["templates"])
 
@@ -26,6 +30,58 @@ CATEGORIES = {
 
 # finance is an alias of money for clients that expect it
 CATEGORY_ALIASES = {"finance": "money"}
+
+# Catalogue size cap for an ES template search: the catalogue is small,
+# so one ES round-trip should be able to return every match.
+_ES_TEMPLATES_TOP_K = 200
+
+
+def _es_template_slugs(q, category):
+    """Template slugs from Elasticsearch, in relevance order.
+
+    Returns None when ES must not be used (no query, disabled, or any
+    error/unavailability) — the caller then keeps the old in-memory
+    filter. An EMPTY list is different: ES answered and nothing
+    matched, so it is an honest empty result, not a fallback trigger.
+    """
+    if not q:
+        return None
+    try:
+        if not es_enabled():
+            return None
+        es = ElasticsearchSearch()
+        if not es.available:
+            return None
+        hits = es.search_templates(q, top_k=_ES_TEMPLATES_TOP_K,
+                                   category=category)
+        return [h.get("slug") for h in hits if h.get("slug")]
+    except Exception:
+        logger.warning("templates: elasticsearch failed, using DB filter",
+                       exc_info=True)
+        return None
+
+
+def _public_out(t: Template) -> dict:
+    """Light public payload (see list_templates_public)."""
+    schema = _schema_of(t)
+    return {
+        "slug": t.slug, "title": t.title, "category": t.category,
+        "category_name": CATEGORIES.get(t.category, t.category),
+        "description": schema.get("description", ""),
+        "popularity": schema.get("popularity", 0),
+    }
+
+
+def _sort_templates(out, sort, es_order=False, newest=False):
+    """Apply the catalogue sort; ES relevance order is kept for the
+    default sort when the list came from Elasticsearch."""
+    if sort == "popular":
+        out.sort(key=lambda t: -t.get("popularity", 0))
+    elif sort == "newest" and newest:
+        out.sort(key=lambda t: t.get("created_at", ""), reverse=True)
+    elif not es_order:
+        out.sort(key=lambda t: t["title"].lower())
+    return out
 
 
 def _tpl_out(t: Template) -> dict:
@@ -66,22 +122,25 @@ def list_templates(q: str = None, category: str = None,
                    user: User = Depends(get_current_user),
                    db: Session = Depends(get_db)):
     rows = db.query(Template).filter_by(published=True).all()
-    out = [_tpl_out(t) for t in rows]
     if category:
         category = CATEGORY_ALIASES.get(category, category)
+    es_slugs = _es_template_slugs(q, category)
+    if es_slugs is not None:
+        # ES answered (possibly with zero hits): take the full payload
+        # from the DB by slug, in ES relevance order; a slug missing
+        # from the DB is skipped. No in-memory substring filter.
+        by_slug = {t.slug: t for t in rows}
+        out = [_tpl_out(by_slug[s]) for s in es_slugs if s in by_slug]
+        return _sort_templates(out, sort, es_order=True, newest=True)
+    out = [_tpl_out(t) for t in rows]
+    if category:
         out = [t for t in out if t["category"] == category]
     if q:
         needle = q.lower()
         out = [t for t in out
                if needle in t["title"].lower()
                or needle in t.get("description", "").lower()]
-    if sort == "popular":
-        out.sort(key=lambda t: -t.get("popularity", 0))
-    elif sort == "newest":
-        out.sort(key=lambda t: t.get("created_at", ""), reverse=True)
-    else:
-        out.sort(key=lambda t: t["title"].lower())
-    return out
+    return _sort_templates(out, sort, newest=True)
 
 
 def _schema_of(t: Template) -> dict:
@@ -101,28 +160,24 @@ def list_templates_public(q: str = None, category: str = None,
     which the constructor needs only after login.
     """
     rows = db.query(Template).filter_by(published=True).all()
-    out = []
-    for t in rows:
-        schema = _schema_of(t)
-        out.append({
-            "slug": t.slug, "title": t.title, "category": t.category,
-            "category_name": CATEGORIES.get(t.category, t.category),
-            "description": schema.get("description", ""),
-            "popularity": schema.get("popularity", 0),
-        })
     if category:
         category = CATEGORY_ALIASES.get(category, category)
+    es_slugs = _es_template_slugs(q, category)
+    if es_slugs is not None:
+        # ES answered (possibly with zero hits): light payload from the
+        # DB by slug, in ES relevance order; unknown slugs are skipped.
+        by_slug = {t.slug: t for t in rows}
+        out = [_public_out(by_slug[s]) for s in es_slugs if s in by_slug]
+        return _sort_templates(out, sort, es_order=True)
+    out = [_public_out(t) for t in rows]
+    if category:
         out = [t for t in out if t["category"] == category]
     if q:
         needle = q.lower()
         out = [t for t in out
                if needle in t["title"].lower()
                or needle in t.get("description", "").lower()]
-    if sort == "popular":
-        out.sort(key=lambda t: -t.get("popularity", 0))
-    else:
-        out.sort(key=lambda t: t["title"].lower())
-    return out
+    return _sort_templates(out, sort)
 
 
 @router.get("/templates/{slug}")

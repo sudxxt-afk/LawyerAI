@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from .. import llm
 from ..db import get_db
 from ..deps import bump_counter, check_limit, get_current_user
+from ..es_search import search_chunks_es_or_rag
 from ..models import Chat, Message, User
 from ..rag import (KnowledgeBase, check_citations, get_kb,
                    strip_invented_citations)
@@ -253,14 +254,19 @@ def _lawyer_answer(query: str, kb, user: User, depth: str, db=None):
                 "reason": "disabled", "engines": {}}
     web_chunks, web_links = [], []
     with ThreadPoolExecutor(max_workers=2) as pool:
-        rag_future = pool.submit(kb.search, query, top_k=top_k)
+        # Elasticsearch when enabled+reachable, else local RAG — the
+        # helper returns (chunks, source); ES chunk dicts are rag-shaped,
+        # so check_citations / _sources_for below work unchanged, and
+        # check_kb still stays the local kb (post-check logic untouched).
+        rag_future = pool.submit(search_chunks_es_or_rag, query, top_k, kb)
         web_future = pool.submit(_web_search, query, kb, db, depth,
                                  allow_web=allow_web,
                                  blocked_reason=web_blocked_reason)
         try:
-            chunks = rag_future.result(timeout=20)
+            chunks, _search_backend = rag_future.result(timeout=20)
         except Exception:
-            chunks = kb.search(query, top_k=top_k)
+            chunks, _search_backend = search_chunks_es_or_rag(
+                query, top_k, kb)
         try:
             web_chunks, web_links, web_meta = web_future.result(timeout=20)
         except Exception as exc:  # noqa: BLE001 — web leg died: RAG-only
