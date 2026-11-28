@@ -1,0 +1,169 @@
+{
+  "slug": "pretenziya-narushenie-srokov-rabot",
+  "title": "Претензия о нарушении сроков выполнения работ (оказания услуг)",
+  "category": "consumer_protection",
+  "version": 1,
+  "description": "Исполнитель нарушил срок начала, окончания или промежуточный срок выполнения работы: потребитель вправе назначить новый срок, поручить работу третьим лицам или отказаться от договора (п. 1 ст. 28 Закона о защите прав потребителей).",
+  "subcategory": "Услуги",
+  "legal_basis": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "28"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "27"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "393"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "respondent_name",
+      "label": "Продавец / исполнитель — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "respondent_address",
+      "label": "Продавец / исполнитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "work_name",
+      "label": "Работа (услуга) — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "contract_date",
+      "label": "Дата договора",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "deadline_date",
+      "label": "Срок выполнения по договору",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "work_price",
+      "label": "Цена работы (услуги)",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "chosen_option",
+      "label": "Выбранное требование: новый срок / выполнение третьими лицами / отказ от договора",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "В адрес: {respondent_name}, {respondent_address}. От: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Дата: {doc_date}, г. {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "{contract_date} между мной и {respondent_name} заключён договор на выполнение работы (оказание услуги): {work_name}. Цена работы составила {work_price} рублей ({work_price_words}). Срок выполнения работы по договору — {deadline_date}."
+    },
+    {
+      "id": "violation",
+      "title": "Нарушение срока",
+      "text": "К установленному сроку работа не выполнена (не начата / не окончена). На дату настоящей претензии обязательство исполнителем не исполнено, о новом сроке меня не уведомляли."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое основание",
+      "text": "Согласно пункту 1 статьи 28 Закона РФ от 07.02.1992 № 2300-1 «О защите прав потребителей» при нарушении исполнителем сроков выполнения работы потребитель вправе назначить исполнителю новый срок, поручить выполнение работы третьим лицам за разумную цену или выполнить её своими силами и потребовать возмещения расходов, потребовать уменьшения цены либо отказаться от исполнения договора."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Требую: {chosen_option}."
+    },
+    {
+      "id": "penalty",
+      "title": "Неустойка и убытки",
+      "text": "За каждый день просрочки исполнитель уплачивает неустойку в размере трёх процентов цены выполнения работы (пункт 5 статьи 28 Закона о защите прав потребителей). Кроме того, требую возместить убытки, причинённые нарушением срока, в соответствии со статьёй 393 Гражданского кодекса РФ."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: копия договора, копия чека об оплате, копия настоящей претензии. Подпись: {applicant_name}, {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "respondent_name",
+    "respondent_address",
+    "work_name",
+    "contract_date",
+    "deadline_date",
+    "work_price",
+    "chosen_option"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_305/f190d8f6c0d4f03af399cc0efcc722d87a0f83a6/",
+  "sources": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "28",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/f190d8f6c0d4f03af399cc0efcc722d87a0f83a6/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "27",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/50865dba506be37ff44fa8df0819a8c598b25282/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "393",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/c1cbc60ba2b77d2acc7884f02c80b239e0a5e810/"
+    }
+  ],
+  "generated_by": "templates-500-consumer"
+}

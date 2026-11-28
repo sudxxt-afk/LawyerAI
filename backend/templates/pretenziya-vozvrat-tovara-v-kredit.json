@@ -1,0 +1,176 @@
+{
+  "slug": "pretenziya-vozvrat-tovara-v-kredit",
+  "title": "Претензия о возврате денег за товар с недостатком, купленный в кредит",
+  "category": "consumer_protection",
+  "version": 1,
+  "description": "Товар с недостатком куплен в кредит: продавец возвращает уплаченную сумму и возмещает плату за предоставление кредита (п. 5 ст. 24, п. 1 ст. 18 Закона о защите прав потребителей).",
+  "subcategory": "Банки и кредиты",
+  "legal_basis": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "24"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "18"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "22"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "respondent_name",
+      "label": "Продавец / исполнитель — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "respondent_address",
+      "label": "Продавец / исполнитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "product_name",
+      "label": "Товар — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "purchase_date",
+      "label": "Дата покупки",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "product_price",
+      "label": "Цена товара",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "credit_fee",
+      "label": "Плата за предоставление кредита (проценты, комиссии)",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "defect_desc",
+      "label": "Описание недостатка товара",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "credit_number",
+      "label": "Номер кредитного договора",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "В адрес: {respondent_name}, {respondent_address}. От: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Дата: {doc_date}, г. {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "{purchase_date} я приобрёл(а) у {respondent_name} товар: {product_name} по цене {product_price} рублей ({product_price_words}) за счёт потребительского кредита по договору № {credit_number}."
+    },
+    {
+      "id": "defect",
+      "title": "Недостаток товара",
+      "text": "В товаре обнаружен недостаток: {defect_desc}."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое основание",
+      "text": "Согласно пункту 1 статьи 18 Закона РФ от 07.02.1992 № 2300-1 «О защите прав потребителей» при обнаружении в товаре недостатков потребитель вправе отказаться от исполнения договора купли-продажи и потребовать возврата уплаченной за товар суммы. Согласно пункту 5 статьи 24 того же Закона в случае возврата товара ненадлежащего качества, приобретённого за счёт потребительского кредита (займа), продавцом возвращается уплаченная за товар денежная сумма, а также возмещается плата за предоставление кредита (займа)."
+    },
+    {
+      "id": "demand",
+      "title": "Требование о возврате денег",
+      "text": "Требую расторгнуть договор купли-продажи, возвратить уплаченную за товар денежную сумму {product_price} рублей ({product_price_words}) и возместить плату за предоставление кредита в размере {credit_fee} рублей ({credit_fee_words}) в течение десяти дней со дня предъявления настоящей претензии (статья 22 Закона о защите прав потребителей). Товар готов(а) возвратить продавцу."
+    },
+    {
+      "id": "penalty",
+      "title": "Неустойка и ответственность",
+      "text": "За нарушение десятидневного срока продавец уплачивает неустойку в размере одного процента цены товара за каждый день просрочки (пункт 1 статьи 23 Закона о защите прав потребителей). При отказе буду вынужден(а) обратиться в суд с взысканием денег, неустойки, морального вреда и штрафа по пункту 6 статьи 13 Закона."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: копия чека о покупке, копия кредитного договора, копия настоящей претензии. Подпись: {applicant_name}, {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "respondent_name",
+    "respondent_address",
+    "product_name",
+    "purchase_date",
+    "product_price",
+    "credit_fee",
+    "defect_desc",
+    "credit_number"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_305/",
+  "sources": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "24",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "18",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/76ae101b731ecc22467fd9f1f14cb9e2b8799026/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "22",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/00616d1e160d7ff7ac8d5a6a8e4525fb75e3b486/"
+    }
+  ],
+  "generated_by": "templates-500-consumer"
+}

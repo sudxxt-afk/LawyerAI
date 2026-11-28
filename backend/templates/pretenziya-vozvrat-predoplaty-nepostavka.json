@@ -1,0 +1,178 @@
+{
+  "slug": "pretenziya-vozvrat-predoplaty-nepostavka",
+  "title": "Претензия о возврате предоплаты за непоставленный товар",
+  "category": "consumer_protection",
+  "version": 1,
+  "description": "Продавец не передал предварительно оплаченный товар в установленный срок: потребитель вправе требовать возврата предоплаты и неустойки 0,5 процента за каждый день просрочки (ст. 23.1 Закона о защите прав потребителей).",
+  "subcategory": "Возврат товара",
+  "legal_basis": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "23.1"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "22"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "18"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "497"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "respondent_name",
+      "label": "Продавец / исполнитель — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "respondent_address",
+      "label": "Продавец / исполнитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "product_name",
+      "label": "Товар — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "order_date",
+      "label": "Дата заказа и оплаты",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "prepayment_amount",
+      "label": "Сумма предоплаты",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "delivery_deadline",
+      "label": "Срок передачи товара по договору",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "penalty_amount",
+      "label": "Неустойка к взысканию (0,5% за каждый день)",
+      "type": "sum",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "В адрес: {respondent_name}, {respondent_address}. От: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Дата: {doc_date}, г. {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "{order_date} я заказал(а) у {respondent_name} товар: {product_name} и внёс(ла) предварительную оплату в размере {prepayment_amount} рублей ({prepayment_amount_words}). Срок передачи товара по договору — {delivery_deadline}."
+    },
+    {
+      "id": "violation",
+      "title": "Непоставка товара",
+      "text": "К установленному сроку товар мне не передан. На дату настоящей претензии товар не передан, о новом сроке передачи меня не уведомляли."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое основание",
+      "text": "Согласно пункту 2 статьи 23.1 Закона РФ от 07.02.1992 № 2300-1 «О защите прав потребителей» при нарушении установленного договором купли-продажи срока передачи предварительно оплаченного товара потребителю продавец уплачивает ему за каждый день просрочки неустойку в размере половины процента суммы предварительной оплаты товара."
+    },
+    {
+      "id": "demand",
+      "title": "Требование о возврате предоплаты",
+      "text": "Требую возвратить уплаченную предварительную оплату в размере {prepayment_amount} рублей ({prepayment_amount_words}) и уплатить неустойку в размере {penalty_amount} рублей ({penalty_amount_words}) в течение десяти дней со дня предъявления настоящей претензии (статья 22 Закона о защите прав потребителей)."
+    },
+    {
+      "id": "penalty",
+      "title": "Неустойка и ответственность",
+      "text": "Неустойка взыскивается со дня, когда по договору товар должен был быть передан потребителю, до дня передачи товара потребителю либо до дня удовлетворения требования потребителя о возврате ему предварительно уплаченной суммы (пункт 3 статьи 23.1 Закона о защите прав потребителей)."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: копия договора (заказа), копия чека об оплате, копия настоящей претензии. Подпись: {applicant_name}, {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "respondent_name",
+    "respondent_address",
+    "product_name",
+    "order_date",
+    "prepayment_amount",
+    "delivery_deadline",
+    "penalty_amount"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_305/",
+  "sources": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "23.1",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "22",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/00616d1e160d7ff7ac8d5a6a8e4525fb75e3b486/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "18",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/76ae101b731ecc22467fd9f1f14cb9e2b8799026/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "497",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "templates-500-consumer"
+}

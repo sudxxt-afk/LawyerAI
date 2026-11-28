@@ -1,0 +1,194 @@
+{
+  "slug": "pretenziya-nekachestvennyy-remont-kvartiry",
+  "title": "Претензия о некачественном ремонте квартиры (подрядчику)",
+  "category": "consumer_protection",
+  "version": 1,
+  "description": "Подрядчик некачественно выполнил ремонт квартиры: потребитель вправе требовать безвозмездного устранения недостатков, уменьшения цены работ или расторжения договора подряда (ст. 29, 30 Закона о защите прав потребителей, ст. 723, 737 ГК РФ).",
+  "subcategory": "Услуги",
+  "legal_basis": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "29"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "30"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "31"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "723"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "737"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "respondent_name",
+      "label": "Продавец / исполнитель — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "respondent_address",
+      "label": "Продавец / исполнитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "work_name",
+      "label": "Работы — наименование (ремонт квартиры)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "contract_date",
+      "label": "Дата договора подряда",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "work_price",
+      "label": "Цена работ",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "defect_desc",
+      "label": "Описание недостатков работ",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "chosen_option",
+      "label": "Выбранное требование: устранение недостатков / уменьшение цены / расторжение договора",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "flat_address",
+      "label": "Адрес квартиры",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "В адрес: {respondent_name}, {respondent_address}. От: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Дата: {doc_date}, г. {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "{contract_date} между мной и {respondent_name} заключён договор подряда на выполнение работ: {work_name} в квартире по адресу: {flat_address}. Цена работ составила {work_price} рублей ({work_price_words}), оплата произведена полностью."
+    },
+    {
+      "id": "defect",
+      "title": "Недостатки работ",
+      "text": "Выполненные работы имеют следующие недостатки: {defect_desc}. Недостатки выявлены при приёмке работ (в ходе эксплуатации) и не были оговорены договором."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое основание",
+      "text": "Согласно пункту 1 статьи 29 Закона РФ от 07.02.1992 № 2300-1 «О защите прав потребителей» при обнаружении недостатков выполненной работы потребитель вправе потребовать безвозмездного устранения недостатков, соответствующего уменьшения цены либо отказаться от исполнения договора. Согласно статье 723 Гражданского кодекса РФ подрядчик несёт ответственность за ненадлежащее качество работы, а статья 737 Гражданского кодекса РФ устанавливает права заказчика при выполнении работ по договору бытового подряда."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Требую: {chosen_option}. Недостатки должны быть устранены в срок, установленный статьёй 30 Закона о защите прав потребителей, либо деньги возвращены в течение десяти дней (пункт 1 статьи 31 Закона)."
+    },
+    {
+      "id": "penalty",
+      "title": "Неустойка и ответственность",
+      "text": "За нарушение сроков устранения недостатков, а также за нарушение срока возврата денег подрядчик уплачивает неустойку в размере трёх процентов цены выполнения работы за каждый день просрочки (пункт 5 статьи 28 Закона о защите прав потребителей)."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: копия договора подряда, копии чеков об оплате, фотографии недостатков, акт осмотра (при наличии), копия настоящей претензии. Подпись: {applicant_name}, {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "respondent_name",
+    "respondent_address",
+    "work_name",
+    "contract_date",
+    "work_price",
+    "defect_desc",
+    "chosen_option",
+    "flat_address"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_305/41fd88c62c89ddba445ff85149b17a63b9679810/",
+  "sources": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "29",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/41fd88c62c89ddba445ff85149b17a63b9679810/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "30",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/911248fc5bd3487b708251196c7cd31909dc3f07/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "31",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/30aa7e1b7d9fe18928b8e9bce991ec6ba0d284e2/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "723",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/0f3422f73df7bee03d56085359c80be8d2981ead/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "737",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/d37197cf9693df199659033fcbf0f65f267044c5/"
+    }
+  ],
+  "generated_by": "templates-500-consumer"
+}

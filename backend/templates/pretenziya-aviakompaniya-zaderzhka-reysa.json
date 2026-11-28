@@ -1,0 +1,194 @@
+{
+  "slug": "pretenziya-aviakompaniya-zaderzhka-reysa",
+  "title": "Претензия авиакомпании о задержке (отмене) рейса",
+  "category": "consumer_protection",
+  "version": 1,
+  "description": "Задержка или отмена рейса: штраф за просрочку доставки пассажира, возмещение убытков и компенсация морального вреда (ст. 120, 126, 127 Воздушного кодекса РФ, ст. 29 Закона о защите прав потребителей).",
+  "subcategory": "Авиаперевозки",
+  "legal_basis": [
+    {
+      "act": "Воздушный кодекс РФ",
+      "article": "120"
+    },
+    {
+      "act": "Воздушный кодекс РФ",
+      "article": "126"
+    },
+    {
+      "act": "Воздушный кодекс РФ",
+      "article": "127"
+    },
+    {
+      "act": "Воздушный кодекс РФ",
+      "article": "103"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "29"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "applicant_name",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Заявитель — телефон",
+      "type": "phone",
+      "required": true
+    },
+    {
+      "key": "respondent_name",
+      "label": "Продавец / исполнитель — наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "respondent_address",
+      "label": "Продавец / исполнитель — адрес",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "flight_info",
+      "label": "Рейс — номер, дата, маршрут",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "ticket_price",
+      "label": "Цена билета",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "delay_hours",
+      "label": "Время задержки (часов)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "losses_desc",
+      "label": "Понесённые убытки (пропущенная стыковка, гостиница, такси)",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "losses_amount",
+      "label": "Сумма убытков",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "ticket_number",
+      "label": "Номер билета / брони",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "header",
+      "title": "Адресат и заявитель",
+      "text": "В адрес: {respondent_name}, {respondent_address}. От: {applicant_name}, адрес: {applicant_address}, телефон: {applicant_phone}. Дата: {doc_date}, г. {doc_city}."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства",
+      "text": "Я являлся(ась) пассажиром рейса: {flight_info}, билет № {ticket_number}, цена билета {ticket_price} рублей ({ticket_price_words}). Рейс задержан (отменён), время задержки составило {delay_hours}."
+    },
+    {
+      "id": "losses",
+      "title": "Убытки",
+      "text": "В результате задержки (отмены) рейса мной понесены убытки: {losses_desc} на общую сумму {losses_amount} рублей ({losses_amount_words})."
+    },
+    {
+      "id": "grounds",
+      "title": "Правовое основание",
+      "text": "Согласно статье 120 Воздушного кодекса РФ за просрочку доставки пассажира в пункт назначения перевозчик уплачивает штраф в размере двадцати пяти процентов установленного федеральным законом минимального размера оплаты труда за каждый час просрочки, но не более чем пятьдесят процентов провозной платы. Согласно пункту 1 статьи 29 Закона РФ от 07.02.1992 № 2300-1 «О защите прав потребителей» потребитель вправе потребовать полного возмещения убытков, причинённых ненадлежащим оказанием услуги."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "Требую уплатить штраф за просрочку доставки пассажира в соответствии со статьёй 120 Воздушного кодекса РФ, а также возместить понесённые убытки в размере {losses_amount} рублей ({losses_amount_words}). Претензия предъявляется в течение шести месяцев (статья 126 Воздушного кодекса РФ)."
+    },
+    {
+      "id": "deadline",
+      "title": "Срок рассмотрения",
+      "text": "Требую рассмотреть претензию и дать ответ в течение тридцати дней со дня её получения (статья 127 Воздушного кодекса РФ). При отказе буду вынужден(а) обратиться в суд с взысканием штрафа, убытков, компенсации морального вреда и штрафа по пункту 6 статьи 13 Закона о защите прав потребителей."
+    },
+    {
+      "id": "attachments",
+      "title": "Приложения и подпись",
+      "text": "Приложения: копия билета, посадочный талон, чеки, подтверждающие убытки, копия настоящей претензии. Подпись: {applicant_name}, {doc_date}."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant_name",
+    "applicant_address",
+    "applicant_phone",
+    "respondent_name",
+    "respondent_address",
+    "flight_info",
+    "ticket_price",
+    "delay_hours",
+    "losses_desc",
+    "losses_amount",
+    "ticket_number"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_13744/",
+  "sources": [
+    {
+      "act": "Воздушный кодекс РФ",
+      "article": "120",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_13744/"
+    },
+    {
+      "act": "Воздушный кодекс РФ",
+      "article": "126",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_13744/"
+    },
+    {
+      "act": "Воздушный кодекс РФ",
+      "article": "127",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_13744/"
+    },
+    {
+      "act": "Воздушный кодекс РФ",
+      "article": "103",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_13744/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "29",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/41fd88c62c89ddba445ff85149b17a63b9679810/"
+    }
+  ],
+  "generated_by": "templates-500-consumer"
+}
