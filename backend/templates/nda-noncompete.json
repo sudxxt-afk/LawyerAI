@@ -77,7 +77,25 @@
       "type": "select",
       "required": true,
       "hint": "Для работников условие о неконкуренции после увольнения не имеет силы — см. пункт «Важно»",
-      "validation": "employee|работник;contractor|подрядчик / исполнитель по ГПХ;partner|партнёр по переговорам;candidate|кандидат на должность"
+      "validation": "select",
+      "options": [
+        {
+          "value": "employee",
+          "label": "работник"
+        },
+        {
+          "value": "contractor",
+          "label": "подрядчик / исполнитель по ГПХ"
+        },
+        {
+          "value": "partner",
+          "label": "партнёр по переговорам"
+        },
+        {
+          "value": "candidate",
+          "label": "кандидат на должность"
+        }
+      ]
     },
     {
       "key": "confidential_info",

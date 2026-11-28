@@ -120,7 +120,21 @@
       "type": "select",
       "required": true,
       "hint": "Категория земель, к которой относится участок",
-      "validation": "agricultural|земли сельскохозяйственного назначения;settlements|земли населённых пунктов;industry|земли промышленности и иного специального назначения"
+      "validation": "select",
+      "options": [
+        {
+          "value": "agricultural",
+          "label": "земли сельскохозяйственного назначения"
+        },
+        {
+          "value": "settlements",
+          "label": "земли населённых пунктов"
+        },
+        {
+          "value": "industry",
+          "label": "земли промышленности и иного специального назначения"
+        }
+      ]
     },
     {
       "key": "land_use",

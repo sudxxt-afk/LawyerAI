@@ -143,7 +143,17 @@
       "label": "У кого остаётся заложенное имущество",
       "type": "select",
       "required": true,
-      "validation": "pledgor|остаётся у залогодателя;pledgee|передаётся залогодержателю"
+      "validation": "select",
+      "options": [
+        {
+          "value": "pledgor",
+          "label": "остаётся у залогодателя"
+        },
+        {
+          "value": "pledgee",
+          "label": "передаётся залогодержателю"
+        }
+      ]
     },
     {
       "key": "insurance_required",

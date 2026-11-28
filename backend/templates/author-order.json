@@ -81,7 +81,37 @@
       "type": "select",
       "required": true,
       "hint": "Программа для ЭВМ охраняется как литературное произведение (ст. 1261 ГК РФ)",
-      "validation": "text|текст (статья, книга);design|дизайн / изображение;photo|фотография;music|музыкальное произведение;software|программа для ЭВМ;video|видео / сценарий;other|иное произведение"
+      "validation": "select",
+      "options": [
+        {
+          "value": "text",
+          "label": "текст (статья, книга)"
+        },
+        {
+          "value": "design",
+          "label": "дизайн / изображение"
+        },
+        {
+          "value": "photo",
+          "label": "фотография"
+        },
+        {
+          "value": "music",
+          "label": "музыкальное произведение"
+        },
+        {
+          "value": "software",
+          "label": "программа для ЭВМ"
+        },
+        {
+          "value": "video",
+          "label": "видео / сценарий"
+        },
+        {
+          "value": "other",
+          "label": "иное произведение"
+        }
+      ]
     },
     {
       "key": "work_description",
@@ -119,7 +149,21 @@
       "type": "select",
       "required": true,
       "hint": "Без этого условия исключительное право остаётся у автора!",
-      "validation": "alienation|отчуждение исключительного права заказчику;license|предоставление лицензии на использование;none|право остаётся у автора"
+      "validation": "select",
+      "options": [
+        {
+          "value": "alienation",
+          "label": "отчуждение исключительного права заказчику"
+        },
+        {
+          "value": "license",
+          "label": "предоставление лицензии на использование"
+        },
+        {
+          "value": "none",
+          "label": "право остаётся у автора"
+        }
+      ]
     },
     {
       "key": "license_scope",

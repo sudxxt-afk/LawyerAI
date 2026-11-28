@@ -115,7 +115,21 @@
       "type": "select",
       "required": true,
       "hint": "Имущество можно разделить и в браке, и после его расторжения",
-      "validation": "married|брак не расторгнут;divorced|брак расторгнут;divorcing|брак в процессе расторжения"
+      "validation": "select",
+      "options": [
+        {
+          "value": "married",
+          "label": "брак не расторгнут"
+        },
+        {
+          "value": "divorced",
+          "label": "брак расторгнут"
+        },
+        {
+          "value": "divorcing",
+          "label": "брак в процессе расторжения"
+        }
+      ]
     },
     {
       "key": "property_list",

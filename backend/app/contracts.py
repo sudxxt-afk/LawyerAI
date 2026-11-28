@@ -16,17 +16,136 @@ GENERATED_DIR = os.path.join(BASE_DIR, "generated")
 os.makedirs(GENERATED_DIR, exist_ok=True)
 
 
-def render_text(text: str, answers: dict) -> str:
-    """Substitute {var} placeholders; unknown vars become an empty string.
+_BOOL_TRUE = {"true", "1", "yes", "on", "да"}
+_BOOL_FALSE = {"false", "0", "no", "off", "нет"}
 
-    Required fields are enforced earlier by _validate_answers (422 in
-    routers/documents.py), so by the time rendering runs any unknown
-    variable is optional — it must not leak into DOCX/PDF as a raw {var}.
+
+def _display_value(value) -> str:
+    """Render one answer value for document text.
+
+    Booleans / checkbox values become «да»/«нет», never 'True'/'False'
+    or the HTML form value 'on'.
+    """
+    if isinstance(value, bool):
+        return "да" if value else "нет"
+    if value is None:
+        return ""
+    s = str(value).strip()
+    low = s.lower()
+    if low in _BOOL_TRUE:
+        return "да"
+    if low in _BOOL_FALSE:
+        return "нет"
+    return s
+
+
+def _cleanup_text(text: str) -> str:
+    """Remove the wreckage left by empty optional variables: double
+    spaces, ' : .', '; .', empty parens, space before punctuation."""
+    text = re.sub(r"[ \t]{2,}", " ", text)
+    text = re.sub(r"\s+([.,;:!?%])", r"\1", text)
+    text = re.sub(r"\(\s*\)", "", text)
+    text = re.sub(r"\[\s*\]", "", text)
+    text = re.sub(r":\s*\.", ".", text)
+    text = re.sub(r";\s*\.", ".", text)
+    text = re.sub(r",\s*\.", ".", text)
+    text = re.sub(r"\.\s*\.", ".", text)
+    text = re.sub(r"[ \t]{2,}", " ", text)
+    return text.strip()
+
+
+def render_text(text: str, answers: dict) -> str:
+    """Substitute {var} placeholders.
+
+    Unknown / empty variables render as an empty string (never as a raw
+    {var} in a finished document); checkbox values render as «да»/«нет»;
+    the leftovers of empty fields are cleaned up.
     """
     def repl(m):
         key = m.group(1)
-        return str(answers.get(key, ""))
-    return re.sub(r"\{([a-zA-Z0-9_]+)\}", repl, text)
+        return _display_value(answers.get(key, ""))
+    return _cleanup_text(re.sub(r"\{([a-zA-Z0-9_]+)\}", repl, text))
+
+
+def _select_options(field: dict) -> list:
+    """Options of a select field, in either format.
+
+    New: field['options'] = [{'value': code, 'label': text}] (or plain
+    strings). Legacy: field['validation'] = 'code|label;code|label'.
+    Returns a list of (value, label) pairs.
+    """
+    opts = field.get("options")
+    if opts:
+        out = []
+        for o in opts:
+            if isinstance(o, dict):
+                out.append((str(o.get("value", "")), str(o.get("label", o.get("value", "")))))
+            else:
+                out.append((str(o), str(o)))
+        return out
+    validation = field.get("validation") or ""
+    if "|" in validation:
+        out = []
+        for part in validation.split(";"):
+            part = part.strip()
+            if not part:
+                continue
+            if "|" in part:
+                code, label = part.split("|", 1)
+                out.append((code.strip(), label.strip()))
+            else:
+                out.append((part, part))
+        return out
+    return []
+
+
+def _display_answers(template: dict, answers: dict) -> dict:
+    """Map raw answers to display values before substitution.
+
+    Select fields: a stored code ('separate') becomes its human-readable
+    label ('раздельный режим собственности'). Checkbox fields become
+    «да»/«нет». Everything else passes through unchanged.
+    """
+    out = dict(answers)
+    for field in template.get("fields", []):
+        key = field.get("key")
+        if key not in out or out.get(key) in (None, ""):
+            continue
+        if field.get("type") == "select":
+            labels = dict(_select_options(field))
+            raw = str(out[key]).strip()
+            if raw in labels:
+                out[key] = labels[raw]
+        elif field.get("type") == "checkbox":
+            out[key] = _display_value(out[key])
+    return out
+
+
+def _signature_lines(template: dict, answers: dict) -> list:
+    """Signature block lines with party requisites.
+
+    Every '*_details' field (seller_details, buyer_details, ...) is a
+    party's requisites block collected in the form; it is rendered under
+    the party name in the signatures, with a signature line. Fields
+    already empty get only the name + blank line.
+    """
+    lines = []
+    fields = {f.get("key"): f for f in template.get("fields", [])}
+    details_keys = [k for k in fields if k.endswith("_details")]
+    if not details_keys:
+        return lines
+    for key in details_keys:
+        field = fields[key]
+        label = (field.get("label") or key).strip()
+        # 'Продавец — реквизиты' -> party name 'Продавец'
+        party = re.split(r"\s*[—\-–]\s*", label)[0].strip() or key
+        details = _display_value(answers.get(key, ""))
+        if details:
+            lines.append(f"{party}: {details}")
+        else:
+            lines.append(f"{party}:")
+        lines.append("__________________ / __________________ /")
+    return lines
 
 
 def condition_met(condition, answers: dict) -> bool:
@@ -43,6 +162,7 @@ def condition_met(condition, answers: dict) -> bool:
 
 def render_template(template: dict, answers: dict) -> dict:
     """Return {'title':..., 'body': [(clause_title, text), ...]}."""
+    answers = _display_answers(template, answers)
     body = []
     for clause in template.get("clauses", []):
         if not condition_met(clause.get("condition"), answers):
@@ -51,6 +171,34 @@ def render_template(template: dict, answers: dict) -> dict:
                      render_text(clause.get("text", ""), answers)))
     return {"title": render_text(template.get("title", ""), answers),
             "body": body}
+
+
+def _signatures_block_docx(doc, template: dict, answers: dict):
+    """Signature lines: party requisites + signature line per party."""
+    doc.add_paragraph("")
+    sig = doc.add_paragraph()
+    sig.add_run("Подписи сторон:").bold = True
+    lines = _signature_lines(template, answers)
+    if lines:
+        for line in lines:
+            doc.add_paragraph(line)
+    else:
+        doc.add_paragraph("__________________ / __________________ /")
+        doc.add_paragraph("__________________ / __________________ /")
+
+
+def _signatures_block_pdf(story, styles, template: dict, answers: dict):
+    from reportlab.platypus import Paragraph, Spacer
+
+    story.append(Spacer(1, 12))
+    story.append(Paragraph("Подписи сторон:", styles["h2"]))
+    lines = _signature_lines(template, answers)
+    if lines:
+        for line in lines:
+            story.append(Paragraph(line.replace("&", "&amp;"), styles["body"]))
+    else:
+        story.append(Paragraph("__________________ / __________________ /", styles["body"]))
+        story.append(Paragraph("__________________ / __________________ /", styles["body"]))
 
 
 def build_docx(template: dict, answers: dict, path: str) -> str:
@@ -72,12 +220,8 @@ def build_docx(template: dict, answers: dict, path: str) -> str:
             for run in h.runs:
                 run.font.size = Pt(13)
         doc.add_paragraph(text)
-    # signatures block
-    doc.add_paragraph("")
-    sig = doc.add_paragraph()
-    sig.add_run("Подписи сторон:").bold = True
-    doc.add_paragraph("__________________ / __________________ /")
-    doc.add_paragraph("__________________ / __________________ /")
+    # signatures block (with party requisites)
+    _signatures_block_docx(doc, template, answers)
     doc.save(path)
     return path
 
@@ -119,10 +263,7 @@ def build_pdf(template: dict, answers: dict, path: str) -> str:
         for para in text.split("\n"):
             if para.strip():
                 story.append(Paragraph(para.replace("&", "&amp;"), styles["body"]))
-    story.append(Spacer(1, 12))
-    story.append(Paragraph("Подписи сторон:", styles["h2"]))
-    story.append(Paragraph("__________________ / __________________ /", styles["body"]))
-    story.append(Paragraph("__________________ / __________________ /", styles["body"]))
+    _signatures_block_pdf(story, styles, template, answers)
     SimpleDocTemplate(path, pagesize=A4, topMargin=50, bottomMargin=50,
                       leftMargin=60, rightMargin=60).build(story)
     return path

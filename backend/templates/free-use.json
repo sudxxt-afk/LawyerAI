@@ -144,7 +144,17 @@
       "label": "Кто несёт расходы на содержание вещи",
       "type": "select",
       "required": true,
-      "validation": "borrower|ссудополучатель;lender|ссудодатель"
+      "validation": "select",
+      "options": [
+        {
+          "value": "borrower",
+          "label": "ссудополучатель"
+        },
+        {
+          "value": "lender",
+          "label": "ссудодатель"
+        }
+      ]
     },
     {
       "key": "improvements",

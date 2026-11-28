@@ -99,7 +99,17 @@
       "type": "select",
       "required": true,
       "hint": "Простая лицензия — лицензиар вправе выдавать лицензии другим лицам",
-      "validation": "simple|простая (неисключительная) лицензия;exclusive|исключительная лицензия"
+      "validation": "select",
+      "options": [
+        {
+          "value": "simple",
+          "label": "простая (неисключительная) лицензия"
+        },
+        {
+          "value": "exclusive",
+          "label": "исключительная лицензия"
+        }
+      ]
     },
     {
       "key": "territory",

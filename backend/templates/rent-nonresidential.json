@@ -158,7 +158,17 @@
       "type": "select",
       "required": true,
       "hint": "Кто оплачивает коммунальные услуги",
-      "validation": "included|включены в арендную плату;separate|оплачиваются арендатором отдельно"
+      "validation": "select",
+      "options": [
+        {
+          "value": "included",
+          "label": "включены в арендную плату"
+        },
+        {
+          "value": "separate",
+          "label": "оплачиваются арендатором отдельно"
+        }
+      ]
     },
     {
       "key": "sublease_allowed",

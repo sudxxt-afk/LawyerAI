@@ -74,7 +74,21 @@
       "type": "select",
       "required": true,
       "hint": "По соглашению сторон — самый безопасный способ расторжения",
-      "validation": "mutual|по соглашению сторон;breach|в связи с существенным нарушением договора;impossible|в связи с невозможностью исполнения"
+      "validation": "select",
+      "options": [
+        {
+          "value": "mutual",
+          "label": "по соглашению сторон"
+        },
+        {
+          "value": "breach",
+          "label": "в связи с существенным нарушением договора"
+        },
+        {
+          "value": "impossible",
+          "label": "в связи с невозможностью исполнения"
+        }
+      ]
     },
     {
       "key": "settlements",

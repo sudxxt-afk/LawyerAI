@@ -8,12 +8,13 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from ..contracts import GENERATED_DIR, build_docx, build_pdf, render_template
+from ..contracts import GENERATED_DIR, build_docx, build_pdf, render_template, _select_options
 from ..db import get_db
 from ..deps import bump_counter, check_limit, get_current_user
 from ..models import Document, DocumentVersion, Template, User
 from ..num2words_ru import sum_to_words
-from ..validation import validate_date, validate_inn, validate_sum
+from ..validation import (validate_date, validate_email, validate_inn,
+                          validate_passport, validate_phone, validate_sum)
 
 router = APIRouter(tags=["documents"])
 
@@ -37,7 +38,8 @@ def _load_template(db: Session, slug: str) -> dict:
 
 
 def _validate_answers(template: dict, answers: dict):
-    """On-the-fly validation (plan 9): required, INN, dates, sums."""
+    """On-the-fly validation (plan 9): required, INN, dates, sums,
+    passport, phone, e-mail, select options."""
     errors = {}
     for field in template.get("fields", []):
         key = field["key"]
@@ -54,6 +56,17 @@ def _validate_answers(template: dict, answers: dict):
             errors[key] = "Некорректная дата (ДД.ММ.ГГГГ)"
         elif validation == "sum" and not validate_sum(value):
             errors[key] = "Некорректная сумма"
+        elif validation == "passport" and not validate_passport(str(value)):
+            errors[key] = "Некорректный паспорт (серия 4 цифры + номер 6 цифр)"
+        elif validation == "phone" and not validate_phone(str(value)):
+            errors[key] = "Некорректный телефон (+7 XXX XXX-XX-XX)"
+        elif validation == "email" and not validate_email(str(value)):
+            errors[key] = "Некорректный e-mail"
+        elif field.get("type") == "select":
+            options = _select_options(field)
+            allowed = {v for v, _ in options} | {label for _, label in options}
+            if options and str(value).strip() not in allowed:
+                errors[key] = "Выберите значение из списка"
     if errors:
         raise HTTPException(422, {"errors": errors})
 
