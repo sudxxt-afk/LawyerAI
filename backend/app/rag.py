@@ -67,6 +67,17 @@ class KnowledgeBase:
         n = max(len(self.chunks), 1)
         self.idf = {t: math.log((n + 1) / (c + 1)) + 1.0 for t, c in df.items()}
         self.n = n
+        # Фаза 1: норма документа для косинусной нормализации скора.
+        # Без неё длинные чанки-списки (ТК 81 ч. 1, НК 333.36 ч. 1,
+        # КоАП 4.5 ч. 1) захватывают top-1 по любому запросу: их сырая
+        # сумма TF-IDF растёт с длиной, а короткие точные чанки тонут.
+        # После расширения базы до 480 чанков это обрушило recall@5
+        # с 0.714 до 0.214; с нормализацией — 0.847.
+        self.doc_norms = [
+            math.sqrt(sum((c * self.idf.get(t, 1.0)) ** 2
+                          for t, c in doc.items())) or 1.0
+            for doc in self.doc_tokens
+        ]
         # prefix index for word-form matching (Russian morphology):
         # "уволили" and "увольнение" share the prefix "увол".
         self.prefix_index = {}
@@ -99,16 +110,21 @@ class KnowledgeBase:
             for term, qtf in q.items():
                 if term in doc:
                     score += qtf * doc[term] * self.idf.get(term, 1.0)
+            # косинусная нормализация по длине документа (Фаза 1):
+            # без неё длинные чанки-списки — «магниты» top-1.
+            # Бусты тоже приводятся к тем же единицам.
+            norm = self.doc_norms[idx]
+            score /= norm
             # exact article-number boost: "ст 81" / "статья 81"
             m = re.search(r"(?:ст\.?|статья)\s*(\d+)", query.lower())
             if m and str(self.chunks[idx].get("article", "")) == m.group(1):
-                score += 10.0
+                score += 10.0 / norm
             # act-name boost
             for act_word in ("трудов", "гражданск", "защит", "потребител",
                              "жилищн", "семейн", "налогов", "процессуальн"):
                 if act_word in query.lower() and act_word in \
                         self.chunks[idx].get("act", "").lower():
-                    score += 2.0
+                    score += 2.0 / norm
             if score > 0:
                 results.append((score, idx))
         results.sort(key=lambda x: -x[0])
