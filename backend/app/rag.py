@@ -192,7 +192,40 @@ def strip_invented_citations(text: str, kb: KnowledgeBase = None) -> str:
     # Split into sentences, but not after abbreviations ("ст. 999",
     # "ч. 2", "п. 5"): a real sentence starts with a capital letter
     # (or quote) after the period — never with a digit.
-    sentences = re.split(r"(?<=[.!?])\s+(?=[А-ЯA-Z«\"'])", text)
+    # Numbered items ("7. Следующий шаг") are sentences of their own:
+    # otherwise a bad sentence swallows the following numbered heading
+    # (and the "7." itself is eaten by the split after it), and a good
+    # sentence glued to a bad numbered item is dropped with it.
+    # Two guards keep the splitter from cutting inside a reference:
+    #  - the period of "ст."/"п."/"ч." (etc.) must not split: "ст. 999.
+    #    Далее" splits after "999.", not after "ст.", or the invented
+    #    citation would escape detection;
+    #  - the period of a numbered item ("7.") must not split either,
+    #    or a dangling "7." survives when its item is dropped. But a
+    #    sentence genuinely ending with an article reference ("ст. 25.")
+    #    still splits — the digits there belong to the reference.
+    abbrev = r"(?:ст|статья|п|ч|гл|разд|раздел|пункт)"
+    boundary = re.compile(
+        r"(?<=[.!?])\s+(?=[А-ЯA-Z«\"']|\d+\.\s+[А-ЯA-Z])")
+    sentences = []
+    last = 0
+    for m in boundary.finditer(text):
+        before = text[:m.start()]
+        if text[m.end()].isdigit():
+            # numbered-item boundary: skip if the period belongs to
+            # a legal abbreviation ("ст."/"п."/"ч."/...)
+            if re.search(r"(?:^|\s)" + abbrev + r"\.$",
+                         before, re.IGNORECASE):
+                continue
+        elif re.search(r"(?:^|\s)\d{1,2}\.$", before) and not \
+                re.search(r"(?:^|\s)" + abbrev + r"\.?\s*\d{1,2}\.$",
+                          before, re.IGNORECASE):
+            # capital-letter boundary, but the period belongs to a
+            # numbered item ("7. По..."): keep "7." with its item
+            continue
+        sentences.append(text[last:m.start()])
+        last = m.end()
+    sentences.append(text[last:])
     kept = []
     for s in sentences:
         m = re.search(r"(?:ст\.?|статья)\s*(\d+)", s, re.IGNORECASE)
