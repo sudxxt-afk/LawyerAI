@@ -130,12 +130,12 @@
   ],
   "popularity": 40,
   "created_at": "2026-11-27",
-  "source_url": "https://ds8-zaterechnyj-r07.gosweb.gosuslugi.ru/netcat_files/19/8/Fed_zakon_o_personal_nyh_dannyh_compressed.pdf",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_61801/",
   "sources": [
     {
       "act": "Федеральный закон от 27.07.2006 № 152-ФЗ «О персональных данных»",
       "article": "9",
-      "url": "https://ds8-zaterechnyj-r07.gosweb.gosuslugi.ru/netcat_files/19/8/Fed_zakon_o_personal_nyh_dannyh_compressed.pdf"
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_61801/6c94959bc017ac80140621762d2ac59f6006b08c/"
     }
   ],
   "generated_by": "research/ingest_templates.py"

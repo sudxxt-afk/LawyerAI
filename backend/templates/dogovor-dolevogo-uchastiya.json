@@ -166,22 +166,22 @@
   ],
   "popularity": 40,
   "created_at": "2026-11-27",
-  "source_url": "https://www.mos.ru/authority/documents/doc/8078220/",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_51038/",
   "sources": [
     {
       "act": "Федеральный закон от 30.12.2004 № 214-ФЗ",
       "article": "4",
-      "url": "https://www.mos.ru/authority/documents/doc/8078220/"
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51038/6837eb5962d010b4c55b5544c6cc4415019883b5/"
     },
     {
       "act": "Федеральный закон от 30.12.2004 № 214-ФЗ",
       "article": "5",
-      "url": "https://www.mos.ru/authority/documents/doc/8078220/"
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51038/8b97df940d81c969f3687b961f55189437796b57/"
     },
     {
       "act": "Федеральный закон от 30.12.2004 № 214-ФЗ",
       "article": "6",
-      "url": "https://www.mos.ru/authority/documents/doc/8078220/"
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51038/817620cd3c49f19912fc1ac0f98b10d17f65b75b/"
     }
   ],
   "generated_by": "research/ingest_templates.py"
