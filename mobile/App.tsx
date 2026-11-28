@@ -1,5 +1,5 @@
 // LawyerAI — мобильное приложение (Expo React Native).
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';

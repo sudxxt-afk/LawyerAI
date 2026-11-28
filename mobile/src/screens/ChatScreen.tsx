@@ -1,7 +1,7 @@
 // Экран чата: сообщения, потоковый ответ, стоп/повтор, копирование,
 // оценка, источники (режим юриста) — шторка снизу, статус веб-поиска.
 // Вложения фото/файла пока отключены (честно: загрузки в чат нет).
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
   FlatList,

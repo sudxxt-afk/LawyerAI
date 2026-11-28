@@ -966,7 +966,7 @@ def check_citations(text: str, kb: KnowledgeBase = None):
     _art = r"(?:ст\.?|статья)\s*(?P<article>\d+(?:\.\d+)?)"
     _part = r"(?:[,\s]*(?:ч\.|п\.)\s*(?P<part>\d+))?"
 
-    def _act_from(m, code_group, full_group, part_group):
+    def _act_from(m, code_group, full_group):
         code = m.group(code_group)
         if code:
             return act_aliases.get(code.lower(), ""), code
@@ -983,7 +983,7 @@ def check_citations(text: str, kb: KnowledgeBase = None):
 
     occurrences = []  # (start, end, act_query, article, part, bare, code)
 
-    def _collect(pattern, code_g, full_g, part_g, art_g="article",
+    def _collect(pattern, code_g, full_g, art_g="article",
                  part_key="part", order="code_first"):
         for m in re.finditer(pattern, text, re.IGNORECASE):
             if order == "point_first":
@@ -992,22 +992,22 @@ def check_citations(text: str, kb: KnowledgeBase = None):
             else:
                 article = m.group(art_g)
                 part = m.group(part_key) if part_key in m.groupdict() else None
-            act, code = _act_from(m, code_g, full_g, part_g)
+            act, code = _act_from(m, code_g, full_g)
             occurrences.append((m.start(), m.end(), act, article, part,
                                 not act, code))
 
     # code/full act BEFORE the article: "ЗоЗПП ст. 999", "ТК РФ, ст. 81, ч. 6",
     # "Гражданский кодекс РФ (часть первая) ст. 1235"
     _collect(rf"(?:(?P<code>{_code})|(?P<full>{_full}))\s*(?:РФ)?[,\s]+{_art}{_part}",
-             "code", "full", "partword")
+             "code", "full")
     # article first: "ст. 999 ТК РФ", "ст. 81 ч. 6 ТК РФ",
     # "Трудовой кодекс РФ ст. 81, ч. 6", bare "ст. 999"
     _collect(rf"{_art}{_part}\s*(?:(?P<code2>{_code})|(?P<full2>{_full}))?",
-             "code2", "full2", "partword")
+             "code2", "full2")
     # point first: "п. 5 ст. 28 ЗоЗПП"
     _collect(rf"(?:п\.|ч\.)\s*(?P<ppart>\d+)\s+{_art}"
              rf"\s*(?:(?P<code3>{_code})|(?P<full3>{_full}))?",
-             "code3", "full3", "partword", art_g="article", part_key="ppart",
+             "code3", "full3", art_g="article", part_key="ppart",
              order="point_first")
 
     # merge overlapping occurrences: prefer the act-bearing one

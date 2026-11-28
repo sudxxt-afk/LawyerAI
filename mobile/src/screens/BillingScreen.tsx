@@ -1,6 +1,6 @@
 // Оплата: список тарифов, текущий тариф, оформление (mock-провайдер),
 // счета, отмена автопродления.
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as api from '../api';
 import { ApiError, Invoice, Tariff } from '../api';

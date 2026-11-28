@@ -76,7 +76,6 @@ WHITELIST_DOMAINS = [
     # scraping is not.
     "consultant.ru", "garant.ru",
 ]
-BLACKLIST_KINDS = ["forum", "blog", "news-retelling", "aggregator-no-source"]
 
 TARIFFS = {
     # tariff: (lawyer_per_day, general_per_day, docs_per_month)
@@ -98,10 +97,6 @@ SETTINGS_TABS = {
 }
 
 OPENROUTER_BASE = "https://openrouter.ai/api/v1"
-REQUIRED_ENV_VARS = [
-    "OPENROUTER_API_KEY", "OPENROUTER_API_BASE", "OPENROUTER_MODEL",
-    "OPENROUTER_LAWYER_MODEL", "OPENROUTER_CHEAP_MODEL", "DATABASE_URL", "JWT_SECRET",
-]
 
 # ---------------------------------------------------------------------------
 # Reference knowledge base (accurate short texts, for RAG contract tests)
@@ -272,7 +267,6 @@ def reference_search(query: str, chunks=None, top_n: int = 5):
     chunks = chunks if chunks is not None else KNOWLEDGE
     q_tokens = _tokens(query)
     q_numbers = set(re.findall(r"\d+(?:\.\d+)?", query))
-    q_low = query.lower()
     scored = []
     for chunk in chunks:
         hay_text = _tokens(chunk["text"] + " " + " ".join(chunk["tags"]))

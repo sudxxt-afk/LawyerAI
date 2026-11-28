@@ -31,7 +31,7 @@ class TestPasswordHashing:
 
 class TestJWT:
     def test_jwt_round_trip(self):
-        jose = pytest.importorskip("jose", reason="python-jose not installed")
+        pytest.importorskip("jose", reason="python-jose not installed")
         from jose import jwt
         token = jwt.encode({"sub": "user-1", "role": "user"}, "secret", algorithm="HS256")
         assert jwt.decode(token, "secret", algorithms=["HS256"])["sub"] == "user-1"

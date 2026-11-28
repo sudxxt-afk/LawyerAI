@@ -11,7 +11,6 @@ query-rewrite) ONLY on the cheap model; lawyer answers, review and clause
 generation ONLY on the main model.
 """
 import logging
-import os
 import re
 
 import httpx
@@ -29,7 +28,6 @@ CHEAP_MODEL = config.OPENROUTER_CHEAP_MODEL
 
 CHEAP_TASKS = {"title", "summary", "classify", "faq", "rewrite", "suggest",
                "hyde"}
-MAIN_TASKS = {"lawyer_answer", "review", "clause", "general"}
 
 
 def route_task(task: str) -> str:

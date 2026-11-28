@@ -2,7 +2,7 @@
 // (GET /api/templates/categories), сортировка: популярные / новые / по названию.
 // Запрос: GET /api/templates?q=&category=&sort=
 // Каталог рассчитан на 30+ шаблонов (цель — 80).
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   FlatList,
   RefreshControl,
@@ -266,15 +266,5 @@ const styles = StyleSheet.create({
   cardMeta: { flexDirection: 'row', alignItems: 'center', marginTop: 6, gap: 8 },
   cardCategory: { fontSize: 13, color: colors.accent, fontWeight: '600' },
   cardVersion: { fontSize: 12, color: colors.secondary },
-  badgeNew: {
-    fontSize: 12,
-    color: '#FFFFFF',
-    backgroundColor: colors.accent,
-    borderRadius: radius.sm,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    overflow: 'hidden',
-    fontWeight: '700',
-  },
   chevron: { fontSize: 22, color: colors.secondary, marginLeft: spacing.sm },
 });

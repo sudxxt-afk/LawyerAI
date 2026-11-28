@@ -1,6 +1,6 @@
 // Детали документа: текст (если сервер вернул), скачивание DOCX/PDF,
 // отправка, новая версия, дублирование, удаление/восстановление.
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';

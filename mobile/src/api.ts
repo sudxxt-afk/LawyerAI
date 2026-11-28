@@ -31,9 +31,6 @@ export function getAuthToken() {
 export function setRefreshToken(token: string | null) {
   refreshTokenValue = token;
 }
-export function getRefreshToken() {
-  return refreshTokenValue;
-}
 
 // ---------- Типы ----------
 

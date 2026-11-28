@@ -14,9 +14,6 @@ subcategory, sort by popularity.
 """
 import json
 import re
-from pathlib import Path
-
-import pytest
 
 from qa_reference import LAWYERAI_ROOT, RESEARCH_ROOT, require_backend_module
 

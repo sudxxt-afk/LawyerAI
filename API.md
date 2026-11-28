@@ -1,6 +1,6 @@
 # LawyerAI — shared API contract (READ THIS FIRST, all builders)
 
-Workdir: `~/workspace/lawyerai/`. Repo: `sudxxt-afk/LawyerAI`, branch `main` (empty now).
+Workdir: `~/workspace/lawyerai/`. Repo: `sudxxt-afk/LawyerAI`, branch `main`.
 Locked design: light bg #FFFFFF / #F8F8FC, text #111827, secondary #4B5563, accent FLAT indigo
 #4338CA (dark #312E81, light bg #EEF0FF), borders #E5E7EB, radius 8-12px, NO gradients anywhere,
 NO word "DeepSeek" anywhere in UI. Logo: `assets/logo.webp` (letter L, column + check).
@@ -12,7 +12,7 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   missing = MOCK mode, log "mock mode, no OPENROUTER_API_KEY", return realistic answers),
   `OPENROUTER_API_BASE=https://openrouter.ai/api/v1`, `OPENROUTER_MODEL` (default
   `deepseek/deepseek-chat-v3.1`), `OPENROUTER_LAWYER_MODEL` (default same, stronger),
-  `OPENROUTER_CHEAP_MODEL` (default `deepseek/deepseek-chat-v3.1` or cheaper), `DATABASE_URL`
+  `OPENROUTER_CHEAP_MODEL` (default `deepseek/deepseek-v4.1-flash`), `DATABASE_URL`
   (default `sqlite:///./lawyerai.db`), `JWT_SECRET` (dev default, warn), `CORS_ORIGINS`.
 - OpenRouter client: `backend/app/llm.py` — OpenAI-compatible POST /chat/completions,
   streaming SSE passthrough; if no key, mock generator returns structured legal answer
@@ -66,18 +66,17 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   Blacklist: forums, blogs, news retellings, aggregators, судебныерешения.рф.
   Court acts from sudact.ru must be verified against the primary source.
 - Knowledge: `backend/data/knowledge/*.json`, each chunk
-  `{id, act, article, part, edition_date, text, source_url, tags}`. Search = TF-IDF/keyword
-  over chunks (no paid embeddings). Seed real texts: ГК ст. 309, 310, 421, 450.1, 782;
+  `{id, act, article, part, edition_date, text, source_url, tags}`. Search = hybrid
+  RAG over chunks (TF-IDF + local ONNX embeddings + reranker, morphology via
+  pymorphy3). Seed real texts: ГК ст. 309, 310, 421, 450.1, 782;
   ТК ст. 80, 81, 178; ЗоЗПП ст. 17, 25, 28, 32; ГПК ст. 29; КоАП ст. 5.27; НК/ЖК excerpts.
-- Contracts: `GET /api/templates` (12 templates), `GET /api/templates/{slug}`,
+- Contracts: `GET /api/templates` (500 templates), `GET /api/templates/{slug}`,
   `POST /api/documents` {template_slug, answers}, `GET /api/documents`,
   `GET /api/documents/{id}`, `PATCH /api/documents/{id}` (new version),
   `GET /api/documents/{id}/download?format=docx|pdf`, `DELETE /api/documents/{id}` (trash),
   `POST /api/documents/{id}/restore`, `POST /api/documents/{id}/duplicate`.
   Templates in `backend/templates/*.json`: `{slug, title, category, version, fields:[{key,label,type,required,placeholder,hint,validation}], clauses:[{id,title,text,condition?}], variables}`.
-  12 slugs: `services`, `contractor`, `supply`, `sale`, `rent-premises`, `rent-equipment`,
-  `nda`, `agency`, `loan-org`, `employment`, `gph`, `rent-flat`, `loan-individual`,
-  `claim-seller` (14 — fine, ≥12). DOCX via python-docx, PDF via reportlab.
+  DOCX via python-docx, PDF via reportlab.
   Russian sum-in-words: `backend/app/num2words_ru.py` with tests.
 - Review: `POST /api/review/upload` (docx/pdf upload → text extract), `GET /api/review/{id}`
   returns `{score, risks:[{clause, risk, level, norm:{act,article}, suggestion}]}`.
@@ -111,7 +110,8 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
 - Design tokens in `src/theme.css` (colors above). Logo from `public/logo.webp`
   (copy from ../../assets/logo.webp). Chat UI: sources panel right (lawyer mode),
   streaming, stop/retry, copy, rating. Constructor: steps + live A4 preview.
-- API client `src/api.ts` hitting same endpoints above; auth token in localStorage.
+- API client `src/api.ts` hitting same endpoints above; auth via HttpOnly Secure
+  SameSite=Lax cookie set by the backend (not localStorage).
 
 ## Mobile (Expo React Native, `mobile/`) — Flutter toolchain is NOT installed in this VM,
 so Expo React Native is the documented choice (one codebase, same API client, same tokens).

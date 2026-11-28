@@ -11,7 +11,6 @@ from ..contracts import GENERATED_DIR, build_report_pdf
 from ..db import get_db
 from ..deps import get_current_user
 from ..models import Review, User
-from ..rag import get_kb
 from ..tariffs import get_tariff
 
 router = APIRouter(tags=["review"])
@@ -77,7 +76,6 @@ def split_clauses(text: str) -> list:
 
 
 def analyze(text: str) -> tuple:
-    kb = get_kb()
     clauses = split_clauses(text)
     risks = []
     for clause in clauses:

@@ -72,7 +72,7 @@ Primary key: `slug` для шаблонов. Индекс чанков `lawyerai
 ### 2.1 `lawyerai_templates` — шаблоны
 
 Документ (готовится из `backend/templates/*.json` так же, как `load_template_docs()`
-в `index_to_elasticsearch.py`):
+в `backend/scripts/index_to_meilisearch.py`):
 
 ```json
 {
@@ -303,7 +303,7 @@ lowercase, а не снятие окончаний. `localizedAttributes` для
 - синоним с несколькими словами трактуется как фраза;
 - точное совпадение всегда выше синонима (правило `exactness`).
 
-Проверка 20 групп из `backend/app/es_mappings.py` (`LAW_SYNONYMS`) на лимит
+Проверка 20 групп из `backend/app/meili_settings.py` (`LAW_SYNONYMS`) на лимит
 1–3 слова: **все проходят** — самый длинный терм «расторжение трудового
 договора» / «прекращение трудового договора» — 3 слова. Групп из 4+ слов нет.
 
@@ -543,8 +543,9 @@ def meilisearch_enabled() -> bool:
 ```
 
 В `docker-compose.yml` — сервис `meilisearch` (профиль `search`, как у ES),
-образ `getmeili/meilisearch:v1.58.0`, порт `7700:7700`, volume `meili_data`,
-`MEILI_MASTER_KEY` из `.env` (не коммитить!), `MEILI_NO_ANALYTICS=true`
+образ `getmeili/meilisearch:v1.58.0`, порт `127.0.0.1:7700:7700` (только localhost),
+volume `meilidata`, `MEILI_MASTER_KEY` только из окружения хоста (без него
+контейнер не стартует), `MEILI_NO_ANALYTICS=true`
 (телеметрия выключена), `MEILI_ENV=production`. Backend получает
 `MEILISEARCH_URL=http://meilisearch:7700` по аналогии с `ELASTICSEARCH_URL`.
 

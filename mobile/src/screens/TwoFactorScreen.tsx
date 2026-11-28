@@ -4,7 +4,7 @@
 // POST /auth/2fa/disable {code} -> {ok}.
 // Внимание: включение и отключение 2FA отзывают ВСЕ сессии пользователя,
 // включая текущую, — после успеха выходим из аккаунта и ведём на вход.
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import * as api from '../api';

@@ -1,6 +1,6 @@
 // Предпросмотр договора: текст документа с подставленными ответами,
 // генерация (POST /api/documents) → скачивание / отправка DOCX или PDF.
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';

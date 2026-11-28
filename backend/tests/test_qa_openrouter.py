@@ -21,7 +21,6 @@ import pytest
 from qa_reference import (
     LAWYERAI_ROOT,
     OPENROUTER_BASE,
-    REQUIRED_ENV_VARS,
     require_backend_module,
 )
 
