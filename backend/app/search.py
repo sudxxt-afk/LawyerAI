@@ -74,7 +74,10 @@ BLACKLIST = frozenset({
 
 def _host(url: str) -> str:
     try:
-        return urlparse(url).netloc.lower().lstrip("www.")
+        # H-NEW-3: removeprefix, not lstrip — lstrip("www.") strips the
+        # CHARACTERS w and ., so "wwwconsultant.ru" would pass as
+        # "consultant.ru". hostname (not netloc) also drops any port.
+        return (urlparse(url).hostname or "").lower().removeprefix("www.")
     except Exception:
         return ""
 

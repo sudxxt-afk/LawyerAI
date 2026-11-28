@@ -5,6 +5,7 @@ import sys
 os.environ["JWT_SECRET"] = "test-jwt-secret-that-is-long-enough-0123456789"
 os.environ["DOWNLOAD_SECRET"] = "test-download-secret-long-enough-0123456789"
 os.environ["BILLING_WEBHOOK_SECRET"] = "test-webhook-secret-0123456789abcdef"
+os.environ["ADMIN_PASSWORD"] = "TestAdminPassword123"
 os.environ["DATABASE_URL"] = f"sqlite:////tmp/lawyerai_test_{os.getpid()}.db"
 os.environ["RATE_GLOBAL_N"] = "10000"
 os.environ["RATE_LOGIN_N"] = "1000"
@@ -58,13 +59,42 @@ def user_headers(client):
     return {"Authorization": f"Bearer {token}"}, email
 
 
+# Test-only admin password (matches ADMIN_PASSWORD above; never a real
+# secret — see backend/app/seed.py, C-NEW-2).
+TEST_ADMIN_PASSWORD = "TestAdminPassword123"
+
+
 @pytest.fixture()
 def admin_headers(client):
     r = client.post("/api/auth/login",
                     json={"email": "admin@lawyerai.ru",
-                          "password": "Admin123!"})
+                          "password": TEST_ADMIN_PASSWORD})
     assert r.status_code == 200, r.text
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+
+def make_reset_code(email: str, code: str = "123456"):
+    """Test helper (C-NEW-1): create a password-reset row with a KNOWN
+    code directly in the test DB. The /auth/forgot endpoint never returns
+    the code anymore, so tests cannot read it from the response."""
+    from datetime import datetime, timedelta, timezone
+
+    from app.auth import hash_reset_code
+    from app.db import SessionLocal
+    from app.models import PasswordReset
+
+    db = SessionLocal()
+    try:
+        db.query(PasswordReset).filter_by(email=email.lower(), used=False).update(
+            {"used": True})
+        db.add(PasswordReset(
+            email=email.lower(), code_hash=hash_reset_code(code),
+            expires_at=datetime.now(timezone.utc).replace(tzinfo=None)
+            + timedelta(minutes=10)))
+        db.commit()
+    finally:
+        db.close()
+    return code
 
 
 def make_chat(client, headers, mode="lawyer"):

@@ -3,7 +3,7 @@ clauses, flag risks with cited norms, export report PDF."""
 import os
 import re
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
@@ -95,7 +95,7 @@ def analyze(text: str) -> tuple:
 
 
 @router.post("/review/upload")
-async def upload_review(file: UploadFile = File(...),
+async def upload_review(request: Request, file: UploadFile = File(...),
                         user: User = Depends(get_current_user),
                         db: Session = Depends(get_db)):
     from ..uploads import check_text_limits, safe_upload_path, validate_upload
@@ -104,7 +104,27 @@ async def upload_review(file: UploadFile = File(...),
     if not tariff.get("review"):
         raise HTTPException(402, "Проверка договора доступна на тарифе «Профи» и выше")
     max_bytes = tariff["max_file_mb"] * 1024 * 1024
-    data = await file.read()
+    # H-NEW-1: never read the whole upload into memory before checking
+    # its size. Reject by Content-Length first, then read in 1 MB chunks
+    # with a running total and abort at 413 as soon as the limit is hit.
+    content_length = request.headers.get("content-length")
+    if content_length is not None:
+        try:
+            if int(content_length) > max_bytes:
+                raise HTTPException(413, "Файл превышает лимит тарифа")
+        except ValueError:
+            pass
+    chunks = []
+    total = 0
+    while True:
+        chunk = await file.read(1024 * 1024)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > max_bytes:
+            raise HTTPException(413, "Файл превышает лимит тарифа")
+        chunks.append(chunk)
+    data = b"".join(chunks)
     # H-01: magic bytes, not the extension; size by tariff; uuid file name
     ext = validate_upload(file.filename, data, max_bytes)
     path = safe_upload_path(ext)

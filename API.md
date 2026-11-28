@@ -75,7 +75,8 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   402 with upgrade hint when exhausted. Counters in `usage_counters` table.
 - DB: SQLAlchemy, SQLite default, Postgres via DATABASE_URL. Tables per plan §14.
   `backend/app/models.py`, `backend/app/db.py`, `backend/app/seed.py` (admin user
-  admin@lawyerai.local / Admin123!, demo user, seed KB + templates).
+  admin@lawyerai.ru — password ONLY from ADMIN_PASSWORD env, min 16 chars,
+  required in production; demo user in dev only; seed KB + templates).
 - Tests: `backend/tests/` pytest — sum-in-words, INN/date validation, template render,
   DOCX/PDF non-empty + openable, RAG "увольнение ст 81" → ТК ст.81, "возврат товара 14 дней"
   → ЗоЗПП ст.25, post-check blocks invented article, auth + limits, OpenRouter mock mode.

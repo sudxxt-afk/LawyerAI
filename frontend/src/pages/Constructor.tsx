@@ -73,12 +73,16 @@ export default function Constructor() {
     } finally { setBusy(false) }
   }
 
-  const download = (format: 'docx' | 'pdf') => {
+  const download = async (format: 'docx' | 'pdf') => {
     if (!docId) return
-    const a = document.createElement('a')
-    a.href = api.downloadUrl(docId, format)
-    a.download = `${slug}.${format}`
-    document.body.appendChild(a); a.click(); a.remove()
+    try {
+      const a = document.createElement('a')
+      a.href = await api.downloadUrl(docId, format)
+      a.download = `${slug}.${format}`
+      document.body.appendChild(a); a.click(); a.remove()
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : backendDownMessage())
+    }
   }
 
   if (loading) return <div className="page"><p className="muted">Загрузка шаблона…</p><div className="card" style={{ height: 200 }} /></div>

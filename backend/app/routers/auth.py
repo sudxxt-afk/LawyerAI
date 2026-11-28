@@ -9,6 +9,7 @@
 - Password change / DELETE session -> revoke ALL user sessions.
 """
 import hashlib
+import hmac
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -33,10 +34,9 @@ LOCKOUT_SECONDS = 900  # 15 min
 
 
 def _client_ip(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.client.host if request.client else ""
+    # H-NEW-2: X-Forwarded-For is honoured only from a trusted proxy
+    # (config.TRUSTED_PROXY_IPS); otherwise the direct peer is used.
+    return config.client_ip(request)
 
 
 def _lockout_key(ip: str, email: str) -> str:
@@ -261,6 +261,10 @@ def change_password(data: ChangePasswordIn, user: User = Depends(get_current_use
 @router.post("/auth/forgot")
 def forgot(data: ForgotIn, db: Session = Depends(get_db)):
     # Identical response whether the email exists or not (C-05, M-05).
+    # C-NEW-1: the reset code is NEVER returned in the response — it is
+    # sent to the user's email only (email sending is a TODO; until it
+    # lands, password reset is unavailable in production). Tests create
+    # reset rows directly in the test DB (see tests/conftest.py).
     user = db.query(User).filter_by(email=data.email.lower()).first()
     if user:
         db.query(PasswordReset).filter_by(email=data.email.lower(), used=False).update(
@@ -271,9 +275,6 @@ def forgot(data: ForgotIn, db: Session = Depends(get_db)):
             code_hash=auth_mod.hash_reset_code(code),
             expires_at=datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(minutes=10)))
         db.commit()
-        # STUB: production sends the code by email; dev returns it for tests.
-        return {"ok": True, "message": "Если такой email есть, код отправлен",
-                "dev_code": code}
     return {"ok": True, "message": "Если такой email есть, код отправлен"}
 
 
@@ -291,7 +292,8 @@ def reset(data: ResetIn, db: Session = Depends(get_db)):
         row.used = True
         db.commit()
         raise HTTPException(400, "Превышено число попыток, запросите новый код")
-    if not hashlib.sha256(data.code.encode()).hexdigest() == row.code_hash:
+    if not hmac.compare_digest(
+            hashlib.sha256(data.code.encode()).hexdigest(), row.code_hash):
         row.attempts += 1
         db.commit()
         raise HTTPException(400, "Неверный код")

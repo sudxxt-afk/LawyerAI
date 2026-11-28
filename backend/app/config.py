@@ -40,3 +40,27 @@ OPENROUTER_CHEAP_MODEL = os.environ.get("OPENROUTER_CHEAP_MODEL",
                                         "deepseek/deepseek-v4.1-flash")
 COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "false").lower() == "true"
 ENV = os.environ.get("ENV", "dev")
+
+# IPs of reverse proxies allowed to set X-Forwarded-For (H-NEW-2).
+# Empty by default: X-Forwarded-For is then ignored entirely and the
+# direct TCP peer (request.client.host) is used for rate limits and
+# lockout, so the header cannot be forged to evade them. Set this ONLY
+# to the real proxy IPs when the app runs behind a trusted proxy, and
+# run uvicorn with --proxy-headers --forwarded-allow-ips=<same list>.
+TRUSTED_PROXY_IPS = frozenset(
+    ip.strip() for ip in os.environ.get("TRUSTED_PROXY_IPS", "").split(",")
+    if ip.strip())
+
+
+def client_ip(request) -> str:
+    """Client IP for rate limiting / lockout (H-NEW-2).
+
+    X-Forwarded-For is honoured ONLY when the direct peer is a trusted
+    proxy; otherwise the direct peer address is used.
+    """
+    direct = request.client.host if getattr(request, "client", None) else ""
+    if direct and direct in TRUSTED_PROXY_IPS:
+        forwarded = request.headers.get("x-forwarded-for")
+        if forwarded:
+            return forwarded.split(",")[0].strip()
+    return direct

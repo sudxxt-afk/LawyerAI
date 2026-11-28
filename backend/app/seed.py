@@ -2,13 +2,36 @@
 import glob
 import json
 import os
+import secrets
 
+from . import config
 from .auth import hash_password
 from .db import Base, SessionLocal, engine
 from .llm import GENERAL_SYSTEM, LAWYER_SYSTEM, REVIEW_SYSTEM
 from .models import KnowledgeChunk, PromptVersion, Template, User
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# C-NEW-2: the seed admin password NEVER lives in code. It comes from
+# ADMIN_PASSWORD (min 16 chars). In production the app refuses to start
+# without it; in dev a random one is generated and printed once.
+ADMIN_PASSWORD_MIN_LEN = 16
+
+
+def _admin_password() -> str:
+    pw = os.environ.get("ADMIN_PASSWORD", "")
+    if config.ENV != "dev":
+        if len(pw) < ADMIN_PASSWORD_MIN_LEN:
+            raise RuntimeError(
+                "ADMIN_PASSWORD must be set to a random string >= 16 chars "
+                "in production (ENV != dev)")
+        return pw
+    if len(pw) >= ADMIN_PASSWORD_MIN_LEN:
+        return pw
+    generated = secrets.token_urlsafe(16)
+    print("DEV ONLY: ADMIN_PASSWORD not set — generated a random admin "
+          f"password for this run: {generated}")
+    return generated
 
 
 def seed():
@@ -17,9 +40,11 @@ def seed():
     try:
         if not db.query(User).filter_by(email="admin@lawyerai.ru").first():
             db.add(User(email="admin@lawyerai.ru",
-                        password_hash=hash_password("Admin123!"),
+                        password_hash=hash_password(_admin_password()),
                         name="Администратор", role="admin", tariff="pro"))
-        if not db.query(User).filter_by(email="demo@lawyerai.ru").first():
+        # Demo user exists in dev only — never in production.
+        if config.ENV == "dev" and not db.query(User).filter_by(
+                email="demo@lawyerai.ru").first():
             db.add(User(email="demo@lawyerai.ru",
                         password_hash=hash_password("Demo1234"),
                         name="Демо-пользователь", role="user", tariff="free"))

@@ -124,12 +124,17 @@ def test_cookie_auth_works(client, user_headers):
 
 
 def test_forgot_reset_flow(client):
+    from conftest import make_reset_code
+
     email = _email()
     client.post("/api/auth/register",
                 json={"email": email, "password": "StrongPass123"})
     r = client.post("/api/auth/forgot", json={"email": email})
     assert r.status_code == 200
-    code = r.json()["dev_code"]
+    # C-NEW-1: the code is never returned in the response, even for an
+    # existing email.
+    assert "dev_code" not in r.json()
+    code = make_reset_code(email)
     # wrong code fails
     r = client.post("/api/auth/reset",
                     json={"email": email, "code": "000000",
@@ -152,10 +157,13 @@ def test_forgot_unknown_email_same_response(client):
 
 
 def test_reset_code_max_attempts(client):
+    from conftest import make_reset_code
+
     email = _email()
     client.post("/api/auth/register",
                 json={"email": email, "password": "StrongPass123"})
-    code = client.post("/api/auth/forgot", json={"email": email}).json()["dev_code"]
+    client.post("/api/auth/forgot", json={"email": email})
+    code = make_reset_code(email)
     for _ in range(5):
         client.post("/api/auth/reset",
                     json={"email": email, "code": "000000",
