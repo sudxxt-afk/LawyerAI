@@ -1,0 +1,138 @@
+{
+  "slug": "zhaloba-vyshe-stoyashchiy-nalogovyy-organ",
+  "title": "Жалоба в вышестоящий налоговый орган",
+  "category": "taxes",
+  "version": 1,
+  "description": "Жалоба в вышестоящий налоговый орган на акт или действия нижестоящей инспекции (ст. 138, 139 НК РФ).",
+  "subcategory": "ФНС",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "138"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "139"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "lower_office",
+      "label": "Нижестоящий налоговый орган",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "appealed_act",
+      "label": "Обжалуемый акт или действие",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "violation_text",
+      "label": "В чём нарушены права заявителя",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "complaint_request",
+      "label": "Требование заявителя",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Жалоба",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "act",
+      "title": "Обжалуемый акт",
+      "text": "Обжалуется акт (действие) нижестоящего налогового органа: {lower_office}. Суть: {appealed_act}."
+    },
+    {
+      "id": "violation",
+      "title": "Нарушение",
+      "text": "Права заявителя нарушены следующим образом: {violation_text}."
+    },
+    {
+      "id": "request",
+      "title": "Требование",
+      "text": "Прошу: {complaint_request}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К жалобе прилагаются: копия обжалуемого акта, документы, подтверждающие доводы."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "lower_office",
+    "appealed_act",
+    "violation_text",
+    "complaint_request"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "138",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "139",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

@@ -1,0 +1,134 @@
+{
+  "slug": "zayavlenie-perekhod-patent",
+  "title": "Заявление о переходе на патентную систему",
+  "category": "taxes",
+  "version": 1,
+  "description": "Заявление о получении патента и применении патентной системы налогообложения (ст. 346.43, 346.45 НК РФ).",
+  "subcategory": "ФНС",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "346.43"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "346.45"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "activity_type",
+      "label": "Вид предпринимательской деятельности",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "patent_period",
+      "label": "Срок действия патента",
+      "type": "text",
+      "required": true,
+      "placeholder": "12 месяцев"
+    },
+    {
+      "key": "patent_start",
+      "label": "Дата начала действия патента",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "business_address",
+      "label": "Место ведения деятельности",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Прошу выдать патент на право применения патентной системы налогообложения. Вид деятельности: {activity_type}."
+    },
+    {
+      "id": "details",
+      "title": "Сведения",
+      "text": "Срок действия патента: {patent_period}. Дата начала: {patent_start}. Место ведения деятельности: {business_address}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К заявлению прилагаются документы, подтверждающие право на применение патентной системы налогообложения."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "activity_type",
+    "patent_period",
+    "patent_start",
+    "business_address"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "346.43",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "346.45",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

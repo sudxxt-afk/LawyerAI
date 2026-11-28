@@ -1,0 +1,130 @@
+{
+  "slug": "zayavlenie-vychet-professionalnyy",
+  "title": "Заявление на профессиональный налоговый вычет",
+  "category": "taxes",
+  "version": 1,
+  "description": "Заявление о предоставлении профессионального вычета по доходам ИП, авторов и исполнителей по договорам ГПХ (ст. 221 НК РФ).",
+  "subcategory": "НДФЛ",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "221"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "income_source",
+      "label": "Источник дохода (договор, заказчик)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "expenses_amount",
+      "label": "Сумма документально подтверждённых расходов",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "tax_year",
+      "label": "Налоговый период (год)",
+      "type": "text",
+      "required": true,
+      "placeholder": "2025"
+    },
+    {
+      "key": "bank_details",
+      "label": "Банковские реквизиты для возврата",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Прошу предоставить мне профессиональный налоговый вычет по налогу на доходы физических лиц за {tax_year} год в связи с получением доходов по договору: {income_source}."
+    },
+    {
+      "id": "amount",
+      "title": "Сумма вычета",
+      "text": "Сумма документально подтверждённых расходов составила {expenses_amount} рублей ({expenses_amount_words})."
+    },
+    {
+      "id": "refund",
+      "title": "Возврат налога",
+      "text": "Прошу возвратить излишне уплаченный налог на доходы физических лиц на счёт: {bank_details}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К заявлению прилагаются: договор, акты выполненных работ, документы, подтверждающие расходы, декларация 3-НДФЛ."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "income_source",
+    "expenses_amount",
+    "tax_year",
+    "bank_details"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "221",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

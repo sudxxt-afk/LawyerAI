@@ -1,0 +1,142 @@
+{
+  "slug": "vozrazheniya-akt-nalogovoy-proverki",
+  "title": "Возражения на акт налоговой проверки",
+  "category": "taxes",
+  "version": 1,
+  "description": "Письменные возражения на акт камеральной или выездной налоговой проверки (ст. 100, 101 НК РФ).",
+  "subcategory": "ФНС",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "100"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "101"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "audit_act",
+      "label": "Акт проверки (номер, дата)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "audit_type",
+      "label": "Вид проверки",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Камеральная",
+        "Выездная"
+      ]
+    },
+    {
+      "key": "objections_text",
+      "label": "Возражения по существу",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "evidence_text",
+      "label": "Доказательства и документы",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Возражения",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "act",
+      "title": "Акт проверки",
+      "text": "Возражения представляются на акт проверки: {audit_act}. Вид проверки: {audit_type}."
+    },
+    {
+      "id": "objections",
+      "title": "Возражения",
+      "text": "По существу акта возражаю следующим образом: {objections_text}."
+    },
+    {
+      "id": "evidence",
+      "title": "Доказательства",
+      "text": "Доводы подтверждаются следующими документами: {evidence_text}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Прошу учесть возражения при рассмотрении материалов проверки и отказать в привлечении к ответственности по необоснованным эпизодам."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "audit_act",
+    "audit_type",
+    "objections_text",
+    "evidence_text"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "100",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "101",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

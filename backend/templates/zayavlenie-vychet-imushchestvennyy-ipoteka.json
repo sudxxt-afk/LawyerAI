@@ -1,0 +1,137 @@
+{
+  "slug": "zayavlenie-vychet-imushchestvennyy-ipoteka",
+  "title": "Заявление на вычет по процентам ипотеки",
+  "category": "taxes",
+  "version": 1,
+  "description": "Заявление о предоставлении имущественного вычета по процентам, уплаченным по ипотечному кредиту (ст. 220 НК РФ).",
+  "subcategory": "НДФЛ",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "220"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "property_address",
+      "label": "Адрес приобретённого жилья",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "credit_agreement",
+      "label": "Кредитный договор (номер, дата, банк)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interest_paid",
+      "label": "Сумма уплаченных процентов",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "tax_year",
+      "label": "Налоговый период (год)",
+      "type": "text",
+      "required": true,
+      "placeholder": "2025"
+    },
+    {
+      "key": "bank_details",
+      "label": "Банковские реквизиты для возврата",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Прошу предоставить мне имущественный налоговый вычет по налогу на доходы физических лиц за {tax_year} год в сумме процентов, уплаченных по ипотечному кредиту на приобретение жилья по адресу: {property_address}."
+    },
+    {
+      "id": "amount",
+      "title": "Сумма вычета",
+      "text": "Кредитный договор: {credit_agreement}. Сумма уплаченных процентов составила {interest_paid} рублей ({interest_paid_words})."
+    },
+    {
+      "id": "refund",
+      "title": "Возврат налога",
+      "text": "Прошу возвратить излишне уплаченный налог на доходы физических лиц на счёт: {bank_details}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К заявлению прилагаются: кредитный договор, справка банка об уплаченных процентах, договор купли-продажи жилья, декларация 3-НДФЛ."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "property_address",
+    "credit_agreement",
+    "interest_paid",
+    "tax_year",
+    "bank_details"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/62f621e5835790398a88f80270fe2cf0b3710b3c/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "220",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/62f621e5835790398a88f80270fe2cf0b3710b3c/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

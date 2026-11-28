@@ -1,0 +1,131 @@
+{
+  "slug": "zhaloba-fns-na-reshenie-inspektsii",
+  "title": "Жалоба в ФНС на решение налоговой инспекции",
+  "category": "taxes",
+  "version": 1,
+  "description": "Жалоба на решение налогового органа, нарушающее права налогоплательщика (ст. 137, 138 НК РФ).",
+  "subcategory": "ФНС",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "137"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "138"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "decision_details",
+      "label": "Обжалуемое решение (номер, дата)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "violation_text",
+      "label": "В чём нарушены права заявителя",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "complaint_request",
+      "label": "Требование заявителя",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Жалоба",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "decision",
+      "title": "Обжалуемое решение",
+      "text": "Обжалуется решение налогового органа: {decision_details}."
+    },
+    {
+      "id": "violation",
+      "title": "Нарушение",
+      "text": "Права заявителя нарушены следующим образом: {violation_text}."
+    },
+    {
+      "id": "request",
+      "title": "Требование",
+      "text": "Прошу: {complaint_request}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К жалобе прилагаются: копия обжалуемого решения, документы, подтверждающие доводы."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "decision_details",
+    "violation_text",
+    "complaint_request"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "137",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "138",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

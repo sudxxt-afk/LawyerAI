@@ -1,0 +1,118 @@
+{
+  "slug": "zayavlenie-vybor-obekta-lgoty-imushchestvo",
+  "title": "Уведомление о выбранном объекте льготы по налогу на имущество",
+  "category": "taxes",
+  "version": 1,
+  "description": "Уведомление о выбранном объекте налогообложения для применения льготы (ст. 407 НК РФ).",
+  "subcategory": "ФНС",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "407"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "property_info",
+      "label": "Выбранный объект (адрес, кадастровый номер)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "other_objects",
+      "label": "Иные объекты того же вида",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "tax_period",
+      "label": "Налоговый период",
+      "type": "text",
+      "required": true,
+      "placeholder": "2025"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Уведомление",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "request",
+      "title": "Уведомление",
+      "text": "Уведомляю о выборе объекта налогообложения для применения льготы по налогу на имущество физических лиц за {tax_period} год: {property_info}."
+    },
+    {
+      "id": "details",
+      "title": "Сведения",
+      "text": "Иные объекты налогообложения того же вида: {other_objects}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К уведомлению прилагается документ, подтверждающий право на льготу."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "property_info",
+    "other_objects",
+    "tax_period"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "407",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

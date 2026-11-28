@@ -1,0 +1,138 @@
+{
+  "slug": "zhaloba-blokirovka-scheta",
+  "title": "Жалоба на блокировку счёта налоговым органом",
+  "category": "taxes",
+  "version": 1,
+  "description": "Жалоба на неправомерное приостановление операций по счетам в банке (ст. 76, 137 НК РФ).",
+  "subcategory": "ФНС",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "76"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "137"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "bank_name",
+      "label": "Банк",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "account_number",
+      "label": "Номер счёта",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "block_decision",
+      "label": "Решение о приостановлении (номер, дата)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "violation_text",
+      "label": "Почему блокировка неправомерна",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Жалоба",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "decision",
+      "title": "Решение",
+      "text": "Обжалуется решение о приостановлении операций по счетам: {block_decision}. Банк: {bank_name}, счёт: {account_number}."
+    },
+    {
+      "id": "violation",
+      "title": "Нарушение",
+      "text": "Блокировка неправомерна, поскольку: {violation_text}."
+    },
+    {
+      "id": "request",
+      "title": "Требование",
+      "text": "Прошу отменить решение о приостановлении операций по счетам и направить в банк решение об отмене."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К жалобе прилагаются: копия решения о приостановлении, документы, подтверждающие доводы."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "bank_name",
+    "account_number",
+    "block_decision",
+    "violation_text"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "76",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "137",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

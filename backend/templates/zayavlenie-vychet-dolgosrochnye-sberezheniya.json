@@ -1,0 +1,142 @@
+{
+  "slug": "zayavlenie-vychet-dolgosrochnye-sberezheniya",
+  "title": "Заявление на вычет на долгосрочные сбережения",
+  "category": "taxes",
+  "version": 1,
+  "description": "Заявление о предоставлении вычета на долгосрочные сбережения: взносы по ПДС, НПО и на ИИС-3 (ст. 219.2 НК РФ).",
+  "subcategory": "НДФЛ",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "219.2"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "savings_type",
+      "label": "Вид сбережений",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Договор долгосрочных сбережений (ПДС)",
+        "Негосударственное пенсионное обеспечение",
+        "Индивидуальный инвестиционный счёт (ИИС-3)"
+      ]
+    },
+    {
+      "key": "savings_org",
+      "label": "Организация (НПФ, брокер)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "savings_amount",
+      "label": "Сумма уплаченных взносов",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "tax_year",
+      "label": "Налоговый период (год)",
+      "type": "text",
+      "required": true,
+      "placeholder": "2025"
+    },
+    {
+      "key": "bank_details",
+      "label": "Банковские реквизиты для возврата",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Прошу предоставить мне налоговый вычет на долгосрочные сбережения граждан по налогу на доходы физических лиц за {tax_year} год."
+    },
+    {
+      "id": "amount",
+      "title": "Сумма вычета",
+      "text": "Вид сбережений: {savings_type}. Организация: {savings_org}. Сумма уплаченных взносов составила {savings_amount} рублей ({savings_amount_words})."
+    },
+    {
+      "id": "refund",
+      "title": "Возврат налога",
+      "text": "Прошу возвратить излишне уплаченный налог на доходы физических лиц на счёт: {bank_details}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К заявлению прилагаются: договор долгосрочных сбережений или НПО, платёжные документы, декларация 3-НДФЛ."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "savings_type",
+    "savings_org",
+    "savings_amount",
+    "tax_year",
+    "bank_details"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "219.2",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

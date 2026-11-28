@@ -1,0 +1,130 @@
+{
+  "slug": "zayavlenie-vozvrat-izlishne-vzyskannogo-naloga",
+  "title": "Заявление о возврате излишне взысканного налога",
+  "category": "taxes",
+  "version": 1,
+  "description": "Заявление о возврате суммы излишне взысканного налога с процентами (ст. 79 НК РФ).",
+  "subcategory": "ФНС",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "79"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "tax_type",
+      "label": "Вид налога",
+      "type": "text",
+      "required": true,
+      "placeholder": "НДФЛ"
+    },
+    {
+      "key": "collected_amount",
+      "label": "Сумма излишне взысканного налога",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "collection_details",
+      "label": "Реквизиты решения о взыскании",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "bank_details",
+      "label": "Банковские реквизиты для возврата",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Прошу возвратить сумму излишне взысканного налога: {tax_type}. Решение о взыскании: {collection_details}."
+    },
+    {
+      "id": "amount",
+      "title": "Сумма",
+      "text": "Сумма излишне взысканного налога составила {collected_amount} рублей ({collected_amount_words}). Прошу также начислить проценты за нарушение срока возврата."
+    },
+    {
+      "id": "refund",
+      "title": "Реквизиты",
+      "text": "Возврат прошу произвести на счёт: {bank_details}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К заявлению прилагаются: решение о взыскании, платёжные документы."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "tax_type",
+    "collected_amount",
+    "collection_details",
+    "bank_details"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "79",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}

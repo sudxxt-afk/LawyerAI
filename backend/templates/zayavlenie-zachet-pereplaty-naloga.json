@@ -1,0 +1,126 @@
+{
+  "slug": "zayavlenie-zachet-pereplaty-naloga",
+  "title": "Заявление о зачёте переплаты по налогу",
+  "category": "taxes",
+  "version": 1,
+  "description": "Заявление о зачёте суммы переплаты в счёт предстоящих платежей или задолженности (ст. 78 НК РФ).",
+  "subcategory": "ФНС",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "78"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "tax_office",
+      "label": "Налоговый орган",
+      "type": "text",
+      "required": true,
+      "placeholder": "ИФНС России по г. Махачкале"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_inn",
+      "label": "ИНН заявителя",
+      "type": "inn",
+      "required": true,
+      "placeholder": "050000000000"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "tax_type_from",
+      "label": "Налог, по которому образовалась переплата",
+      "type": "text",
+      "required": true,
+      "placeholder": "НДФЛ"
+    },
+    {
+      "key": "tax_type_to",
+      "label": "Налог, в счёт которого производится зачёт",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "offset_amount",
+      "label": "Сумма зачёта",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "tax_period",
+      "label": "Налоговый период",
+      "type": "text",
+      "required": true,
+      "placeholder": "2025"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, ИНН {applicant_inn}, {applicant_address}. Адресат: {tax_office}. Дата: {doc_date}, {doc_city}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Прошу произвести зачёт суммы переплаты по налогу {tax_type_from} за {tax_period} год в счёт уплаты налога {tax_type_to}."
+    },
+    {
+      "id": "amount",
+      "title": "Сумма",
+      "text": "Сумма зачёта составляет {offset_amount} рублей ({offset_amount_words})."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К заявлению прилагаются документы, подтверждающие переплату."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "tax_office",
+    "applicant",
+    "applicant_inn",
+    "applicant_address",
+    "tax_type_from",
+    "tax_type_to",
+    "offset_amount",
+    "tax_period"
+  ],
+  "popularity": 30,
+  "created_at": "2026-11-28",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "78",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/"
+    }
+  ],
+  "generated_by": "templates-500-taxes"
+}
