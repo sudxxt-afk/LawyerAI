@@ -4,8 +4,8 @@ import { api, setToken, type User } from './api'
 interface AuthState {
   user: User | null
   loading: boolean
-  login: (email: string, password: string) => Promise<void>
-  register: (body: { email: string; password: string; name: string; user_type: string }) => Promise<void>
+  login: (email: string, password: string, totp_code?: string) => Promise<void>
+  register: (body: { email: string; password: string; name: string; user_type: string; consent?: boolean }) => Promise<void>
   logout: () => void
   refreshUser: () => Promise<void>
 }
@@ -31,13 +31,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => { refreshUser() }, [])
 
-  const login = async (email: string, password: string) => {
-    const res = await api.login(email, password)
+  const login = async (email: string, password: string, totp_code?: string) => {
+    const res = await api.login(email, password, totp_code)
     // Cookie is set by the server; access_token is only kept in dev memory.
     setToken(res.access_token)
     setUser(res.user)
   }
-  const register = async (body: { email: string; password: string; name: string; user_type: string }) => {
+  const register = async (body: { email: string; password: string; name: string; user_type: string; consent?: boolean }) => {
     const res = await api.register(body)
     setToken(res.access_token)
     setUser(res.user)

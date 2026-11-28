@@ -14,6 +14,30 @@ const TABS = [
   { id: 'tariffs', label: 'Тарифы' },
 ]
 
+// Whitelist as it is in the backend code (search.py): 24 domains.
+// Used as a fallback when the admin settings do not carry the list.
+const WHITELIST_FALLBACK: Record<string, string[]> = {
+  'P0 — официальные тексты актов': ['pravo.gov.ru', 'publication.pravo.gov.ru', 'minjust.gov.ru', 'rg.ru', 'kremlin.ru', 'government.ru', 'duma.gov.ru', 'council.gov.ru'],
+  'P1 — высшие суды': ['vsrf.ru', 'ksrf.ru'],
+  'P2 — судебная практика и ведомства': ['sudact.ru', 'sudrf.ru', 'kad.arbitr.ru', 'ras.arbitr.ru', 'nalog.gov.ru', 'rostrud.gov.ru', 'cbr.ru', 'rospotrebnadzor.ru', 'fssp.gov.ru', 'mintrud.gov.ru', 'minfin.gov.ru'],
+  'P3 — справочные системы (только открытые разделы)': ['consultant.ru', 'base.garant.ru', 'garant.ru'],
+}
+const WHITELIST_PRIORITY: Record<string, string> = {
+  'pravo.gov.ru': 'P0 — официальные тексты актов', 'publication.pravo.gov.ru': 'P0 — официальные тексты актов',
+  'minjust.gov.ru': 'P0 — официальные тексты актов', 'rg.ru': 'P0 — официальные тексты актов',
+  'kremlin.ru': 'P0 — официальные тексты актов', 'government.ru': 'P0 — официальные тексты актов',
+  'duma.gov.ru': 'P0 — официальные тексты актов', 'council.gov.ru': 'P0 — официальные тексты актов',
+  'vsrf.ru': 'P1 — высшие суды', 'ksrf.ru': 'P1 — высшие суды',
+  'sudact.ru': 'P2 — судебная практика и ведомства', 'sudrf.ru': 'P2 — судебная практика и ведомства',
+  'kad.arbitr.ru': 'P2 — судебная практика и ведомства', 'ras.arbitr.ru': 'P2 — судебная практика и ведомства',
+  'nalog.gov.ru': 'P2 — судебная практика и ведомства', 'rostrud.gov.ru': 'P2 — судебная практика и ведомства',
+  'cbr.ru': 'P2 — судебная практика и ведомства', 'rospotrebnadzor.ru': 'P2 — судебная практика и ведомства',
+  'fssp.gov.ru': 'P2 — судебная практика и ведомства', 'mintrud.gov.ru': 'P2 — судебная практика и ведомства',
+  'minfin.gov.ru': 'P2 — судебная практика и ведомства',
+  'consultant.ru': 'P3 — справочные системы (только открытые разделы)', 'base.garant.ru': 'P3 — справочные системы (только открытые разделы)',
+  'garant.ru': 'P3 — справочные системы (только открытые разделы)',
+}
+
 export default function Admin() {
   const { section = 'stats' } = useParams()
   const { toasts, push } = useToasts()
@@ -22,6 +46,9 @@ export default function Admin() {
   const [quality, setQuality] = useState<{ id: string; question: string; answer: string; rating: number | null; created_at: string }[]>([])
   const [prompts, setPrompts] = useState<{ id: string; name: string; version: number; text: string }[]>([])
   const [adminSettings, setAdminSettings] = useState<Record<string, unknown>>({})
+  const [models, setModels] = useState({ lawyer_model: '', cheap_model: '', lawyer_temperature: 0.25, general_temperature: 0.7 })
+  const [tariffsEdit, setTariffsEdit] = useState<Record<string, { price: number; lawyer_per_day: number; docs_per_month: number }>>({})
+  const [templateCount, setTemplateCount] = useState<number | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [promptName, setPromptName] = useState('')
@@ -29,13 +56,29 @@ export default function Admin() {
 
   useEffect(() => {
     setLoading(true)
-    Promise.allSettled([api.adminStats(), api.adminUsers(), api.adminQuality(), api.getPrompts(), api.getAdminSettings()])
-      .then(([s, u, q, p, a]) => {
+    Promise.allSettled([api.adminStats(), api.adminUsers(), api.adminQuality(), api.getPrompts(), api.getAdminSettings(), api.listTemplates()])
+      .then(([s, u, q, p, a, t]) => {
         if (s.status === 'fulfilled') setStats(s.value)
         if (u.status === 'fulfilled') setUsers(u.value)
         if (q.status === 'fulfilled') setQuality(q.value)
         if (p.status === 'fulfilled') setPrompts(p.value)
-        if (a.status === 'fulfilled') setAdminSettings(a.value)
+        if (a.status === 'fulfilled') {
+          setAdminSettings(a.value)
+          const m = (a.value.models || {}) as Record<string, unknown>
+          setModels({
+            lawyer_model: typeof m.lawyer_model === 'string' ? m.lawyer_model : '',
+            cheap_model: typeof m.cheap_model === 'string' ? m.cheap_model : '',
+            lawyer_temperature: typeof m.lawyer_temperature === 'number' ? m.lawyer_temperature : 0.25,
+            general_temperature: typeof m.general_temperature === 'number' ? m.general_temperature : 0.7,
+          })
+          const tr = (a.value.tariffs || {}) as Record<string, Record<string, number>>
+          const next: Record<string, { price: number; lawyer_per_day: number; docs_per_month: number }> = {}
+          for (const [k, v] of Object.entries(tr)) {
+            next[k] = { price: v.price ?? 0, lawyer_per_day: v.lawyer_per_day ?? 0, docs_per_month: v.docs_per_month ?? 0 }
+          }
+          setTariffsEdit(next)
+        }
+        if (t.status === 'fulfilled') setTemplateCount(t.value.length)
         if (s.status === 'rejected') setError(backendDownMessage())
         setLoading(false)
       })
@@ -46,9 +89,13 @@ export default function Admin() {
     try { await api.createPrompt({ name: promptName.trim(), text: promptText.trim() }); push('Промпт сохранён как новая версия.'); setPromptName(''); setPromptText('') }
     catch (err) { push(err instanceof ApiError ? err.message : backendDownMessage()) }
   }
-  const saveAdminSettings = async () => {
-    try { await api.putSettings(adminSettings); push('Настройки администратора сохранены.') }
-    catch { push(backendDownMessage()) }
+  const saveModels = async () => {
+    try { await api.putAdminSettings({ models }); push('Модели сохранены в настройках администратора.') }
+    catch (err) { push(err instanceof ApiError ? err.message : backendDownMessage()) }
+  }
+  const saveTariffs = async () => {
+    try { await api.putAdminSettings({ tariffs: tariffsEdit }); push('Тарифы сохранены в настройках администратора.') }
+    catch (err) { push(err instanceof ApiError ? err.message : backendDownMessage()) }
   }
 
   return (
@@ -80,13 +127,16 @@ export default function Admin() {
             </div>
           )}
           {section === 'quality' && (
-            quality.length === 0 ? <div className="card empty">Очередь качества пуста.</div> : quality.map((q) => (
-              <div key={q.id} className="card" style={{ marginBottom: '1rem' }}>
-                <p><strong>Вопрос:</strong> {q.question}</p>
-                <p className="small muted">{q.answer}</p>
-                <p className="small">Оценка: {q.rating === null ? 'нет' : q.rating} · {new Date(q.created_at).toLocaleString('ru-RU')}</p>
-              </div>
-            ))
+            <>
+              <p className="small muted">Ответы с низкими оценками. Действия модерации (одобрить/отклонить ответ) пока не подключены: эндпоинта для них на сервере нет.</p>
+              {quality.length === 0 ? <div className="card empty">Очередь качества пуста.</div> : quality.map((q) => (
+                <div key={q.id} className="card" style={{ marginBottom: '1rem' }}>
+                  <p><strong>Вопрос:</strong> {q.question}</p>
+                  <p className="small muted">{q.answer}</p>
+                  <p className="small">Оценка: {q.rating === null ? 'нет' : q.rating} · {new Date(q.created_at).toLocaleString('ru-RU')}</p>
+                </div>
+              ))}
+            </>
           )}
           {section === 'prompts' && (
             <div>
@@ -104,25 +154,63 @@ export default function Admin() {
           {section === 'models' && (
             <div className="card" style={{ maxWidth: 640 }}>
               <h3>Модели</h3>
-              <p className="muted small">Модель ответов задаётся в конфигурации backend (OPENROUTER_MODEL). Здесь — текущие значения из настроек администратора.</p>
-              <pre className="small" style={{ whiteSpace: 'pre-wrap', background: 'var(--bg-soft)', padding: '1rem', borderRadius: 8 }}>{JSON.stringify(adminSettings.models || adminSettings, null, 2)}</pre>
-              <button className="btn" onClick={saveAdminSettings}>Сохранить</button>
+              <p className="muted small">Значения сохраняются в настройках администратора. Сейчас ответы строятся по моделям из конфигурации backend (OPENROUTER_MODEL): применение этих значений из настроек — в разработке.</p>
+              <div className="field"><label htmlFor="m-lawyer">Модель юриста</label>
+                <input id="m-lawyer" className="input" value={models.lawyer_model} onChange={(e) => setModels((p) => ({ ...p, lawyer_model: e.target.value }))} placeholder="deepseek/deepseek-chat-v3.1" /></div>
+              <div className="field"><label htmlFor="m-cheap">Дешёвая модель (обычный чат)</label>
+                <input id="m-cheap" className="input" value={models.cheap_model} onChange={(e) => setModels((p) => ({ ...p, cheap_model: e.target.value }))} placeholder="deepseek/deepseek-chat-v3.1" /></div>
+              <div className="field"><label htmlFor="m-temp-l">Температура юриста (0–1)</label>
+                <input id="m-temp-l" className="input" type="number" min={0} max={1} step={0.05} value={models.lawyer_temperature} onChange={(e) => setModels((p) => ({ ...p, lawyer_temperature: Math.min(1, Math.max(0, Number(e.target.value) || 0)) }))} /></div>
+              <div className="field"><label htmlFor="m-temp-g">Температура обычного чата (0–1)</label>
+                <input id="m-temp-g" className="input" type="number" min={0} max={1} step={0.05} value={models.general_temperature} onChange={(e) => setModels((p) => ({ ...p, general_temperature: Math.min(1, Math.max(0, Number(e.target.value) || 0)) }))} /></div>
+              <button className="btn" onClick={saveModels}>Сохранить модели</button>
             </div>
           )}
           {section === 'sources' && (
             <div className="card" style={{ maxWidth: 640 }}>
               <h3>Белый список источников поиска</h3>
-              <p className="small muted">pravo.gov.ru, publication.pravo.gov.ru, vsrf.ru, ksrf.ru, sudact.ru, kad.arbitr.ru, nalog.gov.ru, rostrud.gov.ru, rospotrebnadzor.ru, cbr.ru, mintrud.gov.ru, duma.gov.ru, government.ru. P3 (только открытые разделы, для сверки): consultant.ru, base.garant.ru</p>
-              <p className="small">Форумы, блоги, пересказы новостей и агрегаторы в поиск не попадают.</p>
-              <pre className="small" style={{ whiteSpace: 'pre-wrap', background: 'var(--bg-soft)', padding: '1rem', borderRadius: 8 }}>{JSON.stringify(adminSettings.whitelist || adminSettings, null, 2)}</pre>
+              <p className="small muted">Поиск ходит только по этим доменам. Форумы, блоги и пересказы новостей не используются.</p>
+              {(() => {
+                const fromServer = ((adminSettings.search as Record<string, unknown> | undefined)?.whitelist) as string[] | undefined
+                const groups: Record<string, string[]> = {}
+                const list = fromServer && fromServer.length ? fromServer : Object.values(WHITELIST_FALLBACK).flat()
+                for (const d of list) {
+                  const g = WHITELIST_PRIORITY[d] || 'P2 — судебная практика и ведомства'
+                  if (!groups[g]) groups[g] = []
+                  if (!groups[g].includes(d)) groups[g].push(d)
+                }
+                return Object.entries(groups).map(([g, ds]) => (
+                  <div key={g} style={{ marginBottom: '0.75rem' }}>
+                    <strong className="small">{g}</strong>
+                    <p className="small muted">{ds.join(', ')}</p>
+                  </div>
+                ))
+              })()}
+              <p className="small">sudact.ru — агрегатор судебных актов: его нормы сверяются с официальным источником и не могут быть единственным источником ответа.</p>
             </div>
           )}
           {section === 'templates' && (
-            <div className="card"><h3>Шаблоны договоров</h3><p className="muted">Шаблоны управляются в backend (каталог шаблонов). <a href="/app/contracts">Открыть каталог →</a></p></div>
+            <div className="card"><h3>Шаблоны договоров</h3>
+              <p className="muted">В каталоге {templateCount === null ? '…' : `${templateCount} шаблонов`}. Шаблоны управляются в backend (каталог шаблонов).</p>
+              <p><a href="/app/contracts">Открыть каталог →</a></p></div>
           )}
           {section === 'tariffs' && (
-            <div className="card"><h3>Тарифы</h3><p className="muted">Тарифы задаются в настройках администратора backend. <a href="/pricing">Открыть страницу тарифов →</a></p>
-            <pre className="small" style={{ whiteSpace: 'pre-wrap', background: 'var(--bg-soft)', padding: '1rem', borderRadius: 8 }}>{JSON.stringify(adminSettings.tariffs || adminSettings, null, 2)}</pre></div>
+            <div className="card" style={{ maxWidth: 640 }}>
+              <h3>Тарифы</h3>
+              <p className="muted small">Значения сохраняются в настройках администратора. Действующие на сайте тарифы пока задаются в конфигурации backend; применение этих значений из настроек — в разработке.</p>
+              {Object.entries(tariffsEdit).map(([id, t]) => (
+                <div key={id} style={{ borderTop: '1px solid var(--border)', paddingTop: '0.75rem', marginBottom: '0.75rem' }}>
+                  <strong>{id}</strong>
+                  <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
+                    <label className="small">Цена, ₽/мес<br /><input className="input" style={{ width: 110 }} type="number" min={0} value={t.price} onChange={(e) => setTariffsEdit((p) => ({ ...p, [id]: { ...t, price: Math.max(0, Number(e.target.value) || 0) } }))} /></label>
+                    <label className="small">Запросов юристу в день<br /><input className="input" style={{ width: 110 }} type="number" min={0} value={t.lawyer_per_day} onChange={(e) => setTariffsEdit((p) => ({ ...p, [id]: { ...t, lawyer_per_day: Math.max(0, Number(e.target.value) || 0) } }))} /></label>
+                    <label className="small">Документов в месяц<br /><input className="input" style={{ width: 110 }} type="number" min={-1} value={t.docs_per_month} onChange={(e) => setTariffsEdit((p) => ({ ...p, [id]: { ...t, docs_per_month: Number(e.target.value) || 0 } }))} /></label>
+                  </div>
+                </div>
+              ))}
+              <button className="btn" onClick={saveTariffs}>Сохранить тарифы</button>
+              <p style={{ marginTop: '0.75rem' }}><a href="/pricing">Открыть страницу тарифов →</a></p>
+            </div>
           )}
         </>
       )}

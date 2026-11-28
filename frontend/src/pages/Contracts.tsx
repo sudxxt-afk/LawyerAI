@@ -1,25 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, backendDownMessage, ApiError, shortTemplateDescription, type Template, type TemplateCategory } from '../api'
-import { FALLBACK_TEMPLATES, TEMPLATE_CATEGORIES } from '../data'
+import { TEMPLATE_CATEGORIES } from '../data'
 
 type Sort = 'popular' | 'new' | 'name'
-
-function sortTemplates(list: Template[], sort: Sort): Template[] {
-  const arr = [...list]
-  if (sort === 'name') arr.sort((a, b) => a.title.localeCompare(b.title, 'ru'))
-  else if (sort === 'new') arr.sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''))
-  else arr.sort((a, b) => Number(b.popular || false) - Number(a.popular || false) || a.title.localeCompare(b.title, 'ru'))
-  return arr
-}
-
-function filterLocal(list: Template[], q: string, category: string): Template[] {
-  return list.filter((t) => {
-    const okQ = !q || t.title.toLowerCase().includes(q.toLowerCase()) || (t.description || '').toLowerCase().includes(q.toLowerCase())
-    const okC = !category || category === 'Все' || t.category === category
-    return okQ && okC
-  })
-}
 
 function TemplateCard({ t }: { t: Template }) {
   const desc = shortTemplateDescription(t.description)
@@ -79,8 +63,11 @@ export function Contracts() {
       .then((list) => { setTemplates(list); setBackendOk(true); setLoading(false) })
       .catch((err) => {
         setBackendOk(false)
-        setTemplates(sortTemplates(filterLocal(FALLBACK_TEMPLATES, debouncedQ, category), sort))
-        setError(err instanceof ApiError && err.status === 0 ? backendDownMessage() : 'Каталог шаблонов недоступен на сервере — показан встроенный каталог.')
+        // No fallback to the built-in stale catalogue (54 templates):
+        // filling a questionnaire for an outdated template would fail
+        // at document creation. Show the honest error instead.
+        setTemplates([])
+        setError(err instanceof ApiError && err.status === 0 ? backendDownMessage() : 'Каталог шаблонов недоступен на сервере.')
         setLoading(false)
       })
   }, [debouncedQ, category, sort])
@@ -142,7 +129,7 @@ export function CategoryPage() {
     api.listTemplates({ q: q || undefined, category: decoded, sort })
       .then((list) => { setTemplates(list); setLoading(false) })
       .catch(() => {
-        setTemplates(sortTemplates(filterLocal(FALLBACK_TEMPLATES, q, decoded), sort))
+        setTemplates([])
         setError(backendDownMessage())
         setLoading(false)
       })
@@ -152,7 +139,7 @@ export function CategoryPage() {
     <div>
       <p className="small"><Link to="/app/contracts">← Все шаблоны</Link></p>
       <h1>Категория: {decoded}</h1>
-      {error && <div className="alert alert-warn">{error} Показан встроенный каталог.</div>}
+      {error && <div className="alert alert-warn">{error}</div>}
       <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
         <input className="input" style={{ flex: '1 1 280px' }} placeholder="Поиск по названию шаблона…" value={q} onChange={(e) => setQ(e.target.value)} />
         <select className="select" style={{ width: 'auto' }} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>

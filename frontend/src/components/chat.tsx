@@ -69,13 +69,29 @@ export function SourcesPanel({ sources }: { sources: Source[] }) {
   )
 }
 
-export function ContractPreview({ title, fields, answers, clauses }: {
+export function ContractPreview({ title, fields, answers, clauses, kind, slug }: {
   title: string
   fields: { key: string; label: string }[]
   answers: Record<string, string>
   clauses: { id: string; title: string; text: string }[]
+  kind?: string
+  slug?: string
 }) {
   const BLANK = '________________'
+  // Document kind from slug/title/category: the preamble of a contract
+  // ("заключили настоящий договор") is wrong for statements, claims,
+  // lawsuits, powers of attorney and receipts.
+  const hay = `${slug || ''} ${title} ${kind || ''}`.toLowerCase()
+  const docKind = /zayavlenie|заявлен/.test(hay) ? 'statement'
+    : /pretenziya|претенз/.test(hay) ? 'claim'
+    : /lawsuit|isk|\bиск/.test(hay) ? 'lawsuit'
+    : /doverennost|доверенн/.test(hay) ? 'power'
+    : /raspiska|расписк/.test(hay) ? 'receipt'
+    : /zhaloba|жалоб/.test(hay) ? 'complaint'
+    : 'contract'
+  const isContract = docKind === 'contract'
+  const hasAmount = fields.some((f) => f.key === 'amount')
+  const detailsFields = fields.filter((f) => f.key.endsWith('_details'))
   // Поле может называться по-разному в разных версиях шаблонов
   // (city/doc_city, party_a/principal_name и т.д.) — берём первое заполненное.
   const fieldVal = (...keys: string[]) => {
@@ -115,17 +131,32 @@ export function ContractPreview({ title, fields, answers, clauses }: {
     <div className="a4">
       <h2>{renderText(title)}</h2>
       <p>г. <span className="doc-field">{fieldVal('city', 'doc_city')}</span>, <span className="doc-field">{docDate}</span></p>
-      <p><span className="doc-field">{fieldVal('party_a', 'principal_name')}</span>, именуемое в дальнейшем «Сторона 1», с одной стороны, и <span className="doc-field">{fieldVal('party_b', 'agent_name')}</span>, именуемое в дальнейшем «Сторона 2», с другой стороны, заключили настоящий договор о нижеследующем:</p>
+      {isContract ? (
+        <p><span className="doc-field">{fieldVal('party_a', 'principal_name')}</span>, именуемое в дальнейшем «Сторона 1», с одной стороны, и <span className="doc-field">{fieldVal('party_b', 'agent_name')}</span>, именуемое в дальнейшем «Сторона 2», с другой стороны, заключили настоящий договор о нижеследующем:</p>
+      ) : (
+        <p>Заявитель: <span className="doc-field">{fieldVal('party_a', 'principal_name', 'applicant_name', 'seller_name', 'buyer_name')}</span></p>
+      )}
       {clauses.map((c) => (
         <div key={c.id}>
           <h3>{c.title}</h3>
           <p>{renderText(c.text)}</p>
         </div>
       ))}
-      {answers.amount && <p>Сумма договора: <span className="doc-field">{answers.amount} ₽</span>.</p>}
+      {hasAmount && answers.amount && <p>Сумма договора: <span className="doc-field">{answers.amount} ₽</span>.</p>}
       <h3>Реквизиты и подписи сторон</h3>
-      <p>Сторона 1: <span className="doc-field">{fieldVal('party_a', 'principal_name')}</span> &nbsp;&nbsp; _____________ / подпись /</p>
-      <p>Сторона 2: <span className="doc-field">{fieldVal('party_b', 'agent_name')}</span> &nbsp;&nbsp; _____________ / подпись /</p>
+      {isContract ? (
+        <>
+          <p>Сторона 1: <span className="doc-field">{fieldVal('party_a', 'principal_name')}</span> &nbsp;&nbsp; _____________ / подпись /</p>
+          <p>Сторона 2: <span className="doc-field">{fieldVal('party_b', 'agent_name')}</span> &nbsp;&nbsp; _____________ / подпись /</p>
+        </>
+      ) : (
+        <p>Подпись: &nbsp;&nbsp; _____________ / подпись /</p>
+      )}
+      {detailsFields.map((f) => {
+        const v = answers[f.key]?.trim()
+        if (!v) return null
+        return <p key={f.key}>{f.label}: <span className="doc-field">{v}</span></p>
+      })}
       <p className="small muted" style={{ marginTop: '2rem' }}>Поля, выделенные цветом, заполняются из анкеты слева. Документ формируется в DOCX и PDF.</p>
     </div>
   )

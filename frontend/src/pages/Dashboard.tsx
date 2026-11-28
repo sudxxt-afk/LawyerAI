@@ -8,14 +8,16 @@ export default function Dashboard() {
   const [chats, setChats] = useState<Chat[]>([])
   const [docs, setDocs] = useState<DocItem[]>([])
   const [tariffs, setTariffs] = useState<Tariff[]>([])
+  const [usage, setUsage] = useState<Record<string, unknown> | null | undefined>(undefined)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    Promise.allSettled([api.listChats(), api.listDocuments(), api.tariffs()]).then(([c, d, t]) => {
+    Promise.allSettled([api.listChats(), api.listDocuments(), api.tariffs(), api.getUsage()]).then(([c, d, t, u]) => {
       if (c.status === 'fulfilled') setChats(c.value)
       if (d.status === 'fulfilled') setDocs(d.value)
       if (t.status === 'fulfilled') setTariffs(t.value)
+      if (u.status === 'fulfilled') setUsage(u.value)
       if (c.status === 'rejected' && d.status === 'rejected') setError(backendDownMessage())
       setLoading(false)
     })
@@ -23,6 +25,21 @@ export default function Dashboard() {
 
   const tariff = tariffs.find((t) => t.id === (user?.tariff || 'free')) || null
   const fmtDate = (s?: string) => (s ? new Date(s).toLocaleDateString('ru-RU') : '—')
+  // Remaining balance, when the backend reports it; keys are read
+  // defensively because the usage endpoint is new.
+  const num = (v: unknown) => (typeof v === 'number' ? v : null)
+  const rem = (used: unknown, limit: unknown) => {
+    const u = num(used); const l = num(limit)
+    if (u === null || l === null) return null
+    return l < 0 ? 'без ограничений' : String(Math.max(0, l - u))
+  }
+  const usageText = usage
+    ? [
+        `осталось запросов юристу: ${rem(usage.lawyer_used, usage.lawyer_limit) ?? '—'}`,
+        `общих запросов: ${rem(usage.general_used, usage.general_limit) ?? '—'}`,
+        `документов: ${rem(usage.docs_used, usage.docs_limit) ?? '—'}`,
+      ].join(' · ')
+    : null
 
   return (
     <div>
@@ -68,7 +85,8 @@ export default function Dashboard() {
         {tariff ? (
           <>
             <h3>Тариф: {tariff.name}</h3>
-            <p className="muted small">Лимиты на сегодня: {tariff.lawyer_per_day} запросов юристу · {tariff.general_per_day} общих запросов · {tariff.docs_per_month >= 1000000 ? 'документы без ограничений' : `${tariff.docs_per_month} документов в месяц`}. Точный остаток запросов появится, когда backend запущен.</p>
+            <p className="muted small">Лимиты на сегодня: {tariff.lawyer_per_day} запросов юристу · {tariff.general_per_day} общих запросов · {tariff.docs_per_month >= 1000000 ? 'документы без ограничений' : `${tariff.docs_per_month} документов в месяц`}.
+              {usageText ? ` Остаток: ${usageText}.` : ' Точный остаток пока недоступен — учёт использования ещё не подключён на сервере.'}</p>
           </>
         ) : (
           <p className="muted">Тарифы недоступны — backend не запущен. Цены и лимиты берутся только с сервера.</p>

@@ -17,9 +17,7 @@ export default function ChatPage({ mode }: Props) {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [depth, setDepth] = useState('deep')
-  const [area, setArea] = useState('all')
   const [region, setRegion] = useState('')
-  const [file, setFile] = useState<File | null>(null)
   const [chatQuery, setChatQuery] = useState('')
   const [confirmDelete, setConfirmDelete] = useState<Chat | null>(null)
   const abortRef = useRef<AbortController | null>(null)
@@ -36,6 +34,17 @@ export default function ChatPage({ mode }: Props) {
     } finally { setLoading(false) }
   }
   useEffect(() => { loadChats() }, [mode])
+
+  // Default answer depth comes from the server settings, not a hardcoded value.
+  useEffect(() => {
+    api.getSettings()
+      .then((s) => {
+        const chats = s.chats as Record<string, unknown> | undefined
+        const d = chats?.search_depth
+        if (d === 'fast' || d === 'deep') setDepth(d)
+      })
+      .catch(() => { /* keep the default */ })
+  }, [])
 
   useEffect(() => {
     if (!chatId) { setMessages([]); setSources([]); return }
@@ -70,13 +79,13 @@ export default function ChatPage({ mode }: Props) {
     }
     const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: 'user', content: text }
     setMessages((prev) => [...prev, userMsg])
-    setInput(''); setFile(null); setStreaming(true)
+    setInput(''); setStreaming(true)
     const assistantId = `a-${Date.now()}`
     setMessages((prev) => [...prev, { id: assistantId, role: 'assistant', content: '' }])
     const ctrl = new AbortController()
     abortRef.current = ctrl
     try {
-      const final = await streamChatMessage(id, text, { depth, area, region, file }, (delta) => {
+      const final = await streamChatMessage(id, text, { depth, region }, (delta) => {
         setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, content: m.content + delta } : m)))
       }, (s) => setSources(s), ctrl.signal)
       setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, ...final, id: assistantId } : m)))
@@ -101,6 +110,13 @@ export default function ChatPage({ mode }: Props) {
     setChats((prev) => prev.filter((x) => x.id !== c.id))
     if (chatId === c.id) { setChatId(null); setMessages([]) }
     setConfirmDelete(null)
+  }
+
+  const togglePin = async (c: Chat) => {
+    try {
+      const updated = await api.pinChat(c.id)
+      setChats((prev) => prev.map((x) => (x.id === c.id ? { ...x, pinned: (updated as Chat).pinned } : x)))
+    } catch { setError('Не удалось закрепить чат. Попробуйте ещё раз.') }
   }
 
   const lastAssistant = [...messages].reverse().find((m) => m.role === 'assistant')
@@ -129,6 +145,7 @@ export default function ChatPage({ mode }: Props) {
                 <button className={`chat-list-item${c.id === chatId ? ' active' : ''}`} onClick={() => setChatId(c.id)}>
                   {c.pinned ? '📌 ' : ''}{c.title || 'Чат без названия'}
                 </button>
+                <button className="btn btn-ghost btn-sm" title={c.pinned ? 'Открепить чат' : 'Закрепить чат'} onClick={() => togglePin(c)}>{c.pinned ? '📌' : '📍'}</button>
                 <button className="btn btn-ghost btn-sm" title="Удалить чат" onClick={() => setConfirmDelete(c)}>✕</button>
               </div>
             ))}
@@ -167,19 +184,12 @@ export default function ChatPage({ mode }: Props) {
                     <button className={depth === 'fast' ? 'active' : ''} onClick={() => setDepth('fast')}>Быстрый</button>
                     <button className={depth === 'deep' ? 'active' : ''} onClick={() => setDepth('deep')}>Глубокий</button>
                   </span></span>
-                <span><label>Область: </label>
-                  <select className="select" style={{ width: 'auto', padding: '0.4rem 0.6rem' }} value={area} onChange={(e) => setArea(e.target.value)}>
-                    <option value="all">Все</option><option value="norms">Нормы</option><option value="practice">Практика</option>
-                  </select></span>
                 <span><label>Регион: </label>
                   <input className="input" style={{ width: '160px', padding: '0.4rem 0.6rem' }} placeholder="Например, Москва" value={region} onChange={(e) => setRegion(e.target.value)} /></span>
               </div>
             )}
             <div className="chat-input-row">
-              <label className="btn btn-ghost btn-sm" title="Прикрепить файл">
-                📎 <input type="file" hidden onChange={(e) => setFile(e.target.files?.[0] || null)} />
-              </label>
-              {file && <span className="small">{file.name} <button className="btn btn-ghost btn-sm" onClick={() => setFile(null)}>✕</button></span>}
+              <button className="btn btn-ghost btn-sm" title="Прикрепление файлов скоро появится" disabled aria-disabled="true">📎</button>
               <textarea
                 className="textarea" rows={2} placeholder="Напишите вопрос… (Enter — отправить, Shift+Enter — новая строка)"
                 value={input}
