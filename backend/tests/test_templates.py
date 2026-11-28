@@ -92,3 +92,33 @@ def test_template_rendering():
     rendered = render_template(tpl, answers)
     assert rendered["body"]
     assert all(text for _, text in rendered["body"])
+
+
+def test_template_preview_renders_without_saving(client, user_headers):
+    headers, _ = user_headers
+    r = client.post("/api/templates/sale-flat/preview",
+                    json={"answers": {"flat_address": "г. Махачкала, ул. Тестовая, 1",
+                                     "price": "5000000"}},
+                    headers=headers)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["slug"] == "sale-flat"
+    assert body["body"]
+    text = " ".join(c["text"] for c in body["body"])
+    assert "Махачкала" in text
+    assert "5000000" in text
+    # no document was created by a preview
+    assert client.get("/api/documents", headers=headers).json() == []
+
+
+def test_template_preview_unknown_slug_404(client, user_headers):
+    headers, _ = user_headers
+    r = client.post("/api/templates/no-such-template/preview",
+                    json={"answers": {}}, headers=headers)
+    assert r.status_code == 404
+
+
+def test_template_preview_requires_auth(client):
+    r = client.post("/api/templates/sale-flat/preview",
+                    json={"answers": {}})
+    assert r.status_code == 401

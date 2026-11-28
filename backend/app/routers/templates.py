@@ -91,3 +91,31 @@ def get_template(slug: str, user: User = Depends(get_current_user),
     if not t:
         raise HTTPException(404, "Шаблон не найден")
     return _tpl_out(t)
+
+
+@router.post("/templates/{slug}/preview")
+def preview_template(slug: str, payload: dict = None,
+                     user: User = Depends(get_current_user),
+                     db: Session = Depends(get_db)):
+    """Render a template with the given answers without creating a document.
+
+    Lets the constructor show the result before the user saves anything.
+    Unknown variables stay visible as {var}; conditional clauses are
+    applied the same way as in document generation.
+    """
+    from ..contracts import render_template
+
+    t = db.query(Template).filter_by(slug=slug, published=True).first()
+    if not t:
+        raise HTTPException(404, "Шаблон не найден")
+    try:
+        schema = json.loads(t.schema_json or "{}")
+    except ValueError:
+        schema = {}
+    answers = (payload or {}).get("answers") or {}
+    if not isinstance(answers, dict):
+        raise HTTPException(400, "answers должен быть объектом")
+    rendered = render_template(schema, answers)
+    return {"slug": t.slug, "title": rendered["title"],
+            "body": [{"title": ct, "text": tx}
+                     for ct, tx in rendered["body"]]}
