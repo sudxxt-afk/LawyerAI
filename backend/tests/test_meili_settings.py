@@ -1,22 +1,20 @@
 """Tests for the Meilisearch settings (app/meili_settings.py).
 
+Hybrid (2026-11-28): Meilisearch serves ONLY the template catalogue —
+one index, ``{prefix}_templates``. The KB chunk index is gone (the
+knowledge base is RAG-only), so there are no KB settings, no KB index
+name and no date helpers here any more.
+
 Pins the index schema the indexer
 (scripts/index_to_meilisearch.py) and the search layer
 (app/meili_search.py) both rely on: Russian stop-words, the 20 legal
 synonym groups carried over from the old mappings, correct
-searchable/filterable/sortable attributes for every KB/template
-document field, article-exact typo tolerance, and index names
-derived from the configured prefix.
+searchable/filterable/sortable attributes for every template
+document field, and index names derived from the configured prefix.
 """
 import json
 
-import pytest
-
 from app.meili_settings import (
-    KB_FILTERABLE_ATTRIBUTES,
-    KB_RANKING_RULES,
-    KB_SEARCHABLE_ATTRIBUTES,
-    KB_SORTABLE_ATTRIBUTES,
     LAW_SYNONYMS,
     RUSSIAN_STOP_WORDS,
     TEMPLATES_FILTERABLE_ATTRIBUTES,
@@ -24,12 +22,8 @@ from app.meili_settings import (
     TEMPLATES_SEARCHABLE_ATTRIBUTES,
     TEMPLATES_SORTABLE_ATTRIBUTES,
     build_synonyms,
-    from_iso_date,
-    kb_index,
-    kb_settings,
     templates_index,
     templates_settings,
-    to_iso_date,
 )
 
 
@@ -39,46 +33,23 @@ def _dump(settings):
 
 
 def test_settings_are_json_serializable():
-    for settings in (kb_settings(), templates_settings()):
-        text = json.dumps(_dump(settings), ensure_ascii=False)
-        assert json.loads(text) == _dump(settings)
+    text = json.dumps(_dump(templates_settings()), ensure_ascii=False)
+    assert json.loads(text) == _dump(templates_settings())
 
 
 # --- Index names ---------------------------------------------------------
 
-@pytest.mark.parametrize("prefix,expected_kb,expected_tpl", [
-    ("lawyerai", "lawyerai_kb", "lawyerai_templates"),
-    ("custom", "custom_kb", "custom_templates"),
-    ("lawyerai_test", "lawyerai_test_kb", "lawyerai_test_templates"),
-])
-def test_index_names_derive_from_prefix(prefix, expected_kb, expected_tpl):
-    assert kb_index(prefix) == expected_kb
-    assert templates_index(prefix) == expected_tpl
+def test_index_names_derive_from_prefix():
+    assert templates_index("lawyerai") == "lawyerai_templates"
+    assert templates_index("custom") == "custom_templates"
+    assert templates_index("lawyerai_test") == "lawyerai_test_templates"
 
 
 def test_index_names_default_prefix():
-    assert kb_index() == "lawyerai_kb"
     assert templates_index() == "lawyerai_templates"
 
 
 # --- Searchable / filterable / sortable ----------------------------------
-
-def test_kb_searchable_attributes_article_first():
-    # A match on the article number gets the max attributeRank.
-    assert KB_SEARCHABLE_ATTRIBUTES[0] == "article"
-    assert KB_SEARCHABLE_ATTRIBUTES == ["article", "act", "text", "tags"]
-    assert _dump(kb_settings())["searchableAttributes"] == \
-        KB_SEARCHABLE_ATTRIBUTES
-
-
-def test_kb_filterable_and_sortable_attributes():
-    assert KB_FILTERABLE_ATTRIBUTES == ["act", "article", "part", "tags",
-                                        "edition_date"]
-    assert KB_SORTABLE_ATTRIBUTES == ["edition_date"]
-    dumped = _dump(kb_settings())
-    assert dumped["filterableAttributes"] == KB_FILTERABLE_ATTRIBUTES
-    assert dumped["sortableAttributes"] == KB_SORTABLE_ATTRIBUTES
-
 
 def test_templates_searchable_attributes_title_first():
     assert TEMPLATES_SEARCHABLE_ATTRIBUTES == ["title", "description",
@@ -95,28 +66,14 @@ def test_templates_searchable_attributes_title_first():
 def test_templates_ranking_rules_end_with_popularity_desc():
     # Tiebreaker: popular templates rank higher when all else is equal.
     assert TEMPLATES_RANKING_RULES[-1] == "popularity:desc"
-    assert TEMPLATES_RANKING_RULES[:-1] == KB_RANKING_RULES
+    assert TEMPLATES_RANKING_RULES[:-1] == [
+        "words", "typo", "proximity", "attributeRank", "sort",
+        "wordPosition", "exactness"]
     assert _dump(templates_settings())["rankingRules"] == \
         TEMPLATES_RANKING_RULES
 
 
-def test_kb_ranking_rules_are_the_meilisearch_defaults():
-    assert KB_RANKING_RULES == ["words", "typo", "proximity",
-                                "attributeRank", "sort", "wordPosition",
-                                "exactness"]
-
-
 # --- Typo tolerance ------------------------------------------------------
-
-def test_kb_typo_tolerance_is_exact_on_article_numbers():
-    # '421' must not drift to '422'/'412': numbers and the article
-    # attribute are excluded from typo tolerance.
-    typo = _dump(kb_settings())["typoTolerance"]
-    assert typo["enabled"] is True
-    assert typo["minWordSizeForTypos"] == {"oneTypo": 5, "twoTypos": 9}
-    assert typo["disableOnAttributes"] == ["article"]
-    assert typo["disableOnNumbers"] is True
-
 
 def test_templates_typo_tolerance_allows_numbers():
     typo = _dump(templates_settings())["typoTolerance"]
@@ -126,10 +83,9 @@ def test_templates_typo_tolerance_allows_numbers():
 
 
 def test_typo_disabled_words_are_short_abbreviations():
-    for dumped in (_dump(kb_settings()), _dump(templates_settings())):
-        disabled = dumped["typoTolerance"]["disableOnWords"]
-        assert "гк" in disabled and "инн" in disabled
-        assert all(w == w.lower() for w in disabled)
+    disabled = _dump(templates_settings())["typoTolerance"]["disableOnWords"]
+    assert "гк" in disabled and "инн" in disabled
+    assert all(w == w.lower() for w in disabled)
 
 
 # --- Synonyms ------------------------------------------------------------
@@ -168,19 +124,17 @@ def test_synonym_terms_are_within_meilisearch_limits():
             assert 1 <= len(syn.split()) <= 3, syn
 
 
-def test_both_indices_share_the_same_synonyms():
-    assert _dump(kb_settings())["synonyms"] == \
-        _dump(templates_settings())["synonyms"] == build_synonyms()
+def test_templates_settings_carry_the_synonyms():
+    assert _dump(templates_settings())["synonyms"] == build_synonyms()
 
 
 # --- Stop words ----------------------------------------------------------
 
-def test_russian_stop_words_present_in_both_indices():
+def test_russian_stop_words_present():
     assert len(RUSSIAN_STOP_WORDS) >= 80
     for word in ("и", "в", "на", "что", "как", "не"):
         assert word in RUSSIAN_STOP_WORDS
-    for dumped in (_dump(kb_settings()), _dump(templates_settings())):
-        assert dumped["stopWords"] == RUSSIAN_STOP_WORDS
+    assert _dump(templates_settings())["stopWords"] == RUSSIAN_STOP_WORDS
 
 
 def test_stop_word_inside_synonym_group_is_kept():
@@ -196,46 +150,22 @@ def test_stop_word_inside_synonym_group_is_kept():
 # --- Prefix search / pagination ------------------------------------------
 
 def test_prefix_search_and_pagination():
-    for dumped in (_dump(kb_settings()), _dump(templates_settings())):
-        assert dumped["prefixSearch"] == "indexingTime"
-        assert dumped["pagination"] == {"maxTotalHits": 1000}
-        assert dumped["proximityPrecision"] == "byWord"
+    dumped = _dump(templates_settings())
+    assert dumped["prefixSearch"] == "indexingTime"
+    assert dumped["pagination"] == {"maxTotalHits": 1000}
+    assert dumped["proximityPrecision"] == "byWord"
 
 
-# --- Dates ---------------------------------------------------------------
+# --- Indexer documents ---------------------------------------------------
 
-def test_to_iso_date_converts_dd_mm_yyyy():
-    assert to_iso_date("01.09.2024") == "2024-09-01"
-    assert to_iso_date("28.11.2026") == "2026-11-28"
-    assert to_iso_date("2024-09-01") == "2024-09-01"  # already ISO
-    assert to_iso_date("") == ""
-    assert to_iso_date("not-a-date") == ""
-
-
-def test_from_iso_date_converts_back_for_rag_compat():
-    assert from_iso_date("2024-09-01") == "01.09.2024"
-    assert from_iso_date("") == ""
-    assert from_iso_date("01.09.2024") == "01.09.2024"  # not ISO: kept
-
-
-def test_indexer_docs_have_no_empty_date_strings():
+def test_indexer_template_docs_are_well_formed():
     import os
     import sys
 
     sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..",
                                     "scripts"))
-    from index_to_meilisearch import load_kb_docs, load_template_docs
+    from index_to_meilisearch import load_template_docs
 
-    docs, _ = load_kb_docs()
-    assert len(docs) == 703  # KB grew 512 -> 703 in the rag-buffs merge
-    bad = [d["id"] for d in docs
-           if d.get("verified_at") == "" or d.get("edition_date") == ""]
-    assert not bad, f"{len(bad)} docs with empty date strings, e.g. {bad[:3]}"
-    for doc in docs:
-        for field in ("edition_date", "verified_at"):
-            if field in doc:
-                assert len(doc[field]) == 10 and doc[field][4] == "-", \
-                    f"{doc['id']} {field}={doc[field]!r} is not ISO"
     tpl_docs, _ = load_template_docs()
     assert len(tpl_docs) == 500
     # legal_basis is flat strings now, never nested objects.

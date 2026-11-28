@@ -1,19 +1,22 @@
-"""Meilisearch search for LawyerAI, with a transparent RAG fallback.
+"""Meilisearch search for LawyerAI — template catalogue only.
 
-The live search backend is Meilisearch when it is enabled AND
-reachable; otherwise every caller silently uses the local TF-IDF
-``KnowledgeBase`` (``rag.py``) with identical result shapes, so the API
-responses never change shape and the lawyer chat post-check
-(``check_citations`` against ``kb``) keeps working on the same dicts.
+Hybrid decision (2026-11-28): Meilisearch serves ONLY the template
+catalogue (``{prefix}_templates``). The knowledge base, ``/lawyer/search``
+and the lawyer chat are RAG-only — the local hybrid ``KnowledgeBase``
+(``rag.py``) scores higher on the legal benchmark and has no Russian
+stemmer problem to work around (Meili has no Russian stemmer: verb ↔
+verbal-noun pairs and paraphrases score badly there).
+
+The template layer keeps a transparent fallback: when Meili is disabled
+or unreachable, the templates router silently uses the old in-memory
+DB filter, so the API responses never change shape.
 
 Config is read from ``app.config`` first; when a name is not in
 ``app.config`` yet, ``os.environ`` with the same defaults is used.
 Nothing here writes config — this module only reads it.
 
-An empty Meilisearch result is an HONEST empty result: the fallback
-to RAG happens only on error / unavailability, never on zero hits.
 Without ``meilisearch-python-sdk`` installed the module still imports
-and every search degrades to RAG (``available=False``).
+and every search degrades to the fallback (``available=False``).
 
 AsyncClient and the event loop (verified live 2026-11-28):
 ``meilisearch-python-sdk``'s ``AsyncClient`` wraps an httpx
@@ -26,29 +29,18 @@ client): :func:`get_meili_client` creates a fresh client, and each
 lifetime (one instance per request / per ``asyncio.run`` call), closing
 it with :meth:`MeilisearchSearch.aclose`. The cost is one localhost
 TCP connection per instance, not per query — the search layer is not
-a hot path. The async methods (:meth:`MeilisearchSearch.search_chunks`
-etc.) accept an injected client for tests and for the FastAPI request
-loop, where a single client per request is fine.
-
-Article boost (``ст. 421``): Meilisearch has no per-term boost, so
-the ES ``term article boost 8`` is compensated with the two-call
-merge from MEILI_DESIGN.md §2.3 — call A filtered to the named
-article(s) first, call B unfiltered, A-hits on top, deduplicated
-by id, capped at ``top_k``. Nothing is force-filtered: a named
-article can never be lost, but a query without a match still
-returns the general ranking.
+a hot path.
 """
 import asyncio
 import logging
 import os
-import re
 from contextlib import asynccontextmanager
 
 logger = logging.getLogger(__name__)
 
 try:
     from meilisearch_python_sdk import AsyncClient
-except ImportError:  # meilisearch-python-sdk not installed: degrade to RAG
+except ImportError:  # meilisearch-python-sdk not installed: degrade to DB filter
     AsyncClient = None  # type: ignore[assignment]
 
 try:
@@ -57,26 +49,10 @@ except Exception:  # pragma: no cover - config import must never break search
     _app_config = None  # type: ignore[assignment]
 
 try:
-    from .meili_settings import from_iso_date, kb_index, templates_index
+    from .meili_settings import templates_index
 except ImportError:  # pragma: no cover - stub file ships with this module
-    def kb_index(prefix="lawyerai"):
-        return f"{prefix}_kb"
-
     def templates_index(prefix="lawyerai"):
         return f"{prefix}_templates"
-
-    def from_iso_date(value):
-        return value or ""
-
-
-# Chunk dict keys, exactly as KnowledgeBase.search() in rag.py returns
-# them (text is capped at 1200 chars there too).
-_CHUNK_FIELDS = ("id", "act", "article", "part", "edition_date", "text",
-                 "source_url", "tags", "verified_at")
-_TEXT_CAP = 1200
-
-# Article numbers named in the question itself ("ст. 421").
-_ARTICLE_RE = re.compile(r"ст\.?\s*(\d+(?:\.\d+)?)")
 
 
 def _setting(name, default):
@@ -163,12 +139,12 @@ def _score_of(hit):
 
 
 class MeilisearchSearch:
-    """Thin async search client over the lawyerai_* indices.
+    """Thin async search client over the lawyerai_templates index.
 
     ``available`` is set once per instance by a single health check
     (:meth:`_ensure_available`) and cached: a dead node is detected
-    here, not per query, so callers can fall back to RAG without
-    paying a timeout on every request.
+    here, not per query, so callers can fall back to the DB filter
+    without paying a timeout on every request.
     """
 
     def __init__(self, client=None, prefix=None):
@@ -221,12 +197,11 @@ class MeilisearchSearch:
         if self._available_checked:
             return self.available
         self._available_checked = True
-        # Enablement is the callers' policy (search_chunks_meili_or_rag
-        # and meili_template_slugs check meili_enabled() first); this
-        # class only asks whether a client exists and answers health.
-        # With no injected client, get_meili_client() returns None
-        # when Meili is disabled, so a direct MeilisearchSearch()
-        # degrades to unavailable then too.
+        # Enablement is the callers' policy (meili_template_slugs
+        # checks meili_enabled() first); this class only asks whether
+        # a client exists and answers health. With no injected client,
+        # get_meili_client() returns None when Meili is disabled, so
+        # a direct MeilisearchSearch() degrades to unavailable then too.
         try:
             async with self._client_ctx() as client:
                 if client is None:
@@ -240,87 +215,6 @@ class MeilisearchSearch:
             logger.warning("meilisearch: health check failed", exc_info=True)
             self.available = False
         return self.available
-
-    # -- chunks ---------------------------------------------------------
-    async def search_chunks(self, query, top_k=5, act=None, article=None):
-        """Search the KB index; rag-compatible chunk dicts with 'score'.
-
-        Returns [] when Meili is unavailable. Raises on a query error
-        so the caller (search_chunks_meili_or_rag) can fall back to
-        RAG. An empty hit list is returned as-is: zero hits is a
-        real answer.
-        """
-        if not await self._ensure_available():
-            return []
-        if not (query or "").strip():
-            return []
-        base_filters = []
-        if act:
-            base_filters.append(f'act = "{_escape_filter_value(act)}"')
-        if article is not None and str(article) != "":
-            base_filters.append(
-                f'article = "{_escape_filter_value(article)}"')
-        numbers = list(dict.fromkeys(_ARTICLE_RE.findall(query or "")))
-        async with self._client_ctx() as client:
-            if client is None:
-                return []
-            index = client.index(kb_index(self.prefix))
-            # Named article(s) in the question: two-call merge (§2.3
-            # of the design). Only when no explicit article filter
-            # was passed — otherwise the IN filter would contradict it.
-            #
-            # Fallback inside the pinned call (found live 2026-11-28):
-            # with matchingStrategy "last" every word but the last is
-            # mandatory, and with "frequency" the rarest term is
-            # mandatory — so a long question ("по какой статье можно
-            # уволить сотрудника ст. 81") returns ZERO pinned hits:
-            # words like "сотрудника"/"можно" match other documents
-            # but not the named article's chunks. When the full-query
-            # pinned call is empty, retry it with just the numbers
-            # ("81"): the filter still restricts to the named
-            # article, and all its chunks come back (best chunk
-            # first — e.g. tk-81-1 for ст. 81). The design's advice
-            # to "consider matchingStrategy all" for long questions
-            # is backwards: "all" is STRICTER than "last", not looser.
-            if numbers and article in (None, ""):
-                article_filter = "article IN [" + ", ".join(
-                    f'"{n}"' for n in numbers) + "]"
-                pinned = await self._search_kb(
-                    index, query, top_k,
-                    base_filters + [article_filter])
-                if not pinned:
-                    pinned = await self._search_kb(
-                        index, " ".join(numbers), top_k,
-                        base_filters + [article_filter])
-                if len(pinned) >= top_k:
-                    return pinned[:top_k]
-                seen = {c["id"] for c in pinned}
-                rest = await self._search_kb(index, query, top_k,
-                                             base_filters)
-                return (pinned + [c for c in rest
-                                  if c["id"] not in seen])[:top_k]
-            return await self._search_kb(index, query, top_k,
-                                         base_filters)
-
-    async def _search_kb(self, index, query, top_k, filters):
-        """One KB search call; filters is a list of filter strings."""
-        result = await index.search(
-            query, limit=max(1, int(top_k)),
-            filter=filters or None, show_ranking_score=True)
-        out = []
-        for hit in _hits(result):
-            chunk = {k: hit.get(k, "" if k != "tags" else [])
-                     for k in _CHUNK_FIELDS}
-            chunk["tags"] = hit.get("tags") or []
-            # Dates are stored ISO in the index; the RAG contract
-            # uses ДД.ММ.ГГГГ — convert back on read.
-            for date_field in ("edition_date", "verified_at"):
-                chunk[date_field] = from_iso_date(chunk[date_field])
-            chunk["score"] = _score_of(hit)
-            if len(chunk.get("text", "")) > _TEXT_CAP:
-                chunk["text"] = chunk["text"][:_TEXT_CAP]
-            out.append(chunk)
-        return out
 
     # -- templates ------------------------------------------------------
     async def search_templates(self, query, top_k=10, category=None):
@@ -356,13 +250,12 @@ class MeilisearchSearch:
 
     # -- suggest --------------------------------------------------------
     async def suggest(self, query, size=5):
-        """Autocomplete from prefix search on title / KB text.
+        """Autocomplete from prefix search on template titles.
 
         Meilisearch has no completion fields or n-grams: suggest is
         a plain search, relying on prefix search (only the last
         word of the query is a prefix). Returns distinct template
-        titles, then "act — ст. article" strings for KB hits.
-        Never raises: any Meili error yields [].
+        titles. Never raises: any Meili error yields [].
         """
         if not await self._ensure_available():
             return []
@@ -393,86 +286,31 @@ class MeilisearchSearch:
             except Exception:
                 logger.debug("meilisearch: suggest failed on templates",
                              exc_info=True)
-            if len(out) < size:
-                try:
-                    result = await client.index(
-                        kb_index(self.prefix)).search(
-                            query, limit=size,
-                            attributes_to_search_on=["text", "act"],
-                            attributes_to_retrieve=["act", "article"])
-                    for hit in _hits(result):
-                        act = (hit.get("act") or "").strip()
-                        article = str(hit.get("article") or "").strip()
-                        if act and article:
-                            _add(f"{act} — ст. {article}")
-                        elif act:
-                            _add(act)
-                except Exception:
-                    logger.debug("meilisearch: suggest failed on kb",
-                                 exc_info=True)
         return out[:size]
 
     # -- health ---------------------------------------------------------
     async def health(self):
-        """{enabled, available, indices: {kb: count|None, templates: ...}}."""
+        """{enabled, available, indices: {templates: count|None}}."""
         if not await self._ensure_available():
             return {"enabled": meili_enabled(), "available": False,
-                    "indices": {"kb": None, "templates": None}}
+                    "indices": {"templates": None}}
         out = {"enabled": meili_enabled(), "available": self.available,
-               "indices": {"kb": None, "templates": None}}
+               "indices": {"templates": None}}
         async with self._client_ctx() as client:
             if client is None:
                 return out
-            for key, index in (("kb", kb_index(self.prefix)),
-                               ("templates", templates_index(self.prefix))):
-                try:
-                    stats = await client.index(index).get_stats()
-                    count = getattr(stats, "number_of_documents", None)
-                    if count is None and isinstance(stats, dict):
-                        count = stats.get("numberOfDocuments")
-                    out["indices"][key] = int(count)
-                except Exception:
-                    logger.debug("meilisearch: stats failed on %s",
-                                 index, exc_info=True)
-                    out["indices"][key] = None
+            try:
+                stats = await client.index(
+                    templates_index(self.prefix)).get_stats()
+                count = getattr(stats, "number_of_documents", None)
+                if count is None and isinstance(stats, dict):
+                    count = stats.get("numberOfDocuments")
+                out["indices"]["templates"] = int(count)
+            except Exception:
+                logger.debug("meilisearch: stats failed on %s",
+                             templates_index(self.prefix), exc_info=True)
+                out["indices"]["templates"] = None
         return out
-
-
-async def search_chunks_meili_or_rag_async(query, top_k, kb, act=None,
-                                           article=None):
-    """Try Meilisearch, fall back to the local KnowledgeBase on error.
-
-    Returns (chunks, source) with source "meilisearch" or "rag".
-    Fallback triggers: Meili disabled, library missing, node
-    unreachable (health failed), or any query exception. An EMPTY
-    Meilisearch result is NOT a failure — it is returned as-is with
-    source "meilisearch", because zero hits is a legitimate answer.
-    """
-    if not meili_enabled():
-        return kb.search(query, top_k=top_k), "rag"
-    meili = MeilisearchSearch()
-    try:
-        if not await meili._ensure_available():
-            return kb.search(query, top_k=top_k), "rag"
-        chunks = await meili.search_chunks(query, top_k=top_k,
-                                           act=act, article=article)
-    except Exception:
-        logger.warning("meilisearch: search failed, falling back to RAG",
-                       exc_info=True)
-        return kb.search(query, top_k=top_k), "rag"
-    finally:
-        await meili.aclose()
-    return chunks, "meilisearch"
-
-
-def search_chunks_meili_or_rag(query, top_k, kb, act=None, article=None):
-    """Sync wrapper around :func:`search_chunks_meili_or_rag_async`.
-
-    Same contract (chunks, source); safe to call from sync code
-    and from inside a running event loop (offloaded to a thread).
-    """
-    return _run_sync(search_chunks_meili_or_rag_async(
-        query, top_k, kb, act=act, article=article))
 
 
 async def meili_template_slugs_async(query, top_k=200, category=None):
