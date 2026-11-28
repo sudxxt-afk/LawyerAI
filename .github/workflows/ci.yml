@@ -18,6 +18,13 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install -r backend/requirements.txt
+      - name: Audit dependencies for known vulnerabilities
+        # Падает, если в requirements.lock есть пакет с известным CVE.
+        # Найденные уязвимости чинятся ОТДЕЛЬНЫМ обновлением версий,
+        # а не игнорированием здесь.
+        run: |
+          pip install pip-audit
+          pip-audit -r backend/requirements.lock
       - name: Check no secrets are tracked
         run: |
           if git ls-files | grep -E '(^|/)\.env$|\.db$|\.sqlite3$'; then
