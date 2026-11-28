@@ -135,17 +135,17 @@
     {
       "act": "Налоговый кодекс РФ",
       "article": "333.41",
-      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102071208"
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/43f951e3b5b57ed28f6d22ae8853fbd2d53df025/"
     },
     {
       "act": "Гражданский процессуальный кодекс РФ",
       "article": "89",
-      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/5b69ee4bb8ad9a6b67aa64b0101e53a7427f9f69/"
     },
     {
       "act": "Гражданский процессуальный кодекс РФ",
       "article": "90",
-      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/f5e237750e06f5ab9b9aff27b773a6af1c98e16f/"
     }
   ],
   "generated_by": "research/ingest_templates.py"

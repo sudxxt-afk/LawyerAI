@@ -173,22 +173,22 @@
   ],
   "popularity": 40,
   "created_at": "2026-11-27",
-  "source_url": "https://deminform.ru/media/npa/70544866.pdf",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_155986/",
   "sources": [
     {
       "act": "Федеральный закон от 21.12.2013 № 353-ФЗ «О потребительском кредите (займе)»",
       "article": "5",
-      "url": "https://deminform.ru/media/npa/70544866.pdf"
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_155986/e696dec97870b710b608bf4c5dd2a0a0fd98ba1b/"
     },
     {
       "act": "Федеральный закон от 21.12.2013 № 353-ФЗ «О потребительском кредите (займе)»",
       "article": "6",
-      "url": "https://deminform.ru/media/npa/70544866.pdf"
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_155986/e52bee2d092465172cd750d5a23927f45bb3d017/"
     },
     {
       "act": "Федеральный закон от 21.12.2013 № 353-ФЗ «О потребительском кредите (займе)»",
       "article": "7",
-      "url": "https://deminform.ru/media/npa/70544866.pdf"
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_155986/5bf96f6f9c3054d6934e4fa63a9dac27e0b56b53/"
     }
   ],
   "generated_by": "research/ingest_templates.py"
