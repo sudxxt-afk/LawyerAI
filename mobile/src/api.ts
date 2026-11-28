@@ -349,7 +349,7 @@ function asArray<T>(body: unknown): T[] {
   if (Array.isArray(body)) return body as T[];
   if (body && typeof body === 'object') {
     const o = body as Record<string, unknown>;
-    for (const key of ['items', 'templates', 'results', 'chats', 'documents', 'invoices', 'categories']) {
+    for (const key of ['items', 'templates', 'results', 'chats', 'documents', 'invoices', 'categories', 'messages']) {
       if (Array.isArray(o[key])) return o[key] as T[];
     }
   }
@@ -485,7 +485,9 @@ export async function pinChat(id: string, pinned: boolean): Promise<void> {
 }
 
 export async function listMessages(chatId: string): Promise<ChatMessage[]> {
-  return asArray<ChatMessage>(await get(`/api/chats/${chatId}/messages`));
+  // Paginated on the backend now: first page = latest messages.
+  // Mobile has no load-older UI yet, so it takes up to 100 latest.
+  return asArray<ChatMessage>(await get(`/api/chats/${chatId}/messages?limit=100`));
 }
 
 export async function rateMessage(

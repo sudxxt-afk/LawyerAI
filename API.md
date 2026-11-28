@@ -31,9 +31,21 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   (токен администратора протухает — для постоянного скрейпа обновляйте его).
 - Chats: `GET/POST /api/chats?mode=general|lawyer`, `GET/PATCH/DELETE /api/chats/{id}`,
   `POST /api/chats/{id}/pin`, `POST /api/chats/{id}/messages` (SSE stream),
-  `GET /api/chats/{id}/messages`, `POST /api/chats/{id}/messages/{mid}/rate`,
-  `POST /api/chats/{id}/messages/{mid}/retry`. Message object:
+  `GET /api/chats/{id}/messages?limit=20&before_id=…`, `POST /api/chats/{id}/messages/{mid}/rate`,
+  `POST /api/chats/{id}/messages/{mid}/retry`,
+  `GET /api/chats/{id}/messages/{mid}/stream?offset=0` (SSE resume). Message object:
   `{id, role, content, sources:[{act,article,part,edition_date,url,title}], model, tokens, rating, created_at}`.
+  History pagination (IDEAS.md #10): `GET /chats/{id}/messages` returns
+  `{messages:[…], has_more, next_before_id}` — first page is the `limit`
+  latest messages in chronological order; `limit` defaults to 20 and is
+  clamped to [1, 100] (never 422); pass `next_before_id` as `before_id`
+  for the next (older) page. `before_id` of a message outside this chat
+  is 404; a foreign chat is 404. SSE: every event carries a sequential
+  `id:` (0-based, per stream); `…/stream?offset=N` re-streams a saved
+  assistant message from N CHARACTERS into its content (same word `delta`
+  chunks + `done` with the full message); `offset >= len(content)` yields
+  only `done`; a non-assistant message or a foreign chat is 404,
+  negative `offset` is 422.
 - Lawyer answer structure (7 parts, in Russian): 1 short conclusion, 2 what the law says
   (with act/article/part/edition), 3 what courts say, 4 what to do (steps), 5 risks,
   6 sources (clickable list), 7 next step (buttons: build document / check contract).
