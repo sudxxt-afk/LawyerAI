@@ -154,11 +154,18 @@
   "sources": [
     {
       "act": "Семейный кодекс РФ",
-      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+      "article": "38",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/ff4380f81fa499927e7dc1d442880aa81e558b05/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "39",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/4c013b3361ecb92fd4726e329819b847e8378546/"
     },
     {
       "act": "Гражданский процессуальный кодекс РФ",
-      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/69470b15e4eb033f5bfa691094e1d083f32238e9/"
     }
   ],
   "generated_by": "research/ingest_templates.py"

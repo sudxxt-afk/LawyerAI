@@ -140,7 +140,18 @@
   "sources": [
     {
       "act": "Трудовой кодекс РФ",
-      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+      "article": "124",
+      "url": "http://www.consultant.ru/document/cons_doc_LAW_34683/5096118a0d71c28f406acf6275cd6c1c36efe705/"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "123",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/627272a057d8634b0366744b16b04a6853d96fad/"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "125",
+      "url": "http://www.consultant.ru/document/cons_doc_law_34683/befc35b415ff7b334824418693252b451205ffc0/"
     }
   ],
   "generated_by": "research/ingest_templates.py"

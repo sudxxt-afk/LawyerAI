@@ -238,12 +238,39 @@
   "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
   "sources": [
     {
-      "act": "Гражданский кодекс РФ (часть 2)",
+      "act": "Гражданский кодекс РФ",
+      "article": "572",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/e92736ea135e1b4b4f24d328a683d6954e73a27c/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "574",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/38e5ae3585f72de3522eeb3d3420eb185d57c18d/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "575",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/b1a993705399bf4cbb20df769e04d055c4d1f17a/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "576",
       "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
     },
     {
+      "act": "Гражданский кодекс РФ",
+      "article": "578",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/ba6eb31d50ad0b311309bdef40c04c752b39bf91/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "454",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/c715ad796be8dcabecb564bcfa554f539136660d/"
+    },
+    {
       "act": "Федеральный закон от 03.08.2018 № 283-ФЗ «О государственной регистрации транспортных средств»",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_192264/fd4e8ca7562b1bd37255e941b02634b90ec3e929/"
+      "article": "15",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_192264/"
     }
   ]
 }

@@ -191,12 +191,34 @@
   "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073575",
   "sources": [
     {
-      "act": "Гражданский кодекс РФ (часть 1)",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+      "act": "Гражданский кодекс РФ",
+      "article": "421",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/ad08909251f4d26ebc935648e4e708a31e160348/"
     },
     {
-      "act": "Гражданский кодекс РФ (часть 2)",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+      "act": "Гражданский кодекс РФ",
+      "article": "779",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/a397ec4ca2dd0c96c211ee4e4436628f0cf581a3/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "780",
+      "url": "https://actrf.ru/pdf/203521/780"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "781",
+      "url": "https://actrf.ru/pdf/203521/781"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "782",
+      "url": "https://actrf.ru/pdf/203521/782"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "783",
+      "url": "https://actrf.ru/pdf/203521/783"
     }
   ]
 }

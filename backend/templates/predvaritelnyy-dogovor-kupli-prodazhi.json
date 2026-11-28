@@ -152,8 +152,14 @@
   "source_url": "https://www.consultant.ru/document/cons_doc_LAW_5142/",
   "sources": [
     {
-      "act": "Гражданский кодекс РФ (часть 1)",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+      "act": "Гражданский кодекс РФ",
+      "article": "429",
+      "url": "https://actrf.ru/pdf/162145/429"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "445",
+      "url": "https://actrf.ru/pdf/162145/445"
     }
   ],
   "generated_by": "research/ingest_templates.py"

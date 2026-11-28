@@ -211,8 +211,49 @@
   "source_url": "https://www.consultant.ru/document/cons_doc_LAW_64629/",
   "sources": [
     {
-      "act": "Гражданский кодекс РФ (часть 4)",
+      "act": "Гражданский кодекс РФ",
+      "article": "1229",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_64629/98ad2641f95945c4b7956150260564c8b44028d9/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1235",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_64629/640cbca01ece35bc535ffe5e6d96b7988d2daf6b/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1236",
       "url": "https://www.consultant.ru/document/cons_doc_LAW_64629/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1237",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_64629/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1238",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_64629/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1239",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_64629/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1240",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_64629/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1259",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_64629/be05678dc42ddc67aae5be9ba9beebd367fb9a3f/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1261",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_64629/ce1359ed5b9bd99896d7a496c7887e7c223a2cbc/"
     }
   ]
 }

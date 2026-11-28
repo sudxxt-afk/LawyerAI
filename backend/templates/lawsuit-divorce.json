@@ -273,15 +273,58 @@
   "sources": [
     {
       "act": "Семейный кодекс РФ",
+      "article": "21",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/72751553f2dbd0ffeb99df74fd4b0e9a57ac4255/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "22",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
     },
     {
+      "act": "Семейный кодекс РФ",
+      "article": "23",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/196a18abf7a7c183481858f4b2e5369f1935fa8c/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "24",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "25",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/92be360d5ee562a344c8b09d32420ab7e5a5f5d4/"
+    },
+    {
       "act": "Гражданский процессуальный кодекс РФ",
+      "article": "23",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/8eeff482f7e9848ce2417ea9035fa04307b57699/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "24",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
     },
     {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "28",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/69470b15e4eb033f5bfa691094e1d083f32238e9/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/c04bddd90fe8dd05299705ec675c65ecd0f668dc/"
+    },
+    {
       "act": "Налоговый кодекс РФ",
-      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102071208"
+      "article": "333.19",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/1cfcdcc5936cbfc3ea52f964201a1bb6002be313/"
     }
   ]
 }

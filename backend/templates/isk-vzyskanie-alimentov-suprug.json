@@ -155,6 +155,11 @@
     {
       "act": "Семейный кодекс РФ",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "90",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/6862910114b47d2bd1f33b39f7026b38c230a42b/"
     }
   ],
   "generated_by": "research/ingest_templates.py"

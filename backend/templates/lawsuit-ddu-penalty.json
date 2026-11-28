@@ -289,22 +289,72 @@
   "sources": [
     {
       "act": "Федеральный закон от 30.12.2004 № 214-ФЗ",
+      "article": "4",
       "url": "https://www.mos.ru/authority/documents/doc/8078220/"
     },
     {
-      "act": "Гражданский кодекс РФ (часть 1)",
+      "act": "Федеральный закон от 30.12.2004 № 214-ФЗ",
+      "article": "6",
+      "url": "https://www.mos.ru/authority/documents/doc/8078220/"
+    },
+    {
+      "act": "Федеральный закон от 30.12.2004 № 214-ФЗ",
+      "article": "7",
+      "url": "https://www.mos.ru/authority/documents/doc/8078220/"
+    },
+    {
+      "act": "Федеральный закон от 30.12.2004 № 214-ФЗ",
+      "article": "8",
+      "url": "https://www.mos.ru/authority/documents/doc/8078220/"
+    },
+    {
+      "act": "Федеральный закон от 30.12.2004 № 214-ФЗ",
+      "article": "10",
+      "url": "https://www.mos.ru/authority/documents/doc/8078220/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "330",
       "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
     },
     {
+      "act": "Гражданский кодекс РФ",
+      "article": "395",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/93383099dc4f06165d8d4aac4eeb159db4f6da3d/"
+    },
+    {
       "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "13",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102010731"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "15",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102010731"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "17",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102010731"
     },
     {
       "act": "Гражданский процессуальный кодекс РФ",
-      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
+      "article": "29",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/96f7da3957534071e6bc19cc95e96dda04e9a333/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/69470b15e4eb033f5bfa691094e1d083f32238e9/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/c04bddd90fe8dd05299705ec675c65ecd0f668dc/"
     },
     {
       "act": "Налоговый кодекс РФ",
+      "article": "333.36",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102071208"
     }
   ]

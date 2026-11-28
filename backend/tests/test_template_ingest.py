@@ -202,11 +202,28 @@ def test_loan_receipt_no_amount_words_field():
 
 
 def test_gk_part_aware_sources():
+    # Sources are per-article since templates-expand phase 1: part-awareness
+    # is checked via the "article" field, not via URL substrings, because
+    # precise links may come from providers other than consultant.ru
+    # (e.g. actrf.ru), whose URLs do not encode the ГК part.
+    # ГК ч.1 = ст. 1–453, ч.2 = ст. 454–1109, ч.3 = ст. 1110–1224.
     tpl = load_all()
-    urls = [s["url"] for s in tpl["dogovor-okazaniya-uslug"]["sources"]]
-    assert any("LAW_5142" in u for u in urls), "no ГК ч.1 link"
-    assert any("LAW_9027" in u for u in urls), "no ГК ч.2 link"
-    urls = [s["url"] for s in tpl["gift-car"]["sources"]]
-    assert any("LAW_9027" in u for u in urls), "gift-car: no ГК ч.2 link"
-    assert not any("LAW_5142" in u for u in urls), \
-        "gift-car cites ГК ч.2 only but links ч.1"
+
+    def gk_articles(slug):
+        arts = []
+        for s in tpl[slug]["sources"]:
+            if "Гражданский кодекс" in s.get("act", "") and s.get("article"):
+                try:
+                    arts.append(int(str(s["article"]).split(",")[0].split(".")[0]))
+                except ValueError:
+                    pass
+        return arts
+
+    arts = gk_articles("dogovor-okazaniya-uslug")
+    assert any(1 <= a <= 453 for a in arts), \
+        f"no ГК ч.1 article in sources: {arts}"
+    assert any(454 <= a <= 1109 for a in arts), \
+        f"no ГК ч.2 article in sources: {arts}"
+    arts = gk_articles("gift-car")
+    assert arts and all(454 <= a <= 1109 for a in arts), \
+        f"gift-car cites ГК ч.2 only but links other parts: {arts}"

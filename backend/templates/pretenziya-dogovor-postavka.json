@@ -167,11 +167,18 @@
   "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
   "sources": [
     {
-      "act": "Гражданский кодекс РФ (часть 2)",
+      "act": "Гражданский кодекс РФ",
+      "article": "506",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "523",
       "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
     },
     {
       "act": "Арбитражный процессуальный кодекс РФ",
+      "article": "4, ч. 5",
       "url": "http://www.kremlin.ru/acts/bank/18937/print"
     }
   ],

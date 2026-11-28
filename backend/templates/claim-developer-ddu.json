@@ -264,15 +264,48 @@
   "sources": [
     {
       "act": "Федеральный закон от 30.12.2004 № 214-ФЗ",
+      "article": "4",
       "url": "https://www.mos.ru/authority/documents/doc/8078220/"
     },
     {
-      "act": "Гражданский кодекс РФ (часть 2)",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+      "act": "Федеральный закон от 30.12.2004 № 214-ФЗ",
+      "article": "6",
+      "url": "https://www.mos.ru/authority/documents/doc/8078220/"
+    },
+    {
+      "act": "Федеральный закон от 30.12.2004 № 214-ФЗ",
+      "article": "7",
+      "url": "https://www.mos.ru/authority/documents/doc/8078220/"
+    },
+    {
+      "act": "Федеральный закон от 30.12.2004 № 214-ФЗ",
+      "article": "8",
+      "url": "https://www.mos.ru/authority/documents/doc/8078220/"
+    },
+    {
+      "act": "Федеральный закон от 30.12.2004 № 214-ФЗ",
+      "article": "10",
+      "url": "https://www.mos.ru/authority/documents/doc/8078220/"
+    },
+    {
+      "act": "Федеральный закон от 30.12.2004 № 214-ФЗ",
+      "article": "12",
+      "url": "https://www.mos.ru/authority/documents/doc/8078220/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "723",
+      "url": "https://actrf.ru/pdf/203521/723"
     },
     {
       "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
-      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102010731"
+      "article": "29",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/41fd88c62c89ddba445ff85149b17a63b9679810/"
+    },
+    {
+      "act": "Федеральный закон от 30.12.2004 № 214-ФЗ",
+      "article": "9",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51038/ec477af1fa0c9ca283f1c6b7e9262650fdc94940/"
     }
   ]
 }

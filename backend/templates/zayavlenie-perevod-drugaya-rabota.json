@@ -138,6 +138,11 @@
     {
       "act": "Трудовой кодекс РФ",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "72",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/ba946b43f391a20a54c6384e40026291c4a349ed/"
     }
   ],
   "generated_by": "research/ingest_templates.py"

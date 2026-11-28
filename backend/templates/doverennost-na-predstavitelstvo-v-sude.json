@@ -140,11 +140,18 @@
   "source_url": "https://www.consultant.ru/document/cons_doc_LAW_5142/",
   "sources": [
     {
-      "act": "Гражданский кодекс РФ (часть 1)",
+      "act": "Гражданский кодекс РФ",
+      "article": "185",
       "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
     },
     {
       "act": "Гражданский процессуальный кодекс РФ",
+      "article": "53",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "54",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
     }
   ],

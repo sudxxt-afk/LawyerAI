@@ -184,8 +184,19 @@
   "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
   "sources": [
     {
-      "act": "Гражданский кодекс РФ (часть 2)",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+      "act": "Гражданский кодекс РФ",
+      "article": "740",
+      "url": "https://actrf.ru/pdf/203521/740"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "743",
+      "url": "https://actrf.ru/pdf/203521/743"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "708",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/94492e64fdea026f033e334a2f18b7f1de1f04a0/"
     }
   ],
   "generated_by": "research/ingest_templates.py"

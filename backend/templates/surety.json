@@ -222,8 +222,39 @@
   "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073575",
   "sources": [
     {
-      "act": "Гражданский кодекс РФ (часть 1)",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+      "act": "Гражданский кодекс РФ",
+      "article": "361",
+      "url": "https://actrf.ru/pdf/162145/361"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "362",
+      "url": "https://actrf.ru/pdf/162145/362"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "363",
+      "url": "https://actrf.ru/pdf/162145/363"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "364",
+      "url": "https://actrf.ru/pdf/162145/364"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "365",
+      "url": "https://actrf.ru/pdf/162145/365"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "366",
+      "url": "https://actrf.ru/pdf/162145/366"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "367",
+      "url": "https://actrf.ru/pdf/162145/367"
     }
   ]
 }

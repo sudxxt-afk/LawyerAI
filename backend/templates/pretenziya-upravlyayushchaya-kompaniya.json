@@ -171,6 +171,12 @@
   "sources": [
     {
       "act": "Жилищный кодекс РФ",
+      "article": "161",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_51057/71c7149b7b2a7693ca3f88b93580da0a5376e041/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "162",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102091277"
     }
   ],

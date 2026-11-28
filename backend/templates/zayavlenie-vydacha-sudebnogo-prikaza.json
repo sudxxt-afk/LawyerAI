@@ -145,7 +145,23 @@
   "sources": [
     {
       "act": "Гражданский процессуальный кодекс РФ",
+      "article": "121",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "122",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/2e9407b6ca30a709c09d4ae7f907c78032524138/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "123",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "129",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/fd3336defa264ba3f3adb30a5f7d9b21017a6ca2/"
     }
   ],
   "generated_by": "research/ingest_templates.py"

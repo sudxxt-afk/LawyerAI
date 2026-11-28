@@ -172,6 +172,12 @@
   "sources": [
     {
       "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "26.1",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102010731"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "25",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102010731"
     }
   ],

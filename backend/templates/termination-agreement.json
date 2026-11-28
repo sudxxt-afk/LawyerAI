@@ -168,8 +168,29 @@
   "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073575",
   "sources": [
     {
-      "act": "Гражданский кодекс РФ (часть 1)",
+      "act": "Гражданский кодекс РФ",
+      "article": "421",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/ad08909251f4d26ebc935648e4e708a31e160348/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "450",
+      "url": "https://actrf.ru/pdf/162145/450"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "450.1",
       "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "452",
+      "url": "https://actrf.ru/pdf/162145/452"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "453",
+      "url": "https://actrf.ru/pdf/162145/453"
     }
   ]
 }

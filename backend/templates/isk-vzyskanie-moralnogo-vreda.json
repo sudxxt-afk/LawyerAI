@@ -157,11 +157,23 @@
   "source_url": "https://www.consultant.ru/document/cons_doc_LAW_5142/",
   "sources": [
     {
-      "act": "Гражданский кодекс РФ (часть 1)",
+      "act": "Гражданский кодекс РФ",
+      "article": "151",
       "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
     },
     {
-      "act": "Гражданский кодекс РФ (часть 2)",
+      "act": "Гражданский кодекс РФ",
+      "article": "1099",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1100",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1101",
       "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
     }
   ],

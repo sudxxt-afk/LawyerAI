@@ -156,8 +156,19 @@
   "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
   "sources": [
     {
-      "act": "Гражданский кодекс РФ (часть 2)",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+      "act": "Гражданский кодекс РФ",
+      "article": "567",
+      "url": "https://actrf.ru/pdf/203521/567"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "568",
+      "url": "https://actrf.ru/pdf/203521/568"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "551",
+      "url": "https://actrf.ru/pdf/203521/551"
     }
   ],
   "generated_by": "research/ingest_templates.py"

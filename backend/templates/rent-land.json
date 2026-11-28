@@ -270,15 +270,58 @@
   "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
   "sources": [
     {
-      "act": "Гражданский кодекс РФ (часть 2)",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+      "act": "Гражданский кодекс РФ",
+      "article": "606",
+      "url": "https://actrf.ru/pdf/203521/606"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "607",
+      "url": "https://actrf.ru/pdf/203521/607"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "609",
+      "url": "https://actrf.ru/pdf/203521/609"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "610",
+      "url": "https://actrf.ru/pdf/203521/610"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "614",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/2ec6e7b6721ee85b327cd48ef670410bb0cbb7f6/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "615",
+      "url": "https://actrf.ru/pdf/203521/615"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "622",
+      "url": "https://actrf.ru/pdf/203521/622"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "652",
+      "url": "https://actrf.ru/pdf/203521/652"
     },
     {
       "act": "Земельный кодекс РФ",
+      "article": "22",
+      "url": "https://ext.garant.ru/url/?/download/?/files/9/2/343529/garant_zemelny_kodeks_rf.pdf"
+    },
+    {
+      "act": "Земельный кодекс РФ",
+      "article": "42",
       "url": "https://ext.garant.ru/url/?/download/?/files/9/2/343529/garant_zemelny_kodeks_rf.pdf"
     },
     {
       "act": "Федеральный закон от 13.07.2015 № 218-ФЗ «О государственной регистрации недвижимости»",
+      "article": "51",
       "url": "https://tatarstan.tpprf.ru/ru/commission/komitet-po-rabote-s-nedvizhimostyu/poleznaya-informatsiya/218-ФЗ_О%20гос.%20регистрации%20недвижимости%20от%2013.07.2015%20(ред.%202023.05.2025).pdf"
     }
   ]

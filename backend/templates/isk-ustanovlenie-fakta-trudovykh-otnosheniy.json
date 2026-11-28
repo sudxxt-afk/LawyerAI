@@ -149,6 +149,12 @@
   "sources": [
     {
       "act": "Трудовой кодекс РФ",
+      "article": "19.1",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "67",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
     }
   ],

@@ -146,8 +146,9 @@
   "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34154/",
   "sources": [
     {
-      "act": "Гражданский кодекс РФ (часть 3)",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+      "act": "Гражданский кодекс РФ",
+      "article": "1155",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/e88ff3327fb40e20306d67842dcfafbe22e5de9c/"
     }
   ],
   "generated_by": "research/ingest_templates.py"
