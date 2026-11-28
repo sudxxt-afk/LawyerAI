@@ -19,8 +19,22 @@ const TARIFF_LABELS: Record<string, string> = {
   team: 'Команда',
 };
 
-function usageBar(used: number, limit: number): string {
-  if (!limit || limit <= 0) return `${used} / ∞`;
+const USER_TYPE_LABELS: Record<string, string> = {
+  individual: 'Физическое лицо',
+  ip: 'ИП',
+  company: 'Компания',
+  lawyer: 'Юрист',
+};
+
+/** Строка лимита. Эндпоинта /billing/usage на бэкенде нет, поэтому
+ * честно показываем лимит тарифа, а не выдуманный «0 / ∞»:
+ * если сервер вернул usage — «использовано / лимит», иначе — «до N». */
+function usageBar(used: number | undefined, limit: number | undefined): string {
+  if (limit === undefined || limit <= 0) {
+    return used !== undefined ? `${used}` : '—';
+  }
+  if (limit === -1) return used !== undefined ? `${used} / ∞` : 'без лимита';
+  if (used === undefined) return `до ${limit}`;
   return `${used} / ${limit}`;
 }
 
@@ -57,9 +71,13 @@ export default function ProfileScreen() {
   );
 
   const currentTariff =
-    tariffs.find((t) => t.current) ||
-    tariffs.find((t) => t.slug === (usage.tariff || user?.tariff)) ||
-    null;
+    tariffs.find((t) => t.id === (usage.tariff || user?.tariff)) || null;
+
+  // Лимиты — из текущего тарифа; usage (если бэкенд начнёт его отдавать)
+  // накладывается поверх как «использовано».
+  const lawyerLimit = usage.lawyer_limit ?? currentTariff?.lawyer_per_day;
+  const generalLimit = usage.general_limit ?? currentTariff?.general_per_day;
+  const docsLimit = usage.docs_limit ?? currentTariff?.docs_per_month;
 
   const logout = () => {
     Alert.alert('Выйти из аккаунта?', undefined, [
@@ -78,7 +96,7 @@ export default function ProfileScreen() {
         <Text style={styles.email}>{user?.email || ''}</Text>
         {user?.user_type ? (
           <Text style={styles.meta}>
-            {user.user_type === 'individual' ? 'Физическое лицо' : user.user_type === 'company' ? 'Компания' : 'Юрист'}
+            {USER_TYPE_LABELS[user.user_type] || user.user_type}
           </Text>
         ) : null}
       </Card>
@@ -86,19 +104,19 @@ export default function ProfileScreen() {
       <Card>
         <Text style={styles.cardTitle}>Тариф</Text>
         <Text style={styles.tariffName}>
-          {currentTariff ? currentTariff.title : TARIFF_LABELS[usage.tariff || user?.tariff || 'free'] || 'Бесплатный'}
+          {currentTariff ? currentTariff.name : TARIFF_LABELS[usage.tariff || user?.tariff || 'free'] || 'Бесплатный'}
         </Text>
         <View style={styles.usageRow}>
           <Text style={styles.usageLabel}>Запросы юристу сегодня</Text>
-          <Text style={styles.usageValue}>{usageBar(usage.lawyer_used || 0, usage.lawyer_limit || 0)}</Text>
+          <Text style={styles.usageValue}>{usageBar(usage.lawyer_used, lawyerLimit)}</Text>
         </View>
         <View style={styles.usageRow}>
           <Text style={styles.usageLabel}>Обычные запросы сегодня</Text>
-          <Text style={styles.usageValue}>{usageBar(usage.general_used || 0, usage.general_limit || 0)}</Text>
+          <Text style={styles.usageValue}>{usageBar(usage.general_used, generalLimit)}</Text>
         </View>
         <View style={styles.usageRow}>
           <Text style={styles.usageLabel}>Документы в этом месяце</Text>
-          <Text style={styles.usageValue}>{usageBar(usage.docs_used || 0, usage.docs_limit || 0)}</Text>
+          <Text style={styles.usageValue}>{usageBar(usage.docs_used, docsLimit)}</Text>
         </View>
         {error ? <Text style={styles.warn}>{error}</Text> : null}
         <View style={{ marginTop: spacing.md }}>

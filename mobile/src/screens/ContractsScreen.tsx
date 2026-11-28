@@ -42,10 +42,12 @@ export const CATEGORY_LABELS: Record<string, string> = {
   applications: 'Заявления',
   lawsuits: 'Иски',
   money: 'Деньги и займы',
+  finance: 'Финансы',
 };
 
 function categoryTitle(cat: TemplateCategory): string {
-  return cat.title || CATEGORY_LABELS[cat.slug] || cat.slug;
+  // Бэкенд GET /templates/categories отдаёт {id, name, count}.
+  return cat.name || CATEGORY_LABELS[cat.id] || cat.id;
 }
 
 export default function ContractsScreen() {
@@ -98,7 +100,7 @@ export default function ContractsScreen() {
   }, [loadTemplates]);
 
   const fallbackCategories = useMemo<TemplateCategory[]>(
-    () => Object.entries(CATEGORY_LABELS).map(([slug, title]) => ({ slug, title })),
+    () => Object.entries(CATEGORY_LABELS).map(([id, name]) => ({ id, name })),
     [],
   );
   const shownCategories = categories.length > 0 ? categories : fallbackCategories;
@@ -123,10 +125,10 @@ export default function ContractsScreen() {
         <Chip label="Все" selected={category === ''} onPress={() => setCategory('')} />
         {shownCategories.map((c) => (
           <Chip
-            key={c.slug}
+            key={c.id}
             label={c.count ? `${categoryTitle(c)} · ${c.count}` : categoryTitle(c)}
-            selected={category === c.slug}
-            onPress={() => setCategory(category === c.slug ? '' : c.slug)}
+            selected={category === c.id}
+            onPress={() => setCategory(category === c.id ? '' : c.id)}
           />
         ))}
       </ScrollView>
@@ -188,8 +190,7 @@ export default function ContractsScreen() {
                   </Text>
                 ) : null}
                 <View style={styles.cardMeta}>
-                  <Text style={styles.cardCategory}>{CATEGORY_LABELS[item.category] || item.category}</Text>
-                  {item.is_new ? <Text style={styles.badgeNew}>Новый</Text> : null}
+                  <Text style={styles.cardCategory}>{item.category_name || CATEGORY_LABELS[item.category] || item.category}</Text>
                   {item.version ? <Text style={styles.cardVersion}>v{item.version}</Text> : null}
                 </View>
               </View>

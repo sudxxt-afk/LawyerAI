@@ -26,6 +26,70 @@ function optionsOf(field: TemplateField): { value: string; label: string }[] {
   return field.options.map((o) => (typeof o === 'string' ? { value: o, label: o } : o));
 }
 
+// --- Валидация как на бэкенде (app/validation.py) и в вебе (Constructor) ---
+// Правило берётся из field.validation или field.type — бэкенд делает так же.
+
+function digitsOnly(v: string): string {
+  return v.replace(/\D/g, '');
+}
+
+function validatePassport(v: string): boolean {
+  const head = v.split(/выдан[ао]?/i)[0].replace(/серия|№|номер/gi, ' ');
+  const run = head.match(/(\d[\d\s-]*\d)/);
+  return !!run && digitsOnly(run[1]).length >= 10;
+}
+
+function validatePhone(v: string): boolean {
+  const d = digitsOnly(v);
+  return d.length === 11 && (d[0] === '7' || d[0] === '8');
+}
+
+function validateEmail(v: string): boolean {
+  return /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v.trim());
+}
+
+function validateInn(v: string): boolean {
+  const s = digitsOnly(v);
+  if (s.length === 10) {
+    const w = [2, 4, 10, 3, 5, 9, 4, 6, 8];
+    const check = w.reduce((acc, x, i) => acc + Number(s[i]) * x, 0) % 11 % 10;
+    return check === Number(s[9]);
+  }
+  if (s.length === 12) {
+    const w1 = [7, 2, 4, 10, 3, 5, 9, 4, 6, 8];
+    const c1 = w1.reduce((acc, x, i) => acc + Number(s[i]) * x, 0) % 11 % 10;
+    if (c1 !== Number(s[10])) return false;
+    const w2 = [3, 7, 2, 4, 10, 3, 5, 9, 4, 6, 8];
+    const c2 = w2.reduce((acc, x, i) => acc + Number(s[i]) * x, 0) % 11 % 10;
+    return c2 === Number(s[11]);
+  }
+  return false;
+}
+
+function validateSum(v: string): boolean {
+  const n = Number(v.replace(',', '.'));
+  return Number.isFinite(n) && n > 0 && n < 1e12 && /^\d+([.,]\d{1,2})?$/.test(v.trim());
+}
+
+/** ДД.ММ.ГГГГ или ГГГГ-ММ-ДД -> ГГГГ-ММ-ДД; null, если не дата. */
+function normalizeDate(v: string): string | null {
+  const s = v.trim();
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) {
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return d.getFullYear() === Number(m[1]) && d.getMonth() === Number(m[2]) - 1 && d.getDate() === Number(m[3])
+      ? s
+      : null;
+  }
+  m = s.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+  if (!m) return null;
+  const d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+  if (d.getFullYear() !== Number(m[3]) || d.getMonth() !== Number(m[2]) - 1 || d.getDate() !== Number(m[1])) {
+    return null;
+  }
+  return `${m[3]}-${m[2]}-${m[1]}`;
+}
+
 export default function QuestionnaireScreen() {
   const route = useRoute<Route>();
   const navigation = useNavigation<Nav>();
@@ -74,17 +138,56 @@ export default function QuestionnaireScreen() {
   };
 
   const validate = (): boolean => {
-    if (!field.required) return true;
-    if (field.type === 'boolean') return true;
-    if (value === undefined || value === '' || (typeof value === 'string' && !value.trim())) {
-      setFieldError('Это поле обязательно для заполнения.');
-      return false;
+    const str = typeof value === 'string' ? value.trim() : '';
+    if (field.required && field.type !== 'boolean' && field.type !== 'checkbox') {
+      if (value === undefined || str === '') {
+        setFieldError('Это поле обязательно для заполнения.');
+        return false;
+      }
     }
-    if (field.type === 'number' && typeof value === 'string' && Number.isNaN(Number(value.replace(',', '.')))) {
+    if (!str) return true;
+    const rule = field.validation || field.type;
+    if (field.type === 'number' && Number.isNaN(Number(str.replace(',', '.')))) {
       setFieldError('Введите число.');
       return false;
     }
+    if (rule === 'date' && !normalizeDate(str)) {
+      setFieldError('Введите дату: ДД.ММ.ГГГГ.');
+      return false;
+    }
+    if (rule === 'passport' && !validatePassport(str)) {
+      setFieldError('Паспорт: серия 4 цифры + номер 6 цифр.');
+      return false;
+    }
+    if (rule === 'phone' && !validatePhone(str)) {
+      setFieldError('Телефон: +7 XXX XXX-XX-XX.');
+      return false;
+    }
+    if (rule === 'email' && !validateEmail(str)) {
+      setFieldError('Введите корректный e-mail.');
+      return false;
+    }
+    if (rule === 'inn' && !validateInn(str)) {
+      setFieldError('Некорректный ИНН: 10 или 12 цифр с контрольной суммой.');
+      return false;
+    }
+    if (rule === 'sum' && !validateSum(str)) {
+      setFieldError('Введите сумму больше нуля, максимум 2 знака после запятой.');
+      return false;
+    }
     return true;
+  };
+
+  /** Все даты анкеты — в ISO, иначе бэкенд и DOCX ждут ГГГГ-ММ-ДД. */
+  const normalizedAnswers = (src: Record<string, string | boolean>) => {
+    const out = { ...src };
+    for (const f of fields) {
+      if ((f.validation || f.type) === 'date' && typeof out[f.key] === 'string') {
+        const iso = normalizeDate(out[f.key] as string);
+        if (iso) out[f.key] = iso;
+      }
+    }
+    return out;
   };
 
   const next = () => {
@@ -93,7 +196,7 @@ export default function QuestionnaireScreen() {
       navigation.navigate('ContractPreview', {
         slug: template.slug,
         title: template.title,
-        answers: answers as Record<string, string | boolean>,
+        answers: normalizedAnswers(answers) as Record<string, string | boolean>,
       });
     } else {
       setStep(step + 1);
@@ -131,6 +234,66 @@ export default function QuestionnaireScreen() {
             keyboardType="numbers-and-punctuation"
           />
         );
+      case 'checkbox':
+      case 'boolean':
+        return (
+          <View style={styles.switchRow}>
+            <Text style={styles.switchLabel}>{field.hint || field.label}</Text>
+            <Switch
+              value={value === true}
+              onValueChange={(v) => setValue(v)}
+              trackColor={{ false: colors.border, true: colors.accent }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
+        );
+      case 'phone':
+        return (
+          <Field
+            placeholder={field.placeholder || '+7 XXX XXX-XX-XX'}
+            value={typeof value === 'string' ? value : ''}
+            onChangeText={(t) => setValue(t)}
+            keyboardType="phone-pad"
+          />
+        );
+      case 'passport':
+        return (
+          <Field
+            placeholder={field.placeholder || '0000 000000'}
+            value={typeof value === 'string' ? value : ''}
+            onChangeText={(t) => setValue(t)}
+            keyboardType="numbers-and-punctuation"
+          />
+        );
+      case 'email':
+        return (
+          <Field
+            placeholder={field.placeholder || 'you@example.com'}
+            value={typeof value === 'string' ? value : ''}
+            onChangeText={(t) => setValue(t)}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+        );
+      case 'inn':
+        return (
+          <Field
+            placeholder={field.placeholder || '10 или 12 цифр'}
+            value={typeof value === 'string' ? value : ''}
+            onChangeText={(t) => setValue(t)}
+            keyboardType="number-pad"
+          />
+        );
+      case 'sum':
+        return (
+          <Field
+            placeholder={field.placeholder || '0.00'}
+            value={typeof value === 'string' ? value : ''}
+            onChangeText={(t) => setValue(t)}
+            keyboardType="decimal-pad"
+          />
+        );
       case 'select':
         return (
           <View style={styles.options}>
@@ -145,18 +308,6 @@ export default function QuestionnaireScreen() {
             {optionsOf(field).length === 0 ? (
               <Text style={styles.hint}>Варианты для этого поля пока не заданы.</Text>
             ) : null}
-          </View>
-        );
-      case 'boolean':
-        return (
-          <View style={styles.switchRow}>
-            <Text style={styles.switchLabel}>{field.hint || 'Включить'}</Text>
-            <Switch
-              value={value === true}
-              onValueChange={(v) => setValue(v)}
-              trackColor={{ false: colors.border, true: colors.accent }}
-              thumbColor="#FFFFFF"
-            />
           </View>
         );
       default:
@@ -212,7 +363,7 @@ export default function QuestionnaireScreen() {
                     navigation.navigate('ContractPreview', {
                       slug: template.slug,
                       title: template.title,
-                      answers: answers as Record<string, string | boolean>,
+                      answers: normalizedAnswers(answers) as Record<string, string | boolean>,
                     }),
                 },
               ],

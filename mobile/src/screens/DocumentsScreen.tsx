@@ -38,7 +38,7 @@ export default function DocumentsScreen() {
     setLoading(true);
     setError('');
     try {
-      setDocs(await api.listDocuments({ trashed: showTrash }));
+      setDocs(await api.listDocuments({ status: showTrash ? 'trash' : 'active' }));
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Не удалось загрузить документы.');
     } finally {

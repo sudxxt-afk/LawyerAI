@@ -170,7 +170,7 @@ export default function DocumentDetailScreen() {
       <View style={{ height: spacing.sm }} />
       <Button title="Дублировать" variant="ghost" onPress={() => void duplicate()} loading={busy} />
       <View style={{ height: spacing.sm }} />
-      {doc.trashed ? (
+      {doc.status === 'trash' ? (
         <Button title="Восстановить из корзины" onPress={() => void restore()} loading={busy} />
       ) : (
         <Button title="Удалить в корзину" variant="danger" onPress={() => void remove()} />

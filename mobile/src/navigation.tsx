@@ -18,6 +18,7 @@ import DocumentsScreen from './screens/DocumentsScreen';
 import DocumentDetailScreen from './screens/DocumentDetailScreen';
 import ProfileScreen from './screens/ProfileScreen';
 import SettingsScreen from './screens/SettingsScreen';
+import TwoFactorScreen from './screens/TwoFactorScreen';
 import BillingScreen from './screens/BillingScreen';
 
 export type MainTabParamList = {
@@ -40,6 +41,7 @@ export type RootStackParamList = {
   };
   DocumentDetail: { documentId: string; title: string };
   Settings: undefined;
+  TwoFactor: undefined;
   Billing: undefined;
 };
 
@@ -116,6 +118,7 @@ export function RootNavigator({
             options={({ route }) => ({ title: route.params.title || 'Документ' })}
           />
           <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: 'Настройки' }} />
+          <Stack.Screen name="TwoFactor" component={TwoFactorScreen} options={{ title: 'Двухфакторная защита' }} />
           <Stack.Screen name="Billing" component={BillingScreen} options={{ title: 'Оплата и тарифы' }} />
         </>
       )}
