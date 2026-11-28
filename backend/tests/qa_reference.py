@@ -40,7 +40,11 @@ os.environ.setdefault("RATE_REGISTER_N", "100")
 os.environ.setdefault("RATE_LOGIN_N", "100")
 os.environ.setdefault("RATE_GLOBAL_N", "1000")
 
-LAWYERAI_ROOT = Path(os.environ.get("LAWYERAI_ROOT", Path.home() / "workspace" / "lawyerai"))
+# Root is derived from this file's own location (backend/tests/), NOT
+# hardcoded to ~/workspace/lawyerai: a hardcoded path made tests run
+# from a worktree silently test the main repo instead of their own code.
+LAWYERAI_ROOT = Path(os.environ.get(
+    "LAWYERAI_ROOT", Path(__file__).resolve().parents[2]))
 BACKEND_APP = LAWYERAI_ROOT / "backend" / "app"
 RESEARCH_ROOT = Path(os.environ.get(
     "LAWYERAI_RESEARCH_ROOT", Path.home() / "workspace" / "lawyerai-research"))
