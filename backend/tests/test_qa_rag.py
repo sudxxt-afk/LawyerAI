@@ -138,7 +138,13 @@ class TestBackendRAG:
         rag = require_backend_module("rag")
         kb = rag.KnowledgeBase(KNOWLEDGE)
         results = kb.search("увольнение ст 81", top_k=3)
-        assert results and all("score" in r and r["score"] > 0 for r in results)
+        # Фаза 4: score — логит реранкера (+бусты), может быть
+        # отрицательным; инвариант — конечное число, порядок по убыванию.
+        assert results
+        assert all("score" in r for r in results)
+        scores = [r["score"] for r in results]
+        assert all(s == s and abs(s) != float("inf") for s in scores)
+        assert scores == sorted(scores, reverse=True)
         assert results[0]["article"] == "81"
 
     def test_backend_kb_seed_covers_plan_articles(self):

@@ -18,6 +18,8 @@ httpx==0.29.0
 idna==3.20
 iniconfig==2.3.1
 lxml==6.2.0
+numpy==2.5.5
+onnxruntime==1.32.0
 opentelemetry-api==1.45.2
 packaging==26.4
 pillow==13.0.0
@@ -28,6 +30,8 @@ pydantic==2.14.4
 pydantic_core==2.50.5
 Pygments==2.21.0
 PyOTP==2.12.2
+pymorphy3==2.0.6
+pymorphy3-dicts-ru==2.4.417150.4580142
 pypdf==7.2.0
 pytest==9.2.0
 python-docx==1.2.0
@@ -40,6 +44,7 @@ rsa==4.9.1
 six==1.17.0
 SQLAlchemy==2.1.9
 starlette==1.10.0
+tokenizers==0.23.3
 typing-inspection==0.4.5
 typing_extensions==4.16.0
 uvicorn==0.54.0
