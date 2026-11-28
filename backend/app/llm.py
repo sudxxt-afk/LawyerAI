@@ -12,6 +12,7 @@ generation ONLY on the main model.
 """
 import logging
 import os
+import re
 
 import httpx
 
@@ -119,6 +120,11 @@ LAWYER_SYSTEM = (
     "Нет фрагмента — нет утверждения о норме: скажи «В найденных источниках этого нет».\n"
     "Не придумывай номера статей, даты, номера дел и названия актов. "
     "Каждая норма — с точными реквизитами: акт, статья, часть, пункт, редакция и дата.\n"
+    "Сроки, суммы, проценты и даты — только из источников: не называй их без фрагмента, который их содержит.\n"
+    "Не утверждай факты дела пользователя как установленные: опирайся только на то, что он сам сообщил.\n"
+    "Если практики по теме в найденных источниках нет — так и скажи в разделе 3: "
+    "«В найденных источниках практики по этой теме нет».\n"
+    "При противоречии источников официальный текст нормы выше разъяснения ведомства, а свежий акт выше старого.\n"
     "У каждой цитаты указывай дату редакции фрагмента; если событие пользователя "
     "было раньше, различай редакцию, действовавшую на дату события, "
     "и действующую редакцию.\n"
@@ -202,11 +208,43 @@ class _MockMode(Exception):
     pass
 
 
+# Маркеры предложений с ограничениями/исключениями (V-42): такие
+# предложения попадают в цитату мока даже из конца длинного чанка.
+_QUOTE_LIMIT_MARKERS = (
+    "не может превышать", "не более", "не менее",
+    "за исключением", "не применяется", "не допускается",
+    "не вправе", "запрещается", "не подлежит",
+)
+
+
+def _relevant_quote(text: str, quote_len: int) -> str:
+    """Цитата из чанка: первое предложение + предложения с маркерами
+    ограничений/исключений (V-42). Если маркеров нет — старое поведение:
+    первые quote_len знаков. Итог ограничен 1200 знаками (чанк в поиске
+    и так обрезан до 1200)."""
+    text = (text or "").strip()
+    if not text:
+        return ""
+    sentences = [s.strip() for s in
+                 re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+    if not sentences:
+        return text[:quote_len]
+    marked = [s for s in sentences[1:]
+              if any(m in s.lower() for m in _QUOTE_LIMIT_MARKERS)]
+    if not marked:
+        return text[:quote_len]
+    quote = " ".join([sentences[0]] + marked)
+    return quote[:1200]
+
+
 def mock_lawyer_answer(query: str, sources: list, style: str = "simple") -> str:
     """Realistic structured lawyer answer built from local RAG citations.
 
     style: "simple" (short law quotes, default) or "detailed" (full
     quotes up to 400 chars) — wired to the user's lawyer_style setting.
+    Quotes are relevant sentences, not the first N chars (V-42): the
+    first sentence plus any sentence with a limit/exception marker, so
+    caps like «не может превышать» at the end of a chunk reach the user.
     """
     from datetime import date
     today = date.today().strftime("%d.%m.%Y")
@@ -218,7 +256,8 @@ def mock_lawyer_answer(query: str, sources: list, style: str = "simple") -> str:
             part = f", ч. {s.get('part')}" if s.get("part") else ""
             law_lines.append(
                 f"— {s.get('act')} ст. {s.get('article')}{part} "
-                f"(ред. от {s.get('edition_date', 'действующая')}): {s.get('text', '')[:quote_len]}")
+                f"(ред. от {s.get('edition_date', 'действующая')}): "
+                f"{_relevant_quote(s.get('text', ''), quote_len)}")
             src_lines.append(
                 f"{i}. {s.get('act')}, ст. {s.get('article')}{part} — {s.get('source_url', '')}")
         law_block = "\n".join(law_lines)
