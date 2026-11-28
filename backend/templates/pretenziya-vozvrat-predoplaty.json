@@ -172,12 +172,12 @@
     {
       "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
       "article": "32",
-      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102010731"
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/758e2cfdf136a621c8f66dcb3372b772c7b5e6e8/"
     },
     {
       "act": "Гражданский кодекс РФ",
       "article": "487",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/a25c0d8f579f590825fb0d37179ceb495e262b3c/"
     }
   ],
   "generated_by": "research/ingest_templates.py"
