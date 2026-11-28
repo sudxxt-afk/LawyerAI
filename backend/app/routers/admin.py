@@ -1,5 +1,4 @@
 """Admin: stats, users, quality queue, audit log (plan 16)."""
-import json
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import func
@@ -7,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..deps import audit, require_admin, require_support
-from ..models import AuditLog, Chat, Document, Message, Payment, UsageCounter, User
+from ..models import AuditLog, Chat, Document, Message, Payment, User
 
 router = APIRouter(tags=["admin"])
 

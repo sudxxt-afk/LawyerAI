@@ -1,7 +1,7 @@
 """Validation helpers: INN (10/12-digit checksum), dates, sums, passport,
 phone, e-mail."""
 import re
-from datetime import date, datetime
+from datetime import datetime
 
 
 def validate_inn(inn: str) -> bool:

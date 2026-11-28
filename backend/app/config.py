@@ -45,10 +45,11 @@ OPENROUTER_CHEAP_MODEL = os.environ.get("OPENROUTER_CHEAP_MODEL",
 # LAWYERAI_DISABLE_HYDE=1 (см. rag.hyde_available).
 HYDE_ENABLED = os.environ.get("HYDE_ENABLED", "true").lower() == "true"
 
-# Meilisearch (поиск по базе знаний и шаблонам). Выключен по
+# Meilisearch (поиск только по каталогу шаблонов; база знаний,
+# /lawyer/search и чат юриста — только RAG). Выключен по
 # умолчанию: Meili считается включённым, только когда
 # MEILISEARCH_ENABLED=true И задан MEILISEARCH_URL
-# (см. meilisearch_enabled() ниже). Без ноды бэкенд работает
+# (см. meili_search.meili_enabled()). Без ноды бэкенд работает
 # на обычном гибридном поиске (backend/app/search.py).
 MEILISEARCH_URL = os.environ.get("MEILISEARCH_URL", "")
 MEILISEARCH_API_KEY = os.environ.get("MEILISEARCH_API_KEY", "")
@@ -68,11 +69,6 @@ def meilisearch_api_key() -> str:
 
 def meilisearch_index_prefix() -> str:
     return MEILISEARCH_INDEX_PREFIX
-
-
-def meilisearch_enabled() -> bool:
-    """Meili включён только когда MEILISEARCH_ENABLED=true И задан URL."""
-    return MEILISEARCH_ENABLED and bool(MEILISEARCH_URL)
 
 
 COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "false").lower() == "true"

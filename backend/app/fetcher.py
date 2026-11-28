@@ -39,7 +39,6 @@ from .search import WHITELIST
 HTTP_ALLOWED_HOSTS = {"pravo.gov.ru", "publication.pravo.gov.ru"}
 MAX_BODY_BYTES = 2 * 1024 * 1024
 TIMEOUT_SECONDS = 10
-MAX_URLS_PER_REQUEST = 5
 SYSTEM_CA_BUNDLE = "/etc/ssl/certs/ca-certificates.crt"
 
 # Deployments whose DNS is intercepted (this sandbox's resolver answers the
