@@ -44,13 +44,14 @@ services:
       - backend
     restart: unless-stopped
 
-  # Meilisearch для поиска по базе знаний и шаблонам.
+  # Meilisearch для поиска по каталогу шаблонов (гибрид: база знаний
+  # и /lawyer/search — только RAG, Meili их не касается).
   # Запуск: MEILI_MASTER_KEY=... docker compose --profile search up -d
   # MEILI_MASTER_KEY берётся ТОЛЬКО из окружения хоста — без него
   # контейнер не стартует. Порт 7700 опубликован ТОЛЬКО на localhost.
   # Телеметрия выключена (MEILI_NO_ANALYTICS=true).
-  # Память: лимит контейнера 512 МБ — для 512 чанков и
-  # 500 шаблонов этого достаточно с запасом.
+  # Память: лимит контейнера 512 МБ — для 500 шаблонов
+  # этого достаточно с запасом.
   meilisearch:
     profiles:
       - search
