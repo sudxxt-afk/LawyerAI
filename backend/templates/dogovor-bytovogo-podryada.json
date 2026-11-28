@@ -8,7 +8,27 @@
   "legal_basis": [
     {
       "act": "Гражданский кодекс РФ",
-      "article": "730-739"
+      "article": "730"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "731"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "732"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "733"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "737"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "739"
     },
     {
       "act": "Гражданский кодекс РФ",
@@ -161,8 +181,33 @@
   "sources": [
     {
       "act": "Гражданский кодекс РФ",
-      "article": "730-739",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+      "article": "730",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/28e9350147c65bfef403106a5b858c86f94fa747/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "731",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/5df520aa3b81ab3aa45fee18757f8ea1fe63d94a/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "732",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/7c1c1a1140836f7ca7b1d29c268e9c3d2aa55584/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "733",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/6a3b6128913b51674e4eca2491762c7ac39e3da5/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "737",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/d37197cf9693df199659033fcbf0f65f267044c5/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "739",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/d57c0715eb9f408477bbb80df5fe857f85c14da4/"
     },
     {
       "act": "Гражданский кодекс РФ",
