@@ -60,6 +60,30 @@ export interface Template {
   clauses: { id: string; title: string; text: string; condition?: string }[]
 }
 
+/**
+ * Короткое описание шаблона для карточек каталога и лендинга.
+ * Описание в данных часто содержит стену «Правовое основание: ГК ст. …»
+ * — она отрезается, остаётся только смысл (первое предложение или
+ * до 160 символов с «…»). Полное описание с правовым основанием
+ * показывается на странице конструктора шаблона.
+ */
+export function shortTemplateDescription(description?: string, maxLen = 160): string {
+  if (!description) return ''
+  let text = description.trim()
+  const basisIdx = text.search(/правовое основание:/i)
+  if (basisIdx > 0) text = text.slice(0, basisIdx).trim()
+  text = text.replace(/[.;:,\s]+$/, '')
+  if (!text) return ''
+  if (text.length <= maxLen) return text
+  const firstSentence = text.match(/^[^.!?]+[.!?]/)
+  if (firstSentence && firstSentence[0].length >= 20 && firstSentence[0].length <= maxLen) {
+    return firstSentence[0]
+  }
+  const cut = text.slice(0, maxLen)
+  const lastSpace = cut.lastIndexOf(' ')
+  return (lastSpace > 40 ? cut.slice(0, lastSpace) : cut).trimEnd() + '…'
+}
+
 export interface DocItem {
   id: string
   name: string
