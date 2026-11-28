@@ -132,7 +132,9 @@ def test_render_text_unknown_optional_vars_become_empty():
     assert "{foo}" not in rendered
     assert "{term}" not in rendered
     assert "Пятьдесят тысяч рублей ноль копеек" in rendered
-    assert rendered.startswith("Сумма 50000 рублей (Пятьдесят тысяч рублей ноль копеек). Срок: .")
+    # empty-field leftovers are cleaned: "Срок: ." -> "Срок."
+    assert rendered == ("Сумма 50000 рублей (Пятьдесят тысяч рублей ноль копеек). "
+                        "Срок. Неизвестно.")
 
 
 def test_render_text_known_vars_unchanged():
