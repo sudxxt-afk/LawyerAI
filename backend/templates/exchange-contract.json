@@ -142,7 +142,17 @@
       "type": "select",
       "required": false,
       "hint": "Сторона, которая доплачивает разницу в ценах",
-      "validation": "first|первая сторона;second|вторая сторона"
+      "validation": "select",
+      "options": [
+        {
+          "value": "first",
+          "label": "первая сторона"
+        },
+        {
+          "value": "second",
+          "label": "вторая сторона"
+        }
+      ]
     },
     {
       "key": "transfer_date1",

@@ -37,15 +37,20 @@ export interface Chat {
   updated_at?: string
 }
 
+export interface TemplateFieldOption {
+  value: string
+  label: string
+}
+
 export interface TemplateField {
   key: string
   label: string
-  type: 'text' | 'date' | 'number' | 'textarea' | 'select'
+  type: 'text' | 'date' | 'number' | 'textarea' | 'select' | 'checkbox' | 'phone' | 'passport' | 'email' | 'inn' | 'sum'
   required?: boolean
   placeholder?: string
   hint?: string
   validation?: string
-  options?: string[]
+  options?: (TemplateFieldOption | string)[]
 }
 
 export interface Template {

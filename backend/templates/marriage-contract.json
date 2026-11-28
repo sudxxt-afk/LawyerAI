@@ -134,7 +134,21 @@
       "type": "select",
       "required": true,
       "hint": "Раздельный режим — каждому принадлежит то, что оформлено на него; долевой — доли определяются договором",
-      "validation": "separate|раздельный режим собственности;joint_shared|долевая собственность;combined|смешанный режим"
+      "validation": "select",
+      "options": [
+        {
+          "value": "separate",
+          "label": "раздельный режим собственности"
+        },
+        {
+          "value": "joint_shared",
+          "label": "долевая собственность"
+        },
+        {
+          "value": "combined",
+          "label": "смешанный режим"
+        }
+      ]
     },
     {
       "key": "real_estate_rule",

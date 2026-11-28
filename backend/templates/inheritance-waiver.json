@@ -105,7 +105,17 @@
       "type": "select",
       "required": true,
       "hint": "По закону — очередь наследования; по завещанию — наследник указан в завещании",
-      "validation": "law|по закону;will|по завещанию"
+      "validation": "select",
+      "options": [
+        {
+          "value": "law",
+          "label": "по закону"
+        },
+        {
+          "value": "will",
+          "label": "по завещанию"
+        }
+      ]
     },
     {
       "key": "waiver_in_favor",

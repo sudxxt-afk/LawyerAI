@@ -1,4 +1,5 @@
-"""Validation helpers: INN (10/12-digit checksum), dates, sums."""
+"""Validation helpers: INN (10/12-digit checksum), dates, sums, passport,
+phone, e-mail."""
 import re
 from datetime import date, datetime
 
@@ -73,3 +74,41 @@ def validate_snils(snils: str) -> bool:
     if check == 100:
         check = 0
     return check == int(s[9:])
+
+
+def validate_passport(value: str) -> bool:
+    """Russian passport: series (4 digits) + number (6 digits).
+
+    Accepts '00 00 000000', '0000 000000', 'серия 0000 № 000000' and the
+    same followed by issuer text ('выдан ...'): the series+number are the
+    first 10 digits before any 'выдан' text.
+    """
+    if not isinstance(value, str):
+        return False
+    head = re.split(r"(?i)\bвыдан[ао]?\b", value.strip(), maxsplit=1)[0]
+    head = re.sub(r"(?i)\b(серия|номер)\b", " ", head)
+    head = re.sub(r"[^\d\s\-]", " ", head)
+    m = re.search(r"(\d[\d\s\-]*\d)", head)
+    if not m:
+        return False
+    digits = re.sub(r"\D", "", m.group(1))
+    return len(digits) >= 10
+
+
+def validate_phone(value: str) -> bool:
+    """Russian phone: 11 digits, starts with 7 or 8 (+7 / 8, spaces,
+    dashes and brackets allowed)."""
+    if not isinstance(value, str):
+        return False
+    s = re.sub(r"\D", "", value)
+    return len(s) == 11 and s[0] in ("7", "8")
+
+
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$")
+
+
+def validate_email(value: str) -> bool:
+    """Basic e-mail shape check (no DNS lookup)."""
+    if not isinstance(value, str):
+        return False
+    return bool(_EMAIL_RE.match(value.strip()))

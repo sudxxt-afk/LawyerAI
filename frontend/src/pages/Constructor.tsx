@@ -52,10 +52,41 @@ export default function Constructor() {
       if (f.required && !v) errs[f.key] = 'Заполните это поле.'
       else if (f.type === 'number' && v && Number.isNaN(Number(v))) errs[f.key] = 'Введите число.'
       else if (f.type === 'date' && v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) errs[f.key] = 'Введите дату.'
+      else if (v && ((f.validation || f.type) === 'passport')) {
+        const head = v.split(/выдан[ао]?/i)[0].replace(/серия|№|номер/gi, ' ')
+        const run = head.match(/(\d[\d\s-]*\d)/)
+        if (!run || run[1].replace(/\D/g, '').length < 10) errs[f.key] = 'Паспорт: серия 4 цифры + номер 6 цифр.'
+      }
+      else if (v && ((f.validation || f.type) === 'phone')) {
+        const digits = v.replace(/\D/g, '')
+        if (!(digits.length === 11 && (digits[0] === '7' || digits[0] === '8'))) errs[f.key] = 'Телефон: +7 XXX XXX-XX-XX.'
+      } else if (v && ((f.validation || f.type) === 'email') && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)) errs[f.key] = 'Введите корректный e-mail.'
     }
     setFieldErrors(errs)
     return Object.keys(errs).length === 0
   }
+
+  // Опции select-поля: [{value, label}] или plain strings.
+  const selectOptions = (f: Template['fields'][number]) =>
+    (f.options || []).map((o) => (typeof o === 'string' ? { value: o, label: o } : o))
+
+  // Ответы для предпросмотра: коды select -> человекочитаемые подписи,
+  // чекбоксы true/false -> да/нет, чтобы в предпросмотре не было кодов.
+  const previewAnswers = useMemo(() => {
+    if (!template) return answers
+    const out: Record<string, string> = { ...answers }
+    for (const f of template.fields) {
+      const v = answers[f.key]
+      if (!v) continue
+      if (f.type === 'select') {
+        const opt = selectOptions(f).find((o) => o.value === v)
+        if (opt) out[f.key] = opt.label
+      } else if (f.type === 'checkbox') {
+        out[f.key] = v === 'true' || v === 'да' ? 'да' : 'нет'
+      }
+    }
+    return out
+  }, [template, answers])
 
   const generate = async () => {
     if (!template) return
@@ -110,13 +141,18 @@ export default function Constructor() {
           <h3>Шаг {step + 1} из {steps.length}</h3>
           {currentFields.map((f) => (
             <div className="field" key={f.key}>
-              <label htmlFor={f.key}>{f.label}{f.required ? ' *' : ''}</label>
+              {f.type !== 'checkbox' && <label htmlFor={f.key}>{f.label}{f.required ? ' *' : ''}</label>}
               {f.type === 'textarea' ? (
                 <textarea id={f.key} className="textarea" rows={3} placeholder={f.placeholder} value={answers[f.key] || ''} onChange={(e) => setAnswers((p) => ({ ...p, [f.key]: e.target.value }))} />
+              ) : f.type === 'checkbox' ? (
+                <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                  <input id={f.key} type="checkbox" checked={answers[f.key] === 'true'} onChange={(e) => setAnswers((p) => ({ ...p, [f.key]: e.target.checked ? 'true' : 'false' }))} />
+                  <span>{f.label}{f.required ? ' *' : ''}</span>
+                </label>
               ) : f.type === 'select' ? (
                 <select id={f.key} className="select" value={answers[f.key] || ''} onChange={(e) => setAnswers((p) => ({ ...p, [f.key]: e.target.value }))}>
                   <option value="">Выберите…</option>
-                  {(f.options || []).map((o) => <option key={o} value={o}>{o}</option>)}
+                  {selectOptions(f).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
               ) : (
                 <input id={f.key} className="input" type={f.type} placeholder={f.placeholder} value={answers[f.key] || ''} onChange={(e) => setAnswers((p) => ({ ...p, [f.key]: e.target.value }))} />
@@ -143,7 +179,7 @@ export default function Constructor() {
         </div>
         <div>
           <h3 className="small muted" style={{ textTransform: 'uppercase' }}>Предпросмотр документа</h3>
-          <ContractPreview title={template.title} fields={template.fields} answers={answers} clauses={template.clauses} />
+          <ContractPreview title={template.title} fields={template.fields} answers={previewAnswers} clauses={template.clauses} />
         </div>
       </div>
     </div>

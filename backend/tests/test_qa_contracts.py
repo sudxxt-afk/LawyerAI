@@ -235,13 +235,19 @@ class TestBackendGeneration:
         titles = [t for t, _ in out["body"]]
         assert "A" in titles and "B" in titles and "C" not in titles
 
-    def test_unknown_placeholder_stays_visible(self):
-        """render_text leaves unknown {vars} visible — the caller (the
-        documents router) must enrich answers first; a generated file
-        must never silently drop a sum."""
+    def test_unknown_placeholder_renders_empty(self):
+        """render_text renders unknown {vars} as empty — a finished
+        document must never contain a raw {var}; derived values
+        (e.g. {amount_words}) are enriched by the documents router
+        before rendering, so they still appear when present."""
         gen = self._contracts()
-        assert "{amount_words}" in gen.render_text(
+        assert "{amount_words}" not in gen.render_text(
             "Цена: {amount_words}", {"amount": "100"})
+        assert gen.render_text(
+            "Цена: {amount_words}", {"amount": "100"}) == "Цена:"
+        assert "Пятьдесят тысяч рублей ноль копеек" in gen.render_text(
+            "Цена: {amount_words}",
+            {"amount": "50000", "amount_words": "Пятьдесят тысяч рублей ноль копеек"})
 
 
 class TestDocumentsAPI:

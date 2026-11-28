@@ -146,7 +146,21 @@
       "type": "select",
       "required": true,
       "hint": "Доля от заработка — не менее 1/4 на одного ребёнка (ст. 81 СК РФ)",
-      "validation": "fixed|твёрдая денежная сумма;share|доля от заработка (дохода);mixed|смешанная форма"
+      "validation": "select",
+      "options": [
+        {
+          "value": "fixed",
+          "label": "твёрдая денежная сумма"
+        },
+        {
+          "value": "share",
+          "label": "доля от заработка (дохода)"
+        },
+        {
+          "value": "mixed",
+          "label": "смешанная форма"
+        }
+      ]
     },
     {
       "key": "payment_day",

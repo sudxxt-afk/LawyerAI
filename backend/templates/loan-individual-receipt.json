@@ -137,7 +137,17 @@
       "type": "select",
       "required": true,
       "hint": "Безналичный перевод подтверждается выпиской банка",
-      "validation": "cash|наличными;transfer|безналичным переводом на счёт"
+      "validation": "select",
+      "options": [
+        {
+          "value": "cash",
+          "label": "наличными"
+        },
+        {
+          "value": "transfer",
+          "label": "безналичным переводом на счёт"
+        }
+      ]
     },
     {
       "key": "repayment_deadline",
