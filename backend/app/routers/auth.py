@@ -196,6 +196,11 @@ def login(data: LoginIn, request: Request, response: Response,
     if not user or not auth_mod.verify_password(data.password, user.password_hash):
         _record_fail(ip, data.email)
         raise HTTPException(401, "Неверный email или пароль")
+    # Legacy bcrypt hashes are transparently upgraded to argon2id on
+    # the first successful login (no user action, no API change).
+    if auth_mod.needs_rehash(user.password_hash):
+        user.password_hash = auth_mod.hash_password(data.password)
+        db.commit()
     if not user.is_active:
         raise HTTPException(403, "Аккаунт заблокирован")
     if user.totp_enabled:
