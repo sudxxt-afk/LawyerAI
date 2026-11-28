@@ -19,6 +19,37 @@ os.makedirs(GENERATED_DIR, exist_ok=True)
 _BOOL_TRUE = {"true", "1", "yes", "on", "да"}
 _BOOL_FALSE = {"false", "0", "no", "off", "нет"}
 
+MONTHS_RU = ["января", "февраля", "марта", "апреля", "мая", "июня",
+             "июля", "августа", "сентября", "октября", "ноября", "декабря"]
+
+
+def format_date_ru(value) -> str:
+    """Format a date as «28 ноября 2026 г.».
+
+    Accepts ISO (2026-11-28), dotted (28.11.2026), slashed dates and
+    datetime objects; anything unparseable is returned as-is.
+    """
+    from datetime import date, datetime as _dt
+    if value is None:
+        return ""
+    if isinstance(value, _dt):
+        value = value.date()
+    if isinstance(value, date):
+        return f"{value.day} {MONTHS_RU[value.month - 1]} {value.year} г."
+    s = str(value).strip()
+    m = re.match(r"^(\d{4})-(\d{1,2})-(\d{1,2})", s)
+    if m:
+        y, mo, d = (int(x) for x in m.groups())
+    else:
+        m = re.match(r"^(\d{1,2})[./](\d{1,2})[./](\d{4})$", s)
+        if not m:
+            return s
+        d, mo, y = (int(x) for x in m.groups())
+    try:
+        return f"{d} {MONTHS_RU[mo - 1]} {y} г."
+    except (IndexError, ValueError):
+        return s
+
 
 def _display_value(value) -> str:
     """Render one answer value for document text.
@@ -211,7 +242,7 @@ def build_docx(template: dict, answers: dict, path: str) -> str:
     for run in title.runs:
         run.font.size = Pt(16)
     city = answers.get("city", "г. Москва")
-    date_s = answers.get("date", "")
+    date_s = format_date_ru(answers.get("date", ""))
     p = doc.add_paragraph(f"{city}                                                    {date_s}")
     p.alignment = 1
     for clause_title, text in rendered["body"]:
@@ -254,7 +285,7 @@ def build_pdf(template: dict, answers: dict, path: str) -> str:
     }
     story = [Paragraph(rendered["title"], styles["title"])]
     city = answers.get("city", "г. Москва")
-    date_s = answers.get("date", "")
+    date_s = format_date_ru(answers.get("date", ""))
     story.append(Paragraph(f"{city} &nbsp;&nbsp; {date_s}", styles["body"]))
     story.append(Spacer(1, 6))
     for clause_title, text in rendered["body"]:

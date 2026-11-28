@@ -15,8 +15,9 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .db import Base, engine
+from .db import Base, SessionLocal, engine
 from .logging_config import setup_logging
+from .models import User
 from .routers import (admin, auth, billing, chats, documents, export, review,
                       search, settings, templates)
 
@@ -43,6 +44,27 @@ def _hit(key: str, limit: int, window: int) -> bool:
         return False
     q.append(now)
     return True
+
+
+async def _email_already_registered(request: Request) -> bool:
+    """True if the register body carries an email that already exists.
+
+    Reads the cached request body (Starlette caches it, so the endpoint
+    can still read it). Any parse/DB error -> False (rate limit applies).
+    """
+    try:
+        import json
+        body = json.loads(await request.body() or b"{}")
+        email = str(body.get("email") or "").strip().lower()
+        if not email:
+            return False
+        db = SessionLocal()
+        try:
+            return db.query(User).filter_by(email=email).first() is not None
+        finally:
+            db.close()
+    except Exception:
+        return False
 
 
 @asynccontextmanager
@@ -106,10 +128,14 @@ async def rate_limit(request: Request, call_next):
                                 status_code=429,
                                 headers={"Retry-After": "60"})
     elif path == "/api/auth/register" and request.method == "POST":
-        if not _hit(f"register:{ip}", *REGISTER_LIMIT):
-            return JSONResponse({"detail": "Слишком много регистраций"},
-                                status_code=429,
-                                headers={"Retry-After": "3600"})
+        # A duplicate email must get the endpoint's clear 400
+        # ("Пользователь с таким email уже существует"), not a 429:
+        # the rate limiter runs before the endpoint, so check first.
+        if not await _email_already_registered(request):
+            if not _hit(f"register:{ip}", *REGISTER_LIMIT):
+                return JSONResponse({"detail": "Слишком много регистраций"},
+                                    status_code=429,
+                                    headers={"Retry-After": "3600"})
     elif path.startswith("/api/"):
         if not _hit(f"global:{ip}", *GLOBAL_LIMIT):
             return JSONResponse({"detail": "Слишком много запросов"},

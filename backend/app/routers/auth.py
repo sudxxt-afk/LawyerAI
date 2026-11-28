@@ -112,7 +112,8 @@ def _user_out(u: User) -> dict:
     return {"id": u.id, "email": u.email, "name": u.name,
             "user_type": u.user_type, "company": u.company, "inn": u.inn,
             "phone": u.phone, "region": u.region, "tariff": u.tariff,
-            "role": u.role, "totp_enabled": u.totp_enabled,
+            "role": u.role, "is_admin": u.role == "admin",
+            "totp_enabled": u.totp_enabled,
             "created_at": u.created_at.isoformat() if u.created_at else None}
 
 

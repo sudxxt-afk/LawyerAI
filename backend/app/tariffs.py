@@ -37,14 +37,28 @@ def get_tariff(name: str) -> dict:
 
 
 def limit_exceeded_response(tariff: dict, kind: str) -> dict:
-    """Body for 402 responses when a limit is exhausted (plan 15)."""
-    names = {"lawyer": "запросов чата Юрист", "general": "запросов обычного чата",
-             "docs": "документов"}
+    """Body for 402 responses when a limit is exhausted (plan 15).
+
+    The message always states the actual limit number, e.g.
+    «исчерпан лимит документов: 1 в месяц», never a bare kind name.
+    """
+    if kind == "docs":
+        limit = tariff["docs_per_month"]
+        what = f"документов: {limit} в месяц" if limit >= 0 else "документов"
+        when = "Лимит обновится в следующем месяце."
+    elif kind == "lawyer":
+        what = f"запросов чата Юрист: {tariff['lawyer_per_day']} в день"
+        when = "Лимит обновится завтра."
+    elif kind == "general":
+        what = f"запросов обычного чата: {tariff['general_per_day']} в день"
+        when = "Лимит обновится завтра."
+    else:
+        what = kind
+        when = "Лимит обновится завтра."
     return {
         "detail": "limit_exceeded",
-        "message": f"Лимит тарифа «{tariff['name']}» исчерпан: {names.get(kind, kind)}. "
-                   "Лимит обновится завтра (документы — в следующем месяце). "
-                   "Следующий тариф даёт больше.",
+        "message": f"Лимит тарифа «{tariff['name']}» исчерпан: {what}. "
+                   f"{when} Следующий тариф даёт больше.",
         "tariff": tariff["id"],
         "kind": kind,
     }
