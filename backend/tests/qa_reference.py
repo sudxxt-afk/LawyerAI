@@ -62,6 +62,11 @@ WHITELIST_DOMAINS = [
     "sudact.ru", "kad.arbitr.ru", "nalog.gov.ru", "rostrud.gov.ru",
     "rospotrebnadzor.ru", "cbr.ru", "mintrud.gov.ru", "duma.gov.ru",
     "government.ru",
+    # Official sources added to the code whitelist by feature/legal-kb-fixes:
+    # Minjust, Rossiyskaya Gazeta, Kremlin, Federation Council, GAS
+    # Pravosudie, arbitration decisions, FSSP, Minfin.
+    "minjust.gov.ru", "rg.ru", "kremlin.ru", "council.gov.ru",
+    "sudrf.ru", "ras.arbitr.ru", "fssp.gov.ru", "minfin.gov.ru",
     # Plan §8: ConsultantPlus / Garant — OPEN sections only, and only
     # with lawful access. They are in the whitelist; paywalled
     # scraping is not.
