@@ -1,11 +1,11 @@
 """Whitelist-only search (plan 8) — single source of truth for the whitelist.
 
 WHITELIST is the one list: routers/settings.py defaults import it, the
-search endpoint returns it, and the fetcher enforces it. Count: 23 domains.
+search endpoint returns it, and the fetcher enforces it. Count: 24 domains.
 (The research doc counts 22 *sources*; the task's enumerated list contains
-23 domain names — minjust.gov.ru and pravo-minjust.ru are one source, and
+24 domain names — minjust.gov.ru and pravo-minjust.ru are one source, and
 garant.ru is covered by base.garant.ru — so the code follows the enumerated
-23 names. ``судебныерешения.рф`` is EXCLUDED (V-17): a commercial
+24 names. ``судебныерешения.рф`` is EXCLUDED (V-17): a commercial
 aggregator, not a state resource; it contradicts the §4 rule against
 aggregators without a primary source.)
 
@@ -219,12 +219,29 @@ def requires_primary_verification(url: str) -> bool:
     return _host(url) == "sudact.ru" or _host(url).endswith(".sudact.ru")
 
 
+def _canon_act_key(act: str) -> str:
+    """Нормализованное имя акта для дедупликации (V-68): «Трудовой кодекс
+    Российской Федерации» и «Трудовой кодекс РФ» — один акт. Снимаются
+    «Российской Федерации» -> «РФ», висячий «РФ», кавычки и регистр;
+    «О защите прав потребителей» — каноническое имя закона."""
+    s = " ".join((act or "").strip().lower().split())
+    s = s.replace("российской федерации", "рф")
+    s = re.sub(r"\sрф(?=\s*\(|\s*$)", "", s)
+    s = s.replace("«", "").replace("»", "")
+    if "защите прав потребителей" in s or "защита прав потребителей" in s:
+        s = "о защите прав потребителей"
+    return s
+
+
 def resolve_conflicts(results: list) -> list:
     """V-27: when several results cite the same (act, article), keep the
-    highest-priority source (P0 beats P3) and drop the rest."""
+    highest-priority source (P0 beats P3) and drop the rest. V-68: the act
+    key is normalized through _canon_act_key, so the same article under
+    different act spellings («Трудовой кодекс Российской Федерации» vs
+    «Трудовой кодекс РФ») still collapses to one result."""
     best = {}
     for r in results:
-        key = ((r.get("act") or "").strip().lower(),
+        key = (_canon_act_key(r.get("act") or ""),
                str(r.get("article") or "").strip())
         cur = best.get(key)
         if cur is None or r.get("priority", 9) < cur.get("priority", 9):
