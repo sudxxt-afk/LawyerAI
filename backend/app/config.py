@@ -38,6 +38,45 @@ OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "deepseek/deepseek-chat-v3
 OPENROUTER_LAWYER_MODEL = os.environ.get("OPENROUTER_LAWYER_MODEL", OPENROUTER_MODEL)
 OPENROUTER_CHEAP_MODEL = os.environ.get("OPENROUTER_CHEAP_MODEL",
                                         "deepseek/deepseek-v4.1-flash")
+
+# Elasticsearch (поиск по базе знаний и шаблонам). Выключен по
+# умолчанию: ES считается включённым, только когда
+# ELASTICSEARCH_ENABLED=true И задан ELASTICSEARCH_URL
+# (см. elasticsearch_enabled() ниже). Без ноды бэкенд работает
+# на обычном гибридном поиске (backend/app/search.py).
+ELASTICSEARCH_URL = os.environ.get("ELASTICSEARCH_URL", "")
+ELASTICSEARCH_API_KEY = os.environ.get("ELASTICSEARCH_API_KEY", "")
+ELASTICSEARCH_USERNAME = os.environ.get("ELASTICSEARCH_USERNAME", "")
+ELASTICSEARCH_PASSWORD = os.environ.get("ELASTICSEARCH_PASSWORD", "")
+ELASTICSEARCH_INDEX_PREFIX = os.environ.get("ELASTICSEARCH_INDEX_PREFIX",
+                                            "lawyerai")
+ELASTICSEARCH_ENABLED = os.environ.get("ELASTICSEARCH_ENABLED",
+                                       "false").lower() == "true"
+
+
+def elasticsearch_url() -> str:
+    return ELASTICSEARCH_URL
+
+
+def elasticsearch_api_key() -> str:
+    return ELASTICSEARCH_API_KEY
+
+
+def elasticsearch_username() -> str:
+    return ELASTICSEARCH_USERNAME
+
+
+def elasticsearch_password() -> str:
+    return ELASTICSEARCH_PASSWORD
+
+
+def elasticsearch_index_prefix() -> str:
+    return ELASTICSEARCH_INDEX_PREFIX
+
+
+def elasticsearch_enabled() -> bool:
+    """ES включён только когда ELASTICSEARCH_ENABLED=true И задан URL."""
+    return ELASTICSEARCH_ENABLED and bool(ELASTICSEARCH_URL)
 COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "false").lower() == "true"
 # Fail closed: without an explicit ENV the app runs as production.
 # "dev" enables the mock billing provider and the demo user, so it must
