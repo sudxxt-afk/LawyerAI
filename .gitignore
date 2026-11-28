@@ -34,3 +34,5 @@ storage/
 backend/data/embeddings/
 backend/data/reranker/
 backend/data/es_index_state.json
+backend/data/meili_index_state.json
+.meili-test/

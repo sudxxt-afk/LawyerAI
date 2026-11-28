@@ -45,44 +45,36 @@ OPENROUTER_CHEAP_MODEL = os.environ.get("OPENROUTER_CHEAP_MODEL",
 # LAWYERAI_DISABLE_HYDE=1 (см. rag.hyde_available).
 HYDE_ENABLED = os.environ.get("HYDE_ENABLED", "true").lower() == "true"
 
-# Elasticsearch (поиск по базе знаний и шаблонам). Выключен по
-# умолчанию: ES считается включённым, только когда
-# ELASTICSEARCH_ENABLED=true И задан ELASTICSEARCH_URL
-# (см. elasticsearch_enabled() ниже). Без ноды бэкенд работает
+# Meilisearch (поиск по базе знаний и шаблонам). Выключен по
+# умолчанию: Meili считается включённым, только когда
+# MEILISEARCH_ENABLED=true И задан MEILISEARCH_URL
+# (см. meilisearch_enabled() ниже). Без ноды бэкенд работает
 # на обычном гибридном поиске (backend/app/search.py).
-ELASTICSEARCH_URL = os.environ.get("ELASTICSEARCH_URL", "")
-ELASTICSEARCH_API_KEY = os.environ.get("ELASTICSEARCH_API_KEY", "")
-ELASTICSEARCH_USERNAME = os.environ.get("ELASTICSEARCH_USERNAME", "")
-ELASTICSEARCH_PASSWORD = os.environ.get("ELASTICSEARCH_PASSWORD", "")
-ELASTICSEARCH_INDEX_PREFIX = os.environ.get("ELASTICSEARCH_INDEX_PREFIX",
-                                            "lawyerai")
-ELASTICSEARCH_ENABLED = os.environ.get("ELASTICSEARCH_ENABLED",
-                                       "false").lower() == "true"
+MEILISEARCH_URL = os.environ.get("MEILISEARCH_URL", "")
+MEILISEARCH_API_KEY = os.environ.get("MEILISEARCH_API_KEY", "")
+MEILISEARCH_INDEX_PREFIX = os.environ.get("MEILISEARCH_INDEX_PREFIX",
+                                          "lawyerai")
+MEILISEARCH_ENABLED = os.environ.get("MEILISEARCH_ENABLED",
+                                     "false").lower() == "true"
 
 
-def elasticsearch_url() -> str:
-    return ELASTICSEARCH_URL
+def meilisearch_url() -> str:
+    return MEILISEARCH_URL
 
 
-def elasticsearch_api_key() -> str:
-    return ELASTICSEARCH_API_KEY
+def meilisearch_api_key() -> str:
+    return MEILISEARCH_API_KEY
 
 
-def elasticsearch_username() -> str:
-    return ELASTICSEARCH_USERNAME
+def meilisearch_index_prefix() -> str:
+    return MEILISEARCH_INDEX_PREFIX
 
 
-def elasticsearch_password() -> str:
-    return ELASTICSEARCH_PASSWORD
+def meilisearch_enabled() -> bool:
+    """Meili включён только когда MEILISEARCH_ENABLED=true И задан URL."""
+    return MEILISEARCH_ENABLED and bool(MEILISEARCH_URL)
 
 
-def elasticsearch_index_prefix() -> str:
-    return ELASTICSEARCH_INDEX_PREFIX
-
-
-def elasticsearch_enabled() -> bool:
-    """ES включён только когда ELASTICSEARCH_ENABLED=true И задан URL."""
-    return ELASTICSEARCH_ENABLED and bool(ELASTICSEARCH_URL)
 COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "false").lower() == "true"
 # Fail closed: without an explicit ENV the app runs as production.
 # "dev" enables the mock billing provider and the demo user, so it must

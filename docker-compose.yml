@@ -15,12 +15,12 @@ services:
       # SQLite по умолчанию живёт внутри контейнера. Для постоянной базы
       # задайте в backend/.env DATABASE_URL с внешним Postgres (профиль db).
       - DATABASE_URL=${DATABASE_URL:-sqlite:///./lawyerai.db}
-      # Поиск через Elasticsearch (профиль search): URL ноды внутри
-      # сети compose. Сам ES включается только при
-      # ELASTICSEARCH_ENABLED=true в backend/.env (см. README).
-      - ELASTICSEARCH_URL=http://elasticsearch:9200
+      # Поиск через Meilisearch (профиль search): URL ноды внутри
+      # сети compose. Сам Meili включается только при
+      # MEILISEARCH_ENABLED=true в backend/.env (см. README).
+      - MEILISEARCH_URL=http://meilisearch:7700
     depends_on:
-      elasticsearch:
+      meilisearch:
         condition: service_healthy
     ports:
       - "8000:8000"
@@ -44,37 +44,34 @@ services:
       - backend
     restart: unless-stopped
 
-  # Elasticsearch для поиска по базе знаний и шаблонам.
-  # Запуск: ELASTIC_PASSWORD=... docker compose --profile search up -d
-  # ELASTIC_PASSWORD берётся ТОЛЬКО из окружения хоста — без него
-  # контейнер не стартует. Порт 9200 опубликован ТОЛЬКО на localhost.
-  # TLS на HTTP-слое выключен сознательно (локальная разработка,
-  # xpack.security.http.ssl.enabled=false); транспорт между нодами
-  # остаётся зашифрованным, а в проде нужен https + валидный CA.
-  # Память: JVM 512 МБ, лимит контейнера 1 ГБ — для 512 чанков и
-  # 203 шаблонов этого достаточно с запасом.
-  elasticsearch:
+  # Meilisearch для поиска по каталогу шаблонов (гибрид: база знаний
+  # и /lawyer/search — только RAG, Meili их не касается).
+  # Запуск: MEILI_MASTER_KEY=... docker compose --profile search up -d
+  # MEILI_MASTER_KEY берётся ТОЛЬКО из окружения хоста — без него
+  # контейнер не стартует. Порт 7700 опубликован ТОЛЬКО на localhost.
+  # Телеметрия выключена (MEILI_NO_ANALYTICS=true).
+  # Память: лимит контейнера 512 МБ — для 500 шаблонов
+  # этого достаточно с запасом.
+  meilisearch:
     profiles:
       - search
-    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.7
-    container_name: lawyerai-elasticsearch
+    image: getmeili/meilisearch:v1.58.0
+    container_name: lawyerai-meilisearch
     environment:
-      - discovery.type=single-node
-      - xpack.security.enabled=true
-      - xpack.security.http.ssl.enabled=false
-      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD:?set ELASTIC_PASSWORD in the host environment}
-      - ES_JAVA_OPTS=-Xms512m -Xmx512m
-    mem_limit: 1g
+      - MEILI_MASTER_KEY=${MEILI_MASTER_KEY:?set MEILI_MASTER_KEY in the host environment}
+      - MEILI_NO_ANALYTICS=true
+      - MEILI_ENV=production
+    mem_limit: 512m
     ports:
-      - "127.0.0.1:9200:9200"
+      - "127.0.0.1:7700:7700"
     volumes:
-      - esdata:/usr/share/elasticsearch/data
+      - meilidata:/meili_data
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf -u elastic:$${ELASTIC_PASSWORD} http://localhost:9200/_cluster/health || exit 1"]
+      test: ["CMD-SHELL", "curl -sf http://localhost:7700/health || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 30
-      start_period: 30s
+      start_period: 10s
     restart: unless-stopped
 
   # Внешний Postgres. Запуск: docker compose --profile postgres up
@@ -97,4 +94,4 @@ services:
 
 volumes:
   pgdata:
-  esdata:
+  meilidata:

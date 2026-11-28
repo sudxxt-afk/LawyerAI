@@ -264,7 +264,7 @@ cd frontend && npm run build             # фронт: tsc + vite build
 | python-jose | 3.5.0 | JWT HS256 |
 | httpx | 0.29.0 | OpenRouter + фетчер |
 | reportlab / python-docx / pypdf | 5.1.2 / 1.2.0 / 7.2.0 | генерация DOCX/PDF, разбор PDF |
-| pytest | 9.2.0 | 86 тестов бэкенда |
+| pytest | 9.2.0 | 626 тестов бэкенда проходят, 9 skipped (2026-11-28) |
 | Node.js | 24 | `docker-compose`: `node:24-alpine` |
 | React / React DOM | 19.3.1 | |
 | React Router | 7.18.7 | |
@@ -272,76 +272,92 @@ cd frontend && npm run build             # фронт: tsc + vite build
 | Expo SDK / React Native | 58.1.0 / 0.88.1 | |
 | AsyncStorage | 3.1.1 | только нечувствительные настройки; токен — только в SecureStore |
 | PostgreSQL | 18 | `docker-compose`: `postgres:18-alpine`. Внимание: существующий volume `pgdata` от PG16 на PG18 не поднимется — нужен dump/restore, для свежих установок не актуально |
-| Elasticsearch | 9.5.7 | `docker-compose`: `docker.elastic.co/elasticsearch/elasticsearch:9.5.7`, профиль `search`, single-node, JVM 512 МБ, `mem_limit: 1g` |
-| elasticsearch-py | 9.5.1 | клиент для индексации и поиска (`backend/app/es_mappings.py`, `backend/scripts/index_to_elasticsearch.py`) |
+| Meilisearch | 1.58.0 | `docker-compose`: `getmeili/meilisearch:v1.58.0`, профиль `search`, `mem_limit: 512m` |
+| meilisearch-python-sdk | 8.1.6 | клиент для индексации и поиска (`backend/app/meili_settings.py`, `backend/scripts/index_to_meilisearch.py`) |
 
 Что сознательно НЕ используется: `passlib` (заброшен, ломается на bcrypt ≥ 4.1),
 `email-validator` (в коде нет `EmailStr` — email проверяется как обычная строка,
 поэтому пакет не ставится). Устаревших API в коде нет: `datetime.utcnow()` и
 `Query.get()` заменены на `datetime.now(timezone.utc)` и `Session.get()`.
 
-## Поиск через Elasticsearch
+## Поиск через Meilisearch
 
-По умолчанию бэкенд использует обычный гибридный поиск (`backend/app/search.py`)
-и Elasticsearch не нужен. ES — опциональное ускорение полнотекстового поиска
-по базе знаний (512 чанков) и шаблонам (203 документа) с русским анализатором
-(`ru_law`: стоп-слова, стеммер, юридические синонимы) и подсказками
-(edge n-gram) по заголовкам и текстам. Маппинги — в `backend/app/es_mappings.py`,
-индексы: `{ELASTICSEARCH_INDEX_PREFIX}_kb` и `{ELASTICSEARCH_INDEX_PREFIX}_templates`.
+Гибрид (2026-11-28): базу знаний, `/lawyer/search` и чат юриста обслуживает
+только RAG (локальный гибридный KnowledgeBase — TF-IDF + эмбеддинги +
+реранкер). Meilisearch — опциональное ускорение только для каталога
+шаблонов (500 документов): префиксный поиск + typo tolerance вместо
+русского стеммера (его у Meilisearch нет), русские стоп-слова,
+юридические синонимы и подсказки (префиксный поиск по заголовкам
+шаблонов). Настройки — в `backend/app/meili_settings.py`,
+индекс: `{MEILISEARCH_INDEX_PREFIX}_templates`.
+Проектный документ переезда — `MEILI_DESIGN.md` в корне репозитория.
+
+Честные ограничения против прежнего поиска: падежные формы коротких слов
+(≤4 букв: `иска`, `суда`) и глагол ↔ отглагольное существительное
+(`уволить`/`увольнение`) без ручных синонимов не находятся; поиска
+по подстроке внутри слова нет. Именно поэтому поиск по базе знаний
+оставлен на RAG — у Meili нет русского стеммера. Чат юриста
+и `/lawyer/search` — всегда только RAG, Meilisearch на них не влияет.
 
 ### Поднять ноду
 
 ```bash
-ELASTIC_PASSWORD=<длинный-случайный-пароль> docker compose --profile search up -d
+MEILI_MASTER_KEY=<длинный-случайный-ключ> docker compose --profile search up -d
 ```
 
-Нода — single-node `elasticsearch:9.5.7`, порт 9200 только на localhost,
-данные в volume `esdata`. Без `ELASTIC_PASSWORD` контейнер не стартует.
+Нода — `getmeili/meilisearch:v1.58.0`, порт 7700 только на localhost,
+данные в volume `meilidata`. Без `MEILI_MASTER_KEY` контейнер не стартует.
 Проверить здоровье:
 
 ```bash
-curl -u elastic:<пароль> http://localhost:9200/_cluster/health
+curl http://localhost:7700/health
 ```
 
 ### Проиндексировать
 
 ```bash
 cd backend
-# в .env: ELASTICSEARCH_URL=http://localhost:9200,
-# ELASTICSEARCH_USERNAME=elastic, ELASTICSEARCH_PASSWORD=<пароль>,
-# ELASTICSEARCH_ENABLED=true
-python scripts/index_to_elasticsearch.py --full         # пересоздать индексы и загрузить всё
-python scripts/index_to_elasticsearch.py --incremental  # только изменённые файлы (по хешам в data/es_index_state.json)
-python scripts/index_to_elasticsearch.py --dry-run      # план без подключения к ноде
+# в .env: MEILISEARCH_URL=http://127.0.0.1:7700,
+# MEILISEARCH_API_KEY=<ключ с правами search/documents/settings/stats/tasks>,
+# MEILISEARCH_ENABLED=true
+python scripts/index_to_meilisearch.py --full         # пересоздать индексы и загрузить всё
+python scripts/index_to_meilisearch.py --incremental  # только изменённые файлы (по хешам в data/meili_index_state.json)
+python scripts/index_to_meilisearch.py --dry-run      # план без подключения к ноде
 ```
 
-Скрипт в конце сверяет счётчики: в индексах должно быть 512 чанков и
-203 шаблона; несовпадение — exit code 1, недоступная нода — exit code 2.
+Скрипт в конце сверяет счётчик: в индексе должно быть 500 шаблонов;
+несовпадение — exit code 1, недоступная нода — exit code 2.
+Все операции асинхронны: после каждой скрипт ждёт задачу (`wait_for_task`),
+поэтому `--check-only` сразу после `--full` видит актуальные счётчики.
 
 ### Проверить
 
 ```bash
-curl -u elastic:<пароль> "http://localhost:9200/lawyerai_kb/_count"
-curl -u elastic:<пароль> "http://localhost:9200/lawyerai_templates/_count"
-cd backend && python scripts/index_to_elasticsearch.py --check-only
+curl -H "Authorization: Bearer <ключ>" "http://localhost:7700/indexes/lawyerai_templates/stats"
+cd backend && python scripts/index_to_meilisearch.py --check-only
 ```
 
 ### Лимиты памяти
 
-JVM ноды ограничена `ES_JAVA_OPTS=-Xms512m -Xmx512m`, контейнер — `mem_limit: 1g`.
-Для 512 чанков и 203 шаблонов этого достаточно с большим запасом; при росте
-базы знаний в разы поднимите `-Xmx` и `mem_limit` синхронно (половина лимита
-контейнера — под JVM, остальное — под кэш Lucene).
+Контейнер — `mem_limit: 512m`. Для 512 чанков и 500 шаблонов этого достаточно
+с запасом. Замерено на живой ноде (бинарник v1.58.0, эта VM): RSS ~25 МБ
+на холодную, пик ~122 МБ во время `--full`, после индексации ~114 МБ RSS
+(в основном mmap page cache индекса). Индекс на диске — 54 МБ всего
+(по ~27 МБ на индекс, реально занято ~14,5 МБ каждым). Docker-образ —
+~106 МБ сжатый (по Docker Hub API, исследование 2026-11-28; сам образ
+на этой VM не скачивался — docker отсутствует). При росте базы знаний
+в разы поднимите `mem_limit` (Meilisearch использует mmap, лимит
+контейнера — главный регулятор).
 
 ### Выключить
 
-В `backend/.env` поставьте `ELASTICSEARCH_ENABLED=false` (или уберите
-`ELASTICSEARCH_URL`) и перезапустите бэкенд — поиск вернётся на обычный
+В `backend/.env` поставьте `MEILISEARCH_ENABLED=false` (или уберите
+`MEILISEARCH_URL`) и перезапустите бэкенд — поиск вернётся на обычный
 гибридный, без ноды. Остановить саму ноду:
 
 ```bash
-docker compose --profile search stop elasticsearch
-docker compose --profile search down -v  # вместе с данными (volume esdata)
+docker compose --profile search stop meilisearch
+docker compose --profile search down -v  # вместе с данными (volume meilidata)
 ```
 
 ## Документация

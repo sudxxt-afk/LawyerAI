@@ -253,7 +253,7 @@ def _lawyer_answer(query: str, kb, user: User, depth: str, db=None):
                 "reason": "disabled", "engines": {}}
     web_chunks, web_links = [], []
     with ThreadPoolExecutor(max_workers=2) as pool:
-        # Chat retrieval is RAG-only by design: Elasticsearch serves
+        # Chat retrieval is RAG-only by design: Meilisearch serves
         # template/document search, the lawyer chat uses the local
         # hybrid KnowledgeBase (TF-IDF + embeddings + reranker), which
         # scores higher on the legal benchmark (recall@5 0.969 vs
