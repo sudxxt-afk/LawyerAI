@@ -45,6 +45,12 @@ export interface ChatMessage {
   created_at?: string
 }
 
+export interface MessagePage {
+  messages: ChatMessage[]
+  has_more: boolean
+  next_before_id: number | null
+}
+
 export interface Chat {
   id: string
   title: string
@@ -252,7 +258,15 @@ export const api = {
   patchChat: (id: string, body: Partial<Chat>) => req<Chat>(`/chats/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
   deleteChat: (id: string) => req(`/chats/${id}`, { method: 'DELETE' }),
   pinChat: (id: string) => req(`/chats/${id}/pin`, { method: 'POST' }),
-  listMessages: (id: string) => req<ChatMessage[]>(`/chats/${id}/messages`),
+  // Paginated history: first page = latest `limit` messages; pass
+  // `before_id` = previous page's next_before_id for older pages.
+  listMessages: (id: string, params?: { limit?: number; before_id?: number }) => {
+    const qs = new URLSearchParams()
+    if (params?.limit !== undefined) qs.set('limit', String(params.limit))
+    if (params?.before_id !== undefined) qs.set('before_id', String(params.before_id))
+    const s = qs.toString()
+    return req<MessagePage>(`/chats/${id}/messages${s ? `?${s}` : ''}`)
+  },
   rateMessage: (chatId: string, mid: string, rating: number) =>
     req(`/chats/${chatId}/messages/${mid}/rate`, { method: 'POST', body: JSON.stringify({ rating }) }),
   retryMessage: (chatId: string, mid: string) => req<ChatMessage>(`/chats/${chatId}/messages/${mid}/retry`, { method: 'POST' }),
@@ -404,27 +418,31 @@ export async function streamChatMessage(
     const parts = buffer.split('\n\n')
     buffer = parts.pop() || ''
     for (const part of parts) {
-      const line = part.trim()
-      if (!line.startsWith('data:')) continue
-      const payload = line.slice(5).trim()
-      if (payload === '[DONE]') continue
-      try {
-        const obj = JSON.parse(payload)
-        if (typeof obj === 'string') { full += obj; onDelta(obj) }
-        else if (obj.delta) { full += obj.delta; onDelta(obj.delta) }
-        else if (obj.content) { full += obj.content; onDelta(obj.content) }
-        else if (obj.sources) { sources = obj.sources; onSources(sources) }
-        else if (obj.done && obj.message) {
-          // Final message from the backend: real sources + web_search meta.
-          if (obj.message.sources) { sources = obj.message.sources; onSources(sources) }
-          if (obj.message.web_search) webSearch = obj.message.web_search
+      // One SSE event may span several lines (id: + data:); only data:
+      // lines carry a payload, id: lines are the event number.
+      for (const rawLine of part.split('\n')) {
+        const line = rawLine.trim()
+        if (!line.startsWith('data:')) continue
+        const payload = line.slice(5).trim()
+        if (payload === '[DONE]') continue
+        try {
+          const obj = JSON.parse(payload)
+          if (typeof obj === 'string') { full += obj; onDelta(obj) }
+          else if (obj.delta) { full += obj.delta; onDelta(obj.delta) }
+          else if (obj.content) { full += obj.content; onDelta(obj.content) }
+          else if (obj.sources) { sources = obj.sources; onSources(sources) }
+          else if (obj.done && obj.message) {
+            // Final message from the backend: real sources + web_search meta.
+            if (obj.message.sources) { sources = obj.message.sources; onSources(sources) }
+            if (obj.message.web_search) webSearch = obj.message.web_search
+          }
+          else if (obj.choices?.[0]?.delta?.content) {
+            const t = obj.choices[0].delta.content
+            full += t; onDelta(t)
+          }
+        } catch {
+          full += payload; onDelta(payload)
         }
-        else if (obj.choices?.[0]?.delta?.content) {
-          const t = obj.choices[0].delta.content
-          full += t; onDelta(t)
-        }
-      } catch {
-        full += payload; onDelta(payload)
       }
     }
   }

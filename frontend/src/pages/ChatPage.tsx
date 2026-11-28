@@ -11,6 +11,10 @@ export default function ChatPage({ mode }: Props) {
   const [chats, setChats] = useState<Chat[]>([])
   const [chatId, setChatId] = useState<string | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [hasMore, setHasMore] = useState(false)
+  const [nextBeforeId, setNextBeforeId] = useState<number | null>(null)
+  const [loadingOlder, setLoadingOlder] = useState(false)
+  const loadingOlderRef = useRef(false)
   const [sources, setSources] = useState<Source[]>([])
   const [input, setInput] = useState('')
   const [streaming, setStreaming] = useState(false)
@@ -47,23 +51,43 @@ export default function ChatPage({ mode }: Props) {
   }, [])
 
   useEffect(() => {
-    if (!chatId) { setMessages([]); setSources([]); return }
+    if (!chatId) { setMessages([]); setSources([]); setHasMore(false); setNextBeforeId(null); return }
     api.listMessages(chatId)
-      .then((m) => { setMessages(m); setSources(m.flatMap((x) => x.sources || [])) })
+      .then((page) => { setMessages(page.messages); setSources(page.messages.flatMap((x) => x.sources || [])); setHasMore(page.has_more); setNextBeforeId(page.next_before_id) })
       .catch(() => setMessages([]))
   }, [chatId])
 
-  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages])
+  const loadOlder = async () => {
+    if (!chatId || !nextBeforeId || loadingOlder) return
+    setLoadingOlder(true)
+    loadingOlderRef.current = true
+    try {
+      const page = await api.listMessages(chatId, { before_id: nextBeforeId })
+      setMessages((prev) => [...page.messages, ...prev])
+      setHasMore(page.has_more)
+      setNextBeforeId(page.next_before_id)
+    } catch {
+      setError('Не удалось загрузить более ранние сообщения.')
+    } finally {
+      setLoadingOlder(false)
+    }
+  }
+
+  useEffect(() => {
+    // Prepending older messages must not yank the view to the bottom.
+    if (loadingOlderRef.current) { loadingOlderRef.current = false; return }
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages])
 
   const newChat = async () => {
     try {
       const c = await api.createChat(mode)
-      setChats((prev) => [c, ...prev]); setChatId(c.id); setMessages([]); setSources([])
+      setChats((prev) => [c, ...prev]); setChatId(c.id); setMessages([]); setSources([]); setHasMore(false); setNextBeforeId(null)
     } catch {
       // Backend недоступен — локальный черновик чата
       const id = `local-${Date.now()}`
       setChats((prev) => [{ id, title: 'Новый чат', mode }, ...prev])
-      setChatId(id); setMessages([]); setSources([])
+      setChatId(id); setMessages([]); setSources([]); setHasMore(false); setNextBeforeId(null)
       setError(backendDownMessage())
     }
   }
@@ -154,6 +178,13 @@ export default function ChatPage({ mode }: Props) {
 
         <div className="chat-main">
           <div className="chat-messages">
+            {hasMore && (
+              <div style={{ textAlign: 'center', marginBottom: '0.5rem' }}>
+                <button className="btn btn-ghost btn-sm" onClick={loadOlder} disabled={loadingOlder}>
+                  {loadingOlder ? 'Загрузка…' : '↑ Показать более ранние сообщения'}
+                </button>
+              </div>
+            )}
             {messages.length === 0 && (
               <div className="empty">
                 <p><strong>{isLawyer ? 'Задайте вопрос юристу' : 'Задайте вопрос'}</strong></p>

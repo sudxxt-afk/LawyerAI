@@ -6,7 +6,7 @@ citations and regenerates once (plan 12).
 import json
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -451,14 +451,81 @@ def pin_chat(chat_id: int, user: User = Depends(get_current_user),
     return _chat_out(chat)
 
 
+def _sse_event(event_id: int, payload: dict) -> str:
+    """One SSE event: `id:` carries the per-stream sequential event
+    number (0-based), `data:` the JSON payload."""
+    return (f"id: {event_id}\n"
+            f"data: {json.dumps(payload, ensure_ascii=False)}\n\n")
+
+
 @router.get("/chats/{chat_id}/messages")
-def list_messages(chat_id: int, user: User = Depends(get_current_user),
+def list_messages(chat_id: int, limit: int = 20, before_id: int = None,
+                  user: User = Depends(get_current_user),
                   db: Session = Depends(get_db)):
+    """Paginated chat history (IDEAS.md #10).
+
+    First page = the `limit` latest messages, chronological order.
+    Pass `next_before_id` from the previous page as `before_id` to walk
+    older messages; every message is returned exactly once.
+
+    - `limit` is clamped to [1, 100] (out-of-range values are clamped,
+      never rejected).
+    - `before_id` must be the id of a message in THIS chat, otherwise
+      404. A foreign chat is 404, as with the other chat endpoints.
+    """
     chat = db.query(Chat).filter_by(id=chat_id, user_id=user.id).first()
     if not chat:
         raise HTTPException(404, "Диалог не найден")
-    rows = db.query(Message).filter_by(chat_id=chat_id).order_by(Message.id).all()
-    return [_msg_out(m) for m in rows]
+    limit = max(1, min(100, limit))
+    query = db.query(Message).filter_by(chat_id=chat_id)
+    if before_id is not None:
+        cursor = query.filter_by(id=before_id).first()
+        if not cursor:
+            raise HTTPException(404, "Сообщение не найдено")
+        query = query.filter(Message.id < before_id)
+    rows = query.order_by(Message.id.desc()).limit(limit + 1).all()
+    has_more = len(rows) > limit
+    page = rows[:limit][::-1]  # chronological order within the page
+    return {"messages": [_msg_out(m) for m in page],
+            "has_more": has_more,
+            "next_before_id": page[0].id if has_more else None}
+
+
+@router.get("/chats/{chat_id}/messages/{mid}/stream")
+def resume_message_stream(chat_id: int, mid: int,
+                          offset: int = Query(0, ge=0),
+                          user: User = Depends(get_current_user),
+                          db: Session = Depends(get_db)):
+    """Resume an interrupted SSE stream (IDEAS.md #10).
+
+    Re-streams the already saved assistant message `mid` from `offset`
+    characters into its content, with the same word `delta` chunks and
+    `id:` event numbers as the live stream, followed by a `done` event
+    carrying the full message. `offset` counts CHARACTERS (Python str
+    code points), not tokens or words; `offset >= len(content)` yields
+    only the `done` event. A non-assistant message or a foreign chat
+    is 404. Negative offset is 422.
+    """
+    chat = db.query(Chat).filter_by(id=chat_id, user_id=user.id).first()
+    if not chat:
+        raise HTTPException(404, "Диалог не найден")
+    msg = db.query(Message).filter_by(id=mid, chat_id=chat_id).first()
+    if not msg or msg.role != "assistant":
+        raise HTTPException(404, "Сообщение не найдено")
+    content = msg.content or ""
+    remaining = content[offset:]
+
+    def gen():
+        eid = 0
+        if remaining:
+            for word in remaining.split(" "):
+                yield _sse_event(eid, {"delta": word + " "})
+                eid += 1
+        yield _sse_event(eid, {"done": True, "message": _msg_out(msg)})
+
+    return StreamingResponse(gen(), media_type="text/event-stream",
+                            headers={"X-Accel-Buffering": "no",
+                                     "Cache-Control": "no-cache"})
 
 
 @router.post("/chats/{chat_id}/messages")
@@ -526,13 +593,16 @@ def send_message(chat_id: int, data: MessageIn,
 
     if data.stream:
         def gen():
-            # SSE: stream the answer in word chunks, then a done event
+            # SSE: stream the answer in word chunks, then a done event.
+            # Each event carries a sequential `id:` (0-based, per stream).
+            eid = 0
             for word in answer.split(" "):
-                yield f"data: {json.dumps({'delta': word + ' '}, ensure_ascii=False)}\n\n"
+                yield _sse_event(eid, {"delta": word + " "})
+                eid += 1
             done_msg = _msg_out(assistant)
             if web_search is not None:
                 done_msg["web_search"] = web_search
-            yield f"data: {json.dumps({'done': True, 'message': done_msg}, ensure_ascii=False)}\n\n"
+            yield _sse_event(eid, {"done": True, "message": done_msg})
         return StreamingResponse(gen(), media_type="text/event-stream",
                                 headers={"X-Accel-Buffering": "no",
                                          "Cache-Control": "no-cache"})
