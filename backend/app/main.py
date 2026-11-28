@@ -17,9 +17,10 @@ from fastapi.responses import JSONResponse
 
 from .db import Base, SessionLocal, engine
 from .logging_config import setup_logging
+from .metrics import metrics_middleware
 from .models import User
-from .routers import (admin, auth, billing, chats, documents, export, review,
-                      search, settings, templates)
+from .routers import (admin, auth, billing, chats, documents, export, metrics,
+                      review, search, settings, templates)
 
 setup_logging()
 logger = logging.getLogger("lawyerai")
@@ -170,11 +171,13 @@ async def maintenance_mode(request: Request, call_next):
     # Admin switch system.maintenance: when on, the API is closed except
     # for login (so users see the message), /api/admin/* and
     # /api/settings/admin (so an admin can turn it off again).
-    # /health stays open for probes.
+    # /health stays open for probes; /metrics stays open for the admin
+    # (it is admin-only itself — see routers/metrics.py).
     path = request.url.path
     if (path.startswith("/api/") and not path.startswith("/api/admin")
             and not path.startswith("/api/settings/admin")
-            and path != "/api/auth/login" and _maintenance_on()):
+            and path != "/api/auth/login" and path != "/api/metrics"
+            and _maintenance_on()):
         return JSONResponse(
             {"detail": "Сервис временно недоступен: технические работы"},
             status_code=503)
@@ -211,6 +214,12 @@ async def rate_limit(request: Request, call_next):
     return await call_next(request)
 
 
+# Metrics middleware is registered LAST so it runs FIRST (Starlette:
+# the last added middleware is the outermost) and records every
+# request, including 429s from rate_limit and 503s from maintenance.
+app.middleware("http")(metrics_middleware)
+
+
 @app.get("/health")
 def health():
     # Deliberately minimal: no mock_mode flag — a public endpoint must
@@ -220,5 +229,5 @@ def health():
 
 for router in (auth.router, chats.router, search.router, templates.router,
                documents.router, review.router, settings.router,
-               billing.router, admin.router, export.router):
+               billing.router, admin.router, export.router, metrics.router):
     app.include_router(router, prefix="/api")
