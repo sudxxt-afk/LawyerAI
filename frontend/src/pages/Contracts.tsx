@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { api, backendDownMessage, ApiError, type Template } from '../api'
+import { api, backendDownMessage, ApiError, type Template, type TemplateCategory } from '../api'
 import { FALLBACK_TEMPLATES, TEMPLATE_CATEGORIES } from '../data'
 
 type Sort = 'popular' | 'new' | 'name'
@@ -43,7 +43,9 @@ export function Contracts() {
   const [q, setQ] = useState('')
   const [category, setCategory] = useState('Все')
   const [sort, setSort] = useState<Sort>('popular')
-  const [categories, setCategories] = useState<string[]>(TEMPLATE_CATEGORIES)
+  const [categories, setCategories] = useState<TemplateCategory[]>(
+    TEMPLATE_CATEGORIES.map((c) => ({ id: c, name: c })),
+  )
   const [templates, setTemplates] = useState<Template[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -51,7 +53,14 @@ export function Contracts() {
 
   useEffect(() => {
     api.getTemplateCategories()
-      .then((cats) => { if (cats.length) setCategories(['Все', ...cats]) })
+      .then((cats) => {
+        if (cats.length) {
+          const norm: TemplateCategory[] = cats.map((c: TemplateCategory | string) =>
+            typeof c === 'string' ? { id: c, name: c } : { id: c.id, name: c.name || c.id, count: c.count },
+          )
+          setCategories([{ id: 'Все', name: 'Все' }, ...norm])
+        }
+      })
       .catch(() => { /* остаёмся на локальном списке категорий */ })
   }, [])
 
@@ -92,7 +101,9 @@ export function Contracts() {
 
       <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
         {categories.map((c) => (
-          <button key={c} className={`chip${category === c ? ' active' : ''}`} onClick={() => setCategory(c)}>{c}</button>
+          <button key={c.id} className={`chip${category === c.id ? ' active' : ''}`} onClick={() => setCategory(c.id)}>
+            {c.name}{typeof c.count === 'number' ? ` (${c.count})` : ''}
+          </button>
         ))}
       </div>
 

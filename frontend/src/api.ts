@@ -78,7 +78,13 @@ export interface Tariff {
   lawyer_per_day: number
   general_per_day: number
   docs_per_month: number
-  features: string[]
+  features?: string[]
+}
+
+export interface TemplateCategory {
+  id: string
+  name: string
+  count?: number
 }
 
 export interface User {
@@ -177,7 +183,7 @@ export const api = {
     const s = qs.toString()
     return req<Template[]>(`/templates${s ? `?${s}` : ''}`)
   },
-  getTemplateCategories: () => req<string[]>('/templates/categories'),
+  getTemplateCategories: () => req<TemplateCategory[]>('/templates/categories'),
   getTemplate: (slug: string) => req<Template>(`/templates/${slug}`),
   createDocument: (template_slug: string, answers: Record<string, string>) =>
     req<DocItem>('/documents', { method: 'POST', body: JSON.stringify({ template_slug, answers }) }),
