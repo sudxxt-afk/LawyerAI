@@ -109,7 +109,7 @@ export default function Landing() {
                 <h3>{t.name}</h3>
                 <p style={{ fontSize: '1.6rem', fontWeight: 800 }}>{t.price === 0 ? '0 ₽' : `${t.price.toLocaleString('ru-RU')} ₽/мес`}</p>
                 <ul className="small muted" style={{ paddingLeft: '1.1rem' }}>
-                  {t.features.map((f) => <li key={f}>{f}</li>)}
+                  {(t.features ?? []).map((f) => <li key={f}>{f}</li>)}
                 </ul>
                 <Link className="btn btn-outline btn-sm" to="/pricing" style={{ marginTop: '0.75rem' }}>Подробнее</Link>
               </div>

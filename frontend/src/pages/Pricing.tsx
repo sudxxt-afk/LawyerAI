@@ -38,7 +38,7 @@ export function Pricing() {
                 <li>{t.lawyer_per_day} запросов юристу в день</li>
                 <li>{t.general_per_day} общих запросов в день</li>
                 <li>{t.docs_per_month >= 1000000 ? 'Документы без ограничений' : `${t.docs_per_month} документов в месяц`}</li>
-                {t.features.map((f) => <li key={f}>{f}</li>)}
+                {(t.features ?? []).map((f) => <li key={f}>{f}</li>)}
               </ul>
               <button className="btn btn-block" style={{ marginTop: '0.75rem' }} onClick={() => choose(t.id)}>
                 {user?.tariff === t.id ? 'Текущий тариф' : t.price === 0 ? 'Начать бесплатно' : 'Выбрать тариф'}
