@@ -236,7 +236,6 @@ async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
-  health: () => req<{ status: string }>('/health'),
   tariffs: () => req<Tariff[]>('/tariffs'),
   register: (body: { email: string; password: string; name: string; user_type: string; consent?: boolean }) =>
     req<{ access_token: string; user: User }>('/auth/register', { method: 'POST', body: JSON.stringify(body) }),
@@ -244,18 +243,13 @@ export const api = {
     req<{ access_token: string; user: User }>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password, totp_code: totp_code || '' }) }),
   me: () => req<User>('/auth/me'),
   forgot: (email: string) => req<{ ok: boolean }>('/auth/forgot', { method: 'POST', body: JSON.stringify({ email }) }),
-  reset: (token: string, password: string) =>
-    req<{ ok: boolean }>('/auth/reset', { method: 'POST', body: JSON.stringify({ token, password }) }),
   sessions: () => req<{ id: string; device: string; created_at: string }[]>('/auth/sessions'),
   deleteSession: (id: string) => req(`/auth/sessions/${id}`, { method: 'DELETE' }),
-  refresh: () => req<{ access_token: string }>('/auth/refresh', { method: 'POST' }),
   logout: () => req('/auth/logout', { method: 'POST' }).catch(() => undefined),
 
   listChats: (mode?: string) => req<Chat[]>(`/chats${mode ? `?mode=${mode}` : ''}`),
   createChat: (mode: 'general' | 'lawyer', title?: string) =>
     req<Chat>('/chats', { method: 'POST', body: JSON.stringify({ mode, title }) }),
-  getChat: (id: string) => req<Chat>(`/chats/${id}`),
-  patchChat: (id: string, body: Partial<Chat>) => req<Chat>(`/chats/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
   deleteChat: (id: string) => req(`/chats/${id}`, { method: 'DELETE' }),
   pinChat: (id: string) => req(`/chats/${id}/pin`, { method: 'POST' }),
   // Paginated history: first page = latest `limit` messages; pass
@@ -270,10 +264,6 @@ export const api = {
   rateMessage: (chatId: string, mid: string, rating: number) =>
     req(`/chats/${chatId}/messages/${mid}/rate`, { method: 'POST', body: JSON.stringify({ rating }) }),
   retryMessage: (chatId: string, mid: string) => req<ChatMessage>(`/chats/${chatId}/messages/${mid}/retry`, { method: 'POST' }),
-
-  lawyerSearch: (query: string, region?: string, depth?: string) =>
-    req<{ results: { title: string; act: string; article: string; snippet: string; url: string; source: string; date?: string }[] }>(
-      '/lawyer/search', { method: 'POST', body: JSON.stringify({ query, region, depth }) }),
 
   listTemplates: (params?: { q?: string; category?: string; sort?: 'popular' | 'new' | 'name' }) => {
     const qs = new URLSearchParams()
@@ -297,7 +287,6 @@ export const api = {
   createDocument: (template_slug: string, answers: Record<string, string>) =>
     req<DocItem>('/documents', { method: 'POST', body: JSON.stringify({ template_slug, answers }) }),
   listDocuments: () => req<DocItem[]>('/documents'),
-  getDocument: (id: string) => req<DocItem & { content?: string; answers?: Record<string, string> }>(`/documents/${id}`),
   patchDocument: (id: string, body: Record<string, unknown>) =>
     req<DocItem>(`/documents/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
   deleteDocument: (id: string) => req(`/documents/${id}`, { method: 'DELETE' }),
@@ -345,7 +334,6 @@ export const api = {
   adminStats: () => req<{ users: number; chats_today: number; documents: number; reviews: number }>('/admin/stats'),
   adminUsers: () => req<User[]>('/admin/users'),
   adminQuality: () => req<{ id: string; question: string; answer: string; rating: number | null; created_at: string }[]>('/admin/quality'),
-  adminAudit: () => req<{ id: string; action: string; user: string; created_at: string }[]>('/admin/audit'),
   // POST /export returns a ZIP archive (application/zip), not JSON and
   // not an email link: the file is downloaded immediately.
   exportData: async () => {

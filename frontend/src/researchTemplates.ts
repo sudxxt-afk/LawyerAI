@@ -1706,5 +1706,3 @@ export const RESEARCH_TEMPLATES: Template[] = [
   },
 ]
 export const RESEARCH_CATEGORIES = ['Все', 'Бизнес', 'Работа', 'Частные', 'Недвижимость', 'Семья', 'Наследство', 'Претензии', 'Заявления', 'Иски', 'Финансы', 'Налоги', 'Жильё и ЖКХ', 'Авто и ПДД', 'Защита потребителей', 'Госорганы и суды']
-
-export const SLUG_ALIASES: Record<string, string> = {"services": "dogovor-okazaniya-uslug", "contractor": "dogovor-podryada", "supply": "dogovor-postavki", "sale": "dogovor-kupli-prodazhi-tovara", "rent-premises": "dogovor-arendy-pomeshcheniya", "rent-equipment": "dogovor-arendy-oborudovaniya", "nda": "soglashenie-nda", "agency": "dogovor-agentskiy", "loan-org": "dogovor-zaema-biznes", "employment": "trudovoy-dogovor", "gph": "dogovor-gph", "rent-flat": "dogovor-nayma-kvartiry", "loan-individual": "dogovor-zaema-fizlica", "claim-seller": "pretenziya-tovar-nekachestvennyy"}

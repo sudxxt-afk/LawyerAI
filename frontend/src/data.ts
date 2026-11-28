@@ -1,5 +1,3 @@
-import type { Tariff, Template } from './api'
-
 export const VERIFIED_SOURCES = [
   { name: 'pravo.gov.ru', url: 'https://pravo.gov.ru', desc: 'Официальный интернет-портал правовой информации' },
   { name: 'vsrf.ru', url: 'https://www.vsrf.ru', desc: 'Верховный Суд Российской Федерации' },
