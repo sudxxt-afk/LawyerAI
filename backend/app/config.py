@@ -39,6 +39,12 @@ OPENROUTER_LAWYER_MODEL = os.environ.get("OPENROUTER_LAWYER_MODEL", OPENROUTER_M
 OPENROUTER_CHEAP_MODEL = os.environ.get("OPENROUTER_CHEAP_MODEL",
                                         "deepseek/deepseek-v4.1-flash")
 
+# HyDE (Hypothetical Document Embeddings, см. app/rag.py): включён по
+# умолчанию, но реально работает, только когда LLM доступен (есть
+# OPENROUTER_API_KEY, не mock-режим). Kill-switch на каждый запрос —
+# LAWYERAI_DISABLE_HYDE=1 (см. rag.hyde_available).
+HYDE_ENABLED = os.environ.get("HYDE_ENABLED", "true").lower() == "true"
+
 # Elasticsearch (поиск по базе знаний и шаблонам). Выключен по
 # умолчанию: ES считается включённым, только когда
 # ELASTICSEARCH_ENABLED=true И задан ELASTICSEARCH_URL

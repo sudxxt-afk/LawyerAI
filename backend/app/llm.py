@@ -27,7 +27,8 @@ MODEL = config.OPENROUTER_MODEL
 LAWYER_MODEL = config.OPENROUTER_LAWYER_MODEL
 CHEAP_MODEL = config.OPENROUTER_CHEAP_MODEL
 
-CHEAP_TASKS = {"title", "summary", "classify", "faq", "rewrite", "suggest"}
+CHEAP_TASKS = {"title", "summary", "classify", "faq", "rewrite", "suggest",
+               "hyde"}
 MAIN_TASKS = {"lawyer_answer", "review", "clause", "general"}
 
 
@@ -174,11 +175,13 @@ def _anonymize_messages(messages, user=None, extra_values=None):
 
 
 def chat_complete(messages, model=None, temperature=0.7, max_tokens=2000,
-                  task: str = "general", user=None):
+                  task: str = "general", user=None, timeout: float = 120):
     """Return (text, usage dict with prompt/completion tokens).
 
     In mock mode raises _MockMode — callers fall back to the local mock
     generator. Usage comes from the real OpenRouter response (P0-2).
+    timeout: HTTP-таймаут в секундах (HyDE вызывает с коротким, чтобы
+    медленный черновик не тормозил поиск, см. rag._generate_hyde_draft).
     """
     from .costs import usage_from_response
 
@@ -195,7 +198,7 @@ def chat_complete(messages, model=None, temperature=0.7, max_tokens=2000,
         # means anonymization missed something — log it, never send raw.
         logger.warning("chat_complete: personal-data pattern survived "
                        "anonymization before an OpenRouter call")
-    with httpx.Client(timeout=120) as client:
+    with httpx.Client(timeout=timeout) as client:
         r = client.post(f"{API_BASE}/chat/completions", headers=_headers(), json={
             "model": model, "messages": anonymized,
             "temperature": temperature, "max_tokens": max_tokens, "stream": False})
