@@ -17,10 +17,15 @@ os.makedirs(GENERATED_DIR, exist_ok=True)
 
 
 def render_text(text: str, answers: dict) -> str:
-    """Substitute {var} placeholders; unknown vars stay visible as-is."""
+    """Substitute {var} placeholders; unknown vars become an empty string.
+
+    Required fields are enforced earlier by _validate_answers (422 in
+    routers/documents.py), so by the time rendering runs any unknown
+    variable is optional — it must not leak into DOCX/PDF as a raw {var}.
+    """
     def repl(m):
         key = m.group(1)
-        return str(answers.get(key, "{" + key + "}"))
+        return str(answers.get(key, ""))
     return re.sub(r"\{([a-zA-Z0-9_]+)\}", repl, text)
 
 
