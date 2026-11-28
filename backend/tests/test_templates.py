@@ -92,3 +92,20 @@ def test_template_rendering():
     rendered = render_template(tpl, answers)
     assert rendered["body"]
     assert all(text for _, text in rendered["body"])
+
+
+def test_render_text_unknown_optional_vars_become_empty():
+    from app.contracts import render_text
+
+    text = "Сумма {amount} рублей ({amount_words}). Срок: {term}. Неизвестно: {foo}."
+    rendered = render_text(text, {"amount": "50000", "amount_words": "Пятьдесят тысяч рублей ноль копеек"})
+    assert "{foo}" not in rendered
+    assert "{term}" not in rendered
+    assert "Пятьдесят тысяч рублей ноль копеек" in rendered
+    assert rendered.startswith("Сумма 50000 рублей (Пятьдесят тысяч рублей ноль копеек). Срок: .")
+
+
+def test_render_text_known_vars_unchanged():
+    from app.contracts import render_text
+
+    assert render_text("г. {city}, {date}", {"city": "Москва", "date": "28.11.2026"}) == "г. Москва, 28.11.2026"

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api, type ChatMessage as Msg, type Source } from '../api'
+import { formatRuDate, sumToWords } from '../num2words'
 
 export function ChatMessageView({ msg, chatId, onRated }: { msg: Msg; chatId: string; onRated?: () => void }) {
   const [copied, setCopied] = useState(false)
@@ -69,14 +70,14 @@ export function ContractPreview({ title, fields, answers, clauses }: {
     }
     return BLANK
   }
-  // Значение плейсхолдера {key}: заполненное значение, для производных
-  // {amount_words} — значение базового числового поля, иначе null (пустое поле).
+  // Значение плейсхолдера {key}: заполненное значение; для производных
+  // {amount_words} — сумма прописью (как backend sum_to_words), иначе null.
   const resolvePlaceholder = (key: string): string | null => {
     const v = answers[key]?.trim()
     if (v) return v
     if (key.endsWith('_words')) {
       const base = answers[key.slice(0, -'_words'.length)]?.trim()
-      if (base) return base
+      if (base) return sumToWords(base) ?? base
     }
     return null
   }
@@ -93,10 +94,12 @@ export function ContractPreview({ title, fields, answers, clauses }: {
     })
   }
   const today = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })
+  const docDateRaw = (answers.date || answers.doc_date || '').trim()
+  const docDate = docDateRaw ? formatRuDate(docDateRaw) : today
   return (
     <div className="a4">
       <h2>{renderText(title)}</h2>
-      <p>г. <span className="doc-field">{fieldVal('city', 'doc_city')}</span>, <span className="doc-field">{answers.date || answers.doc_date || today}</span></p>
+      <p>г. <span className="doc-field">{fieldVal('city', 'doc_city')}</span>, <span className="doc-field">{docDate}</span></p>
       <p><span className="doc-field">{fieldVal('party_a', 'principal_name')}</span>, именуемое в дальнейшем «Сторона 1», с одной стороны, и <span className="doc-field">{fieldVal('party_b', 'agent_name')}</span>, именуемое в дальнейшем «Сторона 2», с другой стороны, заключили настоящий договор о нижеследующем:</p>
       {clauses.map((c) => (
         <div key={c.id}>
