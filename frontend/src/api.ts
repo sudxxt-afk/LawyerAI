@@ -15,6 +15,22 @@ export interface Source {
   edition_date?: string
   url?: string
   title?: string
+  // Web-search link results (no act/article): real URL + snippet.
+  snippet?: string
+  source?: string
+  priority?: number
+  aggregator?: boolean
+  needs_primary_verification?: boolean
+}
+
+export interface WebSearchMeta {
+  enabled: boolean
+  used: boolean
+  provider: string
+  results_count: number
+  reason?: string
+  cached?: boolean
+  engines?: Record<string, { status: string; results: number }>
 }
 
 export interface ChatMessage {
@@ -22,6 +38,7 @@ export interface ChatMessage {
   role: 'user' | 'assistant'
   content: string
   sources?: Source[]
+  web_search?: WebSearchMeta
   model?: string
   tokens?: number
   rating?: number | null
@@ -330,6 +347,7 @@ export async function streamChatMessage(
   const decoder = new TextDecoder()
   let full = ''
   let sources: Source[] = []
+  let webSearch: WebSearchMeta | undefined
   let buffer = ''
   for (;;) {
     const { done, value } = await reader.read()
@@ -348,6 +366,11 @@ export async function streamChatMessage(
         else if (obj.delta) { full += obj.delta; onDelta(obj.delta) }
         else if (obj.content) { full += obj.content; onDelta(obj.content) }
         else if (obj.sources) { sources = obj.sources; onSources(sources) }
+        else if (obj.done && obj.message) {
+          // Final message from the backend: real sources + web_search meta.
+          if (obj.message.sources) { sources = obj.message.sources; onSources(sources) }
+          if (obj.message.web_search) webSearch = obj.message.web_search
+        }
         else if (obj.choices?.[0]?.delta?.content) {
           const t = obj.choices[0].delta.content
           full += t; onDelta(t)
@@ -357,7 +380,7 @@ export async function streamChatMessage(
       }
     }
   }
-  return { id: `msg-${Date.now()}`, role: 'assistant', content: full, sources }
+  return { id: `msg-${Date.now()}`, role: 'assistant', content: full, sources, web_search: webSearch }
 }
 
 export function backendDownMessage(): string {

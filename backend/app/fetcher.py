@@ -110,18 +110,37 @@ def is_fetchable(url: str) -> bool:
 
 
 def fetch_url(url: str, timeout: float = TIMEOUT_SECONDS) -> str:
-    """Fetch one whitelisted URL, return text (max 2 MB). Raises on failure."""
+    """Fetch one whitelisted URL, return text (max 2 MB). Raises on failure.
+
+    The body is read in 64 KB chunks and the stream is closed as soon as
+    the 2 MB cap is reached — a huge response never lands in memory whole
+    (the old code did resp.content[:MAX_BODY_BYTES], i.e. downloaded
+    everything first).
+    """
     if not is_fetchable(url):
         raise ValueError(f"URL not allowed: {url}")
     with _client(timeout) as client:
-        resp = client.get(url)
-        if resp.status_code in (301, 302, 307, 308):
-            location = resp.headers.get("location", "")
-            if not location or not is_fetchable(location):
-                raise ValueError("Redirect outside whitelist")
-            resp = client.get(location)
-        resp.raise_for_status()
-        content = resp.content[:MAX_BODY_BYTES]
+        with client.stream("GET", url) as resp:
+            if resp.status_code in (301, 302, 307, 308):
+                location = resp.headers.get("location", "")
+                if not location or not is_fetchable(location):
+                    raise ValueError("Redirect outside whitelist")
+                resp.close()
+                return fetch_url(location, timeout=timeout)
+            resp.raise_for_status()
+            chunks = []
+            total = 0
+            for chunk in resp.iter_bytes(64 * 1024):
+                if not chunk:
+                    continue
+                room = MAX_BODY_BYTES - total
+                if room <= 0:
+                    break
+                chunks.append(chunk[:room])
+                total += len(chunk[:room])
+                if total >= MAX_BODY_BYTES:
+                    break
+            content = b"".join(chunks)
         return content.decode(resp.encoding or "utf-8", errors="ignore")
 
 

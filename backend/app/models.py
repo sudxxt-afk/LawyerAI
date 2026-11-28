@@ -225,3 +225,18 @@ class SearchLog(Base):
     domains_json = Column(Text, default="[]")
     results_count = Column(Integer, default=0)
     created_at = Column(DateTime, default=_now)
+
+
+class SearchCache(Base):
+    """Cache of web-search results (real-web-search).
+
+    Key: sha256 of normalized query + provider + domain filter +
+    consultant-open flag. Results are public legal info (no user data),
+    so one shared cache is safe. TTL is enforced on read (1 hour);
+    stale rows are overwritten on the next miss.
+    """
+    __tablename__ = "search_cache"
+    key = Column(String(64), primary_key=True)
+    results_json = Column(Text, default="[]")
+    meta_json = Column(Text, default="{}")
+    created_at = Column(DateTime, default=_now)

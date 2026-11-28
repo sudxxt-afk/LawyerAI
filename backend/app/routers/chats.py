@@ -65,50 +65,126 @@ def _sources_for(chunks) -> list:
     return out
 
 
-def _web_chunks_for_gaps(query: str, kb) -> list:
-    """Fetch whitelisted official texts for (act, article) pairs named in the
-    query that the local KB does NOT cover (V-22 wiring). Best-effort: any
-    failure means no web chunks and the answer falls back to local RAG /
-    the no-source text. The real provider is only called when there is an
-    actual gap, so plain questions never touch the network."""
-    from ..search import get_provider, parse_article_refs
+def _web_search(query: str, kb, db, depth: str):
+    """Real parallel web search for the lawyer chat.
 
-    _code_acts = {
-        "гк": "Гражданский кодекс", "тк": "Трудовой кодекс",
-        "зозпп": "О защите прав потребителей",
-        "гпк": "Гражданский процессуальный",
-        "коап": "об административных правонарушениях",
-        "жк": "Жилищный кодекс", "ск": "Семейный кодекс",
-        "нк": "Налоговый кодекс",
-    }
-    refs = parse_article_refs(query)
-    if not refs:
-        return []
-    missing = [(code, art) for code, art in refs
-               if kb.find_article(_code_acts.get(code, ""), art) is None]
-    if not missing:
-        return []
+    RAG and web search are NOT run here — the caller runs RAG in parallel
+    with this function. Returns (web_chunks, web_link_sources, meta):
+    - web_chunks: full article texts (act/article) for the LLM context;
+    - web_link_sources: DuckDuckGo link results (real URLs) for the
+      sources panel;
+    - meta: {enabled, used, provider, results_count, reason, engines}.
+    When web search is disabled in settings or every leg fails, the meta
+    says so honestly and the caller answers from RAG only — mock web
+    sources are NEVER invented.
+    """
+    from ..search import (WebSearchProvider, get_search_settings)
+
+    # Settings are read on a FRESH session: the request's db session must
+    # never be used from the worker thread (SQLAlchemy sessions are not
+    # thread-safe).
+    from ..db import SessionLocal
+    _settings_db = SessionLocal()
     try:
-        results = get_provider().search(query, limit=3)
-    except Exception:
-        return []
-    return [{"act": r.get("act"), "article": r.get("article"),
-             "part": r.get("part", ""), "edition_date": r.get("date", ""),
-             "text": r.get("snippet", ""), "source_url": r.get("url", ""),
-             "tags": []} for r in results]
+        settings = get_search_settings(_settings_db)
+    finally:
+        _settings_db.close()
+    provider_name = settings.get("provider", "duckduckgo")
+    meta = {"enabled": bool(settings.get("web_search_enabled", True)),
+            "used": False, "provider": provider_name,
+            "results_count": 0, "reason": "", "engines": {}}
+    if not meta["enabled"]:
+        meta["reason"] = "disabled"
+        return [], [], meta
+    try:
+        provider = WebSearchProvider(
+            settings=settings,
+            ddg=None, articles=None)
+        results, meta = provider.search_with_meta(
+            query, limit=int(settings.get("max_sources", 5) or 5))
+    except Exception as exc:  # noqa: BLE001 — web search must never break chat
+        meta["reason"] = f"error: {exc}"
+        return [], [], meta
+    meta["enabled"] = True
+    if not results:
+        engines = meta.get("engines", {})
+        problems = [f"{name}: {info.get('status')}"
+                    for name, info in engines.items()
+                    if info.get("status") not in ("ok", "empty", "not_run")]
+        meta["reason"] = ("недоступен (" + ", ".join(problems) + ")"
+                          if problems else "не дал результатов")
+        return [], [], meta
+    meta["used"] = True
+    meta["results_count"] = len(results)
+    web_chunks, web_links = [], []
+    for r in results:
+        if r.get("act") and r.get("snippet"):
+            web_chunks.append({
+                "act": r.get("act"), "article": r.get("article"),
+                "part": r.get("part", ""), "edition_date": r.get("date", ""),
+                "text": r.get("snippet", ""), "source_url": r.get("url", ""),
+                "tags": []})
+        else:
+            web_links.append({
+                "act": "", "article": "", "part": "",
+                "edition_date": r.get("date", ""),
+                "url": r.get("url", ""),
+                "title": r.get("title", "") or r.get("url", ""),
+                "snippet": r.get("snippet", ""),
+                "source": r.get("source", ""),
+                "priority": r.get("priority", 9),
+                "aggregator": bool(r.get("aggregator")),
+                "needs_primary_verification": bool(
+                    r.get("needs_primary_verification")),
+            })
+    return web_chunks, web_links, meta
 
 
-def _lawyer_answer(query: str, kb, user: User, depth: str):
-    """Build lawyer answer: RAG -> LLM or mock -> post-check (retry once).
+def _web_unavailable_note(meta: dict) -> str:
+    """Honest one-liner appended to the answer when web search was wanted
+    but produced nothing. Never invents sources; says RAG-only instead."""
+    if meta.get("used"):
+        return ""
+    if meta.get("reason") == "disabled":
+        return ("\n\nПримечание: веб-поиск выключен в настройках, ответ "
+                "построен только по локальной базе знаний.")
+    reason = meta.get("reason") or "недоступен"
+    return (f"\n\nПримечание: веб-поиск {reason}, ответ построен только "
+            "по локальной базе знаний.")
 
-    Returns (answer, sources, usage, cost_usd). Usage comes from the real
-    OpenRouter response when available (P0-2).
+
+def _lawyer_answer(query: str, kb, user: User, depth: str, db=None):
+    """Build lawyer answer: RAG + web search in parallel -> LLM or mock
+    -> post-check (retry once).
+
+    Returns (answer, sources, usage, cost_usd, web_search_meta). Usage
+    comes from the real OpenRouter response when available (P0-2).
+    RAG and web search run concurrently with a shared ~20 s deadline;
+    a slow or dead web leg never blocks the answer.
     """
     from ..costs import cost_of
 
     top_k = 5 if depth == "deep" else 3
-    chunks = kb.search(query, top_k=top_k)
-    web_chunks = _web_chunks_for_gaps(query, kb)
+    # RAG and web search in parallel (ThreadPoolExecutor, shared deadline).
+    from concurrent.futures import ThreadPoolExecutor
+    web_meta = {"enabled": False, "used": False,
+                "provider": "duckduckgo", "results_count": 0,
+                "reason": "disabled", "engines": {}}
+    web_chunks, web_links = [], []
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        rag_future = pool.submit(kb.search, query, top_k=top_k)
+        web_future = pool.submit(_web_search, query, kb, db, depth)
+        try:
+            chunks = rag_future.result(timeout=20)
+        except Exception:
+            chunks = kb.search(query, top_k=top_k)
+        try:
+            web_chunks, web_links, web_meta = web_future.result(timeout=20)
+        except Exception as exc:  # noqa: BLE001 — web leg died: RAG-only
+            web_meta = {"enabled": True, "used": False,
+                        "provider": "duckduckgo", "results_count": 0,
+                        "reason": f"unavailable (timeout: {exc})",
+                        "engines": {}}
     if web_chunks:
         seen = {(c.get("act"), str(c.get("article"))) for c in chunks}
         extra = [c for c in web_chunks
@@ -119,6 +195,11 @@ def _lawyer_answer(query: str, kb, user: User, depth: str):
     check_kb = (KnowledgeBase(chunks=list(kb.chunks) + web_chunks)
                 if web_chunks else kb)
     sources = _sources_for(chunks)
+    seen_urls = {s.get("url") for s in sources}
+    for link in web_links:
+        if link.get("url") and link["url"] not in seen_urls:
+            sources.append(link)
+            seen_urls.add(link["url"])
     usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
     if llm.is_mock_mode():
         answer = llm.mock_lawyer_answer(query, chunks)
@@ -148,13 +229,16 @@ def _lawyer_answer(query: str, kb, user: User, depth: str):
             answer = llm.mock_lawyer_answer(query, chunks)
             if check_citations(answer, check_kb):
                 answer = strip_invented_citations(answer, check_kb)
+    note = _web_unavailable_note(web_meta)
+    if note:
+        answer = answer.rstrip() + note
     if not usage.get("total_tokens"):
         usage = {"prompt_tokens": len(query.split()) * 2,
                  "completion_tokens": len(answer.split()),
                  "total_tokens": len(query.split()) * 2 + len(answer.split())}
     cost = cost_of(llm.LAWYER_MODEL, usage["prompt_tokens"],
                    usage["completion_tokens"])
-    return answer, sources, usage, cost
+    return answer, sources, usage, cost, web_meta
 
 
 def _general_answer(query: str, history: list, user: User = None):
@@ -283,9 +367,10 @@ def send_message(chat_id: int, data: MessageIn,
     history = db.query(Message).filter_by(chat_id=chat.id).order_by(Message.id).all()
 
     kb = get_kb()
+    web_search = None
     if chat.mode == "lawyer":
-        answer, sources, usage, cost = _lawyer_answer(data.content, kb, user,
-                                                      data.depth)
+        answer, sources, usage, cost, web_search = _lawyer_answer(
+            data.content, kb, user, data.depth, db=db)
         model = llm.LAWYER_MODEL
     else:
         answer, model, usage, cost = _general_answer(data.content, history, user)
@@ -314,11 +399,17 @@ def send_message(chat_id: int, data: MessageIn,
             # SSE: stream the answer in word chunks, then a done event
             for word in answer.split(" "):
                 yield f"data: {json.dumps({'delta': word + ' '}, ensure_ascii=False)}\n\n"
-            yield f"data: {json.dumps({'done': True, 'message': _msg_out(assistant)}, ensure_ascii=False)}\n\n"
+            done_msg = _msg_out(assistant)
+            if web_search is not None:
+                done_msg["web_search"] = web_search
+            yield f"data: {json.dumps({'done': True, 'message': done_msg}, ensure_ascii=False)}\n\n"
         return StreamingResponse(gen(), media_type="text/event-stream",
                                 headers={"X-Accel-Buffering": "no",
                                          "Cache-Control": "no-cache"})
-    return _msg_out(assistant)
+    out = _msg_out(assistant)
+    if web_search is not None:
+        out["web_search"] = web_search
+    return out
 
 
 @router.post("/chats/{chat_id}/messages/{mid}/rate")
@@ -355,8 +446,10 @@ def retry_message(chat_id: int, mid: int,
     kind = "lawyer" if msg.chat.mode == "lawyer" else "general"
     check_limit(db, user, kind)
     kb = get_kb()
+    web_search = None
     if msg.chat.mode == "lawyer":
-        answer, sources, usage, cost = _lawyer_answer(prev.content, kb, user, "deep")
+        answer, sources, usage, cost, web_search = _lawyer_answer(
+            prev.content, kb, user, "deep", db=db)
     else:
         answer, _, usage, cost = _general_answer(prev.content, [], user)
         sources = []
@@ -369,4 +462,7 @@ def retry_message(chat_id: int, mid: int,
     msg.tokens = usage.get("total_tokens", len(answer.split()))
     db.commit()
     bump_counter(db, user.id, kind, tokens=msg.tokens, cost_usd=cost)
-    return _msg_out(msg)
+    out = _msg_out(msg)
+    if web_search is not None:
+        out["web_search"] = web_search
+    return out
