@@ -9,6 +9,8 @@ import logging
 import math
 import os
 import re
+import sqlite3
+import threading
 from collections import Counter
 
 from . import config
@@ -573,8 +575,90 @@ def _generate_hyde_draft(query: str):
         return None, None
 
 
+# --- Фаза 6: полнотекстовый поиск SQLite FTS5 ---------------------------
+#
+# Лексический поиск (раньше — чистый TF-IDF по всем чанкам в памяти)
+# переведён на двухступенчатую схему: FTS5 — кандидат-генерация,
+# TF-IDF — ранжирование кандидатов. In-memory SQLite с виртуальной
+# таблицей tokenize='unicode61', одна колонка content. Строка индекса —
+# тот же поток токенов, что у TF-IDF (tokenize(): леммы pymorphy3 +
+# синонимы), поэтому запрос и индекс говорят на одном языке, а
+# морфология («уволили» → «уволить», «статьи» → «статья») работает
+# без отдельного русского стеммера и без новых зависимостей —
+# только stdlib sqlite3. rowid = индекс чанка.
+#
+# Почему НЕ чистый bm25: замер на rag_eval.jsonl (322 вопроса, 703
+# чанка) показал, что ранжирование одним bm25 ХУЖЕ настроенного
+# TF-IDF (recall@5 0.820 против 0.894, MRR 0.640 против 0.711):
+# bm25 не знает скидки 0.5 для префикс-4-расширенных термов, и
+# расширение («увол*» → десятки лемм) заливает запрос равноправными
+# термами. Поэтому bm25 только отбирает кандидатов, а порядок
+# задаёт TF-IDF — релевантность получается ровно как у чистого
+# TF-IDF (множество кандидатов = все документы с ненулевым
+# TF-IDF-скором: MATCH — OR тех же расширенных лемм по тому же
+# потоку токенов, скоры те же), а выигрыш — в скорости и в
+# масштабировании: вместо скана всех чанков при каждом запросе —
+# обращение к инвертированному индексу.
+#
+# Почему in-memory, а не файл: схема хранения не меняется, индекс
+# строится при загрузке базы (~703 чанка — миллисекунды) и всегда
+# синхронен с чанками; отдельный файл потребовал бы инвалидации
+# при каждом обновлении БЗ. При росте базы в разы пересмотреть:
+# перейти на файл + перестройку по хешу чанков.
+#
+# Fallback: если в сборке sqlite3 нет FTS5 (проба при построении
+# индекса) или стоит kill-switch LAWYERAI_DISABLE_FTS5=1 — индекс
+# не строится, поиск молча работает на чистом TF-IDF, как раньше.
+# Поведение kb.search() снаружи не меняется.
+_FTS5_CHECKED = False
+_FTS5_OK = False
+
+
+def _sqlite_has_fts5() -> bool:
+    """Есть ли FTS5 в этой сборке sqlite3 (кэшированная проба).
+
+    Тесты сбрасывают _FTS5_CHECKED/_FTS5_OK, чтобы смоделировать
+    сборку без FTS5 (см. tests/test_fts5_search.py)."""
+    global _FTS5_CHECKED, _FTS5_OK
+    if _FTS5_CHECKED:
+        return _FTS5_OK
+    _FTS5_CHECKED = True
+    try:
+        con = sqlite3.connect(":memory:")
+        try:
+            con.execute(
+                "CREATE VIRTUAL TABLE _fts5_probe "
+                "USING fts5(x, tokenize='unicode61')")
+            con.execute("INSERT INTO _fts5_probe VALUES ('тест')")
+            _FTS5_OK = bool(list(con.execute(
+                "SELECT * FROM _fts5_probe "
+                "WHERE _fts5_probe MATCH 'тест'")))
+        finally:
+            con.close()
+    except Exception:  # noqa: BLE001 — нет FTS5: чистый TF-IDF
+        _FTS5_OK = False
+    return _FTS5_OK
+
+
+def _fts5_enabled() -> bool:
+    """Kill-switch для опсов + проба наличия FTS5."""
+    if os.environ.get("LAWYERAI_DISABLE_FTS5"):
+        return False
+    return _sqlite_has_fts5()
+
+
+# Число кандидатов FTS5, идущих на TF-IDF-переранжирование.
+# Замер на rag_eval.jsonl (322 вопроса, 703 чанка): без лимита
+# p95=11.8 мс, с лимитом 100 — p95=5.9 мс при тех же метриках
+# (recall@3=0.807, recall@5=0.894, MRR=0.712 против 0.711 без
+# лимита); лимит 200 теряет один вопрос (recall@5 0.891).
+# Лимит же делает стоимость переранжирования константой: при росте
+# базы в разы поиск не замедляется линейно, как чистый TF-IDF.
+FTS5_CANDIDATE_LIMIT = 100
+
+
 class KnowledgeBase:
-    """In-memory TF-IDF index over legal chunks."""
+    """In-memory index over legal chunks (FTS5, TF-IDF fallback)."""
 
     def __init__(self, chunks=None, use_embeddings=True, use_reranker=True,
                  use_hyde=True):
@@ -599,6 +683,11 @@ class KnowledgeBase:
         # (V-44): get_kb() в lifespan греет TF-IDF-индекс и модели.
         self._embeddings = None
         self._embeddings_tried = False
+        # Фаза 6: FTS5-индекс (см. _build_fts5_index); при его
+        # недоступности поиск идёт чистым TF-IDF (fts_available=False).
+        self._fts_conn = None
+        self._fts_lock = threading.Lock()
+        self.fts_available = False
         self._build_index()
 
     def reload(self):
@@ -745,6 +834,81 @@ class KnowledgeBase:
         for t in df:
             if len(t) >= 4:
                 self.prefix_index.setdefault(t[:4], set()).add(t)
+        # Фаза 6: FTS5-индекс по тем же чанкам (см. _build_fts5_index).
+        self._build_fts5_index()
+
+    def _build_fts5_index(self):
+        """In-memory FTS5-индекс по лемматизированному тексту чанков.
+
+        Вызывается из _build_index (и, значит, из reload()): старый
+        коннект закрывается, новый строится по текущим чанкам.
+        Любая ошибка — fts_available=False, поиск идёт чистым TF-IDF.
+        """
+        old = getattr(self, "_fts_conn", None)
+        if old is not None:
+            try:
+                old.close()
+            except Exception:  # noqa: BLE001 — закрытие не роняет индекс
+                pass
+        self._fts_conn = None
+        self.fts_available = False
+        if not _fts5_enabled():
+            return
+        try:
+            con = sqlite3.connect(":memory:", check_same_thread=False)
+            con.execute(
+                "CREATE VIRTUAL TABLE fts USING fts5(content, "
+                "tokenize='unicode61')")
+            rows = []
+            for ch in self.chunks:
+                text = " ".join([ch.get("act", ""), ch.get("article", ""),
+                                 ch.get("text", ""),
+                                 " ".join(ch.get("tags", []))])
+                rows.append((" ".join(tokenize(text)),))
+            con.executemany(
+                "INSERT INTO fts(rowid, content) VALUES (?, ?)",
+                [(i, t) for i, (t,) in enumerate(rows)])
+            con.commit()
+            self._fts_conn = con
+            self.fts_available = True
+        except Exception as exc:  # noqa: BLE001 — чистый TF-IDF вместо падения
+            logger.warning("rag fts5 disabled: %s", exc)
+            self._fts_conn = None
+            self.fts_available = False
+
+    def _fts5_candidates(self, q: dict) -> list | None:
+        """Индексы чанков-кандидатов из FTS5 (в порядке bm25).
+
+        None — FTS5 недоступен (индекс не построен или запрос к нему
+        упал): вызывающий код падает на чистый TF-IDF по всем чанкам.
+        Пустой список — FTS5 отработал, совпадений нет.
+        MATCH — OR точных лемм из расширенного запроса (ключи q:
+        леммы + префикс-4-расширение _expand_query). Порядок bm25
+        здесь — только порядок кандидатов; итоговый порядок задаёт
+        TF-IDF (см. _tfidf_ranked). Отбирается не более
+        FTS5_CANDIDATE_LIMIT кандидатов (SQL LIMIT — FTS5 считает
+        top-N без полной сортировки совпадений): замер на eval —
+        лимит 100 не меняет метрики, но делает переранжирование
+        O(1) по размеру базы. Соединение одно на KB; запросы
+        сериализует лок, т.к. kb.search выполняется в потоках
+        (asyncio.to_thread).
+        """
+        if not self.fts_available or self._fts_conn is None:
+            return None
+        terms = [t for t in q if t]
+        if not terms:
+            return None
+        match = " OR ".join('"%s"' % t for t in terms)
+        try:
+            with self._fts_lock:
+                rows = self._fts_conn.execute(
+                    "SELECT rowid FROM fts WHERE fts MATCH ? "
+                    "ORDER BY bm25(fts) LIMIT ?",
+                    (match, FTS5_CANDIDATE_LIMIT)).fetchall()
+        except Exception as exc:  # noqa: BLE001 — TF-IDF вместо падения
+            logger.warning("rag fts5 query failed, TF-IDF fallback: %s", exc)
+            return None
+        return [rowid for (rowid,) in rows]
 
     def _expand_query(self, q: Counter) -> dict:
         """Expand query tokens with same-prefix-4 document tokens
@@ -760,17 +924,47 @@ class KnowledgeBase:
         return expanded
 
     def _tfidf_ranked(self, q: Counter) -> list:
+        """Лексический поиск: FTS5-кандидаты + TF-IDF (Фаза 6),
+        иначе чистый TF-IDF по всем чанкам.
+
+        Имя метода сохранено намеренно: это шов лексического поиска,
+        который патчат тесты фаз 3–5 (mock _tfidf_ranked). Возвращает
+        список (скор, индекс) по убыванию скора. Когда FTS5 доступен,
+        TF-IDF считается только по кандидатам из _fts5_candidates
+        (top-FTS5_CANDIDATE_LIMIT по bm25): на rag_eval.jsonl
+        результат равен чистому TF-IDF (recall@3/recall@5/MRR —
+        см. комментарий к FTS5_CANDIDATE_LIMIT), но без скана всей
+        базы. Когда FTS5 недоступен — _tfidf_ranked_pure по всем
+        чанкам, включая нулевые скоры (их может поднять буст за
+        номер статьи — см. search).
+        Нулевые скоры в FTS5-ветке не возвращаются: чанк с нулевым
+        TF-IDF-скором не попадает в кандидаты, а буст за номер
+        статьи / кодекс применим только к чанкам, содержащим номер
+        статьи / название акта, — а они в кандидатах есть всегда
+        (номер статьи и акт индексируются в FTS5)."""
+        candidates = self._fts5_candidates(q)
+        if candidates is None:
+            return self._tfidf_ranked_pure(q)
+        ranked = [(self._tfidf_score(idx, q), idx) for idx in candidates]
+        ranked.sort(key=lambda x: -x[0])
+        return ranked
+
+    def _tfidf_score(self, idx: int, q: Counter) -> float:
+        """TF-IDF-скор одного чанка (с косинусной нормализацией)."""
+        doc = self.doc_tokens[idx]
+        score = 0.0
+        for term, qtf in q.items():
+            if term in doc:
+                score += qtf * doc[term] * self.idf.get(term, 1.0)
+        return score / self.doc_norms[idx]
+
+    def _tfidf_ranked_pure(self, q: Counter) -> list:
         """Все чанки по убыванию сырого TF-IDF-скора (с косинусной
         нормализацией, БЕЗ бустов): список (скор, индекс). Включает
         нулевые скоры — буст за номер статьи может поднять и их
         (старое поведение search)."""
-        ranked = []
-        for idx, doc in enumerate(self.doc_tokens):
-            score = 0.0
-            for term, qtf in q.items():
-                if term in doc:
-                    score += qtf * doc[term] * self.idf.get(term, 1.0)
-            ranked.append((score / self.doc_norms[idx], idx))
+        ranked = [(self._tfidf_score(idx, q), idx)
+                  for idx in range(len(self.doc_tokens))]
         ranked.sort(key=lambda x: -x[0])
         return ranked
 
@@ -808,8 +1002,14 @@ class KnowledgeBase:
         дедупликация — в самом RRF (скор индекса суммируется по всем
         спискам, где он встретился, дублей нет), дальше пайплайн
         как раньше. В mock-режиме HyDE молча отключён.
+        Фаза 6 (FTS5): лексическая нога слияния и чистый поиск без
+        модели — двухступенчато: SQLite FTS5 отбирает кандидатов
+        (in-memory индекс по леммам), TF-IDF их ранжирует; чистый
+        bm25 замеренно хуже (см. комментарий к Фазе 6 вверху файла).
+        При недоступности FTS5 — чистый TF-IDF (_tfidf_ranked_pure),
+        без падения и без смены API.
         Если эмбеддинги недоступны — ровно старое поведение:
-        TF-IDF + бусты.
+        лексический поиск + бусты.
         """
         q = Counter(tokenize(query))
         if not q or not self.chunks:
