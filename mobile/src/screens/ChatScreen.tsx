@@ -1,5 +1,6 @@
 // Экран чата: сообщения, потоковый ответ, стоп/повтор, копирование,
-// оценка, прикрепление фото/файла, источники (режим юриста) — шторка снизу.
+// оценка, источники (режим юриста) — шторка снизу, статус веб-поиска.
+// Вложения фото/файла пока отключены (честно: загрузки в чат нет).
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
@@ -16,11 +17,9 @@ import {
   View,
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import * as DocumentPicker from 'expo-document-picker';
-import * as ImagePicker from 'expo-image-picker';
 import { RouteProp, useRoute } from '@react-navigation/native';
 import * as api from '../api';
-import { ApiError, ChatMessage, Source } from '../api';
+import { ApiError, ChatMessage, Source, WebSearchMeta } from '../api';
 import { colors, radius, spacing } from '../theme';
 import { Button, EmptyState, ErrorView, LoadingView } from '../components/ui';
 import { RootStackParamList } from '../navigation';
@@ -30,6 +29,22 @@ type Route = RouteProp<RootStackParamList, 'Chat'>;
 function formatTime(iso?: string): string {
   if (!iso) return '';
   return new Date(iso).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+}
+
+function formatWebSearch(ws?: WebSearchMeta): string | null {
+  if (!ws) return null;
+  if (ws.used) {
+    return `Поиск в интернете: использован (${ws.provider}, источников: ${ws.results_count}${ws.cached ? ', из кэша' : ''})`;
+  }
+  return `Поиск в интернете: недоступен${ws.reason ? ` — ${ws.reason}` : ''}`;
+}
+
+function sourceTitle(s: Source): string {
+  // Веб-источники без act/article: заголовок — title или URL, иначе пусто не показываем.
+  if (s.act || s.article) {
+    return `${s.act} ${s.article ? `ст. ${s.article}` : ''}${s.part ? `, ч. ${s.part}` : ''}`.trim();
+  }
+  return s.title || s.url || 'Источник';
 }
 
 export default function ChatScreen() {
@@ -44,9 +59,9 @@ export default function ChatScreen() {
   const [streaming, setStreaming] = useState(false);
   const [streamText, setStreamText] = useState('');
   const [streamSources, setStreamSources] = useState<Source[]>([]);
+  const [streamWebSearch, setStreamWebSearch] = useState<WebSearchMeta | undefined>(undefined);
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [sourcesFor, setSourcesFor] = useState<Source[]>([]);
-  const [attachment, setAttachment] = useState<string | null>(null);
 
   const streamRef = useRef<{ stop: () => void } | null>(null);
   const listRef = useRef<FlatList>(null);
@@ -82,12 +97,19 @@ export default function ChatScreen() {
     if (streamText.trim()) {
       setMessages((prev) => [
         ...prev,
-        { id: `msg-${Date.now()}`, role: 'assistant', content: streamText, sources: streamSources },
+        {
+          id: `msg-${Date.now()}`,
+          role: 'assistant',
+          content: streamText,
+          sources: streamSources,
+          web_search: streamWebSearch,
+        },
       ]);
     }
     setStreaming(false);
     setStreamText('');
     setStreamSources([]);
+    setStreamWebSearch(undefined);
   };
 
   const send = () => {
@@ -99,15 +121,18 @@ export default function ChatScreen() {
     setStreaming(true);
     setStreamText('');
     setStreamSources([]);
+    setStreamWebSearch(undefined);
     streamRef.current = api.sendMessageStream(chatId, text, {
-      onToken: (full, sources) => {
+      onToken: (full, sources, webSearch) => {
         setStreamText(full);
         setStreamSources(sources);
+        setStreamWebSearch(webSearch);
       },
       onDone: (message) => {
         setStreaming(false);
         setStreamText('');
         setStreamSources([]);
+        setStreamWebSearch(undefined);
         setMessages((prev) => [...prev, message]);
       },
       onError: (err) => {
@@ -115,9 +140,17 @@ export default function ChatScreen() {
         if (streamText.trim()) {
           setMessages((prev) => [
             ...prev,
-            { id: `msg-${Date.now()}`, role: 'assistant', content: streamText, sources: streamSources },
+            {
+              id: `msg-${Date.now()}`,
+              role: 'assistant',
+              content: streamText,
+              sources: streamSources,
+              web_search: streamWebSearch,
+            },
           ]);
           setStreamText('');
+          setStreamSources([]);
+          setStreamWebSearch(undefined);
         }
         Alert.alert('Не удалось получить ответ', err.message, [
           { text: 'OK' },
@@ -149,7 +182,8 @@ export default function ChatScreen() {
 
   const rate = async (message: ChatMessage, rating: 1 | -1) => {
     try {
-      await api.rateMessage(chatId, message.id, message.rating === rating ? 0 : rating);
+      // Снятие оценки — null: бэкенд принимает только 1 / -1 / null, 0 даёт 400.
+      await api.rateMessage(chatId, message.id, message.rating === rating ? null : rating);
       setMessages((prev) =>
         prev.map((m) => (m.id === message.id ? { ...m, rating: m.rating === rating ? null : rating } : m)),
       );
@@ -163,21 +197,9 @@ export default function ChatScreen() {
     Alert.alert('Скопировано', 'Текст сообщения скопирован в буфер обмена.');
   };
 
-  const pickPhoto = async () => {
-    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'] });
-    if (!res.canceled && res.assets[0]) {
-      setAttachment(res.assets[0].uri);
-      Alert.alert('Фото прикреплено', 'Фото будет отправлено вместе со следующим сообщением.');
-    }
-  };
-
-  const pickFile = async () => {
-    const res = await DocumentPicker.getDocumentAsync({ type: ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'] });
-    if (!res.canceled && res.assets[0]) {
-      setAttachment(res.assets[0].uri);
-      Alert.alert('Файл прикреплён', res.assets[0].name);
-    }
-  };
+  // Вложения в чат не реализованы: раньше кнопки фото/файла обманывали —
+  // алерт обещал отправку, а сообщение уходило без файла.
+  // Кнопки отключены и помечены «скоро», пока загрузки нет.
 
   const openSources = (sources: Source[]) => {
     setSourcesFor(sources);
@@ -186,10 +208,12 @@ export default function ChatScreen() {
 
   const renderMessage = ({ item }: { item: ChatMessage }) => {
     const isUser = item.role === 'user';
+    const wsLabel = formatWebSearch(item.web_search);
     return (
       <View style={[styles.msgRow, isUser ? styles.msgRowUser : styles.msgRowAssistant]}>
         <View style={[styles.bubble, isUser ? styles.bubbleUser : styles.bubbleAssistant]}>
           <Text style={[styles.msgText, isUser ? styles.msgTextUser : styles.msgTextAssistant]}>{item.content}</Text>
+          {!isUser && wsLabel ? <Text style={styles.webSearch}>{wsLabel}</Text> : null}
           <Text style={[styles.msgTime, isUser ? styles.msgTimeUser : styles.msgTimeAssistant]}>
             {formatTime(item.created_at)}
           </Text>
@@ -252,6 +276,9 @@ export default function ChatScreen() {
             <View style={[styles.msgRow, styles.msgRowAssistant]}>
               <View style={[styles.bubble, styles.bubbleAssistant]}>
                 <Text style={[styles.msgText, styles.msgTextAssistant]}>{item.content}</Text>
+                {formatWebSearch(streamWebSearch) ? (
+                  <Text style={styles.webSearch}>{formatWebSearch(streamWebSearch)}</Text>
+                ) : null}
                 {streamSources.length > 0 ? (
                   <TouchableOpacity style={styles.sourcesBtn} onPress={() => openSources(streamSources)}>
                     <Text style={styles.sourcesBtnText}>🔗 Источники: {streamSources.length}</Text>
@@ -265,22 +292,20 @@ export default function ChatScreen() {
         }
       />
 
-      {attachment ? (
-        <View style={styles.attachBar}>
-          <Text style={styles.attachText} numberOfLines={1}>
-            📎 {attachment.split('/').pop()}
-          </Text>
-          <TouchableOpacity onPress={() => setAttachment(null)}>
-            <Text style={styles.attachRemove}>Убрать</Text>
-          </TouchableOpacity>
-        </View>
-      ) : null}
-
       <View style={styles.composer}>
-        <TouchableOpacity style={styles.attachBtn} onPress={pickPhoto} hitSlop={8}>
+        {/* Вложения — скоро: кнопки отключены, пока загрузки файлов в чат нет. */}
+        <TouchableOpacity
+          style={[styles.attachBtn, styles.attachBtnDisabled]}
+          disabled
+          accessibilityLabel="Фото — скоро"
+          accessibilityHint="Загрузка файлов в чат пока недоступна">
           <Text style={styles.attachBtnText}>📷</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.attachBtn} onPress={pickFile} hitSlop={8}>
+        <TouchableOpacity
+          style={[styles.attachBtn, styles.attachBtnDisabled]}
+          disabled
+          accessibilityLabel="Файл — скоро"
+          accessibilityHint="Загрузка файлов в чат пока недоступна">
           <Text style={styles.attachBtnText}>📎</Text>
         </TouchableOpacity>
         <TextInput
@@ -311,12 +336,12 @@ export default function ChatScreen() {
             <Text style={styles.sheetSubtitle}>Проверенные официальные источники</Text>
             <ScrollView style={{ maxHeight: 420 }}>
               {sourcesFor.map((s, i) => (
-                <View key={`${s.act}-${s.article}-${i}`} style={styles.sourceItem}>
-                  <Text style={styles.sourceTitle}>
-                    {s.act} {s.article ? `ст. ${s.article}` : ''}
-                    {s.part ? `, ч. ${s.part}` : ''}
-                  </Text>
-                  {s.title ? <Text style={styles.sourceText}>{s.title}</Text> : null}
+                <View key={`${sourceTitle(s)}-${i}`} style={styles.sourceItem}>
+                  <Text style={styles.sourceTitle}>{sourceTitle(s)}</Text>
+                  {s.snippet ? <Text style={styles.sourceText}>{s.snippet}</Text> : null}
+                  {s.aggregator ? (
+                    <Text style={styles.sourceText}>Агрегатор — проверьте первоисточник перед использованием.</Text>
+                  ) : null}
                   {s.edition_date ? <Text style={styles.sourceText}>Редакция от {s.edition_date}</Text> : null}
                   {s.url ? (
                     <TouchableOpacity onPress={() => void Linking.openURL(s.url as string)}>
@@ -364,18 +389,7 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
   },
   sourcesBtnText: { fontSize: 14, color: colors.accent, fontWeight: '600' },
-  attachBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.accentLight,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  attachText: { fontSize: 14, color: colors.text, flex: 1 },
-  attachRemove: { fontSize: 14, color: colors.danger, fontWeight: '600', marginLeft: spacing.md },
+  webSearch: { fontSize: 13, color: colors.secondary, marginTop: spacing.sm, fontStyle: 'italic' },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -393,6 +407,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  attachBtnDisabled: { opacity: 0.4 },
   attachBtnText: { fontSize: 18 },
   input: {
     flex: 1,

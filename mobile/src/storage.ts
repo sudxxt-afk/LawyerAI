@@ -11,6 +11,7 @@ import * as SecureStore from 'expo-secure-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const TOKEN_KEY = 'lawyerai_token';
+const REFRESH_TOKEN_KEY = 'lawyerai_refresh_token';
 const ONBOARDING_KEY = 'lawyerai_onboarding_seen';
 const SETTING_THEME_KEY = 'lawyerai_setting_theme';
 const SETTING_LANGUAGE_KEY = 'lawyerai_setting_language';
@@ -47,8 +48,40 @@ export async function clearToken(): Promise<void> {
   } catch {
     // ignore — хранилище недоступно, удалять нечего
   }
+  try {
+    await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
+  } catch {
+    // ignore
+  }
   // Чистка наследия: токен в AsyncStorage не должен существовать.
   await AsyncStorage.removeItem(TOKEN_KEY);
+}
+
+/** Сохранить refresh-токен ТОЛЬКО в SecureStore (тот же режим, что и access). */
+export async function saveRefreshToken(token: string): Promise<void> {
+  try {
+    await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, token);
+  } catch {
+    throw new Error(SECURE_STORE_UNAVAILABLE_MESSAGE);
+  }
+}
+
+/** Прочитать refresh-токен ТОЛЬКО из SecureStore. */
+export async function loadRefreshToken(): Promise<string | null> {
+  try {
+    return await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** Удалить refresh-токен из SecureStore. */
+export async function clearRefreshToken(): Promise<void> {
+  try {
+    await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
+  } catch {
+    // ignore
+  }
 }
 
 // ---------- Нечувствительные настройки (AsyncStorage — можно) ----------

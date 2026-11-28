@@ -2,10 +2,15 @@
 // данные, внешний вид — по API.md §settings (GET/PUT /api/settings).
 import React, { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import * as api from '../api';
 import { ApiError, Settings } from '../api';
-import { colors, radius, spacing } from '../theme';
+import { useAuth } from '../auth';
+import { downloadExportArchive, shareFile } from '../files';
+import { colors, spacing } from '../theme';
 import { Button, Card, ErrorView, Field, LoadingView } from '../components/ui';
+import { RootStackParamList } from '../navigation';
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -20,12 +25,15 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
 }
 
 export default function SettingsScreen() {
+  const { user, signOut } = useAuth();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [name, setName] = useState('');
   const [sessions, setSessions] = useState<api.AuthSession[]>([]);
+  const [exporting, setExporting] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -69,11 +77,16 @@ export default function SettingsScreen() {
   };
 
   const exportData = async () => {
+    // POST /api/export отдаёт ZIP-архив: скачиваем его и открываем
+    // системный шаринг (сохранить/отправить), а не обещаем письмо.
+    setExporting(true);
     try {
-      await api.exportData();
-      Alert.alert('Готово', 'Архив ваших данных будет отправлен на email.');
+      const uri = await downloadExportArchive(`lawyerai-export-${new Date().toISOString().slice(0, 10)}.zip`);
+      await shareFile(uri);
     } catch (e) {
-      Alert.alert('Ошибка', e instanceof ApiError ? e.message : 'Не удалось запросить архив.');
+      Alert.alert('Ошибка', e instanceof Error ? e.message : 'Не удалось скачать архив.');
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -89,8 +102,37 @@ export default function SettingsScreen() {
           onPress: async () => {
             try {
               await api.deleteAccount();
+              // Аккаунта больше нет — сразу выходим, а не оставляем
+              // приложение в залогиненном состоянии с мёртвым токеном.
+              await signOut();
             } catch (e) {
               Alert.alert('Ошибка', e instanceof ApiError ? e.message : 'Не удалось удалить аккаунт.');
+            }
+          },
+        },
+      ],
+    );
+  };
+
+  /** Завершение сессий: бэкенд при DELETE /auth/sessions/{id} отзывает
+   * ВСЕ сессии пользователя, включая текущую, и не помечает current.
+   * Поэтому честно: завершаем всё и сразу выходим из аккаунта. */
+  const revokeAllSessions = () => {
+    Alert.alert(
+      'Завершить все сессии?',
+      'Выход будет выполнен на всех устройствах, включая это. Потребуется войти снова.',
+      [
+        { text: 'Отмена', style: 'cancel' },
+        {
+          text: 'Завершить',
+          onPress: async () => {
+            try {
+              if (sessions.length > 0) {
+                await api.deleteSession(sessions[0].id);
+              }
+              await signOut();
+            } catch (e) {
+              Alert.alert('Ошибка', e instanceof ApiError ? e.message : 'Не удалось завершить сессии.');
             }
           },
         },
@@ -168,41 +210,28 @@ export default function SettingsScreen() {
 
       <Card>
         <Text style={styles.section}>Безопасность</Text>
+        <Row label="Двухфакторная защита" hint={user?.totp_enabled ? 'Включена' : 'Выключена'}>
+          <Button
+            title={user?.totp_enabled ? 'Настроить' : 'Включить'}
+            variant="secondary"
+            onPress={() => navigation.navigate('TwoFactor')}
+          />
+        </Row>
         <Text style={styles.meta}>Активные сессии: {sessions.length || '—'}</Text>
         {sessions.map((s) => (
           <View key={s.id} style={styles.session}>
-            <Text style={styles.sessionText}>
-              {s.device || 'Устройство'} {s.current ? '(это устройство)' : ''}
-            </Text>
+            <Text style={styles.sessionText}>{s.device || 'Устройство'}</Text>
             <Text style={styles.sessionMeta}>
               {s.ip || ''} {s.created_at ? `· ${new Date(s.created_at).toLocaleDateString('ru-RU')}` : ''}
             </Text>
           </View>
         ))}
         {sessions.length > 0 ? (
-          <Button
-            title="Завершить другие сессии"
-            variant="ghost"
-            onPress={() => {
-              Alert.alert('Завершить другие сессии?', undefined, [
-                { text: 'Отмена', style: 'cancel' },
-                {
-                  text: 'Завершить',
-                  onPress: async () => {
-                    for (const s of sessions.filter((x) => !x.current)) {
-                      try {
-                        await api.deleteSession(s.id);
-                      } catch {
-                        // ignore
-                      }
-                    }
-                    void load();
-                  },
-                },
-              ]);
-            }}
-          />
+          <Button title="Завершить все сессии" variant="ghost" onPress={revokeAllSessions} />
         ) : null}
+        <Text style={styles.rowHint}>
+          Сервер не отмечает, какая сессия — текущая, поэтому завершаются все сразу, включая это устройство.
+        </Text>
       </Card>
 
       <Card>
@@ -219,7 +248,12 @@ export default function SettingsScreen() {
 
       <Card>
         <Text style={styles.section}>Данные</Text>
-        <Button title="Скачать архив моих данных" variant="secondary" onPress={() => void exportData()} />
+        <Button
+          title="Скачать архив моих данных"
+          variant="secondary"
+          onPress={() => void exportData()}
+          loading={exporting}
+        />
         <View style={{ height: spacing.sm }} />
         <Button title="Удалить аккаунт" variant="danger" onPress={deleteAccount} />
       </Card>

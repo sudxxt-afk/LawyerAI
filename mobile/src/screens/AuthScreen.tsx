@@ -11,13 +11,14 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { UserType } from '../api';
+import { ApiError, UserType } from '../api';
 import { useAuth } from '../auth';
 import { colors, radius, spacing } from '../theme';
 import { Button, Chip, Field } from '../components/ui';
 
 const USER_TYPES: { value: UserType; label: string }[] = [
   { value: 'individual', label: 'Физ. лицо' },
+  { value: 'ip', label: 'ИП' },
   { value: 'company', label: 'Компания' },
   { value: 'lawyer', label: 'Юрист' },
 ];
@@ -29,6 +30,8 @@ export default function AuthScreen() {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [userType, setUserType] = useState<UserType>('individual');
+  const [totpCode, setTotpCode] = useState('');
+  const [needsTotp, setNeedsTotp] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -38,25 +41,35 @@ export default function AuthScreen() {
       setError('Введите корректный email.');
       return;
     }
-    if (password.length < 6) {
-      setError('Пароль — минимум 6 символов.');
+    if (password.length < 8) {
+      setError('Пароль — минимум 8 символов.');
       return;
     }
     if (mode === 'register' && !name.trim()) {
       setError('Введите ваше имя.');
       return;
     }
+    if (needsTotp && totpCode.trim().length < 6) {
+      setError('Введите 6-значный код из приложения-аутентификатора (или резервный код).');
+      return;
+    }
     setBusy(true);
     try {
       if (mode === 'login') {
-        await signIn(email.trim(), password);
+        await signIn(email.trim(), password, needsTotp ? totpCode.trim() : undefined);
       } else {
         await signUp({ email: email.trim(), password, name: name.trim(), user_type: userType });
       }
     } catch (e) {
-      // Показываем исходный текст ошибки: для недоступного SecureStore это
-      // понятное объяснение, а не generic «не удалось войти».
-      setError(e instanceof Error ? e.message : 'Не удалось войти. Проверьте данные и попробуйте снова.');
+      if (e instanceof ApiError && e.code === 'totp_required') {
+        // На аккаунте включена 2FA — просим код, а не показываем «сессия истекла».
+        setNeedsTotp(true);
+        setError('Включена двухфакторная защита. Введите код из приложения-аутентификатора.');
+      } else {
+        // Показываем исходный текст ошибки: для недоступного SecureStore это
+        // понятное объяснение, а не generic «не удалось войти».
+        setError(e instanceof Error ? e.message : 'Не удалось войти. Проверьте данные и попробуйте снова.');
+      }
     } finally {
       setBusy(false);
     }
@@ -109,11 +122,22 @@ export default function AuthScreen() {
         />
         <Field
           label="Пароль"
-          placeholder="Минимум 6 символов"
+          placeholder="Минимум 8 символов"
           value={password}
           onChangeText={setPassword}
           secureTextEntry
         />
+
+        {mode === 'login' && needsTotp ? (
+          <Field
+            label="Код 2FA"
+            placeholder="6 цифр из приложения-аутентификатора"
+            value={totpCode}
+            onChangeText={setTotpCode}
+            keyboardType="number-pad"
+            maxLength={16}
+          />
+        ) : null}
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
@@ -127,9 +151,12 @@ export default function AuthScreen() {
           <TouchableOpacity
             style={styles.forgot}
             onPress={() =>
+              // Честно: отправка писем (SMTP) на бэкенде не подключена,
+              // поэтому обещать «ссылка придёт на почту» нельзя.
+              // Эндпоинт /auth/forgot здесь не вызывается намеренно.
               Alert.alert(
                 'Восстановление пароля',
-                'Введите email в поле выше и напишите нам — ссылка для сброса придёт на почту.',
+                'Восстановление по почте временно недоступно: отправка писем ещё не подключена. Напишите в поддержку — вам помогут сбросить пароль.',
               )
             }>
             <Text style={styles.forgotText}>Забыли пароль?</Text>

@@ -3,6 +3,8 @@
 // На физическом телефоне localhost не работает — укажите LAN-адрес компьютера,
 // например EXPO_PUBLIC_API_URL=http://192.168.1.10:8000 (см. README.md).
 
+import { loadRefreshToken, loadToken, saveRefreshToken, saveToken } from './storage';
+
 export const API_URL =
   process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://localhost:8000';
 
@@ -17,17 +19,26 @@ export class ApiError extends Error {
 }
 
 let authToken: string | null = null;
+let refreshTokenValue: string | null = null;
 export function setAuthToken(token: string | null) {
   authToken = token;
 }
 export function getAuthToken() {
   return authToken;
 }
+/** Refresh-токен живёт только в памяти api-клиента и в SecureStore
+ * (см. storage.ts) — никогда в AsyncStorage. */
+export function setRefreshToken(token: string | null) {
+  refreshTokenValue = token;
+}
+export function getRefreshToken() {
+  return refreshTokenValue;
+}
 
 // ---------- Типы ----------
 
 export type ChatMode = 'general' | 'lawyer';
-export type UserType = 'individual' | 'company' | 'lawyer';
+export type UserType = 'individual' | 'ip' | 'company' | 'lawyer';
 
 export interface User {
   id: string;
@@ -35,6 +46,9 @@ export interface User {
   name?: string;
   user_type?: UserType;
   tariff?: string;
+  role?: string;
+  is_admin?: boolean;
+  totp_enabled?: boolean;
   created_at?: string;
 }
 
@@ -45,6 +59,22 @@ export interface Source {
   edition_date?: string;
   url?: string;
   title?: string;
+  // Web-search link results (no act/article): real URL + snippet.
+  snippet?: string;
+  source?: string;
+  priority?: number;
+  aggregator?: boolean;
+  needs_primary_verification?: boolean;
+}
+
+export interface WebSearchMeta {
+  enabled: boolean;
+  used: boolean;
+  provider: string;
+  results_count: number;
+  reason?: string;
+  cached?: boolean;
+  engines?: Record<string, { status: string; results: number }>;
 }
 
 export interface ChatMessage {
@@ -52,6 +82,7 @@ export interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   sources?: Source[];
+  web_search?: WebSearchMeta;
   model?: string;
   tokens?: number;
   rating?: number | null;
@@ -73,12 +104,15 @@ export type TemplateSort = 'popular' | 'new' | 'name';
 export interface TemplateField {
   key: string;
   label: string;
-  type: 'text' | 'textarea' | 'number' | 'date' | 'select' | 'boolean';
+  type: 'text' | 'textarea' | 'number' | 'date' | 'select' | 'boolean'
+    | 'checkbox' | 'phone' | 'passport' | 'email' | 'inn' | 'sum';
   required?: boolean;
   placeholder?: string;
   hint?: string;
   options?: { value: string; label: string }[] | string[];
-  validation?: Record<string, unknown>;
+  // Бэкенд шлёт validation строкой ('passport' / 'phone' / 'inn' / ...),
+  // а не объектом — см. _validate_answers в routers/documents.py.
+  validation?: string;
 }
 
 export interface TemplateClause {
@@ -92,10 +126,11 @@ export interface ContractTemplate {
   slug: string;
   title: string;
   category: string;
+  category_name?: string;
   description?: string;
   version?: string;
+  // Бэкенд отдаёт числовой popularity (0..N), а не boolean popular.
   popularity?: number;
-  is_new?: boolean;
   created_at?: string;
   fields: TemplateField[];
   clauses?: TemplateClause[];
@@ -103,33 +138,41 @@ export interface ContractTemplate {
 }
 
 export interface TemplateCategory {
-  slug: string;
-  title: string;
+  // Бэкенд GET /templates/categories отдаёт {id, name, count}.
+  id: string;
+  name: string;
   count?: number;
 }
 
 export interface DocumentItem {
   id: string;
   title: string;
+  name?: string;
+  type?: string;
   template_slug?: string;
   template_title?: string;
   version?: number;
+  current_version?: number;
+  // Бэкенд: status 'active' | 'trash'. Поля trashed нет — не использовать.
   status?: string;
   created_at?: string;
   updated_at?: string;
-  trashed?: boolean;
 }
 
 export interface Tariff {
-  slug: string;
-  title: string;
+  // Бэкенд GET /tariffs отдаёт {id, name, price, ...}; поля current нет —
+  // текущий тариф вычисляется на клиенте из user.tariff.
+  id: string;
+  name: string;
   price?: number;
-  period?: string;
+  price_kopecks?: number;
+  description?: string;
   lawyer_per_day?: number;
   general_per_day?: number;
   docs_per_month?: number;
   max_file_mb?: number;
   review?: boolean;
+  deep_search?: boolean;
   features?: string[];
   current?: boolean;
 }
@@ -153,35 +196,12 @@ export interface Invoice {
   status?: string;
 }
 
-export interface SearchResult {
-  title: string;
-  act?: string;
-  article?: string;
-  snippet?: string;
-  url?: string;
-  source?: string;
-  date?: string;
-}
-
-export interface ReviewRisk {
-  clause: string;
-  risk: string;
-  level: 'low' | 'medium' | 'high';
-  norm?: { act: string; article: string };
-  suggestion?: string;
-}
-
-export interface ReviewResult {
-  id?: string;
-  score?: number;
-  risks: ReviewRisk[];
-}
-
 export interface AuthSession {
   id: string;
   device?: string;
   ip?: string;
   created_at?: string;
+  // Бэкенд поле current НЕ отдаёт (GET /auth/sessions) — не полагаться на него.
   current?: boolean;
 }
 
@@ -199,7 +219,16 @@ export interface Usage {
 
 function friendlyMessage(status: number, body: unknown): string {
   if (status === 402) return 'Лимит тарифа исчерпан. Перейдите на другой тариф, чтобы продолжить.';
-  if (status === 401) return 'Сессия истекла. Войдите снова.';
+  if (status === 401) {
+    // Вход с включённой 2FA без кода: бэкенд отдаёт detail={detail:
+    // "totp_required", message: ...} — это не протухшая сессия.
+    const nested = (body as { detail?: unknown } | null)?.detail;
+    if (nested && typeof nested === 'object' && (nested as { detail?: unknown }).detail === 'totp_required') {
+      const m = (nested as { message?: unknown }).message;
+      return typeof m === 'string' ? m : 'Введите код из приложения-аутентификатора';
+    }
+    return 'Сессия истекла. Войдите снова.';
+  }
   if (status === 403) return 'Нет доступа к этому действию.';
   if (status === 404) return 'Не найдено. Возможно, объект был удалён.';
   if (status === 429) return 'Слишком много запросов. Подождите немного и попробуйте снова.';
@@ -215,9 +244,20 @@ function friendlyMessage(status: number, body: unknown): string {
   return `Ошибка ${status}. Попробуйте снова.`;
 }
 
+/** Машинный код ошибки из тела ответа (например, totp_required при входе с 2FA). */
+function errorCode(body: unknown): string | undefined {
+  const d = (body as { detail?: unknown } | null)?.detail;
+  if (typeof d === 'string' && d === 'totp_required') return 'totp_required';
+  if (d && typeof d === 'object' && (d as { detail?: unknown }).detail === 'totp_required') {
+    return 'totp_required';
+  }
+  return undefined;
+}
+
 async function request<T>(
   path: string,
   options: RequestInit = {},
+  _isRetry = false,
 ): Promise<T> {
   let res: Response;
   try {
@@ -232,6 +272,15 @@ async function request<T>(
   } catch {
     throw new ApiError(0, 'Нет связи с сервером. Проверьте интернет и адрес сервера в настройках.');
   }
+  // Access-токен живёт 15 минут: при 401 один раз обновляем пару
+  // через refresh-токен и повторяем запрос. Без refresh-токена —
+  // честная ошибка «сессия истекла», пользователя ведёт на экран входа.
+  if (res.status === 401 && !_isRetry && path !== '/api/auth/refresh') {
+    const refreshed = await tryRefreshSession();
+    if (refreshed) {
+      return request<T>(path, options, true);
+    }
+  }
   const text = await res.text();
   let body: unknown = null;
   try {
@@ -240,9 +289,43 @@ async function request<T>(
     body = text;
   }
   if (!res.ok) {
-    throw new ApiError(res.status, friendlyMessage(res.status, body));
+    throw new ApiError(res.status, friendlyMessage(res.status, body), errorCode(body));
   }
   return body as T;
+}
+
+// Один refresh на всех параллельных запросов: повторные вызовы ждут
+// тот же промис, чтобы не плодить ротацию токенов.
+let refreshPromise: Promise<boolean> | null = null;
+
+export async function tryRefreshSession(): Promise<boolean> {
+  if (refreshPromise) return refreshPromise;
+  refreshPromise = (async () => {
+    try {
+      const stored = refreshTokenValue ?? (await loadRefreshToken());
+      if (!stored) return false;
+      const res = await fetch(`${API_URL}/api/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: stored }),
+      });
+      if (!res.ok) return false;
+      const data = (await res.json()) as { access_token?: string; refresh_token?: string };
+      if (!data.access_token || !data.refresh_token) return false;
+      authToken = data.access_token;
+      refreshTokenValue = data.refresh_token;
+      // Сохраняем оба токена в SecureStore, иначе после перезапуска
+      // приложение стартует с протухшим access-токеном.
+      await saveToken(data.access_token);
+      await saveRefreshToken(data.refresh_token);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+  return refreshPromise;
 }
 
 function get<T>(path: string) {
@@ -291,19 +374,55 @@ export async function register(data: {
   password: string;
   name?: string;
   user_type?: UserType;
-}): Promise<{ access_token: string; user?: User }> {
+}): Promise<{ access_token: string; refresh_token?: string; user?: User }> {
   return post('/api/auth/register', data);
 }
 
 export async function login(data: {
   email: string;
   password: string;
-}): Promise<{ access_token: string; user?: User }> {
+  /** Код из приложения-аутентификатора или резервный код, если включена 2FA. */
+  totp_code?: string;
+}): Promise<{ access_token: string; refresh_token?: string; user?: User }> {
   return post('/api/auth/login', data);
 }
 
-export async function refreshToken(): Promise<{ access_token: string }> {
-  return post('/api/auth/refresh');
+/** Обновление пары токенов. Бэкенд ждёт {refresh_token} в теле
+ * (POST /api/auth/refresh) и ротирует обе токена. */
+export async function refreshToken(): Promise<{ access_token: string; refresh_token: string }> {
+  const stored = refreshTokenValue ?? (await loadRefreshToken());
+  if (!stored) throw new ApiError(401, 'Сессия истекла. Войдите снова.');
+  return post('/api/auth/refresh', { refresh_token: stored });
+}
+
+/** Выход: отзывает текущую сессию на сервере (иначе refresh-токен
+ * живёт 7 дней после «выхода»).
+ * Нюанс бэкенда: POST /auth/logout отзывает сессию ТОЛЬКО по cookie
+ * lawyerai_token, а мобилка ходит с Bearer и cookie не хранит.
+ * Поэтому шлём access-токен и как Cookie-заголовок — иначе выход
+ * ничего не отзывает. Протухший токен сначала обновляем и повторяем. */
+export async function logout(): Promise<void> {
+  try {
+    const token = authToken ?? (await loadToken());
+    const headersFor = (t: string | null): Record<string, string> => ({
+      'Content-Type': 'application/json',
+      ...(t ? { Authorization: `Bearer ${t}`, Cookie: `lawyerai_token=${t}` } : {}),
+    });
+    const res = await fetch(`${API_URL}/api/auth/logout`, {
+      method: 'POST',
+      headers: headersFor(token),
+    });
+    if (res.status === 401 && token) {
+      if (await tryRefreshSession()) {
+        await fetch(`${API_URL}/api/auth/logout`, {
+          method: 'POST',
+          headers: headersFor(authToken),
+        });
+      }
+    }
+  } catch {
+    // Сервер недоступен или сессия уже мертва — локальный выход всё равно делаем.
+  }
 }
 
 export async function getMe(): Promise<User> {
@@ -316,6 +435,21 @@ export async function forgotPassword(email: string): Promise<void> {
 
 export async function resetPassword(token: string, password: string): Promise<void> {
   await post('/api/auth/reset', { token, password });
+}
+
+/** 2FA (TOTP): setup возвращает secret + otpauth_url, enable — backup-коды.
+ * Внимание: enable/disable на бэкенде отзывают ВСЕ сессии — после успеха
+ * нужно перелогиниться. */
+export async function setup2fa(): Promise<{ secret: string; otpauth_url: string }> {
+  return post('/api/auth/2fa/setup');
+}
+
+export async function enable2fa(code: string): Promise<{ ok: boolean; backup_codes?: string[] }> {
+  return post('/api/auth/2fa/enable', { code });
+}
+
+export async function disable2fa(code: string): Promise<{ ok: boolean }> {
+  return post('/api/auth/2fa/disable', { code });
 }
 
 export async function getSessions(): Promise<AuthSession[]> {
@@ -356,7 +490,9 @@ export async function listMessages(chatId: string): Promise<ChatMessage[]> {
 export async function rateMessage(
   chatId: string,
   messageId: string,
-  rating: 1 | -1 | 0,
+  // Снятие оценки — null: бэкенд принимает только 1 / -1 / null,
+  // 0 даёт 400.
+  rating: 1 | -1 | null,
 ): Promise<void> {
   await post(`/api/chats/${chatId}/messages/${messageId}/rate`, { rating });
 }
@@ -375,114 +511,136 @@ export function sendMessageStream(
   chatId: string,
   content: string,
   callbacks: {
-    onToken: (fullText: string, sources: Source[]) => void;
+    onToken: (fullText: string, sources: Source[], webSearch?: WebSearchMeta) => void;
     onDone: (message: ChatMessage) => void;
     onError: (error: Error) => void;
   },
 ): { stop: () => void } {
-  const xhr = new XMLHttpRequest();
+  let finished = false;
+  let retried401 = false;
+  let currentXhr: XMLHttpRequest | null = null;
   let fullText = '';
   let sources: Source[] = [];
-  let finished = false;
-  let seenLength = 0;
+  let webSearch: WebSearchMeta | undefined;
 
-  const handleDataLine = (line: string) => {
-    const payload = line.replace(/^data:\s*/, '').trim();
-    if (!payload || payload === '[DONE]') return;
-    try {
-      const json = JSON.parse(payload);
-      if (typeof json.content === 'string') fullText += json.content;
-      else if (typeof json.text === 'string') fullText += json.text;
-      else if (typeof json.delta === 'string') fullText += json.delta;
-      else if (typeof json.token === 'string') fullText += json.token;
-      if (Array.isArray(json.sources)) sources = json.sources;
-      if (typeof json.message === 'object' && json.message) {
-        if (typeof json.message.content === 'string') fullText = json.message.content;
-        if (Array.isArray(json.message.sources)) sources = json.message.sources;
-      }
-      callbacks.onToken(fullText, sources);
-    } catch {
-      // Строка — не JSON, считаем её сырым текстом.
-      fullText += payload;
-      callbacks.onToken(fullText, sources);
-    }
-  };
-
-  xhr.open('POST', `${API_URL}/api/chats/${chatId}/messages`);
-  xhr.setRequestHeader('Content-Type', 'application/json');
-  if (authToken) xhr.setRequestHeader('Authorization', `Bearer ${authToken}`);
-
-  xhr.onprogress = () => {
-    const chunk = xhr.responseText.slice(seenLength);
-    seenLength = xhr.responseText.length;
-    for (const line of chunk.split('\n')) {
-      if (line.startsWith('data:')) handleDataLine(line);
-    }
-  };
-
-  xhr.onload = () => {
+  const fail = (err: Error) => {
     if (finished) return;
     finished = true;
-    if (xhr.status >= 200 && xhr.status < 300) {
-      // Сервер мог вернуть обычный JSON вместо SSE.
-      if (!fullText) {
+    callbacks.onError(err);
+  };
+
+  const startStream = () => {
+    const xhr = new XMLHttpRequest();
+    currentXhr = xhr;
+    let seenLength = 0;
+
+    const handleDataLine = (line: string) => {
+      const payload = line.replace(/^data:\s*/, '').trim();
+      if (!payload || payload === '[DONE]') return;
+      try {
+        const json = JSON.parse(payload);
+        if (typeof json.content === 'string') fullText += json.content;
+        else if (typeof json.text === 'string') fullText += json.text;
+        else if (typeof json.delta === 'string') fullText += json.delta;
+        else if (typeof json.token === 'string') fullText += json.token;
+        if (Array.isArray(json.sources)) sources = json.sources;
+        if (typeof json.message === 'object' && json.message) {
+          if (typeof json.message.content === 'string') fullText = json.message.content;
+          if (Array.isArray(json.message.sources)) sources = json.message.sources;
+          // done-событие несёт web_search meta — раньше оно игнорировалось.
+          if (json.message.web_search) webSearch = json.message.web_search as WebSearchMeta;
+        }
+        if (json.done && json.message?.web_search) {
+          webSearch = json.message.web_search as WebSearchMeta;
+        }
+        callbacks.onToken(fullText, sources, webSearch);
+      } catch {
+        // Строка — не JSON, считаем её сырым текстом.
+        fullText += payload;
+        callbacks.onToken(fullText, sources, webSearch);
+      }
+    };
+
+    xhr.open('POST', `${API_URL}/api/chats/${chatId}/messages`);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    if (authToken) xhr.setRequestHeader('Authorization', `Bearer ${authToken}`);
+
+    xhr.onprogress = () => {
+      const chunk = xhr.responseText.slice(seenLength);
+      seenLength = xhr.responseText.length;
+      for (const line of chunk.split('\n')) {
+        if (line.startsWith('data:')) handleDataLine(line);
+      }
+    };
+
+    xhr.onload = () => {
+      if (finished) return;
+      // Протухший access-токен посреди стрима: обновляем пару и
+      // повторяем запрос один раз, не роняя диалог.
+      if (xhr.status === 401 && !retried401) {
+        retried401 = true;
+        void tryRefreshSession().then((ok) => {
+          if (ok && !finished) startStream();
+          else fail(new ApiError(401, 'Сессия истекла. Войдите снова.'));
+        });
+        return;
+      }
+      finished = true;
+      if (xhr.status >= 200 && xhr.status < 300) {
+        // Сервер мог вернуть обычный JSON вместо SSE.
+        if (!fullText) {
+          try {
+            const json = JSON.parse(xhr.responseText);
+            fullText = json.content || json.text || '';
+            sources = json.sources || [];
+            if (json.web_search) webSearch = json.web_search as WebSearchMeta;
+          } catch {
+            fullText = xhr.responseText;
+          }
+        }
+        callbacks.onDone({
+          id: `msg-${Date.now()}`,
+          role: 'assistant',
+          content: fullText,
+          sources,
+          web_search: webSearch,
+        });
+      } else {
+        let msg = `Ошибка ${xhr.status}`;
         try {
           const json = JSON.parse(xhr.responseText);
-          fullText = json.content || json.text || '';
-          sources = json.sources || [];
+          msg = friendlyMessage(xhr.status, json);
         } catch {
-          fullText = xhr.responseText;
+          msg = friendlyMessage(xhr.status, null);
         }
+        callbacks.onError(new ApiError(xhr.status, msg));
       }
-      callbacks.onDone({
-        id: `msg-${Date.now()}`,
-        role: 'assistant',
-        content: fullText,
-        sources,
-      });
-    } else {
-      let msg = `Ошибка ${xhr.status}`;
-      try {
-        const json = JSON.parse(xhr.responseText);
-        msg = friendlyMessage(xhr.status, json);
-      } catch {
-        msg = friendlyMessage(xhr.status, null);
-      }
-      callbacks.onError(new ApiError(xhr.status, msg));
-    }
+    };
+
+    xhr.onerror = () => {
+      fail(new ApiError(0, 'Нет связи с сервером. Проверьте интернет и попробуйте снова.'));
+    };
+
+    xhr.ontimeout = () => {
+      fail(new ApiError(0, 'Сервер долго не отвечает. Попробуйте снова.'));
+    };
+
+    xhr.timeout = 120000;
+    xhr.send(JSON.stringify({ content }));
   };
 
-  xhr.onerror = () => {
-    if (finished) return;
-    finished = true;
-    callbacks.onError(new ApiError(0, 'Нет связи с сервером. Проверьте интернет и попробуйте снова.'));
+  startStream();
+  return {
+    stop: () => {
+      finished = true;
+      currentXhr?.abort();
+    },
   };
-
-  xhr.ontimeout = () => {
-    if (finished) return;
-    finished = true;
-    callbacks.onError(new ApiError(0, 'Сервер долго не отвечает. Попробуйте снова.'));
-  };
-
-  xhr.timeout = 120000;
-  xhr.send(JSON.stringify({ content }));
-  return { stop: () => { finished = true; xhr.abort(); } };
 }
 
 /** Непотоковая отправка (запасной вариант, если SSE недоступен). */
 export async function sendMessage(chatId: string, content: string): Promise<ChatMessage> {
   return post(`/api/chats/${chatId}/messages`, { content });
-}
-
-// ---------- Поиск по нормам (юрист) ----------
-
-export async function lawyerSearch(data: {
-  query: string;
-  region?: string;
-  depth?: number;
-}): Promise<SearchResult[]> {
-  const body = await post<{ results?: SearchResult[] } | SearchResult[]>('/api/lawyer/search', data);
-  return asArray<SearchResult>(body);
 }
 
 // ---------- Шаблоны договоров ----------
@@ -520,8 +678,10 @@ export async function createDocument(data: {
   return post('/api/documents', data);
 }
 
-export async function listDocuments(params: { trashed?: boolean } = {}): Promise<DocumentItem[]> {
-  const qs = params.trashed ? '?trashed=true' : '';
+export async function listDocuments(params: { status?: 'active' | 'trash' } = {}): Promise<DocumentItem[]> {
+  // Бэкенд принимает ?status=active|trash; ?trashed=true игнорируется
+  // и возвращает активные документы.
+  const qs = params.status === 'trash' ? '?status=trash' : '';
   return asArray<DocumentItem>(await get(`/api/documents${qs}`));
 }
 
@@ -548,37 +708,21 @@ export async function duplicateDocument(id: string): Promise<DocumentItem> {
   return post(`/api/documents/${id}/duplicate`);
 }
 
-export function documentDownloadUrl(id: string, format: 'docx' | 'pdf'): string {
-  return `${API_URL}/api/documents/${id}/download?format=${format}`;
+/** Подписанная ссылка на скачивание (C-07): бэкенд требует подпись,
+ * прямой /download без неё всегда даёт 403.
+ * Бэкенд отдаёт ОТНОСИТЕЛЬНЫЙ url (/api/documents/...?sig=...) — в вебе
+ * браузер резолвит его против origin, а FileSystem.downloadAsync нужен
+ * абсолютный, поэтому префиксим API_URL. */
+export async function getDownloadUrl(id: string, format: 'docx' | 'pdf'): Promise<string> {
+  const data = await post<{ url: string }>(`/api/documents/${id}/download-link?format=${format}`);
+  const url = data.url;
+  return url.startsWith('/') ? `${API_URL}${url}` : url;
 }
 
 // ---------- Проверка договора ----------
 
-export async function uploadReview(file: {
-  uri: string;
-  name: string;
-  type: string;
-}): Promise<ReviewResult> {
-  const form = new FormData();
-  // React Native FormData: объект с uri/name/type.
-  form.append('file', file as unknown as Blob);
-  const res = await fetch(`${API_URL}/api/review/upload`, {
-    method: 'POST',
-    headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
-    body: form,
-  });
-  if (!res.ok) {
-    const text = await res.text();
-    let body: unknown = null;
-    try { body = JSON.parse(text); } catch { /* ignore */ }
-    throw new ApiError(res.status, friendlyMessage(res.status, body));
-  }
-  return (await res.json()) as ReviewResult;
-}
-
-export async function getReview(id: string): Promise<ReviewResult> {
-  return get(`/api/review/${id}`);
-}
+// NOTE: экрана проверки договора в мобилке нет, поэтому uploadReview /
+// getReview здесь не определены — мёртвый код удалён (см. stub-hunt).
 
 // ---------- Настройки, тарифы, оплата ----------
 
@@ -614,28 +758,6 @@ export async function getUsage(): Promise<Usage> {
   }
 }
 
-export async function exportData(): Promise<{ url?: string }> {
-  return post('/api/export');
-}
-
 export async function deleteAccount(): Promise<void> {
   await del('/api/account');
-}
-
-// ---------- Админка ----------
-
-export async function getAdminStats(): Promise<Record<string, unknown>> {
-  return get('/api/admin/stats');
-}
-
-export async function getAdminUsers(): Promise<unknown[]> {
-  return asArray(await get('/api/admin/users'));
-}
-
-export async function getAdminQuality(): Promise<unknown> {
-  return get('/api/admin/quality');
-}
-
-export async function getAdminAudit(): Promise<unknown[]> {
-  return asArray(await get('/api/admin/audit'));
 }
