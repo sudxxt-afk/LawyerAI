@@ -122,17 +122,57 @@ class KnowledgeBase:
             out.append(ch)
         return out
 
-    def find_article(self, act: str, article: str):
-        """Exact lookup: does this act+article exist in the KB?"""
+    def find_article(self, act: str, article: str, part=None):
+        """Exact lookup: does this act+article (+part) exist in the KB?
+
+        Act matching is EXACT, not substring (V-01–V-04): when the cited act
+        names a part of a code — e.g. "Гражданский кодекс РФ (часть первая)" —
+        only a chunk of exactly that act matches, so "ГК ч.1, ст. 1235" is
+        correctly NOT found (1235 is part 4). A citation that names only the
+        code ("Гражданский кодекс", "ГК РФ") matches any part of that code.
+        When ``part`` is given, only a chunk with that exact part matches; a
+        whole-article chunk (part == "") does NOT satisfy a specific part
+        citation (V-09: "ТК ст. 81 ч. 6" must not pass on a part-less tk-81).
+        """
         art = str(article).strip()
+        q = _norm_act(act)
         for ch in self.chunks:
-            if str(ch.get("article", "")).strip() == art and \
-                    act.lower() in ch.get("act", "").lower():
-                return ch
+            if str(ch.get("article", "")).strip() != art:
+                continue
+            if not _act_matches(q, _norm_act(ch.get("act", ""))):
+                continue
+            if part is not None and str(ch.get("part", "")) != str(part):
+                continue
+            return ch
         return None
 
-    def article_exists(self, act: str, article: str) -> bool:
-        return self.find_article(act, article) is not None
+    def article_exists(self, act: str, article: str, part=None) -> bool:
+        return self.find_article(act, article, part) is not None
+
+
+def _norm_act(act: str) -> str:
+    return " ".join((act or "").strip().lower().split())
+
+
+def _act_matches(query_act: str, chunk_act: str) -> bool:
+    """Does a cited act name match a KB chunk's act?
+
+    - Citation names a code part ("... (часть первая)") -> exact equality
+      (ignoring a missing "РФ": "Гражданский кодекс (часть первая)" is the
+      same act as "Гражданский кодекс РФ (часть первая)").
+    - Otherwise the citation names a code/law as a whole -> the chunk act
+      must equal it or contain it as its head ("Гражданский кодекс" matches
+      "Гражданский кодекс РФ (часть первая)"; "Гражданский кодекс" does NOT
+      match "Гражданский процессуальный кодекс РФ").
+    """
+    if not query_act or not chunk_act:
+        return False
+    if "(часть" in query_act:
+        strip = lambda s: s.replace(" рф", "")
+        return strip(query_act) == strip(chunk_act)
+    if query_act == chunk_act:
+        return True
+    return chunk_act.startswith(query_act + " ") or query_act in chunk_act
 
 
 # module-level singleton, lazily loaded
@@ -147,12 +187,17 @@ def get_kb() -> KnowledgeBase:
 
 
 def check_citations(text: str, kb: KnowledgeBase = None):
-    """Post-check (plan 12): find cited (act, article) pairs in text and
-    report which ones do NOT exist in the KB. Returns list of invented
-    citations as dicts {'act':..., 'article':...}."""
+    """Post-check (plan 12): find cited (act, article, part) triples in text
+    and report which ones do NOT exist in the KB. Returns list of invented
+    citations as dicts {'act':..., 'article':..., 'part':..., 'code':...,
+    'bare': bool}.
+
+    A bare "ст. N" with no act at all is UNVERIFIED and reported as invented
+    (V-01/P1-4): it is stripped by strip_invented_citations. The part/point
+    (часть/пункт) is checked against the KB, not just the article number, and
+    the act must match exactly (see KnowledgeBase.find_article).
+    """
     kb = kb or get_kb()
-    invented = []
-    # patterns like "ст. 999 ЗоЗПП", "статья 81 ТК РФ", "ГК РФ, ст. 309"
     act_aliases = {
         "гк": "Гражданский кодекс", "тк": "Трудовой кодекс",
         "зозпп": "О защите прав потребителей", "гпк": "Гражданский процессуальный",
@@ -161,30 +206,92 @@ def check_citations(text: str, kb: KnowledgeBase = None):
         "нк": "Налоговый кодекс", "упк": "Уголовно-процессуальный",
         "апк": "Арбитражный процессуальный",
     }
-    for m in re.finditer(
-            r"(?:ст\.?|статья)\s*(\d+)\s*(?:ч\.\s*\d+)?\s*"
-            r"(ГК|ТК|ЗоЗПП|ГПК|КоАП|ЖК|СК|НК|УПК|АПК)?", text, re.IGNORECASE):
-        article, code = m.group(1), (m.group(2) or "").lower()
-        if not code:
+    _code = r"(ГК|ТК|ЗоЗПП|ГПК|КоАП|ЖК|СК|НК|УПК|АПК)"
+    _full = (r"(Трудовой кодекс|Гражданский процессуальный кодекс|"
+             r"Гражданский кодекс|Жилищный кодекс|Семейный кодекс|"
+             r"Налоговый кодекс|Кодекс РФ об административных правонарушениях|"
+             r"Закон РФ «О защите прав потребителей»|"
+             r"О защите прав потребителей)"
+             r"(?:\s+РФ)?(?:\s*\(часть\s+(?P<partword>первая|вторая|третья|четвёртая)\))?")
+    _art = r"(?:ст\.?|статья)\s*(?P<article>\d+(?:\.\d+)?)"
+    _part = r"(?:[,\s]*(?:ч\.|п\.)\s*(?P<part>\d+))?"
+
+    def _act_from(m, code_group, full_group, part_group):
+        code = m.group(code_group)
+        if code:
+            return act_aliases.get(code.lower(), ""), code
+        full = m.group(full_group)
+        if full:
+            # the `full` group already contains an optional " РФ" and
+            # "(часть ...)" suffix when present in the text
+            act = full
+            if "РФ" not in act and "РФ" in m.group(0):
+                act = act + " РФ"
+            return act, full
+        return "", None
+
+    occurrences = []  # (start, end, act_query, article, part, bare, code)
+
+    def _collect(pattern, code_g, full_g, part_g, art_g="article",
+                 part_key="part", order="code_first"):
+        for m in re.finditer(pattern, text, re.IGNORECASE):
+            if order == "point_first":
+                article = m.group(art_g)
+                part = m.group(part_key)
+            else:
+                article = m.group(art_g)
+                part = m.group(part_key) if part_key in m.groupdict() else None
+            act, code = _act_from(m, code_g, full_g, part_g)
+            occurrences.append((m.start(), m.end(), act, article, part,
+                                not act, code))
+
+    # code/full act BEFORE the article: "ЗоЗПП ст. 999", "ТК РФ, ст. 81, ч. 6",
+    # "Гражданский кодекс РФ (часть первая) ст. 1235"
+    _collect(rf"(?:(?P<code>{_code})|(?P<full>{_full}))\s*(?:РФ)?[,\s]+{_art}{_part}",
+             "code", "full", "partword")
+    # article first: "ст. 999 ТК РФ", "ст. 81 ч. 6 ТК РФ",
+    # "Трудовой кодекс РФ ст. 81, ч. 6", bare "ст. 999"
+    _collect(rf"{_art}{_part}\s*(?:(?P<code2>{_code})|(?P<full2>{_full}))?",
+             "code2", "full2", "partword")
+    # point first: "п. 5 ст. 28 ЗоЗПП"
+    _collect(rf"(?:п\.|ч\.)\s*(?P<ppart>\d+)\s+{_art}"
+             rf"\s*(?:(?P<code3>{_code})|(?P<full3>{_full}))?",
+             "code3", "full3", "partword", art_g="article", part_key="ppart",
+             order="point_first")
+
+    # merge overlapping occurrences: prefer the act-bearing one
+    occurrences.sort(key=lambda o: (o[0], o[1]))
+    merged = []
+    for occ in occurrences:
+        if merged and occ[0] < merged[-1][1]:
+            prev = merged[-1]
+            if not prev[5] and occ[5]:
+                continue  # keep act-bearing, drop overlapping bare one
+            if prev[5] and not occ[5]:
+                merged[-1] = occ
             continue
-        act = act_aliases.get(code, "")
-        if act and not kb.article_exists(act, article):
+        merged.append(occ)
+
+    invented = []
+    seen = set()
+    for _s, _e, act, article, part, bare, code in merged:
+        key = (article, part, act)
+        if key in seen:
+            continue
+        seen.add(key)
+        # a bare citation is dropped if the same article+part is cited with
+        # an act elsewhere in the text (same article, established context)
+        if bare and any(a == article and p == part and not b
+                        for _s2, _e2, _a2, a, p, b, _c in merged):
+            continue
+        if bare or not kb.article_exists(act, article, part):
             invented.append({"act": act, "article": article,
-                             "code": m.group(2)})
-    # code BEFORE the article: "ЗоЗПП, ст. 999", "ТК РФ ст. 81"
-    for m in re.finditer(
-            r"(ГК|ТК|ЗоЗПП|ГПК|КоАП|ЖК|СК|НК|УПК|АПК)\s*(?:РФ)?[,\s]+"
-            r"(?:ст\.?|статья)\s*(\d+)", text, re.IGNORECASE):
-        code, article = m.group(1).lower(), m.group(2)
-        act = act_aliases.get(code, "")
-        if act and not kb.article_exists(act, article):
-            invented.append({"act": act, "article": article,
-                             "code": m.group(1)})
+                             "part": part, "code": code, "bare": bare})
     return invented
 
 
 def strip_invented_citations(text: str, kb: KnowledgeBase = None) -> str:
-    """Remove sentences that contain invented citations."""
+    """Remove sentences that contain invented citations (incl. bare ones)."""
     invented = check_citations(text, kb)
     if not invented:
         return text

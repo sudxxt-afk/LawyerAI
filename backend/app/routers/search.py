@@ -1,7 +1,7 @@
-"""Lawyer search: local RAG first, then whitelist web search (mock provider).
+"""Lawyer search: local RAG first, then whitelist web search (real provider).
 
 RAG and web search run in parallel via asyncio.gather (P0). P3 sources
-(consultant.ru, garant.ru) are honoured only when enabled in admin settings.
+(consultant.ru, base.garant.ru) are honoured only when enabled in admin settings.
 """
 import asyncio
 import json
@@ -26,7 +26,7 @@ class SearchIn(BaseModel):
 
 
 def _search_flags(db: Session) -> dict:
-    row = db.query(Setting).get("admin")
+    row = db.get(Setting, "admin")
     if row:
         try:
             cfg = json.loads(row.value_json or "{}").get("search", {})
@@ -48,7 +48,7 @@ async def lawyer_search(data: SearchIn, user: User = Depends(get_current_user),
         return await asyncio.to_thread(kb.search, data.query, top_k)
 
     async def web_search():
-        return await asyncio.to_thread(get_provider("mock").search,
+        return await asyncio.to_thread(get_provider().search,
                                        data.query, None, 5)
 
     chunks, web_results = await asyncio.gather(rag_search(), web_search())
@@ -67,6 +67,7 @@ async def lawyer_search(data: SearchIn, user: User = Depends(get_current_user),
         "snippet": c.get("text", "")[:300], "url": c.get("source_url", ""),
         "source": "База знаний", "date": c.get("edition_date", ""),
         "priority": priority_of(c.get("source_url", "")),
+        "needs_primary_verification": False,
     } for c in chunks if p3_allowed(c.get("source_url", ""))]
     for r in web_results:
         if p3_allowed(r.get("url", "")) and not any(
@@ -78,5 +79,6 @@ async def lawyer_search(data: SearchIn, user: User = Depends(get_current_user),
                      results_count=len(results)))
     db.commit()
     return {"results": results, "whitelist": WHITELIST,
+            "provider": "real",
             "p3": {"consultant_enabled": flags["consultant_enabled"],
                    "garant_enabled": flags["garant_enabled"]}}
