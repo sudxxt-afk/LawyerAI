@@ -76,7 +76,7 @@ class TestAuthAPI:
         email = "qa+test@example.com"
         r = c.post("/api/auth/register", json={
             "email": email, "password": "Test12345!",
-            "name": "QA", "user_type": "lawyer"})
+            "name": "QA", "user_type": "lawyer", "consent": True})
         assert r.status_code in (200, 201), r.text
         token = r.json()["access_token"]
         assert token
@@ -87,7 +87,7 @@ class TestAuthAPI:
     def test_duplicate_register_rejected(self):
         c = self._client()
         body = {"email": "qa+dup@example.com", "password": "Test12345!",
-                "name": "QA", "user_type": "lawyer"}
+                "name": "QA", "user_type": "lawyer", "consent": True}
         assert c.post("/api/auth/register", json=body).status_code in (200, 201)
         assert c.post("/api/auth/register", json=body).status_code in (400, 409)
 
@@ -115,7 +115,7 @@ class TestAuthAPI:
         c = self._client()
         r = c.post("/api/auth/register", json={
             "email": "qa+free@example.com", "password": "Test12345!",
-            "name": "QA", "user_type": "individual"})
+            "name": "QA", "user_type": "individual", "consent": True})
         token = r.json()["access_token"]
         headers = {"Authorization": f"Bearer {token}"}
         chat = c.post("/api/chats", json={"mode": "lawyer"}, headers=headers).json()

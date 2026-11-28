@@ -7,7 +7,7 @@ from conftest import make_chat
 def _user(client):
     email = f"idor-{uuid.uuid4().hex[:8]}@example.com"
     r = client.post("/api/auth/register",
-                    json={"email": email, "password": "StrongPass123"})
+                    json={"email": email, "password": "StrongPass123", "consent": True})
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
 
 
@@ -81,7 +81,7 @@ def test_support_cannot_see_message_content(client, admin_headers):
     db.commit()
     db.close()
     r = client.post("/api/auth/login",
-                    json={"email": email, "password": "StrongPass123"})
+                    json={"email": email, "password": "StrongPass123", "consent": True})
     headers = {"Authorization": f"Bearer {r.json()['access_token']}"}
     # support can read quality queue but without message text
     r = client.get("/api/admin/quality", headers=headers)

@@ -1,8 +1,11 @@
 """Seed: admin + demo user, KB chunks and templates into the DB."""
 import glob
 import json
+import logging
 import os
 import secrets
+
+logger = logging.getLogger("lawyerai.seed")
 
 from . import config
 from .auth import hash_password
@@ -42,11 +45,18 @@ def seed():
             db.add(User(email="admin@lawyerai.ru",
                         password_hash=hash_password(_admin_password()),
                         name="Администратор", role="admin", tariff="pro"))
-        # Demo user exists in dev only — never in production.
+        # Demo user exists in dev only — never in production. The password
+        # comes from DEMO_PASSWORD env, or is random per boot (printed to
+        # the log); there is no hardcoded demo password anymore.
         if config.ENV == "dev" and not db.query(User).filter_by(
                 email="demo@lawyerai.ru").first():
+            demo_password = os.environ.get("DEMO_PASSWORD") or secrets.token_urlsafe(12)
+            if not os.environ.get("DEMO_PASSWORD"):
+                logger.warning(
+                    "seed: demo user created with a random password: %s",
+                    demo_password)
             db.add(User(email="demo@lawyerai.ru",
-                        password_hash=hash_password("Demo1234"),
+                        password_hash=hash_password(demo_password),
                         name="Демо-пользователь", role="user", tariff="free"))
         db.commit()
 

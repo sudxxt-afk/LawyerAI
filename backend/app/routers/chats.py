@@ -33,7 +33,7 @@ class ChatPatch(BaseModel):
 
 class MessageIn(BaseModel):
     content: str
-    depth: str = "deep"  # quick|deep
+    depth: str = None  # deep|quick; None = user's search_depth setting
     region: str = ""
     stream: bool = True
 
@@ -65,7 +65,8 @@ def _sources_for(chunks) -> list:
     return out
 
 
-def _web_search(query: str, kb, db, depth: str):
+def _web_search(query: str, kb, db, depth: str, allow_web: bool = True,
+                blocked_reason: str = ""):
     """Real parallel web search for the lawyer chat.
 
     RAG and web search are NOT run here — the caller runs RAG in parallel
@@ -76,7 +77,10 @@ def _web_search(query: str, kb, db, depth: str):
     - meta: {enabled, used, provider, results_count, reason, engines}.
     When web search is disabled in settings or every leg fails, the meta
     says so honestly and the caller answers from RAG only — mock web
-    sources are NEVER invented.
+    sources are NEVER invented. allow_web=False is the tariff gate:
+    free tariffs have no deep search, so the web leg is skipped.
+    blocked_reason explains the skip to the user (tariff text); empty
+    means web simply wasn't requested (quick mode) — no note is added.
     """
     from ..search import (WebSearchProvider, get_search_settings)
 
@@ -93,6 +97,10 @@ def _web_search(query: str, kb, db, depth: str):
     meta = {"enabled": bool(settings.get("web_search_enabled", True)),
             "used": False, "provider": provider_name,
             "results_count": 0, "reason": "", "engines": {}}
+    if not allow_web:
+        meta["enabled"] = False
+        meta["reason"] = blocked_reason
+        return [], [], meta
     if not meta["enabled"]:
         meta["reason"] = "disabled"
         return [], [], meta
@@ -145,12 +153,46 @@ def _web_unavailable_note(meta: dict) -> str:
     but produced nothing. Never invents sources; says RAG-only instead."""
     if meta.get("used"):
         return ""
+    if not meta.get("reason"):
+        # Web search wasn't requested (quick mode) — nothing to explain.
+        return ""
     if meta.get("reason") == "disabled":
         return ("\n\nПримечание: веб-поиск выключен в настройках, ответ "
                 "построен только по локальной базе знаний.")
     reason = meta.get("reason") or "недоступен"
     return (f"\n\nПримечание: веб-поиск {reason}, ответ построен только "
             "по локальной базе знаний.")
+
+
+def _auto_title(db, user: User, first_message: str, user_settings: dict,
+                fallback: str) -> str:
+    """Chat title for a new dialog.
+
+    When the user's auto_title setting is on AND a real model is
+    available, the cheap model writes a short title; any failure (or
+    mock mode) falls back to truncating the first message. The title
+    call never fails the whole request and is never counted against
+    the user's limits.
+    """
+    truncated = first_message.strip()[:60] or fallback
+    if not user_settings.get("chats", {}).get("auto_title", True):
+        return truncated
+    if llm.is_mock_mode():
+        return truncated
+    try:
+        _lawyer, cheap_model, _lt, _gt = llm.resolve_models(db)
+        text, _usage = llm.chat_complete(
+            [{"role": "system",
+              "content": "Придумай короткий заголовок диалога (до 6 слов) "
+                         "по первому сообщению пользователя. Только заголовок, "
+                         "без кавычек и точки."},
+             {"role": "user", "content": first_message[:500]}],
+            model=cheap_model, temperature=0.3, max_tokens=40,
+            task="title", user=user)
+        title = " ".join(text.strip().split())[:60]
+        return title or truncated
+    except Exception:
+        return truncated
 
 
 def _lawyer_answer(query: str, kb, user: User, depth: str, db=None):
@@ -161,9 +203,48 @@ def _lawyer_answer(query: str, kb, user: User, depth: str, db=None):
     comes from the real OpenRouter response when available (P0-2).
     RAG and web search run concurrently with a shared ~20 s deadline;
     a slow or dead web leg never blocks the answer.
-    """
-    from ..costs import cost_of
 
+    Settings that actually apply here (no more showcase settings):
+    - user lawyer_style ("simple"/"detailed") — quote length in mock
+      answers, verbosity hint for the real model;
+    - tariff deep_search — "deep" (top_k 5 + web search) only on tariffs
+      that include it; otherwise the request is downgraded to "quick"
+      (top_k 3, no web);
+    - admin prompts/models — the active PromptVersion and admin model
+      settings override the built-in prompt and config models.
+
+    When an OpenRouter key IS configured, an LLM failure raises 503 —
+    it must never silently become a mock answer labelled with a real
+    model name. Mock answers happen only with no key at all.
+    """
+    import logging
+
+    from ..costs import cost_of
+    from ..tariffs import get_tariff
+
+    logger = logging.getLogger("lawyerai.chats")
+    user_settings = {}
+    if db is not None:
+        try:
+            from .settings import get_user_settings_dict
+            user_settings = get_user_settings_dict(db, user.id)
+        except Exception:
+            logger.warning("lawyer_answer: failed to read user settings",
+                           exc_info=True)
+    style = user_settings.get("chats", {}).get("lawyer_style") or "simple"
+    if style not in ("simple", "detailed"):
+        style = "simple"
+    # Tariff gate for deep search (P1-6): deep = top_k 5 + web search,
+    # otherwise top_k 3 without web. A "deep" request on a tariff without
+    # deep_search is downgraded to "quick".
+    deep_allowed = bool(get_tariff(getattr(user, "tariff", "free"))
+                        .get("deep_search"))
+    web_blocked_reason = ""
+    if depth == "deep" and not deep_allowed:
+        depth = "quick"
+        web_blocked_reason = ("недоступен на вашем тарифе — глубокий "
+                              "поиск включён на тарифе «Стандарт» и выше")
+    allow_web = depth == "deep"
     top_k = 5 if depth == "deep" else 3
     # RAG and web search in parallel (ThreadPoolExecutor, shared deadline).
     from concurrent.futures import ThreadPoolExecutor
@@ -173,7 +254,9 @@ def _lawyer_answer(query: str, kb, user: User, depth: str, db=None):
     web_chunks, web_links = [], []
     with ThreadPoolExecutor(max_workers=2) as pool:
         rag_future = pool.submit(kb.search, query, top_k=top_k)
-        web_future = pool.submit(_web_search, query, kb, db, depth)
+        web_future = pool.submit(_web_search, query, kb, db, depth,
+                                 allow_web=allow_web,
+                                 blocked_reason=web_blocked_reason)
         try:
             chunks = rag_future.result(timeout=20)
         except Exception:
@@ -201,32 +284,46 @@ def _lawyer_answer(query: str, kb, user: User, depth: str, db=None):
             sources.append(link)
             seen_urls.add(link["url"])
     usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+    lawyer_model, _cheap, lawyer_temp, _gtemp = llm.resolve_models(db)
+    system_prompt = llm.get_system_prompt("lawyer", db)
+    if style == "simple":
+        system_prompt += "\nОтвечай кратко и простым языком."
+    elif style == "detailed":
+        system_prompt += ("\nОтвечай максимально подробно, с разбором "
+                          "всех нюансов.")
     if llm.is_mock_mode():
-        answer = llm.mock_lawyer_answer(query, chunks)
+        answer = llm.mock_lawyer_answer(query, chunks, style=style)
     else:
         context = "\n".join(
             f"[{i + 1}] {c.get('act')} ст. {c.get('article')} "
             f"(ред. {c.get('edition_date', '')}): {c.get('text', '')}"
             for i, c in enumerate(chunks))
         messages = [
-            {"role": "system", "content": llm.LAWYER_SYSTEM},
+            {"role": "system", "content": system_prompt},
             {"role": "user", "content":
              f"Контекст из базы знаний:\n{context}\n\nВопрос: {query}"},
         ]
         try:
             answer, usage = llm.chat_complete(
-                messages, model=llm.LAWYER_MODEL, temperature=0.25,
+                messages, model=lawyer_model, temperature=lawyer_temp,
                 max_tokens=3000, task="lawyer_answer", user=user)
         except llm._MockMode:
-            answer = llm.mock_lawyer_answer(query, chunks)
-        except Exception:
-            answer = llm.mock_lawyer_answer(query, chunks)
+            # Unreachable with a key configured, but keep the guard:
+            # a missing key mid-request must not crash the endpoint.
+            answer = llm.mock_lawyer_answer(query, chunks, style=style)
+        except Exception as exc:
+            # P0-1: with a key configured, an LLM outage is a 503 —
+            # never a silent mock answer wearing a real model name.
+            logger.warning("lawyer_answer: OpenRouter call failed: %s",
+                           exc, exc_info=True)
+            raise HTTPException(
+                503, "Сервис ИИ временно недоступен, попробуйте позже")
     # post-check: strip invented citations, regenerate once
     invented = check_citations(answer, check_kb)
     if invented:
         answer = strip_invented_citations(answer, check_kb)
         if llm.is_mock_mode():
-            answer = llm.mock_lawyer_answer(query, chunks)
+            answer = llm.mock_lawyer_answer(query, chunks, style=style)
             if check_citations(answer, check_kb):
                 answer = strip_invented_citations(answer, check_kb)
     note = _web_unavailable_note(web_meta)
@@ -236,35 +333,47 @@ def _lawyer_answer(query: str, kb, user: User, depth: str, db=None):
         usage = {"prompt_tokens": len(query.split()) * 2,
                  "completion_tokens": len(answer.split()),
                  "total_tokens": len(query.split()) * 2 + len(answer.split())}
-    cost = cost_of(llm.LAWYER_MODEL, usage["prompt_tokens"],
+    cost = cost_of(lawyer_model, usage["prompt_tokens"],
                    usage["completion_tokens"])
     return answer, sources, usage, cost, web_meta
 
 
-def _general_answer(query: str, history: list, user: User = None):
+def _general_answer(query: str, history: list, user: User = None, db=None):
+    import logging
+
     from ..costs import cost_of
 
+    logger = logging.getLogger("lawyerai.chats")
+    _lawyer_model, cheap_model, _ltemp, general_temp = llm.resolve_models(db)
+    system_prompt = llm.get_system_prompt("general", db)
     if llm.is_mock_mode():
         answer = llm.mock_general_answer(query)
-        return answer, llm.CHEAP_MODEL, {"prompt_tokens": 0,
-                                         "completion_tokens": len(answer.split()),
-                                         "total_tokens": len(answer.split())}, 0.0
-    messages = [{"role": "system", "content": llm.GENERAL_SYSTEM}]
+        return answer, "demo", {"prompt_tokens": 0,
+                                "completion_tokens": len(answer.split()),
+                                "total_tokens": len(answer.split())}, 0.0
+    messages = [{"role": "system", "content": system_prompt}]
     for m in history[-10:]:
         messages.append({"role": m.role, "content": m.content})
     messages.append({"role": "user", "content": query})
     try:
         answer, usage = llm.chat_complete(
-            messages, model=llm.CHEAP_MODEL, temperature=0.7,
+            messages, model=cheap_model, temperature=general_temp,
             max_tokens=2000, task="general", user=user)
-        cost = cost_of(llm.CHEAP_MODEL, usage["prompt_tokens"],
+        cost = cost_of(cheap_model, usage["prompt_tokens"],
                        usage["completion_tokens"])
-        return answer, llm.CHEAP_MODEL, usage, cost
-    except Exception:
+        return answer, cheap_model, usage, cost
+    except llm._MockMode:
         answer = llm.mock_general_answer(query)
-        return answer, llm.CHEAP_MODEL, {"prompt_tokens": 0,
-                                         "completion_tokens": len(answer.split()),
-                                         "total_tokens": len(answer.split())}, 0.0
+        return answer, "demo", {"prompt_tokens": 0,
+                                "completion_tokens": len(answer.split()),
+                                "total_tokens": len(answer.split())}, 0.0
+    except Exception as exc:
+        # P0-1: with a key configured, an LLM outage is a 503 — never a
+        # silent mock answer wearing a real model name.
+        logger.warning("general_answer: OpenRouter call failed: %s",
+                       exc, exc_info=True)
+        raise HTTPException(503, "Сервис ИИ временно недоступен, "
+                                 "попробуйте позже")
 
 
 @router.get("/chats")
@@ -362,18 +471,34 @@ def send_message(chat_id: int, data: MessageIn,
     user_msg = Message(chat_id=chat.id, role="user", content=data.content)
     db.add(user_msg)
     db.commit()
+    # Depth: explicit request value wins, else the user's search_depth
+    # setting, else "deep" (downgraded to "quick" for tariffs without
+    # deep_search inside _lawyer_answer).
+    user_settings = {}
+    try:
+        from .settings import get_user_settings_dict
+        user_settings = get_user_settings_dict(db, user.id)
+    except Exception:
+        pass
+    depth = data.depth
+    if depth not in ("deep", "quick"):
+        depth = user_settings.get("chats", {}).get("search_depth") or "deep"
+    if depth not in ("deep", "quick"):
+        depth = "deep"
     if chat.title == "Новый диалог":
-        chat.title = data.content.strip()[:60]
+        chat.title = _auto_title(db, user, data.content,
+                                 user_settings, chat.title)
     history = db.query(Message).filter_by(chat_id=chat.id).order_by(Message.id).all()
 
     kb = get_kb()
     web_search = None
     if chat.mode == "lawyer":
         answer, sources, usage, cost, web_search = _lawyer_answer(
-            data.content, kb, user, data.depth, db=db)
-        model = llm.LAWYER_MODEL
+            data.content, kb, user, depth, db=db)
+        model = llm.resolve_models(db)[0]
     else:
-        answer, model, usage, cost = _general_answer(data.content, history, user)
+        answer, model, usage, cost = _general_answer(data.content, history,
+                                                     user, db=db)
         sources = []
 
     if llm.is_mock_mode():
@@ -451,7 +576,8 @@ def retry_message(chat_id: int, mid: int,
         answer, sources, usage, cost, web_search = _lawyer_answer(
             prev.content, kb, user, "deep", db=db)
     else:
-        answer, _, usage, cost = _general_answer(prev.content, [], user)
+        answer, _, usage, cost = _general_answer(prev.content, [], user,
+                                                 db=db)
         sources = []
     if llm.is_mock_mode():
         msg.model = "demo"

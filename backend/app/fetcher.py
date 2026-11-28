@@ -142,14 +142,3 @@ def fetch_url(url: str, timeout: float = TIMEOUT_SECONDS) -> str:
                     break
             content = b"".join(chunks)
         return content.decode(resp.encoding or "utf-8", errors="ignore")
-
-
-def fetch_many(urls: list, timeout: float = TIMEOUT_SECONDS) -> list:
-    """Fetch up to MAX_URLS_PER_REQUEST whitelisted URLs; failures skipped."""
-    out = []
-    for url in urls[:MAX_URLS_PER_REQUEST]:
-        try:
-            out.append({"url": url, "text": fetch_url(url, timeout=timeout)})
-        except Exception:
-            continue
-    return out

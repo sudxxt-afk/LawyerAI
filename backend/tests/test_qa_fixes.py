@@ -51,7 +51,7 @@ def test_duplicate_register_bypasses_rate_limit(client, user_headers,
     monkeypatch.setattr("app.main.REGISTER_LIMIT", (0, 3600))
     r = client.post("/api/auth/register",
                     json={"email": email, "password": "StrongPass123",
-                          "name": "Dup"})
+                          "name": "Dup", "consent": True})
     assert r.status_code == 400, r.text
     assert "уже существует" in r.text
 
@@ -60,7 +60,8 @@ def test_new_register_still_rate_limited(client, monkeypatch):
     monkeypatch.setattr("app.main.REGISTER_LIMIT", (0, 3600))
     r = client.post("/api/auth/register",
                     json={"email": "brand-new@example.com",
-                          "password": "StrongPass123", "name": "New"})
+                          "password": "StrongPass123", "name": "New",
+                          "consent": True})
     assert r.status_code == 429, r.text
 
 

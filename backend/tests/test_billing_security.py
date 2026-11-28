@@ -38,8 +38,11 @@ def test_subscribe_pro_allowed_in_dev(client, user_headers):
     assert me["tariff"] == "pro"
 
 
-def test_forgot_never_returns_code(client, user_headers):
+def test_forgot_never_returns_code(client, user_headers, monkeypatch):
     # C-NEW-1: no dev_code for an existing email either.
+    monkeypatch.setattr("app.mail.smtp_configured", lambda: True)
+    monkeypatch.setattr("app.mail.send_reset_code",
+                        lambda email, code: True)
     _, email = user_headers
     r = client.post("/api/auth/forgot", json={"email": email})
     assert r.status_code == 200

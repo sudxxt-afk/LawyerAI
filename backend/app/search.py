@@ -24,7 +24,9 @@ Providers:
   section as fallback) and extracts the article body. It is an article
   lookup, not a general web search engine: a query without an article
   number returns no web results.
-- MockSearchProvider ("mock"): ONLY for tests; returns local KB hits.
+- MockSearchProvider: REMOVED from production code (was a docstring-only
+  guard). It now lives in tests/mock_search_provider.py for tests only;
+  get_provider("mock") raises RuntimeError.
 """
 import hashlib
 import html as _html
@@ -288,38 +290,6 @@ class SearchProvider:
         raise NotImplementedError
 
 
-class MockSearchProvider(SearchProvider):
-    """Mock provider: returns local KB hits as web-search results.
-
-    TESTS ONLY. Production code must use WhitelistSearchProvider.
-    """
-    name = "mock"
-
-    def __init__(self, kb=None):
-        from .rag import get_kb
-        self.kb = kb or get_kb()
-
-    def search(self, query: str, domains=None, limit: int = 10) -> list:
-        chunks = self.kb.search(query, top_k=limit)
-        results = []
-        for ch in chunks:
-            url = ch.get("source_url", "")
-            if domains and not is_whitelisted(url):
-                continue
-            results.append({
-                "title": f"{ch.get('act')} — ст. {ch.get('article')}",
-                "act": ch.get("act"),
-                "article": ch.get("article"),
-                "part": ch.get("part", ""),
-                "snippet": ch.get("text", "")[:300],
-                "url": url,
-                "source": urlparse(url).netloc if url else "pravo.gov.ru",
-                "date": ch.get("edition_date", ""),
-                "priority": priority_of(url),
-                "needs_primary_verification": requires_primary_verification(url),
-            })
-        results.sort(key=lambda r: r.get("priority", 9))
-        return results
 
 
 # ---------------------------------------------------------------------------
@@ -959,10 +929,13 @@ def get_provider(name: str = "real") -> SearchProvider:
       Kept for backward compatibility (existing tests).
     - "duckduckgo" — general search via DuckDuckGo HTML.
     - "web" — composite: DuckDuckGo + article lookup + cache.
-    - "mock" — tests only; returns local KB hits as fake web results.
+    - "mock" — REMOVED from production code. The mock provider lives
+      in tests/mock_search_provider.py; asking for it here is an error.
     """
     if name == "mock":
-        return MockSearchProvider()
+        raise RuntimeError(
+            "MockSearchProvider was removed from production code; "
+            "import it from tests.mock_search_provider in tests only")
     if name == "duckduckgo":
         return DuckDuckGoSearchProvider()
     if name == "web":

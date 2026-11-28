@@ -39,7 +39,22 @@ OPENROUTER_LAWYER_MODEL = os.environ.get("OPENROUTER_LAWYER_MODEL", OPENROUTER_M
 OPENROUTER_CHEAP_MODEL = os.environ.get("OPENROUTER_CHEAP_MODEL",
                                         "deepseek/deepseek-v4.1-flash")
 COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "false").lower() == "true"
-ENV = os.environ.get("ENV", "dev")
+# Fail closed: without an explicit ENV the app runs as production.
+# "dev" enables the mock billing provider and the demo user, so it must
+# never be the default of a forgotten deploy.
+ENV = os.environ.get("ENV", "prod")
+
+# SMTP (outbound mail: password reset). Everything comes from env;
+# without these, password reset honestly returns 503 (see mail.py).
+SMTP_HOST = os.environ.get("SMTP_HOST", "")
+try:
+    SMTP_PORT = int(os.environ.get("SMTP_PORT", "587") or 587)
+except ValueError:
+    SMTP_PORT = 587
+SMTP_USER = os.environ.get("SMTP_USER", "")
+SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
+SMTP_FROM = os.environ.get("SMTP_FROM", "") or SMTP_USER
+SMTP_USE_TLS = os.environ.get("SMTP_USE_TLS", "true").lower() == "true"
 
 # IPs of reverse proxies allowed to set X-Forwarded-For (H-NEW-2).
 # Empty by default: X-Forwarded-For is then ignored entirely and the

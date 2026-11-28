@@ -158,7 +158,14 @@ def test_get_provider_names():
     assert get_provider("real").name == "real"
     assert get_provider("duckduckgo").name == "duckduckgo"
     assert get_provider("web").name == "web"
-    assert get_provider("mock").name == "mock"
+    # "mock" is no longer a production provider — it raises, and the
+    # test-only provider lives in tests/mock_search_provider.py.
+    import pytest
+    from tests.mock_search_provider import MockSearchProvider
+
+    with pytest.raises(RuntimeError):
+        get_provider("mock")
+    assert MockSearchProvider().name == "mock"
 
 
 def test_resolve_conflicts_p0_beats_p3():
@@ -310,7 +317,7 @@ def test_lawyer_answer_disabled_search_is_honest():
     db = SessionLocal()
     try:
         _set_admin_search(db, web_search_enabled=False)
-        user = type("U", (), {"id": 1})()
+        user = type("U", (), {"id": 1, "tariff": "pro"})()
         answer, sources, _usage, _cost, meta = _lawyer_answer(
             "ЖК ст 155 до какого числа платить", get_kb(), user, "deep", db=db)
         assert meta["enabled"] is False
@@ -344,7 +351,7 @@ def test_lawyer_answer_failed_search_is_honest(monkeypatch):
 
         monkeypatch.setattr(
             "app.search.WebSearchProvider.search_with_meta", _dead_search)
-        user = type("U", (), {"id": 1})()
+        user = type("U", (), {"id": 1, "tariff": "pro"})()
         answer, sources, _usage, _cost, meta = _lawyer_answer(
             "ЖК ст 155 до какого числа платить", get_kb(), user, "deep", db=db)
         assert meta["used"] is False
@@ -378,7 +385,7 @@ def test_lawyer_answer_uses_web_results(monkeypatch):
 
         monkeypatch.setattr(
             "app.search.WebSearchProvider.search_with_meta", _live_search)
-        user = type("U", (), {"id": 1})()
+        user = type("U", (), {"id": 1, "tariff": "pro"})()
         answer, sources, _usage, _cost, meta = _lawyer_answer(
             "ЖК ст 156 размер платы за жилое помещение", get_kb(), user, "deep", db=db)
         assert meta["used"] is True

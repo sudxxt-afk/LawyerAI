@@ -35,6 +35,9 @@ services:
 
   # Внешний Postgres. Запуск: docker compose --profile postgres up
   # Тогда в backend/.env: DATABASE_URL=postgresql+psycopg2://lawyerai:lawyerai@db:5432/lawyerai
+  # POSTGRES_PASSWORD берётся ТОЛЬКО из окружения хоста — без него
+  # контейнер не стартует (задайте: POSTGRES_PASSWORD=... docker compose ...).
+  # Порт наружу не публикуется: БД доступна только внутри сети compose.
   db:
     profiles:
       - postgres
@@ -42,10 +45,8 @@ services:
     container_name: lawyerai-db
     environment:
       - POSTGRES_USER=lawyerai
-      - POSTGRES_PASSWORD=lawyerai
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the host environment}
       - POSTGRES_DB=lawyerai
-    ports:
-      - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     restart: unless-stopped
