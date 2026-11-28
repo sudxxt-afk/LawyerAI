@@ -3,7 +3,7 @@
   "title": "Претензия по договору поставки",
   "category": "claims",
   "version": 1,
-  "description": "Недопоставка и просрочка — основания для претензии по ст. 506, 523. Досудебный порядок для арбитража обязателен в большинстве споров.",
+  "description": "Недопоставка и просрочка — основания для претензии по ст. 506, 523 ГК. Обязательный досудебный порядок для арбитражных споров — ч. 5 ст. 4 АПК РФ: иск подаётся по истечении 30 дней после направления претензии.",
   "subcategory": "Бизнес",
   "legal_basis": [
     {
@@ -13,21 +13,26 @@
     {
       "act": "Гражданский кодекс РФ",
       "article": "523"
+    },
+    {
+      "act": "Арбитражный процессуальный кодекс РФ",
+      "article": "4, ч. 5"
     }
   ],
   "fields": [
     {
-      "key": "city",
+      "key": "doc_city",
       "label": "Город составления",
       "type": "text",
       "required": true,
       "placeholder": "Москва"
     },
     {
-      "key": "date",
+      "key": "doc_date",
       "label": "Дата документа",
       "type": "date",
-      "required": true
+      "required": true,
+      "validation": "date"
     },
     {
       "key": "claimant",
@@ -83,81 +88,67 @@
       "placeholder": "10"
     },
     {
-      "key": "req_1",
-      "label": "Поставщик и покупатель",
+      "key": "contract_ref",
+      "label": "Договор поставки — номер и дата",
       "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
+      "required": true
     },
     {
-      "key": "req_2",
-      "label": "Договор поставки и дата",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_3",
+      "key": "violation",
       "label": "Нарушение: недопоставка / просрочка",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": true
     },
     {
-      "key": "req_4",
-      "label": "Требование и сумма",
-      "type": "sum",
-      "required": true,
-      "hint": "Укажите данные по этому пункту",
-      "validation": "sum"
-    },
-    {
-      "key": "opt_1",
+      "key": "penalty",
       "label": "Неустойка",
       "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "required": false
     },
     {
-      "key": "opt_2",
+      "key": "termination_terms",
       "label": "Расторжение договора",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     }
   ],
   "clauses": [
     {
       "id": "intro",
       "title": "Претензия",
-      "text": "Я, {claimant}, обращаюсь к {respondent} в связи со следующим: {subject}."
+      "text": "Я, {claimant}, {claimant_address}, обращаюсь к {respondent}, {respondent_address}, в связи со следующим: {subject}."
     },
     {
       "id": "demand",
       "title": "Требование",
-      "text": "На основании изложенного требую: {demand}. Сумма требования: {amount} рублей ({amount_words}).",
-      "condition": "{amount}"
+      "text": "На основании изложенного требую: {demand}."
+    },
+    {
+      "id": "amount",
+      "title": "Сумма требования",
+      "text": "Сумма требования: {amount} рублей ({amount_words}).",
+      "condition": "amount"
     },
     {
       "id": "deadline",
       "title": "Срок рассмотрения",
       "text": "Прошу рассмотреть настоящую претензию и удовлетворить требование в течение {term_days} дней с момента её получения.",
-      "condition": "{term_days}"
+      "condition": "term_days"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по претензии",
+      "text": "Договор поставки — номер и дата: {contract_ref}\nНарушение: недопоставка / просрочка: {violation}\nНеустойка: {penalty}\nРасторжение договора: {termination_terms}"
     },
     {
       "id": "court",
       "title": "Последствия неудовлетворения",
       "text": "В случае неудовлетворения требования в добровольном порядке я буду вынужден обратиться в суд с исковым заявлением, а также в контролирующие органы."
-    },
-    {
-      "id": "details",
-      "title": "Сведения по анкете",
-      "text": "Поставщик и покупатель: {req_1}\nДоговор поставки и дата: {req_2}\nНарушение: недопоставка / просрочка: {req_3}\nТребование и сумма: {req_4}\nНеустойка: {opt_1}\nРасторжение договора: {opt_2}"
     }
   ],
   "variables": [
-    "city",
-    "date",
+    "doc_city",
+    "doc_date",
     "claimant",
     "claimant_address",
     "respondent",
@@ -166,14 +157,23 @@
     "demand",
     "amount",
     "term_days",
-    "req_1",
-    "req_2",
-    "req_3",
-    "req_4",
-    "opt_1",
-    "opt_2"
+    "contract_ref",
+    "violation",
+    "penalty",
+    "termination_terms"
   ],
   "popularity": 14,
   "created_at": "2026-11-27",
-  "source_url": "https://www.klerk.ru/cdoc/view/grazdanskij-kodeks-rossijskoj-federacii-gk-rf/razdel-iv-otdelnye-vidy-obazatelstv-st-454-1109/"
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Арбитражный процессуальный кодекс РФ",
+      "url": "http://www.kremlin.ru/acts/bank/18937/print"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
 }

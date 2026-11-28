@@ -40,6 +40,10 @@
     {
       "act": "Трудовой кодекс РФ",
       "article": "248"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "245"
     }
   ],
   "fields": [
@@ -189,5 +193,11 @@
   ],
   "popularity": 72,
   "created_at": "2026-11-27",
-  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+    }
+  ]
 }

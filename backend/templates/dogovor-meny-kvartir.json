@@ -1,0 +1,164 @@
+{
+  "slug": "dogovor-meny-kvartir",
+  "title": "Договор мены квартир",
+  "category": "real_estate",
+  "version": 1,
+  "description": "При мене квартиры считаются равноценными, если иное не установлено договором (ст. 568). Переход права — регистрация в ЕГРН (ст. 551).",
+  "subcategory": "Недвижимость",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "567"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "568"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "551"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "exchanger_one_name",
+      "label": "Сторона обмена 1 — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "exchanger_one_details",
+      "label": "Сторона обмена 1 — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "exchanger_two_name",
+      "label": "Сторона обмена 2 — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "exchanger_two_details",
+      "label": "Сторона обмена 2 — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "property_address",
+      "label": "Квартиры: адреса, площади, кадастровые номера",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "additional_payment",
+      "label": "Доплата при неравноценности",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "transfer_deadline",
+      "label": "Срок передачи",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "registered_persons",
+      "label": "Права зарегистрированных лиц",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "encumbrances",
+      "label": "Обременения",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "ownership_registration",
+      "label": "Регистрация перехода права",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Стороны",
+      "text": "{exchanger_one_name} и {exchanger_two_name} заключили настоящий договор."
+    },
+    {
+      "id": "price",
+      "title": "Доплата при неравноценности",
+      "text": "Доплата при неравноценности составляет {additional_payment} рублей ({additional_payment_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "additional_payment"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Сторона обмена 1 — реквизиты: {exchanger_one_details}\nСторона обмена 2 — реквизиты: {exchanger_two_details}\nКвартиры: адреса, площади, кадастровые номера: {property_address}\nСрок передачи: {transfer_deadline}\nПрава зарегистрированных лиц: {registered_persons}\nОбременения: {encumbrances}\nРегистрация перехода права: {ownership_registration}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "exchanger_one_name",
+    "exchanger_one_details",
+    "exchanger_two_name",
+    "exchanger_two_details",
+    "property_address",
+    "additional_payment",
+    "transfer_deadline",
+    "registered_persons",
+    "encumbrances",
+    "ownership_registration"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

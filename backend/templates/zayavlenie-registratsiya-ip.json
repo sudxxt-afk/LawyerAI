@@ -1,0 +1,152 @@
+{
+  "slug": "zayavlenie-registratsiya-ip",
+  "title": "Заявление о регистрации ИП",
+  "category": "applications",
+  "version": 1,
+  "description": "Регистрация ИП — по заявлению в налоговую, срок 3 рабочих дня (ст. 9, 22.1 Закона № 129-ФЗ). Заявление — форма Р21001.",
+  "subcategory": "Бизнес",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 08.08.2001 № 129-ФЗ «О государственной регистрации юридических лиц и индивидуальных предпринимателей»",
+      "article": "9"
+    },
+    {
+      "act": "Федеральный закон от 08.08.2001 № 129-ФЗ «О государственной регистрации юридических лиц и индивидуальных предпринимателей»",
+      "article": "22.1"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "addressee",
+      "label": "Адресат",
+      "type": "text",
+      "required": true,
+      "placeholder": "Директору ООО «Пример»"
+    },
+    {
+      "key": "request",
+      "label": "Просьба / суть заявления",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "basis",
+      "label": "Основание",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "inn",
+      "label": "Заявитель: ФИО, паспорт, ИНН",
+      "type": "inn",
+      "required": true,
+      "validation": "inn"
+    },
+    {
+      "key": "vid_deyatelnosti_okved",
+      "label": "Вид деятельности: ОКВЭД",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "filing_method",
+      "label": "Способ подачи: лично, МФЦ, онлайн",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "state_fee",
+      "label": "Госпошлина 800 ₽",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "perekhod_na_usn_ili",
+      "label": "Переход на УСН или патент",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "account_opening",
+      "label": "Открытие счёта",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, {applicant_address}. Адресат: {addressee}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Просьба заявителя: {request}."
+    },
+    {
+      "id": "basis",
+      "title": "Основание",
+      "text": "Основание заявления: {basis}.",
+      "condition": "basis"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по заявлению",
+      "text": "Заявитель: ФИО, паспорт, ИНН: {inn}\nВид деятельности: ОКВЭД: {vid_deyatelnosti_okved}\nСпособ подачи: лично, МФЦ, онлайн: {filing_method}\nГоспошлина 800 ₽: {state_fee}\nПереход на УСН или патент: {perekhod_na_usn_ili}\nОткрытие счёта: {account_opening}"
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant",
+    "applicant_address",
+    "addressee",
+    "request",
+    "basis",
+    "inn",
+    "vid_deyatelnosti_okved",
+    "filing_method",
+    "state_fee",
+    "perekhod_na_usn_ili",
+    "account_opening"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "http://flag.kremlin.ru/acts/bank/17299/print",
+  "sources": [
+    {
+      "act": "Федеральный закон от 08.08.2001 № 129-ФЗ «О государственной регистрации юридических лиц и индивидуальных предпринимателей»",
+      "url": "http://flag.kremlin.ru/acts/bank/17299/print"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

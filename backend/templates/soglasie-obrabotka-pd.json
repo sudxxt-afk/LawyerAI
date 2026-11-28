@@ -1,0 +1,141 @@
+{
+  "slug": "soglasie-obrabotka-pd",
+  "title": "Согласие на обработку персональных данных",
+  "category": "private",
+  "version": 1,
+  "description": "Обработка персональных данных — с согласия субъекта, в письменной форме при необходимости (ст. 9 Закона № 152-ФЗ). Согласие можно отозвать в любой момент.",
+  "subcategory": "Документы",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 27.07.2006 № 152-ФЗ «О персональных данных»",
+      "article": "9"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "operator_name",
+      "label": "Оператор — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "operator_details",
+      "label": "Оператор — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "subject_person_name",
+      "label": "Субъект персональных данных — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "subject_person_details",
+      "label": "Субъект персональных данных — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "purpose",
+      "label": "Цель обработки",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "data_list",
+      "label": "Перечень данных",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "consent_term",
+      "label": "Срок действия согласия",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "withdrawal_terms",
+      "label": "Отзыв согласия",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "third_party_transfer",
+      "label": "Передача данных третьим лицам",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Стороны",
+      "text": "{operator_name} и {subject_person_name} заключили настоящий договор."
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Оператор — реквизиты: {operator_details}\nСубъект персональных данных — реквизиты: {subject_person_details}\nЦель обработки: {purpose}\nПеречень данных: {data_list}\nСрок действия согласия: {consent_term}\nОтзыв согласия: {withdrawal_terms}\nПередача данных третьим лицам: {third_party_transfer}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "operator_name",
+    "operator_details",
+    "subject_person_name",
+    "subject_person_details",
+    "purpose",
+    "data_list",
+    "consent_term",
+    "withdrawal_terms",
+    "third_party_transfer"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://ds8-zaterechnyj-r07.gosweb.gosuslugi.ru/netcat_files/19/8/Fed_zakon_o_personal_nyh_dannyh_compressed.pdf",
+  "sources": [
+    {
+      "act": "Федеральный закон от 27.07.2006 № 152-ФЗ «О персональных данных»",
+      "url": "https://ds8-zaterechnyj-r07.gosweb.gosuslugi.ru/netcat_files/19/8/Fed_zakon_o_personal_nyh_dannyh_compressed.pdf"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

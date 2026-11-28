@@ -1,0 +1,183 @@
+{
+  "slug": "dogovor-kreditnyy",
+  "title": "Кредитный договор",
+  "category": "business",
+  "version": 1,
+  "description": "По ст. 819 банк обязуется предоставить деньги, заёмщик — вернуть сумму с процентами. Письменная форма обязательна (ст. 820).",
+  "subcategory": "Финансы",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "819"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "820"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "821"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "lender_name",
+      "label": "Кредитор — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "lender_details",
+      "label": "Кредитор — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "borrower_name",
+      "label": "Заёмщик — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "borrower_details",
+      "label": "Заёмщик — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "loan_amount",
+      "label": "Сумма кредита",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "term",
+      "label": "Срок",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interest_rate",
+      "label": "Проценты",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "purpose",
+      "label": "Цель кредита",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "repayment_procedure",
+      "label": "Порядок погашения",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "loan_collateral",
+      "label": "Обеспечение кредита",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "late_liability",
+      "label": "Ответственность за просрочку",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "refusal_terms",
+      "label": "Право банка отказать в выдаче по ст. 821",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Стороны",
+      "text": "{lender_name} и {borrower_name} заключили настоящий договор."
+    },
+    {
+      "id": "price",
+      "title": "Сумма кредита",
+      "text": "Сумма кредита составляет {loan_amount} рублей ({loan_amount_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "loan_amount"
+    },
+    {
+      "id": "term",
+      "title": "Срок действия договора",
+      "text": "Настоящий договор вступает в силу с момента его подписания сторонами и действует в течение срока: {term}.",
+      "condition": "term"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Кредитор — реквизиты: {lender_details}\nЗаёмщик — реквизиты: {borrower_details}\nПроценты: {interest_rate}\nЦель кредита: {purpose}\nПорядок погашения: {repayment_procedure}\nОбеспечение кредита: {loan_collateral}\nОтветственность за просрочку: {late_liability}\nПраво банка отказать в выдаче по ст. 821: {refusal_terms}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "lender_name",
+    "lender_details",
+    "borrower_name",
+    "borrower_details",
+    "loan_amount",
+    "term",
+    "interest_rate",
+    "purpose",
+    "repayment_procedure",
+    "loan_collateral",
+    "late_liability",
+    "refusal_terms"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

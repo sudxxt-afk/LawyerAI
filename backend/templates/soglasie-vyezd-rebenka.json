@@ -1,0 +1,153 @@
+{
+  "slug": "soglasie-vyezd-rebenka",
+  "title": "Согласие на выезд ребёнка за границу",
+  "category": "private",
+  "version": 1,
+  "description": "Нотариальное согласие нужно, только если ребёнок выезжает без сопровождения законных представителей (ст. 20). При выезде с одним из родителей согласие второго не требуется, если не подано заявление о несогласии (ст. 21).",
+  "subcategory": "Семья",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 15.08.1996 № 114-ФЗ «О порядке выезда из Российской Федерации и въезда в Российскую Федерацию»",
+      "article": "20"
+    },
+    {
+      "act": "Федеральный закон от 15.08.1996 № 114-ФЗ «О порядке выезда из Российской Федерации и въезда в Российскую Федерацию»",
+      "article": "21"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "parent_name",
+      "label": "Законный представитель (родитель) — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "parent_details",
+      "label": "Законный представитель (родитель) — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "child_name",
+      "label": "Ребёнок — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "child_details",
+      "label": "Ребёнок — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "birth_date",
+      "label": "Дата рождения ребёнка",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "travel_country",
+      "label": "Страна поездки",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "travel_term",
+      "label": "Срок поездки",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "companion",
+      "label": "Сопровождающее лицо",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "notarization",
+      "label": "Нотариальное удостоверение",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "disagreement_statement",
+      "label": "Заявление о несогласии на выезд по ст. 21",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Стороны",
+      "text": "{parent_name} и {child_name} заключили настоящий договор."
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Законный представитель (родитель) — реквизиты: {parent_details}\nРебёнок — реквизиты: {child_details}\nДата рождения ребёнка: {birth_date}\nСтрана поездки: {travel_country}\nСрок поездки: {travel_term}\nСопровождающее лицо: {companion}\nНотариальное удостоверение: {notarization}\nЗаявление о несогласии на выезд по ст. 21: {disagreement_statement}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "parent_name",
+    "parent_details",
+    "child_name",
+    "child_details",
+    "birth_date",
+    "travel_country",
+    "travel_term",
+    "companion",
+    "notarization",
+    "disagreement_statement"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "http://pravo.gov.ru/proxy/ips/?docview&page=1&print=1&infostr=xO7q8+zl7fIg7vLu4fDg5uDl8vH%2FIO3lIOIg7+7x6+Xk7eXpIPDl5ODq9ujo&nd=102043016&rdk=0&&empire=%29",
+  "sources": [
+    {
+      "act": "Федеральный закон от 15.08.1996 № 114-ФЗ «О порядке выезда из Российской Федерации и въезда в Российскую Федерацию»",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102043016"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

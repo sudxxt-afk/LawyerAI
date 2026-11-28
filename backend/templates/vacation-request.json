@@ -1,7 +1,7 @@
 {
   "slug": "vacation-request",
   "title": "Заявление на отпуск",
-  "category": "applications",
+  "category": "work",
   "version": 1,
   "description": "Заявление на отпуск. Правовое основание: Трудовой кодекс РФ ст. 114, Трудовой кодекс РФ ст. 115, Трудовой кодекс РФ ст. 122, Трудовой кодекс РФ ст. 123, Трудовой кодекс РФ ст. 124, Трудовой кодекс РФ ст. 125, Трудовой кодекс РФ ст. 126, Трудовой кодекс РФ ст. 128.",
   "legal_basis": [
@@ -175,5 +175,11 @@
   ],
   "popularity": 53,
   "created_at": "2026-11-27",
-  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+    }
+  ]
 }

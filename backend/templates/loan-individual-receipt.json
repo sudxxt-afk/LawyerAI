@@ -1,7 +1,7 @@
 {
   "slug": "loan-individual-receipt",
   "title": "Договор займа между физическими лицами с распиской",
-  "category": "business",
+  "category": "money",
   "version": 1,
   "description": "Договор займа между физическими лицами с распиской. Правовое основание: Гражданский кодекс РФ ст. 807, Гражданский кодекс РФ ст. 808, Гражданский кодекс РФ ст. 809, Гражданский кодекс РФ ст. 810, Гражданский кодекс РФ ст. 811, Гражданский кодекс РФ ст. 812, Гражданский кодекс РФ ст. 813, Гражданский кодекс РФ ст. 395.",
   "legal_basis": [
@@ -124,14 +124,6 @@
       "validation": "sum"
     },
     {
-      "key": "loan_amount_words",
-      "label": "Сумма займа прописью",
-      "type": "text",
-      "required": true,
-      "placeholder": "двести тысяч рублей",
-      "hint": "Сумма прописью должна совпадать с суммой цифрами"
-    },
-    {
       "key": "interest_rate",
       "label": "Процентная ставка",
       "type": "text",
@@ -232,7 +224,6 @@
     "borrower_address",
     "borrower_phone",
     "loan_amount",
-    "loan_amount_words",
     "interest_rate",
     "transfer_method",
     "repayment_deadline",
@@ -242,5 +233,15 @@
   ],
   "popularity": 75,
   "created_at": "2026-11-27",
-  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073575"
+  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073575",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 1)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ]
 }

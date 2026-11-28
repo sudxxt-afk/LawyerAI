@@ -1,0 +1,155 @@
+{
+  "slug": "zayavlenie-vydacha-zagranpasporta",
+  "title": "Заявление о выдаче загранпаспорта",
+  "category": "applications",
+  "version": 1,
+  "description": "Загранпаспорт оформляется по письменному заявлению (ст. 8 Закона № 114-ФЗ). Срок — до 1 месяца по месту жительства, до 3 месяцев по месту пребывания.",
+  "subcategory": "Документы",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 15.08.1996 № 114-ФЗ «О порядке выезда из Российской Федерации и въезда в Российскую Федерацию»",
+      "article": "8"
+    },
+    {
+      "act": "Федеральный закон от 15.08.1996 № 114-ФЗ «О порядке выезда из Российской Федерации и въезда в Российскую Федерацию»",
+      "article": "9"
+    },
+    {
+      "act": "Федеральный закон от 15.08.1996 № 114-ФЗ «О порядке выезда из Российской Федерации и въезда в Российскую Федерацию»",
+      "article": "10"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "addressee",
+      "label": "Адресат",
+      "type": "text",
+      "required": true,
+      "placeholder": "Директору ООО «Пример»"
+    },
+    {
+      "key": "request",
+      "label": "Просьба / суть заявления",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "basis",
+      "label": "Основание",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель: ФИО, паспорт",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "passport",
+      "label": "Тип паспорта: биометрический или старого образца",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "term",
+      "label": "Срок оформления",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "state_fee",
+      "label": "Госпошлина",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "foto",
+      "label": "Фото",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "return_reason",
+      "label": "Срочное оформление при уважительных причинах",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, {applicant_address}. Адресат: {addressee}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Просьба заявителя: {request}."
+    },
+    {
+      "id": "basis",
+      "title": "Основание",
+      "text": "Основание заявления: {basis}.",
+      "condition": "basis"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по заявлению",
+      "text": "Заявитель: ФИО, паспорт: {applicant_passport}\nТип паспорта: биометрический или старого образца: {passport}\nСрок оформления: {term}\nГоспошлина: {state_fee}\nФото: {foto}\nСрочное оформление при уважительных причинах: {return_reason}"
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant",
+    "applicant_address",
+    "addressee",
+    "request",
+    "basis",
+    "applicant_passport",
+    "passport",
+    "term",
+    "state_fee",
+    "foto",
+    "return_reason"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "http://pravo.gov.ru/proxy/ips/?docview&page=1&print=1&infostr=xO7q8+zl7fIg7vLu4fDg5uDl8vH%2FIO3lIOIg7+7x6+Xk7eXpIPDl5ODq9ujo&nd=102043016&rdk=0&&empire=%29",
+  "sources": [
+    {
+      "act": "Федеральный закон от 15.08.1996 № 114-ФЗ «О порядке выезда из Российской Федерации и въезда в Российскую Федерацию»",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102043016"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

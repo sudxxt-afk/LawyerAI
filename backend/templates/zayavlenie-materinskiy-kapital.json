@@ -1,0 +1,143 @@
+{
+  "slug": "zayavlenie-materinskiy-kapital",
+  "title": "Заявление на материнский (семейный) капитал",
+  "category": "applications",
+  "version": 1,
+  "description": "Право на маткапитал возникает при рождении или усыновлении ребёнка (ст. 3 Закона № 256-ФЗ). Сертификат выдаётся СФР, распоряжение — по заявлению (ст. 5, 7).",
+  "subcategory": "Семья",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 29.12.2006 № 256-ФЗ «О дополнительных мерах государственной поддержки семей, имеющих детей»",
+      "article": "5"
+    },
+    {
+      "act": "Федеральный закон от 29.12.2006 № 256-ФЗ «О дополнительных мерах государственной поддержки семей, имеющих детей»",
+      "article": "7"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "addressee",
+      "label": "Адресат",
+      "type": "text",
+      "required": true,
+      "placeholder": "Директору ООО «Пример»"
+    },
+    {
+      "key": "request",
+      "label": "Просьба / суть заявления",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "basis",
+      "label": "Основание",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "applicant_passport",
+      "label": "Заявитель: ФИО, паспорт, СНИЛС",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "birth_certificate",
+      "label": "Ребёнок: свидетельство о рождении",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "usage_direction",
+      "label": "Направление использования: жильё, образование, пенсия",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "rasporyazhenie_sredstvami",
+      "label": "Распоряжение средствами по ст. 7",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "ezhemesyachnaya_vyplata",
+      "label": "Ежемесячная выплата",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, {applicant_address}. Адресат: {addressee}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Просьба заявителя: {request}."
+    },
+    {
+      "id": "basis",
+      "title": "Основание",
+      "text": "Основание заявления: {basis}.",
+      "condition": "basis"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по заявлению",
+      "text": "Заявитель: ФИО, паспорт, СНИЛС: {applicant_passport}\nРебёнок: свидетельство о рождении: {birth_certificate}\nНаправление использования: жильё, образование, пенсия: {usage_direction}\nРаспоряжение средствами по ст. 7: {rasporyazhenie_sredstvami}\nЕжемесячная выплата: {ezhemesyachnaya_vyplata}"
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant",
+    "applicant_address",
+    "addressee",
+    "request",
+    "basis",
+    "applicant_passport",
+    "birth_certificate",
+    "usage_direction",
+    "rasporyazhenie_sredstvami",
+    "ezhemesyachnaya_vyplata"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://kryaradm.ru/phocadownload/deyatelnost/proekty/demografiya/o-dop-merakh-semyam-zakon.pdf",
+  "sources": [
+    {
+      "act": "Федеральный закон от 29.12.2006 № 256-ФЗ «О дополнительных мерах государственной поддержки семей, имеющих детей»",
+      "url": "https://kryaradm.ru/phocadownload/deyatelnost/proekty/demografiya/o-dop-merakh-semyam-zakon.pdf"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

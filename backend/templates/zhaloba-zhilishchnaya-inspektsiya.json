@@ -1,0 +1,183 @@
+{
+  "slug": "zhaloba-zhilishchnaya-inspektsiya",
+  "title": "Жалоба в жилищную инспекцию",
+  "category": "claims",
+  "version": 1,
+  "description": "Жилищная инспекция контролирует соблюдение жилищного законодательства (ст. 20 ЖК). По жалобе проводится проверка и выдаётся предписание.",
+  "subcategory": "Жильё",
+  "legal_basis": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "20"
+    },
+    {
+      "act": "Федеральный закон от 02.05.2006 № 59-ФЗ «О порядке рассмотрения обращений граждан Российской Федерации»",
+      "article": "5"
+    },
+    {
+      "act": "Федеральный закон от 02.05.2006 № 59-ФЗ «О порядке рассмотрения обращений граждан Российской Федерации»",
+      "article": "7"
+    },
+    {
+      "act": "Федеральный закон от 02.05.2006 № 59-ФЗ «О порядке рассмотрения обращений граждан Российской Федерации»",
+      "article": "12"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "claimant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "claimant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "respondent",
+      "label": "Ответчик / адресат — наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "ООО «Пример»"
+    },
+    {
+      "key": "respondent_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "subject",
+      "label": "Суть нарушения / обстоятельства",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Сумма требования",
+      "type": "sum",
+      "required": false,
+      "placeholder": "0",
+      "validation": "sum"
+    },
+    {
+      "key": "term_days",
+      "label": "Срок ответа, дней",
+      "type": "text",
+      "required": false,
+      "placeholder": "10"
+    },
+    {
+      "key": "property_address",
+      "label": "Заявитель: ФИО, адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "management_company",
+      "label": "Управляющая организация или ТСЖ",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "violation",
+      "label": "Нарушение: состояние дома, начисления",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "akt_osmotra",
+      "label": "Акт осмотра",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Претензия",
+      "text": "Я, {claimant}, {claimant_address}, обращаюсь к {respondent}, {respondent_address}, в связи со следующим: {subject}."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "На основании изложенного требую: {demand}."
+    },
+    {
+      "id": "amount",
+      "title": "Сумма требования",
+      "text": "Сумма требования: {amount} рублей ({amount_words}).",
+      "condition": "amount"
+    },
+    {
+      "id": "deadline",
+      "title": "Срок рассмотрения",
+      "text": "Прошу рассмотреть настоящую претензию и удовлетворить требование в течение {term_days} дней с момента её получения.",
+      "condition": "term_days"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по претензии",
+      "text": "Заявитель: ФИО, адрес: {property_address}\nУправляющая организация или ТСЖ: {management_company}\nНарушение: состояние дома, начисления: {violation}\nАкт осмотра: {akt_osmotra}"
+    },
+    {
+      "id": "court",
+      "title": "Последствия неудовлетворения",
+      "text": "В случае неудовлетворения требования в добровольном порядке я буду вынужден обратиться в суд с исковым заявлением, а также в контролирующие органы."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "claimant",
+    "claimant_address",
+    "respondent",
+    "respondent_address",
+    "subject",
+    "demand",
+    "amount",
+    "term_days",
+    "property_address",
+    "management_company",
+    "violation",
+    "akt_osmotra"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_51057/",
+  "sources": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102091277"
+    },
+    {
+      "act": "Федеральный закон от 02.05.2006 № 59-ФЗ «О порядке рассмотрения обращений граждан Российской Федерации»",
+      "url": "https://co30tula-r71.gosuslugi.ru/netcat_files/20/3190/Federal_nyy_zakon_ot_02.05.2006_59_FZ_red._ot_27.12.2018_.pdf"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

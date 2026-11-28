@@ -1,0 +1,177 @@
+{
+  "slug": "dogovor-faktoringa",
+  "title": "Договор финансирования под уступку денежного требования (факторинг)",
+  "category": "business",
+  "version": 1,
+  "description": "Финансирование под уступку денежного требования — ст. 824. Финансовым агентом может быть банк или коммерческая организация с лицензией.",
+  "subcategory": "Финансы",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "824"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "825"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "828"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "client_name",
+      "label": "Клиент — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "client_details",
+      "label": "Клиент — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "factor_name",
+      "label": "Финансовый агент (фактор) — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "factor_details",
+      "label": "Финансовый агент (фактор) — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "monetary_claim",
+      "label": "Денежное требование к должнику",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "financing_amount",
+      "label": "Сумма финансирования",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "factor_fee",
+      "label": "Вознаграждение фактора",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "term",
+      "label": "Срок",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "recourse",
+      "label": "Регресс к клиенту",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "notification",
+      "label": "Уведомление должника",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "subsequent_assignment",
+      "label": "Последующая уступка по ст. 829",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Стороны",
+      "text": "{client_name} и {factor_name} заключили настоящий договор."
+    },
+    {
+      "id": "price",
+      "title": "Сумма финансирования",
+      "text": "Сумма финансирования составляет {financing_amount} рублей ({financing_amount_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "financing_amount"
+    },
+    {
+      "id": "term",
+      "title": "Срок действия договора",
+      "text": "Настоящий договор вступает в силу с момента его подписания сторонами и действует в течение срока: {term}.",
+      "condition": "term"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Клиент — реквизиты: {client_details}\nФинансовый агент (фактор) — реквизиты: {factor_details}\nДенежное требование к должнику: {monetary_claim}\nВознаграждение фактора: {factor_fee}\nРегресс к клиенту: {recourse}\nУведомление должника: {notification}\nПоследующая уступка по ст. 829: {subsequent_assignment}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "client_name",
+    "client_details",
+    "factor_name",
+    "factor_details",
+    "monetary_claim",
+    "financing_amount",
+    "factor_fee",
+    "term",
+    "recourse",
+    "notification",
+    "subsequent_assignment"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

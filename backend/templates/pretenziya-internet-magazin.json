@@ -1,0 +1,179 @@
+{
+  "slug": "pretenziya-internet-magazin",
+  "title": "Претензия интернет-магазину (дистанционная продажа)",
+  "category": "claims",
+  "version": 1,
+  "description": "При дистанционной продаже покупатель вправе отказаться от товара в течение 7 дней после передачи (ст. 26.1 ЗоЗПП). Деньги возвращаются в течение 10 дней.",
+  "subcategory": "Потребитель",
+  "legal_basis": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "26.1"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "25"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "claimant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "claimant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "respondent",
+      "label": "Ответчик / адресат — наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "ООО «Пример»"
+    },
+    {
+      "key": "respondent_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "subject",
+      "label": "Суть нарушения / обстоятельства",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Сумма требования",
+      "type": "sum",
+      "required": false,
+      "placeholder": "0",
+      "validation": "sum"
+    },
+    {
+      "key": "term_days",
+      "label": "Срок ответа, дней",
+      "type": "text",
+      "required": false,
+      "placeholder": "10"
+    },
+    {
+      "key": "property_address",
+      "label": "Продавец: наименование, адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "product",
+      "label": "Товар",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "purchase_date",
+      "label": "Дата покупки",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "term",
+      "label": "Срок ответа",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "return_terms",
+      "label": "Возврат товара надлежащего качества в течение 7 дней по ст. 26.1",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Претензия",
+      "text": "Я, {claimant}, {claimant_address}, обращаюсь к {respondent}, {respondent_address}, в связи со следующим: {subject}."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "На основании изложенного требую: {demand}."
+    },
+    {
+      "id": "amount",
+      "title": "Сумма требования",
+      "text": "Сумма требования: {amount} рублей ({amount_words}).",
+      "condition": "amount"
+    },
+    {
+      "id": "deadline",
+      "title": "Срок рассмотрения",
+      "text": "Прошу рассмотреть настоящую претензию и удовлетворить требование в течение {term_days} дней с момента её получения.",
+      "condition": "term_days"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по претензии",
+      "text": "Продавец: наименование, адрес: {property_address}\nТовар: {product}\nДата покупки: {purchase_date}\nСрок ответа: {term}\nВозврат товара надлежащего качества в течение 7 дней по ст. 26.1: {return_terms}"
+    },
+    {
+      "id": "court",
+      "title": "Последствия неудовлетворения",
+      "text": "В случае неудовлетворения требования в добровольном порядке я буду вынужден обратиться в суд с исковым заявлением, а также в контролирующие органы."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "claimant",
+    "claimant_address",
+    "respondent",
+    "respondent_address",
+    "subject",
+    "demand",
+    "amount",
+    "term_days",
+    "property_address",
+    "product",
+    "purchase_date",
+    "term",
+    "return_terms"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_305/",
+  "sources": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102010731"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

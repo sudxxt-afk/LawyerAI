@@ -1,0 +1,165 @@
+{
+  "slug": "isk-razdel-imushchestva-suprugov",
+  "title": "Иск о разделе имущества супругов",
+  "category": "lawsuits",
+  "version": 1,
+  "description": "Общее имущество делится пополам, если иное не установлено договором (ст. 39 СК). Суд вправе отступить от равенства долей в интересах детей.",
+  "subcategory": "Суд",
+  "legal_basis": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "38"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "39"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    }
+  ],
+  "fields": [
+    {
+      "key": "court",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "Мировой судья судебного участка № 1"
+    },
+    {
+      "key": "plaintiff",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant",
+      "label": "Ответчик — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "circumstances",
+      "label": "Обстоятельства дела",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Исковые требования",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Цена иска",
+      "type": "sum",
+      "required": false,
+      "placeholder": "0",
+      "validation": "sum"
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "Копия паспорта, чеки, договор, претензия с ответом"
+    },
+    {
+      "key": "doli_suprugov",
+      "label": "Доли супругов",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "dolgi_suprugov",
+      "label": "Долги супругов",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "compensation",
+      "label": "Компенсация при неравном разделе",
+      "type": "sum",
+      "required": false,
+      "validation": "sum"
+    },
+    {
+      "key": "brachnyy_dogovor",
+      "label": "Брачный договор",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Истец: {plaintiff}, {plaintiff_address}. Ответчик: {defendant}, {defendant_address}. Цена иска: {amount} рублей."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства дела",
+      "text": "Обстоятельства дела: {circumstances}"
+    },
+    {
+      "id": "demand",
+      "title": "Исковые требования",
+      "text": "Прошу суд удовлетворить следующие требования: {demand}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К исковому заявлению прилагаются: {attachments}.",
+      "condition": "attachments"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по иску",
+      "text": "Суд: {court}\nДоли супругов: {doli_suprugov}\nДолги супругов: {dolgi_suprugov}\nКомпенсация при неравном разделе: {compensation}\nБрачный договор: {brachnyy_dogovor}"
+    }
+  ],
+  "variables": [
+    "court",
+    "plaintiff",
+    "plaintiff_address",
+    "defendant",
+    "defendant_address",
+    "circumstances",
+    "demand",
+    "amount",
+    "attachments",
+    "doli_suprugov",
+    "dolgi_suprugov",
+    "compensation",
+    "brachnyy_dogovor"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_8982/",
+  "sources": [
+    {
+      "act": "Семейный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

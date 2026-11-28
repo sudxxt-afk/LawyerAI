@@ -1,0 +1,145 @@
+{
+  "slug": "khodataystvo-rassrochka-gosposhliny",
+  "title": "Ходатайство об отсрочке или рассрочке госпошлины",
+  "category": "applications",
+  "version": 1,
+  "description": "Отсрочка или рассрочка госпошлины — до 1 года при тяжёлом материальном положении (ст. 333.41 НК). Ходатайство подаётся вместе с иском.",
+  "subcategory": "Суд",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "333.41"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "89"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "90"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "addressee",
+      "label": "Адресат",
+      "type": "text",
+      "required": true,
+      "placeholder": "Директору ООО «Пример»"
+    },
+    {
+      "key": "request",
+      "label": "Просьба / суть заявления",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "basis",
+      "label": "Основание",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "property_address",
+      "label": "Заявитель: ФИО, адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Иск: предмет и цена",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства: справки о доходах",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "exemption",
+      "label": "Освобождение от госпошлины по ст. 333.36 НК",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, {applicant_address}. Адресат: {addressee}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Просьба заявителя: {request}."
+    },
+    {
+      "id": "basis",
+      "title": "Основание",
+      "text": "Основание заявления: {basis}.",
+      "condition": "basis"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по заявлению",
+      "text": "Заявитель: ФИО, адрес: {property_address}\nИск: предмет и цена: {amount}\nДоказательства: справки о доходах: {evidence}\nОсвобождение от госпошлины по ст. 333.36 НК: {exemption}"
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant",
+    "applicant_address",
+    "addressee",
+    "request",
+    "basis",
+    "property_address",
+    "amount",
+    "evidence",
+    "exemption"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102071208"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

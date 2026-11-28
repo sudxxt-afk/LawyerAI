@@ -1,0 +1,147 @@
+{
+  "slug": "zayavlenie-perenos-otpuska",
+  "title": "Заявление о переносе ежегодного отпуска",
+  "category": "work",
+  "version": 1,
+  "description": "Перенос отпуска — при временной нетрудоспособности или по соглашению с работодателем (ст. 124). Одна из частей отпуска — не менее 14 дней (ст. 125).",
+  "subcategory": "Отпуск",
+  "legal_basis": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "124"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "123"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "125"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "addressee",
+      "label": "Адресат",
+      "type": "text",
+      "required": true,
+      "placeholder": "Директору ООО «Пример»"
+    },
+    {
+      "key": "request",
+      "label": "Просьба / суть заявления",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "basis",
+      "label": "Основание",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "otpusk_po_grafiku_daty",
+      "label": "Отпуск по графику: даты",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "novye_daty_otpuska",
+      "label": "Новые даты отпуска",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "return_reason",
+      "label": "Причина переноса",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "leave_split",
+      "label": "Разделение отпуска на части по ст. 125",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "withdrawal_terms",
+      "label": "Отзыв из отпуска по ст. 125",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, {applicant_address}. Адресат: {addressee}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Просьба заявителя: {request}."
+    },
+    {
+      "id": "basis",
+      "title": "Основание",
+      "text": "Основание заявления: {basis}.",
+      "condition": "basis"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по заявлению",
+      "text": "Отпуск по графику: даты: {otpusk_po_grafiku_daty}\nНовые даты отпуска: {novye_daty_otpuska}\nПричина переноса: {return_reason}\nРазделение отпуска на части по ст. 125: {leave_split}\nОтзыв из отпуска по ст. 125: {withdrawal_terms}"
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant",
+    "applicant_address",
+    "addressee",
+    "request",
+    "basis",
+    "otpusk_po_grafiku_daty",
+    "novye_daty_otpuska",
+    "return_reason",
+    "leave_split",
+    "withdrawal_terms"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

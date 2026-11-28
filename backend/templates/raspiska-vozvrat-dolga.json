@@ -1,0 +1,158 @@
+{
+  "slug": "raspiska-vozvrat-dolga",
+  "title": "Расписка о возврате долга",
+  "category": "money",
+  "version": 1,
+  "description": "Расписка о возврате долга подтверждает прекращение обязательства исполнением (ст. 408 ГК). Храните её вместе с распиской о получении денег.",
+  "subcategory": "Долги",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "408"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "808"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "lender_name",
+      "label": "Займодавец — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "lender_details",
+      "label": "Займодавец — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "borrower_name",
+      "label": "Заёмщик — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "borrower_details",
+      "label": "Заёмщик — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "amount",
+      "label": "Сумма возвращённых денег цифрами и прописью",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "data_vozvrata_date",
+      "label": "Дата возврата",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "data_raspiski_date",
+      "label": "Дата расписки",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "return_terms",
+      "label": "Возврат части долга",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "witnesses",
+      "label": "Свидетели",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Стороны",
+      "text": "{lender_name} и {borrower_name} заключили настоящий договор."
+    },
+    {
+      "id": "price",
+      "title": "Сумма возвращённых денег цифрами и прописью",
+      "text": "Сумма возвращённых денег цифрами и прописью составляет {amount} рублей ({amount_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "amount"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Займодавец — реквизиты: {lender_details}\nЗаёмщик — реквизиты: {borrower_details}\nДата возврата: {data_vozvrata_date}\nДата расписки: {data_raspiski_date}\nВозврат части долга: {return_terms}\nСвидетели: {witnesses}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "lender_name",
+    "lender_details",
+    "borrower_name",
+    "borrower_details",
+    "amount",
+    "data_vozvrata_date",
+    "data_raspiski_date",
+    "return_terms",
+    "witnesses"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_5142/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 1)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

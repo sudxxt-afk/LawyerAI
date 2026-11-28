@@ -1,0 +1,150 @@
+{
+  "slug": "zaveshchanie-zakrytoe",
+  "title": "Закрытое завещание",
+  "category": "inheritance",
+  "version": 1,
+  "description": "Закрытое завещание передаётся нотариусу в запечатанном конверте в присутствии двух свидетелей (ст. 1126). Конверт вскрывается нотариусом после открытия наследства.",
+  "subcategory": "Наследство",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1126"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1124"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "addressee",
+      "label": "Адресат",
+      "type": "text",
+      "required": true,
+      "placeholder": "Директору ООО «Пример»"
+    },
+    {
+      "key": "request",
+      "label": "Просьба / суть заявления",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "basis",
+      "label": "Основание",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "passport",
+      "label": "Завещатель: ФИО, паспорт",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "will_text",
+      "label": "Текст завещания в запечатанном конверте",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "witnesses",
+      "label": "Два свидетеля",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "heirs_property",
+      "label": "Наследники и имущество",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "refusal_terms",
+      "label": "Завещательный отказ",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "executor",
+      "label": "Исполнитель завещания",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, {applicant_address}. Адресат: {addressee}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Просьба заявителя: {request}."
+    },
+    {
+      "id": "basis",
+      "title": "Основание",
+      "text": "Основание заявления: {basis}.",
+      "condition": "basis"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по заявлению",
+      "text": "Завещатель: ФИО, паспорт: {passport}\nТекст завещания в запечатанном конверте: {will_text}\nДва свидетеля: {witnesses}\nНаследники и имущество: {heirs_property}\nЗавещательный отказ: {refusal_terms}\nИсполнитель завещания: {executor}"
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant",
+    "applicant_address",
+    "addressee",
+    "request",
+    "basis",
+    "passport",
+    "will_text",
+    "witnesses",
+    "heirs_property",
+    "refusal_terms",
+    "executor"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34154/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 3)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

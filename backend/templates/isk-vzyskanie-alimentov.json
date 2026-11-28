@@ -84,46 +84,30 @@
       "placeholder": "Копия паспорта, чеки, договор, претензия с ответом"
     },
     {
-      "key": "req_1",
-      "label": "Суд",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_2",
-      "label": "Истец и ответчик",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_3",
+      "key": "children",
       "label": "Дети: ФИО, даты рождения",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": true
     },
     {
-      "key": "req_4",
+      "key": "alimony_amount",
       "label": "Размер алиментов",
-      "type": "text",
+      "type": "sum",
       "required": true,
-      "hint": "Укажите данные по этому пункту"
+      "validation": "sum"
     },
     {
-      "key": "req_5",
+      "key": "calculation",
       "label": "Расчёт",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": true
     },
     {
-      "key": "opt_1",
+      "key": "state_fee",
       "label": "Госпошлина: истец освобождён",
-      "type": "text",
+      "type": "sum",
       "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "validation": "sum"
     }
   ],
   "clauses": [
@@ -135,23 +119,23 @@
     {
       "id": "facts",
       "title": "Обстоятельства дела",
-      "text": "Обстоятельства дела: {circumstances}. Ответчик не исполняет обязанность по содержанию несовершеннолетних детей."
+      "text": "Обстоятельства дела: {circumstances}"
     },
     {
       "id": "demand",
       "title": "Исковые требования",
-      "text": "Прошу суд: {demand}. Взыскать с ответчика алименты на содержание детей в размере, установленном законом."
+      "text": "Прошу суд удовлетворить следующие требования: {demand}."
     },
     {
       "id": "apps",
       "title": "Приложения",
       "text": "К исковому заявлению прилагаются: {attachments}.",
-      "condition": "{attachments}"
+      "condition": "attachments"
     },
     {
       "id": "details",
-      "title": "Сведения по анкете",
-      "text": "Суд: {req_1}\nИстец и ответчик: {req_2}\nДети: ФИО, даты рождения: {req_3}\nРазмер алиментов: {req_4}\nРасчёт: {req_5}\nГоспошлина: истец освобождён: {opt_1}"
+      "title": "Сведения по иску",
+      "text": "Суд: {court}\nДети: ФИО, даты рождения: {children}\nРазмер алиментов: {alimony_amount}\nРасчёт: {calculation}\nГоспошлина: истец освобождён: {state_fee}"
     }
   ],
   "variables": [
@@ -164,14 +148,23 @@
     "demand",
     "amount",
     "attachments",
-    "req_1",
-    "req_2",
-    "req_3",
-    "req_4",
-    "req_5",
-    "opt_1"
+    "children",
+    "alimony_amount",
+    "calculation",
+    "state_fee"
   ],
   "popularity": 9,
   "created_at": "2026-11-27",
-  "source_url": "https://ot-media.ru/document/10105807"
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_8982/",
+  "sources": [
+    {
+      "act": "Семейный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
 }

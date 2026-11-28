@@ -115,5 +115,11 @@
     "deduction_amount",
     "tax_year",
     "bank_details"
+  ],
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102071208"
+    }
   ]
 }

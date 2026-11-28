@@ -1,0 +1,147 @@
+{
+  "slug": "zayavlenie-vozvrat-strakhovki",
+  "title": "Заявление о возврате страховой премии (период охлаждения)",
+  "category": "money",
+  "version": 1,
+  "description": "От добровольной страховки можно отказаться в период охлаждения — 14 календарных дней с даты заключения договора (Указание ЦБ № 3854-У). Премия возвращается в полном объёме, если страховой случай не наступил.",
+  "subcategory": "Страхование",
+  "legal_basis": [
+    {
+      "act": "Указание Банка России от 20.11.2015 № 3854-У «О минимальных (стандартных) требованиях к условиям и порядку осуществления отдельных видов добровольного страхования»",
+      "article": "п. 1"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "32"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "addressee",
+      "label": "Адресат",
+      "type": "text",
+      "required": true,
+      "placeholder": "Директору ООО «Пример»"
+    },
+    {
+      "key": "request",
+      "label": "Просьба / суть заявления",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "basis",
+      "label": "Основание",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "passport",
+      "label": "Страхователь: ФИО, паспорт",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "contract_ref",
+      "label": "Договор страхования: номер, дата",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Требование вернуть премию",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "bank_details",
+      "label": "Реквизиты для возврата",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "refusal_terms",
+      "label": "Причина отказа от страховки",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, {applicant_address}. Адресат: {addressee}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Просьба заявителя: {request}."
+    },
+    {
+      "id": "basis",
+      "title": "Основание",
+      "text": "Основание заявления: {basis}.",
+      "condition": "basis"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по заявлению",
+      "text": "Страхователь: ФИО, паспорт: {passport}\nДоговор страхования: номер, дата: {contract_ref}\nТребование вернуть премию: {demand}\nРеквизиты для возврата: {bank_details}\nПричина отказа от страховки: {refusal_terms}"
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant",
+    "applicant_address",
+    "addressee",
+    "request",
+    "basis",
+    "passport",
+    "contract_ref",
+    "demand",
+    "bank_details",
+    "refusal_terms"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://fguz-sm.ru/edimg/File/KC/infoteka/Ukazania%20CB.pdf",
+  "sources": [
+    {
+      "act": "Указание Банка России от 20.11.2015 № 3854-У «О минимальных (стандартных) требованиях к условиям и порядку осуществления отдельных видов добровольного страхования»",
+      "url": "https://fguz-sm.ru/edimg/File/KC/infoteka/Ukazania%20CB.pdf"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102010731"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

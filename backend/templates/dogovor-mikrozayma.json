@@ -1,0 +1,172 @@
+{
+  "slug": "dogovor-mikrozayma",
+  "title": "Договор микрозайма",
+  "category": "money",
+  "version": 1,
+  "description": "Договор микрозайма заключается по правилам Закона № 151-ФЗ. Переплата по микрозайму ограничена законом (ст. 12.1).",
+  "subcategory": "Кредиты",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 02.07.2010 № 151-ФЗ «О микрофинансовой деятельности и микрофинансовых организациях»",
+      "article": "8"
+    },
+    {
+      "act": "Федеральный закон от 02.07.2010 № 151-ФЗ «О микрофинансовой деятельности и микрофинансовых организациях»",
+      "article": "12.1"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "lender_name",
+      "label": "Микрофинансовая организация — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "lender_details",
+      "label": "Микрофинансовая организация — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "borrower_name",
+      "label": "Заёмщик — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "borrower_details",
+      "label": "Заёмщик — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "loan_amount",
+      "label": "Сумма микрозайма",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "term",
+      "label": "Срок",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interest_rate",
+      "label": "Процентная ставка",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "repayment_procedure",
+      "label": "Порядок погашения",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "early_repayment",
+      "label": "Досрочное погашение",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "liability_terms",
+      "label": "Ответственность",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "interest_limit",
+      "label": "Ограничение процентов по ст. 12.1",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Стороны",
+      "text": "{lender_name} и {borrower_name} заключили настоящий договор."
+    },
+    {
+      "id": "price",
+      "title": "Сумма микрозайма",
+      "text": "Сумма микрозайма составляет {loan_amount} рублей ({loan_amount_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "loan_amount"
+    },
+    {
+      "id": "term",
+      "title": "Срок действия договора",
+      "text": "Настоящий договор вступает в силу с момента его подписания сторонами и действует в течение срока: {term}.",
+      "condition": "term"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Микрофинансовая организация — реквизиты: {lender_details}\nЗаёмщик — реквизиты: {borrower_details}\nПроцентная ставка: {interest_rate}\nПорядок погашения: {repayment_procedure}\nДосрочное погашение: {early_repayment}\nОтветственность: {liability_terms}\nОграничение процентов по ст. 12.1: {interest_limit}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "lender_name",
+    "lender_details",
+    "borrower_name",
+    "borrower_details",
+    "loan_amount",
+    "term",
+    "interest_rate",
+    "repayment_procedure",
+    "early_repayment",
+    "liability_terms",
+    "interest_limit"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "http://En.Kremlin.ru/acts/bank/31378/print",
+  "sources": [
+    {
+      "act": "Федеральный закон от 02.07.2010 № 151-ФЗ «О микрофинансовой деятельности и микрофинансовых организациях»",
+      "url": "http://En.Kremlin.ru/acts/bank/31378/print"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

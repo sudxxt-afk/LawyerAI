@@ -7,23 +7,24 @@
   "subcategory": "Потребитель",
   "legal_basis": [
     {
-      "act": "Закон РФ «О защите прав потребителей»",
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
       "article": "25"
     }
   ],
   "fields": [
     {
-      "key": "city",
+      "key": "doc_city",
       "label": "Город составления",
       "type": "text",
       "required": true,
       "placeholder": "Москва"
     },
     {
-      "key": "date",
+      "key": "doc_date",
       "label": "Дата документа",
       "type": "date",
-      "required": true
+      "required": true,
+      "validation": "date"
     },
     {
       "key": "claimant",
@@ -79,73 +80,62 @@
       "placeholder": "10"
     },
     {
-      "key": "req_1",
-      "label": "Продавец",
+      "key": "product",
+      "label": "Товар",
       "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
+      "required": true
     },
     {
-      "key": "req_2",
-      "label": "Потребитель",
-      "type": "text",
+      "key": "purchase_date",
+      "label": "Дата покупки",
+      "type": "date",
       "required": true,
-      "hint": "Укажите данные по этому пункту"
+      "validation": "date"
     },
     {
-      "key": "req_3",
-      "label": "Товар и дата покупки",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_4",
-      "label": "Требование: обмен / возврат денег",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "opt_1",
+      "key": "return_reason",
       "label": "Причина возврата",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     }
   ],
   "clauses": [
     {
       "id": "intro",
       "title": "Претензия",
-      "text": "Я, {claimant}, обращаюсь к {respondent} в связи со следующим: {subject}."
+      "text": "Я, {claimant}, {claimant_address}, обращаюсь к {respondent}, {respondent_address}, в связи со следующим: {subject}."
     },
     {
       "id": "demand",
       "title": "Требование",
-      "text": "На основании изложенного требую: {demand}. Сумма требования: {amount} рублей ({amount_words}).",
-      "condition": "{amount}"
+      "text": "На основании изложенного требую: {demand}."
+    },
+    {
+      "id": "amount",
+      "title": "Сумма требования",
+      "text": "Сумма требования: {amount} рублей ({amount_words}).",
+      "condition": "amount"
     },
     {
       "id": "deadline",
       "title": "Срок рассмотрения",
       "text": "Прошу рассмотреть настоящую претензию и удовлетворить требование в течение {term_days} дней с момента её получения.",
-      "condition": "{term_days}"
+      "condition": "term_days"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по претензии",
+      "text": "Товар: {product}\nДата покупки: {purchase_date}\nПричина возврата: {return_reason}"
     },
     {
       "id": "court",
       "title": "Последствия неудовлетворения",
       "text": "В случае неудовлетворения требования в добровольном порядке я буду вынужден обратиться в суд с исковым заявлением, а также в контролирующие органы."
-    },
-    {
-      "id": "details",
-      "title": "Сведения по анкете",
-      "text": "Продавец: {req_1}\nПотребитель: {req_2}\nТовар и дата покупки: {req_3}\nТребование: обмен / возврат денег: {req_4}\nПричина возврата: {opt_1}"
     }
   ],
   "variables": [
-    "city",
-    "date",
+    "doc_city",
+    "doc_date",
     "claimant",
     "claimant_address",
     "respondent",
@@ -154,13 +144,18 @@
     "demand",
     "amount",
     "term_days",
-    "req_1",
-    "req_2",
-    "req_3",
-    "req_4",
-    "opt_1"
+    "product",
+    "purchase_date",
+    "return_reason"
   ],
   "popularity": 16,
   "created_at": "2026-11-27",
-  "source_url": "https://prpr.su/zpp/pretenziia-na-vozvrat-tovara-nadlejashego-kachestva-obrazec-2022-pravila-sostavleniia-i-podachi/"
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_305/",
+  "sources": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102010731"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
 }

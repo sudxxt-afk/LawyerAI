@@ -253,5 +253,19 @@
   ],
   "popularity": 64,
   "created_at": "2026-11-27",
-  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073575"
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Земельный кодекс РФ",
+      "url": "https://ext.garant.ru/url/?/download/?/files/9/2/343529/garant_zemelny_kodeks_rf.pdf"
+    },
+    {
+      "act": "Федеральный закон от 13.07.2015 № 218-ФЗ «О государственной регистрации недвижимости»",
+      "url": "https://tatarstan.tpprf.ru/ru/commission/komitet-po-rabote-s-nedvizhimostyu/poleznaya-informatsiya/218-ФЗ_О%20гос.%20регистрации%20недвижимости%20от%2013.07.2015%20(ред.%202023.05.2025).pdf"
+    }
+  ]
 }

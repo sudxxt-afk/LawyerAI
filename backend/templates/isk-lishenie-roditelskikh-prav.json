@@ -1,0 +1,175 @@
+{
+  "slug": "isk-lishenie-roditelskikh-prav",
+  "title": "Иск о лишении родительских прав",
+  "category": "family",
+  "version": 1,
+  "description": "Лишение родительских прав — только по основаниям ст. 69 СК и только в судебном порядке (ст. 70). Родитель теряет права, но не освобождается от алиментов (ст. 71).",
+  "subcategory": "Суд",
+  "legal_basis": [
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "69"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "70"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "71"
+    }
+  ],
+  "fields": [
+    {
+      "key": "court",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "Мировой судья судебного участка № 1"
+    },
+    {
+      "key": "plaintiff",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant",
+      "label": "Ответчик — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "circumstances",
+      "label": "Обстоятельства дела",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Исковые требования",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Цена иска",
+      "type": "sum",
+      "required": false,
+      "placeholder": "0",
+      "validation": "sum"
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "Копия паспорта, чеки, договор, претензия с ответом"
+    },
+    {
+      "key": "child_name",
+      "label": "Ребёнок — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "birth_date",
+      "label": "Дата рождения ребёнка",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "basis",
+      "label": "Основания из ст. 69: уклонение, злоупотребление, жестокое обращение",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "collection_terms",
+      "label": "Взыскание алиментов",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "uchastie_organa_opeki_i",
+      "label": "Участие органа опеки и прокурора",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Истец: {plaintiff}, {plaintiff_address}. Ответчик: {defendant}, {defendant_address}. Цена иска: {amount} рублей."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства дела",
+      "text": "Обстоятельства дела: {circumstances}"
+    },
+    {
+      "id": "demand",
+      "title": "Исковые требования",
+      "text": "Прошу суд удовлетворить следующие требования: {demand}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К исковому заявлению прилагаются: {attachments}.",
+      "condition": "attachments"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по иску",
+      "text": "Суд: {court}\nРебёнок — ФИО: {child_name}\nДата рождения ребёнка: {birth_date}\nОснования из ст. 69: уклонение, злоупотребление, жестокое обращение: {basis}\nДоказательства: {evidence}\nВзыскание алиментов: {collection_terms}\nУчастие органа опеки и прокурора: {uchastie_organa_opeki_i}"
+    }
+  ],
+  "variables": [
+    "court",
+    "plaintiff",
+    "plaintiff_address",
+    "defendant",
+    "defendant_address",
+    "circumstances",
+    "demand",
+    "amount",
+    "attachments",
+    "child_name",
+    "birth_date",
+    "basis",
+    "evidence",
+    "collection_terms",
+    "uchastie_organa_opeki_i"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_8982/",
+  "sources": [
+    {
+      "act": "Семейный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

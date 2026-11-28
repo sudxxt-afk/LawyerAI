@@ -1,0 +1,174 @@
+{
+  "slug": "dogovor-bankovskogo-scheta",
+  "title": "Договор банковского счёта",
+  "category": "money",
+  "version": 1,
+  "description": "Банк обязуется принимать и зачислять деньги и выполнять распоряжения клиента (ст. 845). Плата за услуги — только если это указано в договоре (ст. 851).",
+  "subcategory": "Финансы",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "845"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "846"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "848"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "851"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "bank_name",
+      "label": "Банк — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "bank_details",
+      "label": "Банк — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "client_name",
+      "label": "Клиент — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "client_details",
+      "label": "Клиент — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "account_opening",
+      "label": "Открытие счёта",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "funds_management",
+      "label": "Порядок распоряжения средствами",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "bank_fees",
+      "label": "Плата за услуги банка",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "interest_on_balance",
+      "label": "Проценты на остаток",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "overdraft",
+      "label": "Овердрафт",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "account_closure",
+      "label": "Порядок закрытия счёта",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "liability_terms",
+      "label": "Ответственность банка по ст. 856",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Стороны",
+      "text": "{bank_name} и {client_name} заключили настоящий договор."
+    },
+    {
+      "id": "price",
+      "title": "Плата за услуги банка",
+      "text": "Плата за услуги банка составляет {bank_fees} рублей ({bank_fees_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "bank_fees"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Банк — реквизиты: {bank_details}\nКлиент — реквизиты: {client_details}\nОткрытие счёта: {account_opening}\nПорядок распоряжения средствами: {funds_management}\nПроценты на остаток: {interest_on_balance}\nОвердрафт: {overdraft}\nПорядок закрытия счёта: {account_closure}\nОтветственность банка по ст. 856: {liability_terms}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "bank_name",
+    "bank_details",
+    "client_name",
+    "client_details",
+    "account_opening",
+    "funds_management",
+    "bank_fees",
+    "interest_on_balance",
+    "overdraft",
+    "account_closure",
+    "liability_terms"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

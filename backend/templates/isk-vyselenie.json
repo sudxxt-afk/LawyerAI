@@ -1,0 +1,168 @@
+{
+  "slug": "isk-vyselenie",
+  "title": "Иск о выселении",
+  "category": "lawsuits",
+  "version": 1,
+  "description": "Выселение — только по решению суда (ст. 35 ЖК). Бывший член семьи собственника выселяется при прекращении семейных отношений (ст. 31 ЖК).",
+  "subcategory": "Суд",
+  "legal_basis": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "35"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "article": "31"
+    }
+  ],
+  "fields": [
+    {
+      "key": "court",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "Мировой судья судебного участка № 1"
+    },
+    {
+      "key": "plaintiff",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant",
+      "label": "Ответчик — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "circumstances",
+      "label": "Обстоятельства дела",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Исковые требования",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Цена иска",
+      "type": "sum",
+      "required": false,
+      "placeholder": "0",
+      "validation": "sum"
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "Копия паспорта, чеки, договор, претензия с ответом"
+    },
+    {
+      "key": "property_address",
+      "label": "Жилое помещение: адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "basis",
+      "label": "Основание: прекращение права пользования",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства прекращения семейных отношений",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "notice",
+      "label": "Предупреждение о выселении",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Истец: {plaintiff}, {plaintiff_address}. Ответчик: {defendant}, {defendant_address}. Цена иска: {amount} рублей."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства дела",
+      "text": "Обстоятельства дела: {circumstances}"
+    },
+    {
+      "id": "demand",
+      "title": "Исковые требования",
+      "text": "Прошу суд удовлетворить следующие требования: {demand}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К исковому заявлению прилагаются: {attachments}.",
+      "condition": "attachments"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по иску",
+      "text": "Суд: {court}\nЖилое помещение: адрес: {property_address}\nОснование: прекращение права пользования: {basis}\nДоказательства прекращения семейных отношений: {evidence}\nПредупреждение о выселении: {notice}"
+    }
+  ],
+  "variables": [
+    "court",
+    "plaintiff",
+    "plaintiff_address",
+    "defendant",
+    "defendant_address",
+    "circumstances",
+    "demand",
+    "amount",
+    "attachments",
+    "property_address",
+    "basis",
+    "evidence",
+    "notice"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_51057/",
+  "sources": [
+    {
+      "act": "Жилищный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102091277"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

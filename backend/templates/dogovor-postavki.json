@@ -13,143 +13,105 @@
   ],
   "fields": [
     {
-      "key": "city",
+      "key": "doc_city",
       "label": "Город составления",
       "type": "text",
       "required": true,
       "placeholder": "Москва"
     },
     {
-      "key": "date",
+      "key": "doc_date",
       "label": "Дата документа",
       "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "supplier_name",
+      "label": "Поставщик — ФИО / наименование",
+      "type": "text",
       "required": true
     },
     {
-      "key": "party_a",
-      "label": "Сторона 1 — ФИО / наименование",
-      "type": "text",
-      "required": true,
-      "placeholder": "Иванов Иван Иванович"
-    },
-    {
-      "key": "party_a_details",
-      "label": "Сторона 1 — реквизиты",
+      "key": "supplier_details",
+      "label": "Поставщик — реквизиты",
       "type": "textarea",
       "required": true,
       "placeholder": "Паспорт / ИНН, адрес"
     },
     {
-      "key": "party_b",
-      "label": "Сторона 2 — ФИО / наименование",
+      "key": "buyer_name",
+      "label": "Покупатель — ФИО / наименование",
       "type": "text",
-      "required": true,
-      "placeholder": "Петров Пётр Петрович"
+      "required": true
     },
     {
-      "key": "party_b_details",
-      "label": "Сторона 2 — реквизиты",
+      "key": "buyer_details",
+      "label": "Покупатель — реквизиты",
       "type": "textarea",
       "required": true,
       "placeholder": "Паспорт / ИНН, адрес"
     },
     {
-      "key": "subject",
-      "label": "Предмет договора",
+      "key": "product",
+      "label": "Товар: наименование и количество",
       "type": "textarea",
-      "required": true,
-      "placeholder": "Что именно является предметом договора"
+      "required": true
+    },
+    {
+      "key": "period",
+      "label": "Сроки поставки и периоды",
+      "type": "text",
+      "required": true
     },
     {
       "key": "amount",
-      "label": "Сумма / цена",
+      "label": "Цена",
       "type": "sum",
-      "required": false,
-      "placeholder": "100000",
+      "required": true,
       "validation": "sum"
     },
     {
-      "key": "term",
-      "label": "Срок",
-      "type": "text",
-      "required": false,
-      "placeholder": "12 месяцев"
-    },
-    {
-      "key": "req_1",
-      "label": "Поставщик и покупатель, реквизиты",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_2",
-      "label": "Товар: наименование и количество",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_3",
-      "label": "Сроки поставки и периоды",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_4",
-      "label": "Цена и порядок оплаты",
-      "type": "sum",
-      "required": true,
-      "hint": "Укажите данные по этому пункту",
-      "validation": "sum"
-    },
-    {
-      "key": "opt_1",
+      "key": "delivery_terms",
       "label": "Доставка и переход рисков",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     },
     {
-      "key": "opt_2",
+      "key": "quality_terms",
       "label": "Качество и приёмка",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     },
     {
-      "key": "opt_3",
+      "key": "penalty",
       "label": "Неустойка за недопоставку",
       "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "required": false
     },
     {
-      "key": "opt_4",
+      "key": "return_terms",
       "label": "Возврат и замена",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     }
   ],
   "clauses": [
     {
       "id": "subject",
-      "title": "Предмет договора",
-      "text": "{party_a} и {party_b} заключили настоящий договор о следующем: {subject}."
+      "title": "Стороны",
+      "text": "{supplier_name} и {buyer_name} заключили настоящий договор."
     },
     {
       "id": "price",
-      "title": "Цена и порядок расчётов",
-      "text": "Цена договора составляет {amount} рублей ({amount_words}). Оплата производится в порядке, согласованном сторонами.",
-      "condition": "{amount}"
+      "title": "Цена",
+      "text": "Цена составляет {amount} рублей ({amount_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "amount"
     },
     {
-      "id": "term",
-      "title": "Срок действия договора",
-      "text": "Настоящий договор вступает в силу с момента его подписания сторонами и действует в течение срока: {term}.",
-      "condition": "{term}"
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Поставщик — реквизиты: {supplier_details}\nПокупатель — реквизиты: {buyer_details}\nТовар: наименование и количество: {product}\nСроки поставки и периоды: {period}\nДоставка и переход рисков: {delivery_terms}\nКачество и приёмка: {quality_terms}\nНеустойка за недопоставку: {penalty}\nВозврат и замена: {return_terms}"
     },
     {
       "id": "liability",
@@ -167,36 +129,34 @@
       "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
     },
     {
-      "id": "details",
-      "title": "Сведения по анкете",
-      "text": "Поставщик и покупатель, реквизиты: {req_1}\nТовар: наименование и количество: {req_2}\nСроки поставки и периоды: {req_3}\nЦена и порядок оплаты: {req_4}\nДоставка и переход рисков: {opt_1}\nКачество и приёмка: {opt_2}\nНеустойка за недопоставку: {opt_3}\nВозврат и замена: {opt_4}"
-    },
-    {
       "id": "final",
       "title": "Заключительные положения",
       "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
     }
   ],
   "variables": [
-    "city",
-    "date",
-    "party_a",
-    "party_a_details",
-    "party_b",
-    "party_b_details",
-    "subject",
+    "doc_city",
+    "doc_date",
+    "supplier_name",
+    "supplier_details",
+    "buyer_name",
+    "buyer_details",
+    "product",
+    "period",
     "amount",
-    "term",
-    "req_1",
-    "req_2",
-    "req_3",
-    "req_4",
-    "opt_1",
-    "opt_2",
-    "opt_3",
-    "opt_4"
+    "delivery_terms",
+    "quality_terms",
+    "penalty",
+    "return_terms"
   ],
   "popularity": 56,
   "created_at": "2026-11-27",
-  "source_url": "https://www.klerk.ru/cdoc/view/grazdanskij-kodeks-rossijskoj-federacii-gk-rf/razdel-iv-otdelnye-vidy-obazatelstv-st-454-1109/"
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
 }

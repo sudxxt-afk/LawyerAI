@@ -258,5 +258,19 @@
   ],
   "popularity": 80,
   "created_at": "2026-11-27",
-  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
+  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919",
+  "sources": [
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102010731"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102071208"
+    }
+  ]
 }

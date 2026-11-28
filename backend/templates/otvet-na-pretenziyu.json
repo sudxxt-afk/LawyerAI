@@ -15,160 +15,105 @@
       "article": "450"
     },
     {
-      "act": "Закон №2300-1",
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
       "article": "22"
     }
   ],
   "fields": [
     {
-      "key": "city",
+      "key": "doc_city",
       "label": "Город составления",
       "type": "text",
       "required": true,
       "placeholder": "Москва"
     },
     {
-      "key": "date",
+      "key": "doc_date",
       "label": "Дата документа",
       "type": "date",
-      "required": true
-    },
-    {
-      "key": "claimant",
-      "label": "Заявитель — ФИО",
-      "type": "text",
       "required": true,
-      "placeholder": "Иванов Иван Иванович"
+      "validation": "date"
     },
     {
-      "key": "claimant_address",
-      "label": "Заявитель — адрес и телефон",
+      "key": "author_name",
+      "label": "Автор ответа — ФИО / наименование",
       "type": "text",
       "required": true
     },
     {
-      "key": "respondent",
-      "label": "Ответчик / адресат — наименование",
-      "type": "text",
-      "required": true,
-      "placeholder": "ООО «Пример»"
-    },
-    {
-      "key": "respondent_address",
-      "label": "Ответчик — адрес",
+      "key": "recipient_name",
+      "label": "Получатель претензии — ФИО / наименование",
       "type": "text",
       "required": true
     },
     {
-      "key": "subject",
-      "label": "Суть нарушения / обстоятельства",
-      "type": "textarea",
-      "required": true
-    },
-    {
-      "key": "demand",
-      "label": "Требование",
-      "type": "textarea",
-      "required": true
-    },
-    {
-      "key": "amount",
-      "label": "Сумма требования",
-      "type": "sum",
-      "required": false,
-      "placeholder": "0",
-      "validation": "sum"
-    },
-    {
-      "key": "term_days",
-      "label": "Срок ответа, дней",
-      "type": "text",
-      "required": false,
-      "placeholder": "10"
-    },
-    {
-      "key": "req_1",
-      "label": "Автор ответа",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_2",
-      "label": "Получатель претензии",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_3",
+      "key": "claim_summary",
       "label": "Суть претензии и позиция",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": true
     },
     {
-      "key": "req_4",
-      "label": "Решение: удовлетворить / отказать с обоснованием",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
+      "key": "decision",
+      "label": "Решение: удовлетворить / отказать, обоснование",
+      "type": "textarea",
+      "required": true
     },
     {
-      "key": "opt_1",
+      "key": "settlement_offer",
       "label": "Предложение урегулирования",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     }
   ],
   "clauses": [
     {
       "id": "intro",
-      "title": "Претензия",
-      "text": "Я, {claimant}, обращаюсь к {respondent} в связи со следующим: {subject}."
+      "title": "Ответ на претензию",
+      "text": "Ответ на претензию: {claim_summary}."
     },
     {
-      "id": "demand",
-      "title": "Требование",
-      "text": "На основании изложенного требую: {demand}. Сумма требования: {amount} рублей ({amount_words}).",
-      "condition": "{amount}"
-    },
-    {
-      "id": "deadline",
-      "title": "Срок рассмотрения",
-      "text": "Прошу рассмотреть настоящую претензию и удовлетворить требование в течение {term_days} дней с момента её получения.",
-      "condition": "{term_days}"
-    },
-    {
-      "id": "court",
-      "title": "Последствия неудовлетворения",
-      "text": "В случае неудовлетворения требования в добровольном порядке я буду вынужден обратиться в суд с исковым заявлением, а также в контролирующие органы."
+      "id": "decision",
+      "title": "Решение",
+      "text": "По результатам рассмотрения претензии принято решение: {decision}."
     },
     {
       "id": "details",
-      "title": "Сведения по анкете",
-      "text": "Автор ответа: {req_1}\nПолучатель претензии: {req_2}\nСуть претензии и позиция: {req_3}\nРешение: удовлетворить / отказать с обоснованием: {req_4}\nПредложение урегулирования: {opt_1}"
+      "title": "Сведения по ответу",
+      "text": "Автор ответа — ФИО / наименование: {author_name}\nПолучатель претензии — ФИО / наименование: {recipient_name}"
+    },
+    {
+      "id": "settlement",
+      "title": "Предложение урегулирования",
+      "text": "Предложение урегулирования: {settlement_offer}.",
+      "condition": "settlement_offer"
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий ответ направляется заявителю в установленный законом срок."
     }
   ],
   "variables": [
-    "city",
-    "date",
-    "claimant",
-    "claimant_address",
-    "respondent",
-    "respondent_address",
-    "subject",
-    "demand",
-    "amount",
-    "term_days",
-    "req_1",
-    "req_2",
-    "req_3",
-    "req_4",
-    "opt_1"
+    "doc_city",
+    "doc_date",
+    "author_name",
+    "recipient_name",
+    "claim_summary",
+    "decision",
+    "settlement_offer"
   ],
   "popularity": 13,
   "created_at": "2026-11-27",
-  "source_url": "https://prpr.su/zpp/pretenziia-na-vozvrat-tovara-nadlejashego-kachestva-obrazec-2022-pravila-sostavleniia-i-podachi/"
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_5142/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 1)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102010731"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
 }

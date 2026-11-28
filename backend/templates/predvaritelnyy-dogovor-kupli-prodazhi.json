@@ -1,0 +1,160 @@
+{
+  "slug": "predvaritelnyy-dogovor-kupli-prodazhi",
+  "title": "Предварительный договор купли-продажи недвижимости",
+  "category": "real_estate",
+  "version": 1,
+  "description": "Стороны обязуются заключить основной договор в будущем на условиях предварительного (ст. 429). При уклонении другая сторона вправе требовать заключения договора через суд (ст. 445).",
+  "subcategory": "Недвижимость",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "429"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "445"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "seller_name",
+      "label": "Продавец — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "seller_details",
+      "label": "Продавец — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "buyer_name",
+      "label": "Покупатель — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "buyer_details",
+      "label": "Покупатель — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "subject",
+      "label": "Предмет будущего договора",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Цена",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "main_contract_deadline",
+      "label": "Срок заключения основного договора",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "consequences",
+      "label": "Задаток и его последствия",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "liability_terms",
+      "label": "Ответственность за уклонение",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "enforcement_terms",
+      "label": "Порядок понуждения к заключению",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Предмет договора",
+      "text": "{seller_name} и {buyer_name} заключили настоящий договор о следующем: {subject}."
+    },
+    {
+      "id": "price",
+      "title": "Цена",
+      "text": "Цена составляет {amount} рублей ({amount_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "amount"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Продавец — реквизиты: {seller_details}\nПокупатель — реквизиты: {buyer_details}\nСрок заключения основного договора: {main_contract_deadline}\nЗадаток и его последствия: {consequences}\nОтветственность за уклонение: {liability_terms}\nПорядок понуждения к заключению: {enforcement_terms}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "seller_name",
+    "seller_details",
+    "buyer_name",
+    "buyer_details",
+    "subject",
+    "amount",
+    "main_contract_deadline",
+    "consequences",
+    "liability_terms",
+    "enforcement_terms"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_5142/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 1)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

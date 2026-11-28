@@ -17,142 +17,111 @@
   ],
   "fields": [
     {
-      "key": "city",
+      "key": "doc_city",
       "label": "Город составления",
       "type": "text",
       "required": true,
       "placeholder": "Москва"
     },
     {
-      "key": "date",
+      "key": "doc_date",
       "label": "Дата документа",
       "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "principal_name",
+      "label": "Принципал — ФИО / наименование",
+      "type": "text",
       "required": true
     },
     {
-      "key": "party_a",
-      "label": "Сторона 1 — ФИО / наименование",
-      "type": "text",
-      "required": true,
-      "placeholder": "Иванов Иван Иванович"
-    },
-    {
-      "key": "party_a_details",
-      "label": "Сторона 1 — реквизиты",
+      "key": "principal_details",
+      "label": "Принципал — реквизиты",
       "type": "textarea",
       "required": true,
       "placeholder": "Паспорт / ИНН, адрес"
     },
     {
-      "key": "party_b",
-      "label": "Сторона 2 — ФИО / наименование",
+      "key": "agent_name",
+      "label": "Агент — ФИО / наименование",
       "type": "text",
-      "required": true,
-      "placeholder": "Петров Пётр Петрович"
+      "required": true
     },
     {
-      "key": "party_b_details",
-      "label": "Сторона 2 — реквизиты",
+      "key": "agent_details",
+      "label": "Агент — реквизиты",
       "type": "textarea",
       "required": true,
       "placeholder": "Паспорт / ИНН, адрес"
     },
     {
       "key": "subject",
-      "label": "Предмет договора",
+      "label": "Предмет: юридические и фактические действия",
       "type": "textarea",
-      "required": true,
-      "placeholder": "Что именно является предметом договора"
+      "required": true
     },
     {
-      "key": "amount",
-      "label": "Сумма / цена",
+      "key": "agent_fee",
+      "label": "Вознаграждение агента",
       "type": "sum",
-      "required": false,
-      "placeholder": "100000",
+      "required": true,
       "validation": "sum"
     },
     {
       "key": "term",
       "label": "Срок",
       "type": "text",
-      "required": false,
-      "placeholder": "12 месяцев"
+      "required": true
     },
     {
-      "key": "req_1",
-      "label": "Принципал и агент",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_2",
-      "label": "Предмет: юридические и фактические действия",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_3",
-      "label": "Вознаграждение агента",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_4",
-      "label": "Срок",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "opt_1",
+      "key": "report_terms",
       "label": "Отчёт агента",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     },
     {
-      "key": "opt_2",
+      "key": "agent_capacity",
       "label": "От чьего имени действует агент",
       "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "required": false
     },
     {
-      "key": "opt_3",
+      "key": "powers",
       "label": "Ограничения полномочий",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     },
     {
-      "key": "opt_4",
+      "key": "termination_terms",
       "label": "Расторжение",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     }
   ],
   "clauses": [
     {
       "id": "subject",
-      "title": "Предмет договора",
-      "text": "{party_a} и {party_b} заключили настоящий договор о следующем: {subject}."
+      "title": "Предмет доверенности",
+      "text": "Доверитель {principal_name} уполномочивает поверенного {agent_name} на совершение следующих действий: {powers}."
     },
     {
       "id": "price",
-      "title": "Цена и порядок расчётов",
-      "text": "Цена договора составляет {amount} рублей ({amount_words}). Оплата производится в порядке, согласованном сторонами.",
-      "condition": "{amount}"
+      "title": "Вознаграждение агента",
+      "text": "Вознаграждение агента составляет {agent_fee} рублей ({agent_fee_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "agent_fee"
     },
     {
       "id": "term",
       "title": "Срок действия договора",
       "text": "Настоящий договор вступает в силу с момента его подписания сторонами и действует в течение срока: {term}.",
-      "condition": "{term}"
+      "condition": "term"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Принципал — реквизиты: {principal_details}\nАгент — реквизиты: {agent_details}\nПредмет: юридические и фактические действия: {subject}\nОтчёт агента: {report_terms}\nОт чьего имени действует агент: {agent_capacity}\nРасторжение: {termination_terms}"
     },
     {
       "id": "liability",
@@ -170,36 +139,34 @@
       "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
     },
     {
-      "id": "details",
-      "title": "Сведения по анкете",
-      "text": "Принципал и агент: {req_1}\nПредмет: юридические и фактические действия: {req_2}\nВознаграждение агента: {req_3}\nСрок: {req_4}\nОтчёт агента: {opt_1}\nОт чьего имени действует агент: {opt_2}\nОграничения полномочий: {opt_3}\nРасторжение: {opt_4}"
-    },
-    {
       "id": "final",
       "title": "Заключительные положения",
       "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
     }
   ],
   "variables": [
-    "city",
-    "date",
-    "party_a",
-    "party_a_details",
-    "party_b",
-    "party_b_details",
+    "doc_city",
+    "doc_date",
+    "principal_name",
+    "principal_details",
+    "agent_name",
+    "agent_details",
     "subject",
-    "amount",
+    "agent_fee",
     "term",
-    "req_1",
-    "req_2",
-    "req_3",
-    "req_4",
-    "opt_1",
-    "opt_2",
-    "opt_3",
-    "opt_4"
+    "report_terms",
+    "agent_capacity",
+    "powers",
+    "termination_terms"
   ],
   "popularity": 52,
   "created_at": "2026-11-27",
-  "source_url": "https://logos-Pravo.ru/articles/konsensualnyy-dogovor-eto-otlichiya-ot-realnogo-dogovora-primery-konsensualnyh-dogovorov-v"
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
 }

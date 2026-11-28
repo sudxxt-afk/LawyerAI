@@ -1,0 +1,182 @@
+{
+  "slug": "pretenziya-aviabilet-vozvrat",
+  "title": "Претензия о возврате денег за авиабилет",
+  "category": "claims",
+  "version": 1,
+  "description": "При вынужденном отказе от полёта деньги возвращаются полностью (ст. 108 ВК РФ). При добровольном отказе — по тарифу билета.",
+  "subcategory": "Транспорт",
+  "legal_basis": [
+    {
+      "act": "Воздушный кодекс РФ",
+      "article": "108"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "claimant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "claimant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "respondent",
+      "label": "Ответчик / адресат — наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "ООО «Пример»"
+    },
+    {
+      "key": "respondent_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "subject",
+      "label": "Суть нарушения / обстоятельства",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Требование",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Сумма требования",
+      "type": "sum",
+      "required": false,
+      "placeholder": "0",
+      "validation": "sum"
+    },
+    {
+      "key": "term_days",
+      "label": "Срок ответа, дней",
+      "type": "text",
+      "required": false,
+      "placeholder": "10"
+    },
+    {
+      "key": "aviakompaniya",
+      "label": "Авиакомпания",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "passport",
+      "label": "Пассажир: ФИО, паспорт",
+      "type": "passport",
+      "required": true
+    },
+    {
+      "key": "bilet_nomer_reys_data",
+      "label": "Билет: номер, рейс, дата",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "return_reason",
+      "label": "Причина возврата: вынужденный или добровольный",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "cancellation_terms",
+      "label": "Вынужденный возврат: отмена рейса, болезнь",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "repayment_deadline",
+      "label": "Срок возврата денег",
+      "type": "date",
+      "required": false,
+      "validation": "date"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Претензия",
+      "text": "Я, {claimant}, {claimant_address}, обращаюсь к {respondent}, {respondent_address}, в связи со следующим: {subject}."
+    },
+    {
+      "id": "demand",
+      "title": "Требование",
+      "text": "На основании изложенного требую: {demand}."
+    },
+    {
+      "id": "amount",
+      "title": "Сумма требования",
+      "text": "Сумма требования: {amount} рублей ({amount_words}).",
+      "condition": "amount"
+    },
+    {
+      "id": "deadline",
+      "title": "Срок рассмотрения",
+      "text": "Прошу рассмотреть настоящую претензию и удовлетворить требование в течение {term_days} дней с момента её получения.",
+      "condition": "term_days"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по претензии",
+      "text": "Авиакомпания: {aviakompaniya}\nПассажир: ФИО, паспорт: {passport}\nБилет: номер, рейс, дата: {bilet_nomer_reys_data}\nПричина возврата: вынужденный или добровольный: {return_reason}\nВынужденный возврат: отмена рейса, болезнь: {cancellation_terms}\nСрок возврата денег: {repayment_deadline}"
+    },
+    {
+      "id": "court",
+      "title": "Последствия неудовлетворения",
+      "text": "В случае неудовлетворения требования в добровольном порядке я буду вынужден обратиться в суд с исковым заявлением, а также в контролирующие органы."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "claimant",
+    "claimant_address",
+    "respondent",
+    "respondent_address",
+    "subject",
+    "demand",
+    "amount",
+    "term_days",
+    "aviakompaniya",
+    "passport",
+    "bilet_nomer_reys_data",
+    "return_reason",
+    "cancellation_terms",
+    "repayment_deadline"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://favt.gov.ru/public/materials/6/2/d/b/1/62db1c89d5987df3b086aa02970dc4db.pdf",
+  "sources": [
+    {
+      "act": "Воздушный кодекс РФ",
+      "url": "https://favt.gov.ru/public/materials/6/2/d/b/1/62db1c89d5987df3b086aa02970dc4db.pdf"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

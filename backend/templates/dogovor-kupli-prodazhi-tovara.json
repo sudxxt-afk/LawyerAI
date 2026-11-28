@@ -21,136 +21,100 @@
   ],
   "fields": [
     {
-      "key": "city",
+      "key": "doc_city",
       "label": "Город составления",
       "type": "text",
       "required": true,
       "placeholder": "Москва"
     },
     {
-      "key": "date",
+      "key": "doc_date",
       "label": "Дата документа",
       "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "seller_name",
+      "label": "Продавец — ФИО / наименование",
+      "type": "text",
       "required": true
     },
     {
-      "key": "party_a",
-      "label": "Сторона 1 — ФИО / наименование",
-      "type": "text",
-      "required": true,
-      "placeholder": "Иванов Иван Иванович"
-    },
-    {
-      "key": "party_a_details",
-      "label": "Сторона 1 — реквизиты",
+      "key": "seller_details",
+      "label": "Продавец — реквизиты",
       "type": "textarea",
       "required": true,
       "placeholder": "Паспорт / ИНН, адрес"
     },
     {
-      "key": "party_b",
-      "label": "Сторона 2 — ФИО / наименование",
+      "key": "buyer_name",
+      "label": "Покупатель — ФИО / наименование",
       "type": "text",
-      "required": true,
-      "placeholder": "Петров Пётр Петрович"
+      "required": true
     },
     {
-      "key": "party_b_details",
-      "label": "Сторона 2 — реквизиты",
+      "key": "buyer_details",
+      "label": "Покупатель — реквизиты",
       "type": "textarea",
       "required": true,
       "placeholder": "Паспорт / ИНН, адрес"
     },
     {
-      "key": "subject",
-      "label": "Предмет договора",
+      "key": "product",
+      "label": "Товар: наименование и количество",
       "type": "textarea",
-      "required": true,
-      "placeholder": "Что именно является предметом договора"
+      "required": true
     },
     {
       "key": "amount",
-      "label": "Сумма / цена",
-      "type": "sum",
-      "required": false,
-      "placeholder": "100000",
-      "validation": "sum"
-    },
-    {
-      "key": "term",
-      "label": "Срок",
-      "type": "text",
-      "required": false,
-      "placeholder": "12 месяцев"
-    },
-    {
-      "key": "req_1",
-      "label": "Продавец и покупатель",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_2",
-      "label": "Товар: наименование и количество",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_3",
       "label": "Цена",
       "type": "sum",
       "required": true,
-      "hint": "Укажите данные по этому пункту",
       "validation": "sum"
     },
     {
-      "key": "opt_1",
+      "key": "transfer_deadline",
       "label": "Срок передачи",
-      "type": "text",
+      "type": "date",
       "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "validation": "date"
     },
     {
-      "key": "opt_2",
+      "key": "warranty",
       "label": "Качество и гарантия",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     },
     {
-      "key": "opt_3",
+      "key": "ownership_transfer",
       "label": "Переход права собственности",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     },
     {
-      "key": "opt_4",
+      "key": "liability_terms",
       "label": "Ответственность за недостатки",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     }
   ],
   "clauses": [
     {
       "id": "subject",
-      "title": "Предмет договора",
-      "text": "{party_a} и {party_b} заключили настоящий договор о следующем: {subject}."
+      "title": "Стороны",
+      "text": "{seller_name} и {buyer_name} заключили настоящий договор."
     },
     {
       "id": "price",
-      "title": "Цена и порядок расчётов",
-      "text": "Цена договора составляет {amount} рублей ({amount_words}). Оплата производится в порядке, согласованном сторонами.",
-      "condition": "{amount}"
+      "title": "Цена",
+      "text": "Цена составляет {amount} рублей ({amount_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "amount"
     },
     {
-      "id": "term",
-      "title": "Срок действия договора",
-      "text": "Настоящий договор вступает в силу с момента его подписания сторонами и действует в течение срока: {term}.",
-      "condition": "{term}"
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Продавец — реквизиты: {seller_details}\nПокупатель — реквизиты: {buyer_details}\nТовар: наименование и количество: {product}\nСрок передачи: {transfer_deadline}\nКачество и гарантия: {warranty}\nПереход права собственности: {ownership_transfer}\nОтветственность за недостатки: {liability_terms}"
     },
     {
       "id": "liability",
@@ -168,35 +132,33 @@
       "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
     },
     {
-      "id": "details",
-      "title": "Сведения по анкете",
-      "text": "Продавец и покупатель: {req_1}\nТовар: наименование и количество: {req_2}\nЦена: {req_3}\nСрок передачи: {opt_1}\nКачество и гарантия: {opt_2}\nПереход права собственности: {opt_3}\nОтветственность за недостатки: {opt_4}"
-    },
-    {
       "id": "final",
       "title": "Заключительные положения",
       "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
     }
   ],
   "variables": [
-    "city",
-    "date",
-    "party_a",
-    "party_a_details",
-    "party_b",
-    "party_b_details",
-    "subject",
+    "doc_city",
+    "doc_date",
+    "seller_name",
+    "seller_details",
+    "buyer_name",
+    "buyer_details",
+    "product",
     "amount",
-    "term",
-    "req_1",
-    "req_2",
-    "req_3",
-    "opt_1",
-    "opt_2",
-    "opt_3",
-    "opt_4"
+    "transfer_deadline",
+    "warranty",
+    "ownership_transfer",
+    "liability_terms"
   ],
   "popularity": 55,
   "created_at": "2026-11-27",
-  "source_url": "https://urveda.ru/kursovaya/vidyi-dogovorov-v-torgovle/"
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
 }

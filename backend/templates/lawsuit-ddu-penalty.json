@@ -285,5 +285,27 @@
   ],
   "popularity": 79,
   "created_at": "2026-11-27",
-  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073575"
+  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073575",
+  "sources": [
+    {
+      "act": "Федеральный закон от 30.12.2004 № 214-ФЗ",
+      "url": "https://www.mos.ru/authority/documents/doc/8078220/"
+    },
+    {
+      "act": "Гражданский кодекс РФ (часть 1)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102010731"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
+    },
+    {
+      "act": "Налоговый кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102071208"
+    }
+  ]
 }

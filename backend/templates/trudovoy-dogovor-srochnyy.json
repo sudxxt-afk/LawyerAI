@@ -21,114 +21,161 @@
   ],
   "fields": [
     {
-      "key": "city",
+      "key": "doc_city",
       "label": "Город составления",
       "type": "text",
       "required": true,
       "placeholder": "Москва"
     },
     {
-      "key": "date",
+      "key": "doc_date",
       "label": "Дата документа",
       "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "employee_fio",
+      "label": "ФИО работника",
+      "type": "text",
       "required": true
     },
     {
-      "key": "party_a",
-      "label": "Сторона 1 — ФИО / наименование",
+      "key": "employer_name",
+      "label": "Наименование работодателя",
       "type": "text",
-      "required": true,
-      "placeholder": "Иванов Иван Иванович"
+      "required": true
     },
     {
-      "key": "party_a_details",
-      "label": "Сторона 1 — реквизиты",
-      "type": "textarea",
-      "required": true,
-      "placeholder": "Паспорт / ИНН, адрес"
+      "key": "employee_passport",
+      "label": "Паспорт работника: серия, номер",
+      "type": "passport",
+      "required": true
     },
     {
-      "key": "party_b",
-      "label": "Сторона 2 — ФИО / наименование",
+      "key": "employer_inn",
+      "label": "ИНН работодателя",
+      "type": "inn",
+      "required": true,
+      "validation": "inn"
+    },
+    {
+      "key": "workplace",
+      "label": "Место работы",
       "type": "text",
-      "required": true,
-      "placeholder": "Петров Пётр Петрович"
+      "required": true
     },
     {
-      "key": "party_b_details",
-      "label": "Сторона 2 — реквизиты",
-      "type": "textarea",
-      "required": true,
-      "placeholder": "Паспорт / ИНН, адрес"
+      "key": "job_title",
+      "label": "Трудовая функция (должность)",
+      "type": "text",
+      "required": true
     },
     {
-      "key": "subject",
-      "label": "Предмет договора",
-      "type": "textarea",
+      "key": "start_date",
+      "label": "Дата начала работы",
+      "type": "date",
       "required": true,
-      "placeholder": "Что именно является предметом договора"
+      "validation": "date"
     },
     {
-      "key": "amount",
-      "label": "Сумма / цена",
+      "key": "salary",
+      "label": "Условия оплаты труда (оклад)",
       "type": "sum",
-      "required": false,
-      "placeholder": "100000",
+      "required": true,
+      "placeholder": "0",
       "validation": "sum"
     },
     {
-      "key": "term",
-      "label": "Срок",
+      "key": "work_schedule",
+      "label": "Режим рабочего времени",
       "type": "text",
-      "required": false,
-      "placeholder": "12 месяцев"
+      "required": true
     },
     {
-      "key": "req_1",
-      "label": "Все поля трудового договора",
+      "key": "working_conditions",
+      "label": "Условия труда на рабочем месте",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "social_insurance",
+      "label": "Обязательное социальное страхование",
       "type": "text",
       "required": true,
-      "hint": "Укажите данные по этому пункту"
+      "placeholder": "Предоставляется в соответствии с законодательством РФ"
     },
     {
-      "key": "req_2",
+      "key": "probation_period",
+      "label": "Испытательный срок",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "work_nature",
+      "label": "Характер работы",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "hazardous_guarantees",
+      "label": "Гарантии за работу во вредных условиях",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "confidentiality",
+      "label": "Неразглашение тайны",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "training_repayment",
+      "label": "Отработка после обучения",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "term",
       "label": "Срок действия договора",
       "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
+      "required": true
     },
     {
-      "key": "req_3",
-      "label": "Основание срочности по ст. 59",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
+      "key": "fixed_term_basis",
+      "label": "Основание срочности (ст. 59 ТК РФ)",
+      "type": "textarea",
+      "required": true
     },
     {
-      "key": "opt_1",
+      "key": "extension_terms",
       "label": "Условие о продлении",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     }
   ],
   "clauses": [
     {
       "id": "subject",
-      "title": "Предмет договора",
-      "text": "{party_a} и {party_b} заключили настоящий договор о следующем: {subject}."
+      "title": "Стороны",
+      "text": "{employee_fio} и {employer_name} заключили настоящий договор."
     },
     {
       "id": "price",
-      "title": "Цена и порядок расчётов",
-      "text": "Цена договора составляет {amount} рублей ({amount_words}). Оплата производится в порядке, согласованном сторонами.",
-      "condition": "{amount}"
+      "title": "Условия оплаты труда (оклад)",
+      "text": "Условия оплаты труда (оклад) составляет {salary} рублей ({salary_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "salary"
     },
     {
       "id": "term",
       "title": "Срок действия договора",
       "text": "Настоящий договор вступает в силу с момента его подписания сторонами и действует в течение срока: {term}.",
-      "condition": "{term}"
+      "condition": "term"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Паспорт работника: серия, номер: {employee_passport}\nИНН работодателя: {employer_inn}\nМесто работы: {workplace}\nТрудовая функция (должность): {job_title}\nДата начала работы: {start_date}\nРежим рабочего времени: {work_schedule}\nУсловия труда на рабочем месте: {working_conditions}\nОбязательное социальное страхование: {social_insurance}\nИспытательный срок: {probation_period}\nХарактер работы: {work_nature}\nГарантии за работу во вредных условиях: {hazardous_guarantees}\nНеразглашение тайны: {confidentiality}\nОтработка после обучения: {training_repayment}\nОснование срочности (ст. 59 ТК РФ): {fixed_term_basis}\nУсловие о продлении: {extension_terms}"
     },
     {
       "id": "liability",
@@ -146,32 +193,42 @@
       "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
     },
     {
-      "id": "details",
-      "title": "Сведения по анкете",
-      "text": "Все поля трудового договора: {req_1}\nСрок действия договора: {req_2}\nОснование срочности по ст. 59: {req_3}\nУсловие о продлении: {opt_1}"
-    },
-    {
       "id": "final",
       "title": "Заключительные положения",
       "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
     }
   ],
   "variables": [
-    "city",
-    "date",
-    "party_a",
-    "party_a_details",
-    "party_b",
-    "party_b_details",
-    "subject",
-    "amount",
+    "doc_city",
+    "doc_date",
+    "employee_fio",
+    "employer_name",
+    "employee_passport",
+    "employer_inn",
+    "workplace",
+    "job_title",
+    "start_date",
+    "salary",
+    "work_schedule",
+    "working_conditions",
+    "social_insurance",
+    "probation_period",
+    "work_nature",
+    "hazardous_guarantees",
+    "confidentiality",
+    "training_repayment",
     "term",
-    "req_1",
-    "req_2",
-    "req_3",
-    "opt_1"
+    "fixed_term_basis",
+    "extension_terms"
   ],
   "popularity": 41,
   "created_at": "2026-11-27",
-  "source_url": "http://zakonbase.ru/content/part/1308201"
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+  "sources": [
+    {
+      "act": "Трудовой кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
 }

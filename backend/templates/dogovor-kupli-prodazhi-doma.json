@@ -1,0 +1,174 @@
+{
+  "slug": "dogovor-kupli-prodazhi-doma",
+  "title": "Договор купли-продажи жилого дома",
+  "category": "real_estate",
+  "version": 1,
+  "description": "Продажа дома с землёй — предмет и цена существенны (ст. 554, 555). Права проживающих лиц сохраняются при продаже (ст. 558).",
+  "subcategory": "Недвижимость",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "549"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "554"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "555"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "558"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "seller_name",
+      "label": "Продавец — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "seller_details",
+      "label": "Продавец — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "buyer_name",
+      "label": "Покупатель — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "buyer_details",
+      "label": "Покупатель — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "property_address",
+      "label": "Дом: адрес, площадь, кадастровый номер",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "land_plot",
+      "label": "Земельный участок под домом",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Цена",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "payment_terms",
+      "label": "Порядок оплаты",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "residents",
+      "label": "Права лиц, проживающих в доме, по ст. 558",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "encumbrances",
+      "label": "Обременения",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "acceptance_act",
+      "label": "Акт приёма-передачи",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Стороны",
+      "text": "{seller_name} и {buyer_name} заключили настоящий договор."
+    },
+    {
+      "id": "price",
+      "title": "Цена",
+      "text": "Цена составляет {amount} рублей ({amount_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "amount"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Продавец — реквизиты: {seller_details}\nПокупатель — реквизиты: {buyer_details}\nДом: адрес, площадь, кадастровый номер: {property_address}\nЗемельный участок под домом: {land_plot}\nПорядок оплаты: {payment_terms}\nПрава лиц, проживающих в доме, по ст. 558: {residents}\nОбременения: {encumbrances}\nАкт приёма-передачи: {acceptance_act}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "seller_name",
+    "seller_details",
+    "buyer_name",
+    "buyer_details",
+    "property_address",
+    "land_plot",
+    "amount",
+    "payment_terms",
+    "residents",
+    "encumbrances",
+    "acceptance_act"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

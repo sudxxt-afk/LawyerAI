@@ -1,0 +1,169 @@
+{
+  "slug": "isk-vzyskanie-moralnogo-vreda",
+  "title": "Иск о взыскании компенсации морального вреда",
+  "category": "lawsuits",
+  "version": 1,
+  "description": "Компенсация морального вреда — в денежной форме, размер определяет суд с учётом страданий и степени вины (ст. 151, 1101 ГК).",
+  "subcategory": "Суд",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "151"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1099"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1100"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1101"
+    }
+  ],
+  "fields": [
+    {
+      "key": "court",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "Мировой судья судебного участка № 1"
+    },
+    {
+      "key": "plaintiff",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant",
+      "label": "Ответчик — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "circumstances",
+      "label": "Обстоятельства дела",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Исковые требования",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Цена иска",
+      "type": "sum",
+      "required": false,
+      "placeholder": "0",
+      "validation": "sum"
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "Копия паспорта, чеки, договор, претензия с ответом"
+    },
+    {
+      "key": "violation",
+      "label": "Событие: нарушение прав",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "moral_suffering",
+      "label": "Нравственные страдания и их проявление",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "compensation",
+      "label": "Размер компенсации с обоснованием",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "no_fault_grounds",
+      "label": "Основания без вины по ст. 1100: вред здоровью, незаконное осуждение",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Истец: {plaintiff}, {plaintiff_address}. Ответчик: {defendant}, {defendant_address}. Цена иска: {amount} рублей."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства дела",
+      "text": "Обстоятельства дела: {circumstances}"
+    },
+    {
+      "id": "demand",
+      "title": "Исковые требования",
+      "text": "Прошу суд удовлетворить следующие требования: {demand}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К исковому заявлению прилагаются: {attachments}.",
+      "condition": "attachments"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по иску",
+      "text": "Суд: {court}\nСобытие: нарушение прав: {violation}\nНравственные страдания и их проявление: {moral_suffering}\nРазмер компенсации с обоснованием: {compensation}\nОснования без вины по ст. 1100: вред здоровью, незаконное осуждение: {no_fault_grounds}"
+    }
+  ],
+  "variables": [
+    "court",
+    "plaintiff",
+    "plaintiff_address",
+    "defendant",
+    "defendant_address",
+    "circumstances",
+    "demand",
+    "amount",
+    "attachments",
+    "violation",
+    "moral_suffering",
+    "compensation",
+    "no_fault_grounds"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_5142/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 1)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

@@ -243,5 +243,11 @@
   ],
   "popularity": 99,
   "created_at": "2026-11-27",
-  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473",
+  "sources": [
+    {
+      "act": "Семейный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+    }
+  ]
 }

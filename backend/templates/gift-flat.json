@@ -1,7 +1,7 @@
 {
   "slug": "gift-flat",
   "title": "Договор дарения квартиры",
-  "category": "real_estate",
+  "category": "private",
   "version": 1,
   "description": "Договор дарения квартиры. Правовое основание: Гражданский кодекс РФ ст. 572, Гражданский кодекс РФ ст. 574, Гражданский кодекс РФ ст. 575, Гражданский кодекс РФ ст. 576, Гражданский кодекс РФ ст. 578, Гражданский кодекс РФ ст. 551, Жилищный кодекс РФ ст. 30.",
   "legal_basis": [
@@ -223,5 +223,15 @@
   ],
   "popularity": 84,
   "created_at": "2026-11-27",
-  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073575"
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Жилищный кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102091277"
+    }
+  ]
 }

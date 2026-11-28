@@ -1,0 +1,143 @@
+{
+  "slug": "dogovor-dareniya-doma",
+  "title": "Договор дарения жилого дома",
+  "category": "real_estate",
+  "version": 1,
+  "description": "Дарение недвижимости — письменная форма и регистрация перехода права (ст. 574, 551). Налог: одаряемый-не родственник платит НДФЛ 13% с суммы до 2,4 млн ₽ и 15% с суммы свыше 2,4 млн ₽ (прогрессивная шкала с 2025 года).",
+  "subcategory": "Недвижимость",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "572"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "574"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "551"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "donor_name",
+      "label": "Даритель — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "donor_details",
+      "label": "Даритель — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "donee_name",
+      "label": "Одаряемый — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "donee_details",
+      "label": "Одаряемый — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "property_address",
+      "label": "Дом и участок: адреса, кадастровые номера",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "gratuitous",
+      "label": "Безвозмездность",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "transfer_deadline",
+      "label": "Срок передачи",
+      "type": "date",
+      "required": false,
+      "validation": "date"
+    },
+    {
+      "key": "cancellation_terms",
+      "label": "Отмена дарения по ст. 578",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "subject",
+      "title": "Стороны",
+      "text": "{donor_name} и {donee_name} заключили настоящий договор."
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Даритель — реквизиты: {donor_details}\nОдаряемый — реквизиты: {donee_details}\nДом и участок: адреса, кадастровые номера: {property_address}\nБезвозмездность: {gratuitous}\nСрок передачи: {transfer_deadline}\nОтмена дарения по ст. 578: {cancellation_terms}"
+    },
+    {
+      "id": "liability",
+      "title": "Ответственность сторон",
+      "text": "Сторона, не исполнившая или ненадлежащим образом исполнившая обязательства по настоящему договору, несёт ответственность в соответствии с законодательством Российской Федерации. Неустойка уплачивается в размере, установленном законом или настоящим договором."
+    },
+    {
+      "id": "termination",
+      "title": "Изменение и расторжение договора",
+      "text": "Изменение и расторжение настоящего договора возможны по соглашению сторон, а также в случаях, предусмотренных законом или настоящим договором."
+    },
+    {
+      "id": "disputes",
+      "title": "Порядок разрешения споров",
+      "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "donor_name",
+    "donor_details",
+    "donee_name",
+    "donee_details",
+    "property_address",
+    "gratuitous",
+    "transfer_deadline",
+    "cancellation_terms"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

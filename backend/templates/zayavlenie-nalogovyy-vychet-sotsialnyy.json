@@ -1,0 +1,155 @@
+{
+  "slug": "zayavlenie-nalogovyy-vychet-sotsialnyy",
+  "title": "Заявление на социальный налоговый вычет",
+  "category": "applications",
+  "version": 1,
+  "description": "Социальный вычет — по расходам на лечение и обучение, лимит 150 000 ₽ в год с расходов 2024 года (ст. 219 НК).",
+  "subcategory": "Налоги",
+  "legal_basis": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "article": "219"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "applicant",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "addressee",
+      "label": "Адресат",
+      "type": "text",
+      "required": true,
+      "placeholder": "Директору ООО «Пример»"
+    },
+    {
+      "key": "request",
+      "label": "Просьба / суть заявления",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "basis",
+      "label": "Основание",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "inn",
+      "label": "Налогоплательщик: ФИО, ИНН",
+      "type": "inn",
+      "required": true,
+      "validation": "inn"
+    },
+    {
+      "key": "ifns",
+      "label": "ИФНС",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "expense_type",
+      "label": "Вид расходов: лечение, обучение",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Сумма расходов и лимит 150 000 ₽ в год",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "attachments",
+      "label": "Документы: договор, чеки, лицензия",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "deduction_via_employer",
+      "label": "Вычет через работодателя",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "deklaratsiya_3_ndfl",
+      "label": "Декларация 3-НДФЛ",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявление",
+      "text": "Заявитель: {applicant}, {applicant_address}. Адресат: {addressee}."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "Просьба заявителя: {request}."
+    },
+    {
+      "id": "basis",
+      "title": "Основание",
+      "text": "Основание заявления: {basis}.",
+      "condition": "basis"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по заявлению",
+      "text": "Налогоплательщик: ФИО, ИНН: {inn}\nИФНС: {ifns}\nВид расходов: лечение, обучение: {expense_type}\nСумма расходов и лимит 150 000 ₽ в год: {amount}\nДокументы: договор, чеки, лицензия: {attachments}\nВычет через работодателя: {deduction_via_employer}\nДекларация 3-НДФЛ: {deklaratsiya_3_ndfl}"
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "applicant",
+    "applicant_address",
+    "addressee",
+    "request",
+    "basis",
+    "inn",
+    "ifns",
+    "expense_type",
+    "amount",
+    "attachments",
+    "deduction_via_employer",
+    "deklaratsiya_3_ndfl"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+  "sources": [
+    {
+      "act": "Налоговый кодекс РФ",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102071208"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}

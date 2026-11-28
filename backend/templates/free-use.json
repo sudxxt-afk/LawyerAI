@@ -1,7 +1,7 @@
 {
   "slug": "free-use",
   "title": "Договор безвозмездного пользования (ссуды)",
-  "category": "private",
+  "category": "real_estate",
   "version": 1,
   "description": "Договор безвозмездного пользования (ссуды). Правовое основание: Гражданский кодекс РФ ст. 689, Гражданский кодекс РФ ст. 690, Гражданский кодекс РФ ст. 691, Гражданский кодекс РФ ст. 693, Гражданский кодекс РФ ст. 695, Гражданский кодекс РФ ст. 696, Гражданский кодекс РФ ст. 699, Гражданский кодекс РФ ст. 701.",
   "legal_basis": [
@@ -223,5 +223,11 @@
   ],
   "popularity": 87,
   "created_at": "2026-11-27",
-  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073575"
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ]
 }

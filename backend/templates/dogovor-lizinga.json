@@ -13,136 +13,125 @@
   ],
   "fields": [
     {
-      "key": "city",
+      "key": "doc_city",
       "label": "Город составления",
       "type": "text",
       "required": true,
       "placeholder": "Москва"
     },
     {
-      "key": "date",
+      "key": "doc_date",
       "label": "Дата документа",
       "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "lessor_name",
+      "label": "Лизингодатель — ФИО / наименование",
+      "type": "text",
       "required": true
     },
     {
-      "key": "party_a",
-      "label": "Сторона 1 — ФИО / наименование",
-      "type": "text",
-      "required": true,
-      "placeholder": "Иванов Иван Иванович"
-    },
-    {
-      "key": "party_a_details",
-      "label": "Сторона 1 — реквизиты",
+      "key": "lessor_details",
+      "label": "Лизингодатель — реквизиты",
       "type": "textarea",
       "required": true,
       "placeholder": "Паспорт / ИНН, адрес"
     },
     {
-      "key": "party_b",
-      "label": "Сторона 2 — ФИО / наименование",
+      "key": "lessee_name",
+      "label": "Лизингополучатель — ФИО / наименование",
       "type": "text",
-      "required": true,
-      "placeholder": "Петров Пётр Петрович"
+      "required": true
     },
     {
-      "key": "party_b_details",
-      "label": "Сторона 2 — реквизиты",
+      "key": "lessee_details",
+      "label": "Лизингополучатель — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "seller_name",
+      "label": "Продавец — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "seller_details",
+      "label": "Продавец — реквизиты",
       "type": "textarea",
       "required": true,
       "placeholder": "Паспорт / ИНН, адрес"
     },
     {
       "key": "subject",
-      "label": "Предмет договора",
+      "label": "Предмет лизинга",
       "type": "textarea",
-      "required": true,
-      "placeholder": "Что именно является предметом договора"
-    },
-    {
-      "key": "amount",
-      "label": "Сумма / цена",
-      "type": "sum",
-      "required": false,
-      "placeholder": "100000",
-      "validation": "sum"
+      "required": true
     },
     {
       "key": "term",
-      "label": "Срок",
+      "label": "Срок лизинга",
       "type": "text",
-      "required": false,
-      "placeholder": "12 месяцев"
+      "required": true
     },
     {
-      "key": "req_1",
-      "label": "Лизингодатель, лизингополучатель, продавец",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_2",
-      "label": "Предмет лизинга",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_3",
-      "label": "Срок и лизинговые платежи",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_4",
-      "label": "Выкупная цена",
+      "key": "lease_payments",
+      "label": "Лизинговые платежи",
       "type": "sum",
       "required": true,
-      "hint": "Укажите данные по этому пункту",
       "validation": "sum"
     },
     {
-      "key": "opt_1",
+      "key": "buyout_price",
+      "label": "Выкупная цена",
+      "type": "sum",
+      "required": true,
+      "validation": "sum"
+    },
+    {
+      "key": "insurance_terms",
       "label": "Страхование предмета",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     },
     {
-      "key": "opt_2",
+      "key": "repair_terms",
       "label": "Ремонт",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     },
     {
-      "key": "opt_3",
+      "key": "dosrochnyy_vykup",
       "label": "Досрочный выкуп",
       "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "required": false
     }
   ],
   "clauses": [
     {
       "id": "subject",
       "title": "Предмет договора",
-      "text": "{party_a} и {party_b} заключили настоящий договор о следующем: {subject}."
+      "text": "{lessor_name} и {lessee_name} заключили настоящий договор о следующем: {subject}."
     },
     {
       "id": "price",
-      "title": "Цена и порядок расчётов",
-      "text": "Цена договора составляет {amount} рублей ({amount_words}). Оплата производится в порядке, согласованном сторонами.",
-      "condition": "{amount}"
+      "title": "Лизинговые платежи",
+      "text": "Лизинговые платежи составляет {lease_payments} рублей ({lease_payments_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "lease_payments"
     },
     {
       "id": "term",
       "title": "Срок действия договора",
       "text": "Настоящий договор вступает в силу с момента его подписания сторонами и действует в течение срока: {term}.",
-      "condition": "{term}"
+      "condition": "term"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Лизингодатель — реквизиты: {lessor_details}\nЛизингополучатель — реквизиты: {lessee_details}\nПродавец — ФИО / наименование: {seller_name}\nПродавец — реквизиты: {seller_details}\nВыкупная цена: {buyout_price}\nСтрахование предмета: {insurance_terms}\nРемонт: {repair_terms}\nДосрочный выкуп: {dosrochnyy_vykup}"
     },
     {
       "id": "liability",
@@ -160,35 +149,36 @@
       "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
     },
     {
-      "id": "details",
-      "title": "Сведения по анкете",
-      "text": "Лизингодатель, лизингополучатель, продавец: {req_1}\nПредмет лизинга: {req_2}\nСрок и лизинговые платежи: {req_3}\nВыкупная цена: {req_4}\nСтрахование предмета: {opt_1}\nРемонт: {opt_2}\nДосрочный выкуп: {opt_3}"
-    },
-    {
       "id": "final",
       "title": "Заключительные положения",
       "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
     }
   ],
   "variables": [
-    "city",
-    "date",
-    "party_a",
-    "party_a_details",
-    "party_b",
-    "party_b_details",
+    "doc_city",
+    "doc_date",
+    "lessor_name",
+    "lessor_details",
+    "lessee_name",
+    "lessee_details",
+    "seller_name",
+    "seller_details",
     "subject",
-    "amount",
     "term",
-    "req_1",
-    "req_2",
-    "req_3",
-    "req_4",
-    "opt_1",
-    "opt_2",
-    "opt_3"
+    "lease_payments",
+    "buyout_price",
+    "insurance_terms",
+    "repair_terms",
+    "dosrochnyy_vykup"
   ],
   "popularity": 48,
   "created_at": "2026-11-27",
-  "source_url": "https://logos-Pravo.ru/articles/konsensualnyy-dogovor-eto-otlichiya-ot-realnogo-dogovora-primery-konsensualnyh-dogovorov-v"
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
 }

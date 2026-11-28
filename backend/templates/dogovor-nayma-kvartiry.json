@@ -25,149 +25,124 @@
   ],
   "fields": [
     {
-      "key": "city",
+      "key": "doc_city",
       "label": "Город составления",
       "type": "text",
       "required": true,
       "placeholder": "Москва"
     },
     {
-      "key": "date",
+      "key": "doc_date",
       "label": "Дата документа",
       "type": "date",
+      "required": true,
+      "validation": "date"
+    },
+    {
+      "key": "lessor_name",
+      "label": "Наймодатель — ФИО / наименование",
+      "type": "text",
       "required": true
     },
     {
-      "key": "party_a",
-      "label": "Сторона 1 — ФИО / наименование",
-      "type": "text",
-      "required": true,
-      "placeholder": "Иванов Иван Иванович"
-    },
-    {
-      "key": "party_a_details",
-      "label": "Сторона 1 — реквизиты",
+      "key": "lessor_details",
+      "label": "Наймодатель — реквизиты",
       "type": "textarea",
       "required": true,
       "placeholder": "Паспорт / ИНН, адрес"
     },
     {
-      "key": "party_b",
-      "label": "Сторона 2 — ФИО / наименование",
+      "key": "lessee_name",
+      "label": "Наниматель — ФИО / наименование",
       "type": "text",
-      "required": true,
-      "placeholder": "Петров Пётр Петрович"
+      "required": true
     },
     {
-      "key": "party_b_details",
-      "label": "Сторона 2 — реквизиты",
+      "key": "lessee_details",
+      "label": "Наниматель — реквизиты",
       "type": "textarea",
       "required": true,
       "placeholder": "Паспорт / ИНН, адрес"
     },
     {
-      "key": "subject",
-      "label": "Предмет договора",
-      "type": "textarea",
-      "required": true,
-      "placeholder": "Что именно является предметом договора"
+      "key": "property_address",
+      "label": "Адрес жилого помещения",
+      "type": "text",
+      "required": true
     },
     {
-      "key": "amount",
-      "label": "Сумма / цена",
+      "key": "flat_area",
+      "label": "Площадь",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "rent_amount",
+      "label": "Плата за найм и порядок внесения",
       "type": "sum",
-      "required": false,
-      "placeholder": "100000",
+      "required": true,
       "validation": "sum"
     },
     {
       "key": "term",
-      "label": "Срок",
-      "type": "text",
-      "required": false,
-      "placeholder": "12 месяцев"
-    },
-    {
-      "key": "req_1",
-      "label": "Наймодатель и наниматель",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_2",
-      "label": "Жилое помещение: адрес, площадь",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_3",
-      "label": "Плата за найм и порядок внесения",
-      "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
-    },
-    {
-      "key": "req_4",
       "label": "Срок найма",
       "type": "text",
-      "required": true,
-      "hint": "Укажите данные по этому пункту"
+      "required": true
     },
     {
-      "key": "opt_1",
+      "key": "deposit",
       "label": "Депозит / залог",
-      "type": "text",
+      "type": "sum",
       "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "validation": "sum"
     },
     {
-      "key": "opt_2",
+      "key": "utilities",
       "label": "Коммунальные платежи",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     },
     {
-      "key": "opt_3",
+      "key": "residents",
       "label": "Проживающие лица",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     },
     {
-      "key": "opt_4",
+      "key": "acceptance_act",
       "label": "Акт приёма-передачи",
       "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "required": false
     },
     {
-      "key": "opt_5",
+      "key": "termination_terms",
       "label": "Расторжение по ст. 687",
-      "type": "text",
-      "required": false,
-      "hint": "Укажите данные по этому пункту"
+      "type": "textarea",
+      "required": false
     }
   ],
   "clauses": [
     {
       "id": "subject",
-      "title": "Предмет договора",
-      "text": "{party_a} и {party_b} заключили настоящий договор о следующем: {subject}."
+      "title": "Стороны",
+      "text": "{lessor_name} и {lessee_name} заключили настоящий договор."
     },
     {
       "id": "price",
-      "title": "Цена и порядок расчётов",
-      "text": "Цена договора составляет {amount} рублей ({amount_words}). Оплата производится в порядке, согласованном сторонами.",
-      "condition": "{amount}"
+      "title": "Плата за найм и порядок внесения",
+      "text": "Плата за найм и порядок внесения составляет {rent_amount} рублей ({rent_amount_words}). Оплата производится в порядке, согласованном сторонами.",
+      "condition": "rent_amount"
     },
     {
       "id": "term",
       "title": "Срок действия договора",
       "text": "Настоящий договор вступает в силу с момента его подписания сторонами и действует в течение срока: {term}.",
-      "condition": "{term}"
+      "condition": "term"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по договору",
+      "text": "Наймодатель — реквизиты: {lessor_details}\nНаниматель — реквизиты: {lessee_details}\nАдрес жилого помещения: {property_address}\nПлощадь: {flat_area}\nДепозит / залог: {deposit}\nКоммунальные платежи: {utilities}\nПроживающие лица: {residents}\nАкт приёма-передачи: {acceptance_act}\nРасторжение по ст. 687: {termination_terms}"
     },
     {
       "id": "liability",
@@ -185,37 +160,36 @@
       "text": "Споры, возникающие из настоящего договора, разрешаются путём переговоров, а при недостижении согласия — в судебном порядке в соответствии с законодательством Российской Федерации."
     },
     {
-      "id": "details",
-      "title": "Сведения по анкете",
-      "text": "Наймодатель и наниматель: {req_1}\nЖилое помещение: адрес, площадь: {req_2}\nПлата за найм и порядок внесения: {req_3}\nСрок найма: {req_4}\nДепозит / залог: {opt_1}\nКоммунальные платежи: {opt_2}\nПроживающие лица: {opt_3}\nАкт приёма-передачи: {opt_4}\nРасторжение по ст. 687: {opt_5}"
-    },
-    {
       "id": "final",
       "title": "Заключительные положения",
       "text": "Настоящий договор составлен в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон."
     }
   ],
   "variables": [
-    "city",
-    "date",
-    "party_a",
-    "party_a_details",
-    "party_b",
-    "party_b_details",
-    "subject",
-    "amount",
+    "doc_city",
+    "doc_date",
+    "lessor_name",
+    "lessor_details",
+    "lessee_name",
+    "lessee_details",
+    "property_address",
+    "flat_area",
+    "rent_amount",
     "term",
-    "req_1",
-    "req_2",
-    "req_3",
-    "req_4",
-    "opt_1",
-    "opt_2",
-    "opt_3",
-    "opt_4",
-    "opt_5"
+    "deposit",
+    "utilities",
+    "residents",
+    "acceptance_act",
+    "termination_terms"
   ],
   "popularity": 34,
   "created_at": "2026-11-27",
-  "source_url": "https://zakonbase.ru/content/part/1323279"
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 2)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
 }

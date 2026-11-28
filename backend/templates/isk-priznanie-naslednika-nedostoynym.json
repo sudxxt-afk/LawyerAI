@@ -1,0 +1,159 @@
+{
+  "slug": "isk-priznanie-naslednika-nedostoynym",
+  "title": "Иск о признании наследника недостойным",
+  "category": "inheritance",
+  "version": 1,
+  "description": "Недостойные наследники не наследуют ни по закону, ни по завещанию (ст. 1117 ГК). Родители, лишённые родительских прав, не наследуют после детей.",
+  "subcategory": "Суд",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1117"
+    }
+  ],
+  "fields": [
+    {
+      "key": "court",
+      "label": "Суд",
+      "type": "text",
+      "required": true,
+      "placeholder": "Мировой судья судебного участка № 1"
+    },
+    {
+      "key": "plaintiff",
+      "label": "Истец — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "Истец — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant",
+      "label": "Ответчик — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "defendant_address",
+      "label": "Ответчик — адрес",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "circumstances",
+      "label": "Обстоятельства дела",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "demand",
+      "label": "Исковые требования",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "label": "Цена иска",
+      "type": "sum",
+      "required": false,
+      "placeholder": "0",
+      "validation": "sum"
+    },
+    {
+      "key": "attachments",
+      "label": "Приложения",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "Копия паспорта, чеки, договор, претензия с ответом"
+    },
+    {
+      "key": "nasledodatel",
+      "label": "Наследодатель",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "basis",
+      "label": "Основание: умышленные противоправные действия против наследодателя или уклонение от содержания",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "evidence",
+      "label": "Доказательства",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "prigovor_suda",
+      "label": "Приговор суда",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "decision",
+      "label": "Решение о лишении родительских прав",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "parties",
+      "title": "Стороны",
+      "text": "Истец: {plaintiff}, {plaintiff_address}. Ответчик: {defendant}, {defendant_address}. Цена иска: {amount} рублей."
+    },
+    {
+      "id": "facts",
+      "title": "Обстоятельства дела",
+      "text": "Обстоятельства дела: {circumstances}"
+    },
+    {
+      "id": "demand",
+      "title": "Исковые требования",
+      "text": "Прошу суд удовлетворить следующие требования: {demand}."
+    },
+    {
+      "id": "apps",
+      "title": "Приложения",
+      "text": "К исковому заявлению прилагаются: {attachments}.",
+      "condition": "attachments"
+    },
+    {
+      "id": "details",
+      "title": "Сведения по иску",
+      "text": "Суд: {court}\nНаследодатель: {nasledodatel}\nОснование: умышленные противоправные действия против наследодателя или уклонение от содержания: {basis}\nДоказательства: {evidence}\nПриговор суда: {prigovor_suda}\nРешение о лишении родительских прав: {decision}"
+    }
+  ],
+  "variables": [
+    "court",
+    "plaintiff",
+    "plaintiff_address",
+    "defendant",
+    "defendant_address",
+    "circumstances",
+    "demand",
+    "amount",
+    "attachments",
+    "nasledodatel",
+    "basis",
+    "evidence",
+    "prigovor_suda",
+    "decision"
+  ],
+  "popularity": 40,
+  "created_at": "2026-11-27",
+  "source_url": "https://www.consultant.ru/document/cons_doc_LAW_34154/",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ (часть 3)",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34154/"
+    }
+  ],
+  "generated_by": "research/ingest_templates.py"
+}
