@@ -262,20 +262,64 @@
   "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073575",
   "sources": [
     {
-      "act": "Гражданский кодекс РФ (часть 1)",
+      "act": "Гражданский кодекс РФ",
+      "article": "307",
       "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
     },
     {
-      "act": "Гражданский кодекс РФ (часть 2)",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+      "act": "Гражданский кодекс РФ",
+      "article": "309",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "310",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "395",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/93383099dc4f06165d8d4aac4eeb159db4f6da3d/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "807",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/ade1a56b9fd08842b5355739ce8b3618593c5f83/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "808",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/fa5f5f970fda7176d9f2a2ead822aaac53cc7eda/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "810",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "811",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
     },
     {
       "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/69470b15e4eb033f5bfa691094e1d083f32238e9/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/c04bddd90fe8dd05299705ec675c65ecd0f668dc/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "28",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
     },
     {
       "act": "Налоговый кодекс РФ",
-      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102071208"
+      "article": "333.19",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/1cfcdcc5936cbfc3ea52f964201a1bb6002be313/"
     }
   ]
 }

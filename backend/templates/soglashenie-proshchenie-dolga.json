@@ -1,0 +1,169 @@
+{
+  "slug": "soglashenie-proshchenie-dolga",
+  "title": "Соглашение о прощении долга",
+  "category": "money",
+  "version": 1,
+  "description": "Освобождение должника от обязанности кредитором (прощение долга). Правовое основание: Гражданский кодекс РФ ст. 415, 450. Обязательство прекращается освобождением кредитором должника от лежащей на нём обязанности, если это не нарушает прав других лиц в отношении имущества кредитора. Обязательство не считается прекращённым, если должник в разумный срок направит кредитору возражения против прощения долга.",
+  "legal_basis": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "415"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "450"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "creditor_name",
+      "label": "Кредитор — ФИО / наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "creditor_details",
+      "label": "Кредитор — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "debtor_name",
+      "label": "Должник — ФИО / наименование",
+      "type": "text",
+      "required": true,
+      "placeholder": "Петров Пётр Петрович"
+    },
+    {
+      "key": "debtor_details",
+      "label": "Должник — реквизиты",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Паспорт / ИНН, адрес"
+    },
+    {
+      "key": "debt_basis",
+      "label": "Основание возникновения долга",
+      "type": "text",
+      "required": true,
+      "placeholder": "договор займа № __ от __"
+    },
+    {
+      "key": "debt_amount",
+      "label": "Сумма долга",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "forgiven_part",
+      "label": "Объём прощения",
+      "type": "select",
+      "required": true,
+      "options": [
+        {
+          "value": "полностью",
+          "label": "долг прощается полностью"
+        },
+        {
+          "value": "частично",
+          "label": "долг прощается частично"
+        }
+      ]
+    },
+    {
+      "key": "forgiven_amount",
+      "label": "Прощаемая сумма",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "remaining_amount",
+      "label": "Остаток долга после прощения",
+      "type": "sum",
+      "required": false
+    },
+    {
+      "key": "effective_date",
+      "label": "Дата прекращения обязательства",
+      "type": "date",
+      "required": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Стороны",
+      "text": "Кредитор: {creditor_name}, {creditor_details}. Должник: {debtor_name}, {debtor_details}."
+    },
+    {
+      "id": "debt",
+      "title": "Долг",
+      "text": "Задолженность должника перед кредитором возникла на основании: {debt_basis}. Сумма долга составляет {debt_amount} рублей."
+    },
+    {
+      "id": "forgiveness",
+      "title": "Прощение долга",
+      "text": "Кредитор освобождает должника от обязанности по уплате долга {forgiven_part} — в сумме {forgiven_amount} рублей. Прощение долга не нарушает прав других лиц в отношении имущества кредитора."
+    },
+    {
+      "id": "remainder",
+      "title": "Остаток долга",
+      "text": "После прощения долга остаток задолженности составляет {remaining_amount} рублей и подлежит уплате должником на прежних условиях.",
+      "condition": "remaining_amount"
+    },
+    {
+      "id": "effect",
+      "title": "Прекращение обязательства",
+      "text": "Обязательство должника прекращается в прощённой части с {effective_date}. Если должник в разумный срок направит кредитору возражения против прощения долга, обязательство не считается прекращённым."
+    },
+    {
+      "id": "final",
+      "title": "Заключительные положения",
+      "text": "Настоящее соглашение составлено в двух экземплярах, имеющих равную юридическую силу, по одному для каждой из сторон, и вступает в силу с момента его подписания."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "creditor_name",
+    "creditor_details",
+    "debtor_name",
+    "debtor_details",
+    "debt_basis",
+    "debt_amount",
+    "forgiven_part",
+    "forgiven_amount",
+    "remaining_amount",
+    "effective_date"
+  ],
+  "popularity": 60,
+  "created_at": "2026-11-28",
+  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073575",
+  "sources": [
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "415",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "450",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    }
+  ]
+}

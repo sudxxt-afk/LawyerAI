@@ -275,12 +275,59 @@
   "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
   "sources": [
     {
-      "act": "Гражданский кодекс РФ (часть 2)",
+      "act": "Гражданский кодекс РФ",
+      "article": "454",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/c715ad796be8dcabecb564bcfa554f539136660d/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "455",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "456",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "458",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "460",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "469",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "470",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "475",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/17c385541834fe9a0d0996c1da3f0df8816438d0/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "476",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "486",
       "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
     },
     {
       "act": "Федеральный закон от 03.08.2018 № 283-ФЗ «О государственной регистрации транспортных средств»",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_192264/fd4e8ca7562b1bd37255e941b02634b90ec3e929/"
+      "article": "15",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_192264/"
     }
   ]
 }

@@ -246,6 +246,27 @@
   "sources": [
     {
       "act": "Семейный кодекс РФ",
+      "article": "34",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/57d1c84a547cfe1569a406f58a5b3ef183001ebd/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "38",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/ff4380f81fa499927e7dc1d442880aa81e558b05/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "39",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/4c013b3361ecb92fd4726e329819b847e8378546/"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "36",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+    },
+    {
+      "act": "Семейный кодекс РФ",
+      "article": "37",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
     }
   ]

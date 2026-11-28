@@ -262,14 +262,57 @@
   "sources": [
     {
       "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "13",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102010731"
     },
     {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "15",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102010731"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "17",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102010731"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "18",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/76ae101b731ecc22467fd9f1f14cb9e2b8799026/"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "23",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102010731"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "28",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102010731"
+    },
+    {
+      "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "29",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_305/41fd88c62c89ddba445ff85149b17a63b9679810/"
+    },
+    {
       "act": "Гражданский процессуальный кодекс РФ",
-      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
+      "article": "29",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/96f7da3957534071e6bc19cc95e96dda04e9a333/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "131",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/69470b15e4eb033f5bfa691094e1d083f32238e9/"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "132",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/c04bddd90fe8dd05299705ec675c65ecd0f668dc/"
     },
     {
       "act": "Налоговый кодекс РФ",
+      "article": "333.36",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102071208"
     }
   ]

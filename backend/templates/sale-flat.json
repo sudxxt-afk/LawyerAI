@@ -267,12 +267,54 @@
   "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
   "sources": [
     {
-      "act": "Гражданский кодекс РФ (часть 2)",
+      "act": "Гражданский кодекс РФ",
+      "article": "549",
       "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
     },
     {
+      "act": "Гражданский кодекс РФ",
+      "article": "550",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/566092180f43720ee69c92f0f57439b4f33c32fc/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "551",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "552",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "556",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "558",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "454",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/c715ad796be8dcabecb564bcfa554f539136660d/"
+    },
+    {
       "act": "Жилищный кодекс РФ",
+      "article": "30",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102091277"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "554",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "555",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
     }
   ]
 }

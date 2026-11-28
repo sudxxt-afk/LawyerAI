@@ -170,15 +170,28 @@
   "source_url": "https://www.consultant.ru/document/cons_doc_LAW_5142/",
   "sources": [
     {
-      "act": "Гражданский кодекс РФ (часть 1)",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+      "act": "Гражданский кодекс РФ",
+      "article": "421",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/ad08909251f4d26ebc935648e4e708a31e160348/"
     },
     {
-      "act": "Гражданский кодекс РФ (часть 4)",
+      "act": "Гражданский кодекс РФ",
+      "article": "1465",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_64629/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1472",
       "url": "https://www.consultant.ru/document/cons_doc_LAW_64629/"
     },
     {
       "act": "Федеральный закон от 29.07.2004 № 98-ФЗ «О коммерческой тайне»",
+      "article": "3",
+      "url": "https://ds109-gorlovka-r897.gosweb.gosuslugi.ru/netcat_files/19/8/Federal_nyy_zakon_ot_29_iyulya_2004_g._N_98_FZ_O_kommercheskoy_tayne.pdf"
+    },
+    {
+      "act": "Федеральный закон от 29.07.2004 № 98-ФЗ «О коммерческой тайне»",
+      "article": "10",
       "url": "https://ds109-gorlovka-r897.gosweb.gosuslugi.ru/netcat_files/19/8/Federal_nyy_zakon_ot_29_iyulya_2004_g._N_98_FZ_O_kommercheskoy_tayne.pdf"
     }
   ],

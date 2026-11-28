@@ -134,8 +134,9 @@
   "source_url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
   "sources": [
     {
-      "act": "Гражданский кодекс РФ (часть 2)",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
+      "act": "Гражданский кодекс РФ",
+      "article": "808",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/fa5f5f970fda7176d9f2a2ead822aaac53cc7eda/"
     }
   ],
   "generated_by": "research/ingest_templates.py"

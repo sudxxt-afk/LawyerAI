@@ -1,0 +1,163 @@
+{
+  "slug": "zayavlenie-fssp-vozvrat-izlishne-vzyskannogo",
+  "title": "Заявление в ФССП о возврате излишне взысканных денежных средств",
+  "category": "applications",
+  "version": 1,
+  "description": "Возврат денежных средств, взысканных судебным приставом сверх присуждённой суммы либо после полного исполнения требования. Правовое основание: Федеральный закон от 02.10.2007 № 229-ФЗ ст. 64.1, 70; Гражданский кодекс РФ ст. 1102. Заявления и ходатайства лиц, участвующих в исполнительном производстве, рассматриваются должностным лицом службы судебных приставов в течение 10 рабочих дней со дня их поступления. Излишне взысканные средства подлежат возврату как неосновательное обогащение.",
+  "legal_basis": [
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "64.1"
+    },
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "70"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1102"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "osp_name",
+      "label": "Отдел судебных приставов",
+      "type": "text",
+      "required": true,
+      "placeholder": "ОСП __ района г. ___"
+    },
+    {
+      "key": "bailiff_fio",
+      "label": "Судебный пристав-исполнитель — ФИО",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "applicant_fio",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "enforcement_number",
+      "label": "Номер исполнительного производства",
+      "type": "text",
+      "required": true,
+      "placeholder": "___/26/___-ИП"
+    },
+    {
+      "key": "court_decision",
+      "label": "Судебный акт, на основании которого возбуждено производство",
+      "type": "text",
+      "required": true,
+      "placeholder": "решение __ суда от __, взыскано ___ рублей"
+    },
+    {
+      "key": "collected_amount",
+      "label": "Всего взыскано (списано)",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "excess_amount",
+      "label": "Излишне взысканная сумма",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "collection_details",
+      "label": "Когда и как списывались средства",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Списано со счёта __ в банке __ __ числа в сумме __; после погашения долга списано повторно..."
+    },
+    {
+      "key": "bank_account",
+      "label": "Банковские реквизиты для возврата",
+      "type": "text",
+      "required": true,
+      "placeholder": "счёт № __, банк __, БИК __"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявитель",
+      "text": "Заявитель: {applicant_fio}, {applicant_address}. Адресат: судебный пристав-исполнитель {bailiff_fio}, {osp_name}."
+    },
+    {
+      "id": "case",
+      "title": "Исполнительное производство",
+      "text": "Исполнительное производство № {enforcement_number} возбуждено на основании: {court_decision}."
+    },
+    {
+      "id": "overcollection",
+      "title": "Излишнее взыскание",
+      "text": "В ходе исполнительного производства взыскано (списано): {collection_details}. Всего взыскано {collected_amount} рублей, из них излишне — {excess_amount} рублей."
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании статей 64.1 и 70 Федерального закона «Об исполнительном производстве» и статьи 1102 Гражданского кодекса РФ прошу возвратить излишне взысканные денежные средства в сумме {excess_amount} рублей на банковский счёт: {bank_account}."
+    },
+    {
+      "id": "note",
+      "title": "Срок рассмотрения",
+      "text": "Заявление подлежит рассмотрению в течение десяти рабочих дней со дня его поступления. При отказе в возврате заявитель вправе обжаловать постановление (действие) пристава в порядке подчинённости или в суде."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "osp_name",
+    "bailiff_fio",
+    "applicant_fio",
+    "applicant_address",
+    "enforcement_number",
+    "court_decision",
+    "collected_amount",
+    "excess_amount",
+    "collection_details",
+    "bank_account"
+  ],
+  "popularity": 60,
+  "created_at": "2026-11-28",
+  "source_url": "http://www.kremlin.ru/acts/bank/26272/page/21",
+  "sources": [
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "64.1",
+      "url": "http://www.kremlin.ru/acts/bank/26272/page/21"
+    },
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "70",
+      "url": "http://www.kremlin.ru/acts/bank/26272/page/21"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1102",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    }
+  ]
+}

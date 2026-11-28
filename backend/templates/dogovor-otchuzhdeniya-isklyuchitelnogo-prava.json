@@ -151,7 +151,13 @@
   "source_url": "https://www.consultant.ru/document/cons_doc_LAW_64629/",
   "sources": [
     {
-      "act": "Гражданский кодекс РФ (часть 4)",
+      "act": "Гражданский кодекс РФ",
+      "article": "1234",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_64629/26479f35ea4ceb422ecc82a4aeb1aab94d70e92f/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "1285",
       "url": "https://www.consultant.ru/document/cons_doc_LAW_64629/"
     }
   ],

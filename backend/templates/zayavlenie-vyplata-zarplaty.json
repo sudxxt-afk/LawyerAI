@@ -142,6 +142,17 @@
   "sources": [
     {
       "act": "Трудовой кодекс РФ",
+      "article": "136",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "142",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "236",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
     }
   ],

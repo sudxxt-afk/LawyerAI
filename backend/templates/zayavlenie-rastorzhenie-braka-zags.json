@@ -143,10 +143,12 @@
   "sources": [
     {
       "act": "Семейный кодекс РФ",
-      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102058473"
+      "article": "19",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_8982/9e43cedf0f660aa107b296ec91b196dbe5836c68/"
     },
     {
       "act": "Федеральный закон от 15.11.1997 № 143-ФЗ «Об актах гражданского состояния»",
+      "article": "33",
       "url": "http://www.kremlin.ru/acts/bank/11681/print"
     }
   ],

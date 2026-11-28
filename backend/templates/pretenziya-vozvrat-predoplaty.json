@@ -171,10 +171,12 @@
   "sources": [
     {
       "act": "Закон РФ от 07.02.1992 № 2300-1 «О защите прав потребителей»",
+      "article": "32",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102010731"
     },
     {
-      "act": "Гражданский кодекс РФ (часть 2)",
+      "act": "Гражданский кодекс РФ",
+      "article": "487",
       "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/"
     }
   ],

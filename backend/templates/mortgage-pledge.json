@@ -251,11 +251,58 @@
   "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073575",
   "sources": [
     {
-      "act": "Гражданский кодекс РФ (часть 1)",
+      "act": "Гражданский кодекс РФ",
+      "article": "334",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/5ffcf44c716bba4721f855404ef34c033bed5c03/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "335",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "336",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "339",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "348",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "349",
       "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
     },
     {
       "act": "Федеральный закон от 16.07.1998 № 102-ФЗ «Об ипотеке (залоге недвижимости)»",
+      "article": "1",
+      "url": "http://www.kremlin.ru/acts/bank/12649/page/14"
+    },
+    {
+      "act": "Федеральный закон от 16.07.1998 № 102-ФЗ «Об ипотеке (залоге недвижимости)»",
+      "article": "5",
+      "url": "http://www.kremlin.ru/acts/bank/12649/page/14"
+    },
+    {
+      "act": "Федеральный закон от 16.07.1998 № 102-ФЗ «Об ипотеке (залоге недвижимости)»",
+      "article": "9",
+      "url": "http://www.kremlin.ru/acts/bank/12649/page/14"
+    },
+    {
+      "act": "Федеральный закон от 16.07.1998 № 102-ФЗ «Об ипотеке (залоге недвижимости)»",
+      "article": "10",
+      "url": "http://www.kremlin.ru/acts/bank/12649/page/14"
+    },
+    {
+      "act": "Федеральный закон от 16.07.1998 № 102-ФЗ «Об ипотеке (залоге недвижимости)»",
+      "article": "50",
       "url": "http://www.kremlin.ru/acts/bank/12649/page/14"
     }
   ]

@@ -1,0 +1,201 @@
+{
+  "slug": "zayavlenie-rassrochka-ispolneniya-resheniya-suda",
+  "title": "Заявление об отсрочке или рассрочке исполнения решения суда",
+  "category": "applications",
+  "version": 1,
+  "description": "Отсрочка или рассрочка исполнения решения суда при обстоятельствах, затрудняющих его исполнение. Правовое основание: Гражданский процессуальный кодекс РФ ст. 203, 203.1; Федеральный закон от 02.10.2007 № 229-ФЗ ст. 37. Суд, рассмотревший дело, вправе отсрочить или рассрочить исполнение решения, изменить способ и порядок его исполнения исходя из имущественного положения сторон или других обстоятельств. При отсрочке исполнительные действия не совершаются; при рассрочке исполнительный документ исполняется частями в сроки, указанные в определении суда. Заявление рассматривается судом в течение 10 дней без проведения судебного заседания.",
+  "legal_basis": [
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "203"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "203.1"
+    },
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "37"
+    }
+  ],
+  "fields": [
+    {
+      "key": "doc_city",
+      "label": "Город составления",
+      "type": "text",
+      "required": true,
+      "placeholder": "Москва"
+    },
+    {
+      "key": "doc_date",
+      "label": "Дата документа",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "court_name",
+      "label": "Суд, рассмотревший дело",
+      "type": "text",
+      "required": true,
+      "placeholder": "__ районный суд г. ___"
+    },
+    {
+      "key": "applicant_fio",
+      "label": "Заявитель — ФИО",
+      "type": "text",
+      "required": true,
+      "placeholder": "Иванов Иван Иванович"
+    },
+    {
+      "key": "applicant_address",
+      "label": "Заявитель — адрес и телефон",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "other_party",
+      "label": "Другая сторона — ФИО / наименование",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "case_number",
+      "label": "Номер дела",
+      "type": "text",
+      "required": true,
+      "placeholder": "2-___/2026"
+    },
+    {
+      "key": "decision_date",
+      "label": "Дата решения суда",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "decision_subject",
+      "label": "Что взыскано решением суда",
+      "type": "text",
+      "required": true,
+      "placeholder": "денежные средства в сумме ___ рублей"
+    },
+    {
+      "key": "debt_amount",
+      "label": "Сумма задолженности",
+      "type": "sum",
+      "required": true
+    },
+    {
+      "key": "request_type",
+      "label": "Что просите",
+      "type": "select",
+      "required": true,
+      "options": [
+        {
+          "value": "отсрочить исполнение решения суда",
+          "label": "отсрочка исполнения"
+        },
+        {
+          "value": "рассрочить исполнение решения суда",
+          "label": "рассрочка исполнения"
+        }
+      ]
+    },
+    {
+      "key": "period",
+      "label": "Срок отсрочки или график рассрочки",
+      "type": "text",
+      "required": true,
+      "placeholder": "отсрочка до __ / ежемесячно по ___ рублей до __"
+    },
+    {
+      "key": "monthly_payment",
+      "label": "Ежемесячный платёж при рассрочке",
+      "type": "sum",
+      "required": false
+    },
+    {
+      "key": "hardship_reasons",
+      "label": "Обстоятельства, затрудняющие исполнение",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Низкий доход, наличие иждивенцев, расходы на лечение, отсутствие имущества..."
+    },
+    {
+      "key": "income_docs",
+      "label": "Прилагаемые документы о доходах и расходах",
+      "type": "text",
+      "required": true,
+      "placeholder": "справка о доходах, выписка по счёту, свидетельства о рождении детей..."
+    }
+  ],
+  "clauses": [
+    {
+      "id": "intro",
+      "title": "Заявитель",
+      "text": "Заявитель: {applicant_fio}, {applicant_address}. Другая сторона: {other_party}. Суд: {court_name}."
+    },
+    {
+      "id": "decision",
+      "title": "Решение суда",
+      "text": "Решением суда от {decision_date} по делу № {case_number} установлено: {decision_subject}. Сумма задолженности составляет {debt_amount} рублей."
+    },
+    {
+      "id": "circumstances",
+      "title": "Обстоятельства",
+      "text": "Единовременное исполнение решения суда затруднено по следующим обстоятельствам: {hardship_reasons}. Подтверждающие документы: {income_docs}."
+    },
+    {
+      "id": "schedule",
+      "title": "Предлагаемый порядок исполнения",
+      "text": "Прошу {request_type} на следующих условиях: {period}. Ежемесячный платёж при рассрочке: {monthly_payment} рублей.",
+      "condition": "monthly_payment"
+    },
+    {
+      "id": "request",
+      "title": "Просьба",
+      "text": "На основании статьи 203 Гражданского процессуального кодекса РФ и статьи 37 Федерального закона «Об исполнительном производстве» прошу {request_type}: {period}."
+    },
+    {
+      "id": "note",
+      "title": "Что учитывает суд",
+      "text": "Суд оценивает имущественное положение сторон и баланс их интересов: рассрочка не уменьшает присуждённую сумму и не освобождает от долга, а лишь изменяет порядок его исполнения. Само обращение с заявлением не приостанавливает взыскание."
+    }
+  ],
+  "variables": [
+    "doc_city",
+    "doc_date",
+    "court_name",
+    "applicant_fio",
+    "applicant_address",
+    "other_party",
+    "case_number",
+    "decision_date",
+    "decision_subject",
+    "debt_amount",
+    "request_type",
+    "period",
+    "monthly_payment",
+    "hardship_reasons",
+    "income_docs"
+  ],
+  "popularity": 70,
+  "created_at": "2026-11-28",
+  "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919",
+  "sources": [
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "203",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102078919"
+    },
+    {
+      "act": "Гражданский процессуальный кодекс РФ",
+      "article": "203.1",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_39570/"
+    },
+    {
+      "act": "Федеральный закон от 02.10.2007 № 229-ФЗ «Об исполнительном производстве»",
+      "article": "37",
+      "url": "http://www.kremlin.ru/acts/bank/26272/page/21"
+    }
+  ]
+}

@@ -208,16 +208,49 @@
   "source_url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073575",
   "sources": [
     {
-      "act": "Гражданский кодекс РФ (часть 1)",
+      "act": "Гражданский кодекс РФ",
+      "article": "421",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/ad08909251f4d26ebc935648e4e708a31e160348/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "309",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "310",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
+    },
+    {
+      "act": "Гражданский кодекс РФ",
+      "article": "393",
       "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/"
     },
     {
       "act": "Федеральный закон от 29.07.2004 № 98-ФЗ «О коммерческой тайне»",
+      "article": "3",
+      "url": "https://ds109-gorlovka-r897.gosweb.gosuslugi.ru/netcat_files/19/8/Federal_nyy_zakon_ot_29_iyulya_2004_g._N_98_FZ_O_kommercheskoy_tayne.pdf"
+    },
+    {
+      "act": "Федеральный закон от 29.07.2004 № 98-ФЗ «О коммерческой тайне»",
+      "article": "10",
+      "url": "https://ds109-gorlovka-r897.gosweb.gosuslugi.ru/netcat_files/19/8/Federal_nyy_zakon_ot_29_iyulya_2004_g._N_98_FZ_O_kommercheskoy_tayne.pdf"
+    },
+    {
+      "act": "Федеральный закон от 29.07.2004 № 98-ФЗ «О коммерческой тайне»",
+      "article": "11",
+      "url": "https://ds109-gorlovka-r897.gosweb.gosuslugi.ru/netcat_files/19/8/Federal_nyy_zakon_ot_29_iyulya_2004_g._N_98_FZ_O_kommercheskoy_tayne.pdf"
+    },
+    {
+      "act": "Федеральный закон от 29.07.2004 № 98-ФЗ «О коммерческой тайне»",
+      "article": "14",
       "url": "https://ds109-gorlovka-r897.gosweb.gosuslugi.ru/netcat_files/19/8/Federal_nyy_zakon_ot_29_iyulya_2004_g._N_98_FZ_O_kommercheskoy_tayne.pdf"
     },
     {
       "act": "Трудовой кодекс РФ",
-      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+      "article": "57",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/2debf15d9e8f632d1a9626d60877f94e84c1cb7c/"
     }
   ]
 }

@@ -249,14 +249,32 @@
   "sources": [
     {
       "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "141",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073596"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "144",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073596"
+    },
+    {
+      "act": "Уголовно-процессуальный кодекс РФ",
+      "article": "145",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102073596"
     },
     {
       "act": "Федеральный закон от 07.02.2011 № 3-ФЗ «О полиции»",
+      "article": "12",
       "url": "https://sh31-enakievo-r897.gosweb.gosuslugi.ru/netcat_files/30/41/Federal_nyy_zakon_ot_07.02.2011_N_3_FZ_O_politsii.pdf"
     },
     {
       "act": "Уголовный кодекс РФ",
+      "article": "158",
+      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102041891"
+    },
+    {
+      "act": "Уголовный кодекс РФ",
+      "article": "159",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102041891"
     }
   ]

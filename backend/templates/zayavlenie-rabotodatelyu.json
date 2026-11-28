@@ -112,6 +112,17 @@
   "sources": [
     {
       "act": "Трудовой кодекс РФ",
+      "article": "62",
+      "url": "http://www.consultant.ru/document/cons_doc_LAW_34683/a302936f3dc61c4dbbf9969d5a5f370e2b846e32/"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "80",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/aed7d03df679e3376974dadd131b899dc6966650/"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "114",
       "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
     }
   ],

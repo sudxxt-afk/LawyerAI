@@ -151,7 +151,13 @@
   "sources": [
     {
       "act": "Трудовой кодекс РФ",
-      "url": "https://pravo.gov.ru/proxy/ips/?docbody=&nd=102090695"
+      "article": "60.2",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/b295f8b33f12effd67f0d33a5d81060ca0671882/"
+    },
+    {
+      "act": "Трудовой кодекс РФ",
+      "article": "151",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/2776d76376c800a4693157045be7f028798f5046/"
     }
   ],
   "generated_by": "research/ingest_templates.py"
