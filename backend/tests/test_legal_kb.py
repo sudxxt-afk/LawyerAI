@@ -299,6 +299,25 @@ def test_consultant_schedule():
     assert consultant_open_now(datetime(2026, 11, 29, 3, 0, tzinfo=MSK)) is True  # Sun
 
 
+def test_consultant_schedule_transfer_days():
+    # Тот же пробел, что в H1 для deadlines: перенесённые выходные дни
+    # раньше не учитывались — consultant_open_now возвращал False днём
+    # на 09.01.2026, хотя бесплатные тексты в праздник открыты круглые
+    # сутки. Теперь расписание берётся из app.deadlines.is_non_working.
+    # 09.01.2026 (пт) — выходной по переносу № 1466 (3 янв → 9 янв).
+    assert consultant_open_now(datetime(2026, 1, 9, 10, 0, tzinfo=MSK)) is True
+    # 31.12.2026 (чт) — выходной по переносу № 1466 (4 янв → 31 дек).
+    assert consultant_open_now(datetime(2026, 12, 31, 10, 0, tzinfo=MSK)) is True
+    # 05.11.2027 (пт) — выходной по переносу № 1187 (2 янв → 5 ноя).
+    assert consultant_open_now(datetime(2027, 11, 5, 10, 0, tzinfo=MSK)) is True
+    # 20.02.2027 (сб) — РАБОЧИЙ день по постановлению № 1187:
+    # днём закрыто, вечером (20:00–24:00) открыто, как в будни.
+    assert consultant_open_now(datetime(2027, 2, 20, 10, 0, tzinfo=MSK)) is False
+    assert consultant_open_now(datetime(2027, 2, 20, 21, 0, tzinfo=MSK)) is True
+    # 22.02.2027 (пн) — выходной по переносу № 1187 (20 фев → 22 фев).
+    assert consultant_open_now(datetime(2027, 2, 22, 10, 0, tzinfo=MSK)) is True
+
+
 def test_paywall_detection():
     assert looks_like_paywall("Полный текст недоступен. Оформите подписку.")
     assert looks_like_paywall("Для доступа требуется регистрация.")

@@ -66,10 +66,14 @@ def test_holiday_shift_1_may():
 
 def test_holiday_shift_9_may():
     # Апелляция ГПК: событие 09.04.2026 + 1 мес. = 09.05.2026 (суббота,
-    # праздник) -> 10.05 вс -> пн 11.05.2026.
+    # праздник) -> 10.05 вс -> 11.05 пн, но 11.05 — тоже выходной:
+    # автоперенос по ч. 2 ст. 112 ТК РФ (9 мая, выпавшее на субботу,
+    # переносится на следующий рабочий день) -> вт 12.05.2026.
+    # Старое ожидание 11.05 было неверным: 11.05.2026 — перенесённый
+    # выходной день, а не рабочий (review H1, 2026-11-29).
     r = calculate("appeal-civil", date(2026, 4, 9))
     assert r["raw_deadline"] == "2026-05-09"
-    assert r["deadline"] == "2026-05-11"
+    assert r["deadline"] == "2026-05-12"
     assert r["shifted"] is True
 
 
@@ -115,6 +119,121 @@ def test_is_non_working():
     assert is_non_working(date(2026, 1, 12)) is False  # понедельник
     assert is_non_working(date(2026, 11, 4)) is True  # праздник
     assert is_non_working(date(2027, 5, 9)) is True   # праздник 2027
+
+
+# --- Переносы выходных (review H1, 2026-11-29) ---
+# Источники: Постановление Правительства РФ от 24.09.2025 № 1466
+# (2026 год) и от 17.09.2026 № 1187 (2027 год); автопереносы —
+# ч. 2 ст. 112 ТК РФ.
+
+from app.deadlines import (  # noqa: E402 — тесты переносов рядом с тестами дат
+    TRANSFERS_BY_YEAR,
+    TRANSFERS_VERIFIED,
+    _auto_transfer_days,
+    non_working_days,
+)
+
+
+def test_review_examples_transfer_decrees():
+    # Четыре примера из ревью H1: было неверно, стало верно.
+    # 1. Апелляция, событие 09.12.2025 + 1 мес. = 09.01.2026 (пт):
+    #    9 января — выходной по переносу № 1466 (3 янв → 9 янв) ->
+    #    10–11 янв выходные -> пн 12.01.2026.
+    r = calculate("appeal-civil", date(2025, 12, 9))
+    assert r["raw_deadline"] == "2026-01-09"
+    assert r["deadline"] == "2026-01-12"
+    # 2. Возврат товара, покупка 17.12.2026 + 14 дней = 31.12.2026 (чт):
+    #    31 декабря — выходной по переносу № 1466 (4 янв → 31 дек) ->
+    #    01–08.01.2027 новогодние каникулы, 09–10 янв выходные ->
+    #    пн 11.01.2027.
+    r = calculate("consumer-return", date(2026, 12, 17))
+    assert r["raw_deadline"] == "2026-12-31"
+    assert r["deadline"] == "2027-01-11"
+    # 3. Апелляция, событие 08.02.2026 + 1 мес. = 08.03.2026 (вс):
+    #    8 марта — праздник, автоперенос ч. 2 ст. 112 ТК РФ на пн 09.03 ->
+    #    вт 10.03.2026.
+    r = calculate("appeal-civil", date(2026, 2, 8))
+    assert r["raw_deadline"] == "2026-03-08"
+    assert r["deadline"] == "2026-03-10"
+    # 4. Апелляция, событие 09.04.2026 + 1 мес. = 09.05.2026 (сб):
+    #    см. test_holiday_shift_9_may выше -> вт 12.05.2026.
+    r = calculate("appeal-civil", date(2026, 4, 9))
+    assert r["deadline"] == "2026-05-12"
+
+
+def test_transferred_days_off_are_non_working():
+    # Постановление № 1466 (2026): 9 января и 31 декабря.
+    assert is_non_working(date(2026, 1, 9)) is True
+    assert is_non_working(date(2026, 12, 31)) is True
+    # Автоперенос ч. 2 ст. 112 ТК РФ (2026): 9 марта, 11 мая.
+    assert is_non_working(date(2026, 3, 9)) is True
+    assert is_non_working(date(2026, 5, 11)) is True
+    # Постановление № 1187 (2027): 22 февраля, 5 ноября, 31 декабря.
+    assert is_non_working(date(2027, 2, 22)) is True
+    assert is_non_working(date(2027, 11, 5)) is True
+    assert is_non_working(date(2027, 12, 31)) is True
+    # Автоперенос ч. 2 ст. 112 ТК РФ (2027): 3 мая, 10 мая, 14 июня.
+    assert is_non_working(date(2027, 5, 3)) is True
+    assert is_non_working(date(2027, 5, 10)) is True
+    assert is_non_working(date(2027, 6, 14)) is True
+
+
+def test_working_saturday_2027():
+    # Постановление № 1187: суббота 20.02.2027 — РАБОЧИЙ день
+    # (выходной перенесён на пн 22.02.2027).
+    assert is_non_working(date(2027, 2, 20)) is False
+    assert is_non_working(date(2027, 2, 22)) is True
+
+
+def test_fixed_holidays_apply_beyond_transfer_table():
+    # Раньше годы вне таблицы не получали праздников вовсе
+    # (.get(year, set()) -> пусто): 7 января 2028 считалось рабочим.
+    # Фиксированные праздники ст. 112 ТК РФ действуют в любом году.
+    assert is_non_working(date(2028, 1, 7)) is True   # Рождество
+    assert is_non_working(date(2028, 1, 1)) is True
+    assert is_non_working(date(2028, 2, 23)) is True
+    assert is_non_working(date(2028, 5, 9)) is True
+    assert is_non_working(date(2029, 11, 4)) is True
+    # Автоперенос тоже работает вне таблицы: 4 ноября 2028 — суббота,
+    # переносится на пн 6 ноября 2028.
+    assert _auto_transfer_days(2028) == {(11, 6)}
+    assert is_non_working(date(2028, 11, 6)) is True
+    # Обычный рабочий день вне таблицы — рабочий.
+    assert is_non_working(date(2028, 3, 15)) is False
+
+
+def test_auto_transfer_days():
+    assert _auto_transfer_days(2026) == {(3, 9), (5, 11)}
+    assert _auto_transfer_days(2027) == {(5, 3), (5, 10), (6, 14)}
+    # Январские праздники в автоперенос не попадают — их переносит
+    # только Правительство (ч. 2 ст. 112 ТК РФ).
+    assert (1, 9) not in _auto_transfer_days(2026)
+    assert non_working_days(2026) >= {
+        (1, 1), (1, 7), (2, 23), (3, 8), (5, 1), (5, 9), (6, 12), (11, 4),
+        (1, 9), (12, 31), (3, 9), (5, 11),
+    }
+
+
+def test_transfers_table_covers_current_year():
+    # Страж от молчаливого устаревания таблицы (та же проблема, что
+    # M-T7 для таблицы ставок ЦБ в interest395): постановление на
+    # следующий год публикуется в сентябре–октябре, поэтому с 1 ноября
+    # в таблице должен быть уже и следующий год. Если этот тест упал —
+    # сверьте TRANSFERS_BY_YEAR с очередным постановлением
+    # Правительства на pravo.gov.ru и обновите TRANSFERS_VERIFIED.
+    today = date.today()
+    assert today.year in TRANSFERS_BY_YEAR, (
+        f"в TRANSFERS_BY_YEAR нет {today.year} года: сверьте переносы "
+        "с постановлением Правительства на pravo.gov.ru"
+    )
+    if today.month >= 11:
+        assert today.year + 1 in TRANSFERS_BY_YEAR, (
+            f"в TRANSFERS_BY_YEAR нет {today.year + 1} года: постановление "
+            "на следующий год выходит в сентябре–октябре, добавьте его"
+        )
+    # Дата сверки — валидная дата, не из будущего.
+    verified = date.fromisoformat(TRANSFERS_VERIFIED)
+    assert verified <= today
 
 
 def test_unknown_kind_raises():
