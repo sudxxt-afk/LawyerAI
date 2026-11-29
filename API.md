@@ -25,6 +25,9 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   `POST /api/auth/login`, `POST /api/auth/refresh`, `GET /api/auth/me`,
   `POST /api/auth/forgot`, `POST /api/auth/reset`, `GET /api/auth/sessions`,
   `DELETE /api/auth/sessions/{id}`. All other /api/* require Bearer except /health, /api/tariffs.
+  Web has a real password-change flow (`POST /api/auth/change-password` from
+  Settings) and a `/reset` page wired to `POST /api/auth/reset`. Email change
+  is explicitly unsupported by the backend (no endpoint) — do not re-implement it.
 - Metrics (IDEAS.md #12): `GET /api/metrics` — текст Prometheus 0.0.4, только для
   админа (без токена 401, обычный пользователь 403; доступен и в maintenance mode).
   Счётчики из middleware на каждый запрос (метод, шаблон пути, статус, latency
@@ -77,6 +80,10 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   in the query to its canonical official text (pravo.gov.ru first, ConsultantPlus open
   section as fallback, schedule-gated) and extracts the article body. No paid key.
   Mock provider exists only for tests (`get_provider("mock")`).
+  `POST /api/lawyer/search` counts against the lawyer daily limit (atomic
+  check-and-bump) and downgrades deep → quick on tariffs without
+  `deep_search` (same gate as lawyer chat); response includes `depth` +
+  `deep_blocked_reason`.
   Whitelist (24 domains, single source of truth in `backend/app/search.py`):
   pravo.gov.ru, publication.pravo.gov.ru, minjust.gov.ru, rg.ru, kremlin.ru,
   government.ru, duma.gov.ru, council.gov.ru, vsrf.ru, ksrf.ru, sudact.ru, sudrf.ru,
@@ -94,6 +101,10 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   `GET /api/documents/{id}`, `PATCH /api/documents/{id}` (new version),
   `GET /api/documents/{id}/download?format=docx|pdf`, `DELETE /api/documents/{id}` (trash),
   `POST /api/documents/{id}/restore`, `POST /api/documents/{id}/duplicate`.
+  PATCH title-only contract: sending only `{"title": "..."}` renames the
+  document without minting a new version, regenerating files, or consuming
+  the docs limit. PATCH with answers keeps the old behavior (validate, new
+  version, regenerate, limit check). PATCH with neither title nor answers → 400.
   Templates in `backend/templates/*.json`: `{slug, title, category, version, fields:[{key,label,type,required,placeholder,hint,validation}], clauses:[{id,title,text,condition?}], variables}`.
   DOCX via python-docx, PDF via reportlab.
   Russian sum-in-words: `backend/app/num2words_ru.py` with tests.
@@ -129,6 +140,8 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   платёж»); the same contract with the deposit clause paraphrased must
   return an empty `missing` list. Tests:
   `backend/tests/test_clause_diff.py`.
+  `GET /api/review/{id}/report` is consumed via authenticated fetch with
+  refresh (not `window.open`).
 - Deadlines calculator (идея #13, `backend/app/deadlines.py`, stdlib only, no DB):
   публичные эндпоинты без авторизации и тарифа, как каталог шаблонов.
   `GET /api/deadlines` — 10 видов сроков: `{id, title, article, unit, value,
@@ -174,7 +187,8 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   `POST /api/billing/subscribe` (mock provider), `GET /api/billing/invoices`,
   `POST /api/billing/cancel-autorenew`, `GET /api/admin/stats`, `GET /api/admin/users`,
   `GET /api/admin/quality`, `GET /api/admin/audit`, `POST /api/export` (user data archive),
-  `DELETE /api/account`.
+  `DELETE /api/account`. `DELETE /api/account` and 2FA setup require step-up
+  proof (current password or a valid TOTP code in the request body).
 - Tariffs: free (10 lawyer req/day, 3 general/day? define: free 10 lawyer + 20 general /day,
   1 doc/month, 5MB files), standard (unlimited-ish: 200 lawyer/day, 30 docs/mo),
   pro (1000/day, unlimited docs, review), team (per seat). Enforce in middleware, return
@@ -198,7 +212,8 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   (copy from ../../assets/logo.webp). Chat UI: sources panel right (lawyer mode),
   streaming, stop/retry, copy, rating. Constructor: steps + live A4 preview.
 - API client `src/api.ts` hitting same endpoints above; auth via HttpOnly Secure
-  SameSite=Lax cookie set by the backend (not localStorage).
+  SameSite=Lax cookie set by the backend (not localStorage). `COOKIE_SECURE`
+  defaults to `true` when `ENV=prod`.
 
 ## Mobile (Expo React Native, `mobile/`) — Flutter toolchain is NOT installed in this VM,
 so Expo React Native is the documented choice (one codebase, same API client, same tokens).
