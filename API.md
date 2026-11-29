@@ -208,6 +208,30 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   start_date, неизвестный режим или плохой формат даты → 422.
   Мобильного экрана нет — API готов для будущего экрана. Фронтенд:
   страница `/app/zpp-penalty` (`frontend/src/pages/ZppPenalty.tsx`).
+- Indexation calculator (идея #17, `backend/app/indexation208.py`, stdlib only, no DB):
+  публичные эндпоинты без авторизации и тарифа, как каталог шаблонов.
+  `GET /api/indexation-208` — статья (ГПК РФ, ст. 208, в ред.
+  ФЗ № 98-ФЗ от 16.04.2022, с изм. ФЗ № 255-ФЗ от 08.08.2024 и
+  ФЗ № 54-ФЗ от 01.04.2025), метод и источники (КС РФ № 35-П
+  от 22.07.2021, Обзор практики ВС РФ от 18.12.2024).
+  `POST /api/indexation-208/calculate`
+  `{amount, decision_date, execution_date, months: [{month: "YYYY-MM", cpi}]}` →
+  `{amount, decision_date, execution_date, days,
+  months: [{month, cpi, days, days_in_month, multiplier, running_total}],
+  coefficient, indexed_amount, indexation, note}`.
+  Период — со дня вынесения решения до дня поступления денег
+  взыскателю включительно; множитель месяца =
+  1 + (ИПЦ/100 − 1) × дни/дней_в_месяце (неполный месяц —
+  пропорционально дням, п. 18 Обзора ВС РФ); месячные индексы
+  перемножаются; дефляция (ИПЦ < 100) учитывается и уменьшает
+  сумму (п. 24). Месяцы — ровно календарные месяцы периода,
+  каждый один раз и по порядку. Деньги — Decimal с копейками,
+  без float; округление до копейки (полкопейки — вверх).
+  Неверная сумма, неверный ИПЦ (0 или > 200), execution_date
+  раньше decision_date, пропуск/дубликат/лишний месяц или плохой
+  формат даты → 422. Мобильного экрана нет — API готов для
+  будущего экрана. Фронтенд: страница `/app/indexation-208`
+  (`frontend/src/pages/Indexation208.tsx`).
 - Library/settings/billing/admin:
   `GET/PUT /api/settings` (profile, chats, documents, notifications, security, data, appearance),
   `GET/PUT /api/settings/admin` (admin only: models, search whitelist, prompts, tariffs),

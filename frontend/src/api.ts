@@ -248,6 +248,37 @@ export interface ZppPenaltyResult {
   note: string
 }
 
+export interface Indexation208Month {
+  month: string
+  cpi: number
+  days: number
+  days_in_month: number
+  multiplier: number
+  running_total: number
+}
+
+export interface Indexation208Info {
+  article: string
+  editions: string
+  ks_decision: string
+  vs_review: string
+  verified: string
+  method: string
+  note: string
+}
+
+export interface Indexation208Result {
+  amount: number
+  decision_date: string
+  execution_date: string
+  days: number
+  months: Indexation208Month[]
+  coefficient: number
+  indexed_amount: number
+  indexation: number
+  note: string
+}
+
 export interface GosposhlinaResult {
   kind: string
   title: string
@@ -713,6 +744,9 @@ export const api = {
   getZppPenaltyInfo: () => req<ZppPenaltyInfo>('/zpp-penalty'),
   calculateZppPenalty: (mode: string, amount: number, start_date: string, end_date: string, paid?: number) =>
     req<ZppPenaltyResult>('/zpp-penalty/calculate', { method: 'POST', body: JSON.stringify({ mode, amount, start_date, end_date, ...(paid !== undefined ? { paid } : {}) }) }),
+  getIndexation208Info: () => req<Indexation208Info>('/indexation-208'),
+  calculateIndexation208: (amount: number, decision_date: string, execution_date: string, months: { month: string; cpi: number }[]) =>
+    req<Indexation208Result>('/indexation-208/calculate', { method: 'POST', body: JSON.stringify({ amount, decision_date, execution_date, months }) }),
   listGosposhlina: () => req<GosposhlinaKind[]>('/gosposhlina'),
   calculateGosposhlina: (kind: string, amount?: number, payer?: 'individual' | 'legal') =>
     req<GosposhlinaResult>('/gosposhlina/calculate', { method: 'POST', body: JSON.stringify({ kind, amount, payer }) }),
