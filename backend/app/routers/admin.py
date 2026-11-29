@@ -1,12 +1,14 @@
 """Admin: stats, users, quality queue, audit log (plan 16)."""
 
+from datetime import date, datetime, time
+
 from fastapi import APIRouter, Depends
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..deps import audit, require_admin, require_support
-from ..models import AuditLog, Chat, Document, Message, Payment, User
+from ..models import AuditLog, Chat, Document, Message, Payment, Review, User
 
 router = APIRouter(tags=["admin"])
 
@@ -39,12 +41,20 @@ def stats(admin: User = Depends(require_admin), db: Session = Depends(get_db)):
     down = sum(1 for m in rated if m.rating == -1)
     with_sources = db.query(func.count(Message.id)).filter(
         Message.sources_json != "[]").scalar()
+    # The two fields the admin UI cards read: chats created since local
+    # midnight (same server-local day boundary as the daily usage
+    # counters in deps.py) and the contract-review count.
+    today_start = datetime.combine(date.today(), time.min)
+    chats_today = db.query(func.count(Chat.id)).filter(
+        Chat.created_at >= today_start).scalar()
+    total_reviews = db.query(func.count(Review.id)).scalar()
     return {
         "users": total_users, "chats": total_chats, "documents": total_docs,
         "messages": total_messages, "revenue_rub": revenue,
         "messages_with_sources": with_sources,
         "rated_messages": len(rated), "downvotes": down,
         "downvote_share": round(down / len(rated), 3) if rated else 0,
+        "chats_today": chats_today, "reviews": total_reviews,
     }
 
 
@@ -62,16 +72,23 @@ def quality(admin: User = Depends(require_support), db: Session = Depends(get_db
     """Downvoted answers queue for quality review (plan 12/16).
 
     Support sees metadata only — never Message.content (H-08).
+    The queue IS downvotes by definition, so rating is always -1.
+    Admins also get the answer text (content) and the user question
+    it answers (latest user message before it in the same chat).
     """
     rows = db.query(Message).filter(Message.rating == -1).order_by(
         Message.created_at.desc()).limit(100).all()
     out = []
     for m in rows:
-        item = {"id": m.id, "chat_id": m.chat_id,
+        item = {"id": m.id, "chat_id": m.chat_id, "rating": -1,
                 "reason": m.rating_reason, "model": m.model,
                 "created_at": m.created_at.isoformat() if m.created_at else None}
         if admin.role == "admin":
             item["content"] = (m.content or "")[:500]
+            q = db.query(Message).filter(
+                Message.chat_id == m.chat_id, Message.role == "user",
+                Message.id < m.id).order_by(Message.id.desc()).first()
+            item["question"] = (q.content or "")[:500] if q else None
         out.append(item)
     return out
 

@@ -42,7 +42,7 @@ export function Pricing() {
               <ul className="small" style={{ paddingLeft: 0, listStyle: 'none', display: 'grid', gap: '0.35rem' }}>
                 <li style={{ display: 'flex', gap: '0.45rem', alignItems: 'flex-start' }}><Check size={15} aria-hidden="true" style={{ flex: 'none', marginTop: '0.2rem', color: 'var(--accent)' }} />{t.lawyer_per_day} запросов юристу в день</li>
                 <li style={{ display: 'flex', gap: '0.45rem', alignItems: 'flex-start' }}><Check size={15} aria-hidden="true" style={{ flex: 'none', marginTop: '0.2rem', color: 'var(--accent)' }} />{t.general_per_day} общих запросов в день</li>
-                <li style={{ display: 'flex', gap: '0.45rem', alignItems: 'flex-start' }}><Check size={15} aria-hidden="true" style={{ flex: 'none', marginTop: '0.2rem', color: 'var(--accent)' }} />{t.docs_per_month >= 1000000 ? 'Документы без ограничений' : `${t.docs_per_month} документов в месяц`}</li>
+                <li style={{ display: 'flex', gap: '0.45rem', alignItems: 'flex-start' }}><Check size={15} aria-hidden="true" style={{ flex: 'none', marginTop: '0.2rem', color: 'var(--accent)' }} />{t.docs_per_month < 0 || t.docs_per_month >= 1000000 ? 'Документы без ограничений' : `${t.docs_per_month} документов в месяц`}</li>
                 {(t.features ?? []).map((f) => <li key={f} style={{ display: 'flex', gap: '0.45rem', alignItems: 'flex-start' }}><Check size={15} aria-hidden="true" style={{ flex: 'none', marginTop: '0.2rem', color: 'var(--accent)' }} />{f}</li>)}
               </ul>
               <button className="btn btn-block" style={{ marginTop: '0.75rem' }} onClick={() => choose(t.id)} disabled={user?.tariff === t.id}>
@@ -90,7 +90,7 @@ export function Billing() {
           <>
             <h3>Текущий тариф: {tariff.name}</h3>
             <p className="muted">{tariff.price === 0 ? 'Бесплатно' : `${tariff.price.toLocaleString('ru-RU')} ₽ в месяц`}</p>
-            <p className="small">Лимиты: {tariff.lawyer_per_day} запросов юристу в день · {tariff.general_per_day} общих запросов в день · {tariff.docs_per_month >= 1000000 ? 'документы без ограничений' : `${tariff.docs_per_month} документов в месяц`}</p>
+            <p className="small">Лимиты: {tariff.lawyer_per_day} запросов юристу в день · {tariff.general_per_day} общих запросов в день · {tariff.docs_per_month < 0 || tariff.docs_per_month >= 1000000 ? 'документы без ограничений' : `${tariff.docs_per_month} документов в месяц`}</p>
           </>
         ) : (
           <p className="muted">Тарифы недоступны — backend не запущен. Цены и лимиты берутся только с сервера.</p>

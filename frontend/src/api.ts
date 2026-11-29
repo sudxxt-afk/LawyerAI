@@ -229,6 +229,7 @@ export interface User {
   email: string
   name?: string
   user_type?: string
+  role?: string
   is_admin?: boolean
   totp_enabled?: boolean
   tariff?: string
@@ -654,7 +655,7 @@ export const api = {
   disable2fa: (code: string) => req<{ ok: boolean }>('/auth/2fa/disable', { method: 'POST', body: JSON.stringify({ code }) }),
   adminStats: () => req<{ users: number; chats_today: number; documents: number; reviews: number }>('/admin/stats'),
   adminUsers: () => req<User[]>('/admin/users'),
-  adminQuality: () => req<{ id: string; question: string; answer: string; rating: number | null; created_at: string }[]>('/admin/quality'),
+  adminQuality: () => req<{ id: number; chat_id: number; question?: string | null; content?: string | null; rating?: number | null; model?: string; reason?: string | null; created_at: string }[]>('/admin/quality'),
   // POST /export returns a ZIP archive (application/zip), not JSON and
   // not an email link: the file is downloaded immediately. Same 401
   // contract as req(): refresh once and retry; a dead session throws

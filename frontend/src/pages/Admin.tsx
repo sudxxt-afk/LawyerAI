@@ -42,8 +42,8 @@ export default function Admin() {
   const { section = 'stats' } = useParams()
   const { toasts, push } = useToasts()
   const [stats, setStats] = useState<{ users: number; chats_today: number; documents: number; reviews: number } | null>(null)
-  const [users, setUsers] = useState<{ email: string; name?: string; tariff?: string; is_admin?: boolean }[]>([])
-  const [quality, setQuality] = useState<{ id: string; question: string; answer: string; rating: number | null; created_at: string }[]>([])
+  const [users, setUsers] = useState<{ email: string; name?: string; tariff?: string; role?: string }[]>([])
+  const [quality, setQuality] = useState<{ id: number; chat_id: number; question?: string | null; content?: string | null; rating?: number | null; model?: string; reason?: string | null; created_at: string }[]>([])
   const [prompts, setPrompts] = useState<{ id: string; name: string; version: number; text: string }[]>([])
   const [adminSettings, setAdminSettings] = useState<Record<string, unknown>>({})
   const [models, setModels] = useState({ lawyer_model: '', cheap_model: '', lawyer_temperature: 0.25, general_temperature: 0.7 })
@@ -137,7 +137,7 @@ export default function Admin() {
             <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
               {users.length === 0 ? <div className="empty">Пользователей не найдено.</div> : (
                 <table className="table"><thead><tr><th>Имя</th><th>Email</th><th>Тариф</th><th>Роль</th></tr></thead>
-                <tbody>{users.map((u) => <tr key={u.email}><td>{u.name || '—'}</td><td>{u.email}</td><td>{u.tariff || 'free'}</td><td>{u.is_admin ? 'Администратор' : 'Пользователь'}</td></tr>)}</tbody></table>
+                <tbody>{users.map((u) => <tr key={u.email}><td>{u.name || '—'}</td><td>{u.email}</td><td>{u.tariff || 'free'}</td><td>{u.role === 'admin' ? 'Администратор' : 'Пользователь'}</td></tr>)}</tbody></table>
               )}
             </div>
           )}
@@ -146,9 +146,9 @@ export default function Admin() {
               <p className="small muted">Ответы с низкими оценками. Действия модерации (одобрить/отклонить ответ) пока не подключены: эндпоинта для них на сервере нет.</p>
               {quality.length === 0 ? <div className="card empty">Очередь качества пуста.</div> : quality.map((q) => (
                 <div key={q.id} className="card" style={{ marginBottom: '1rem' }}>
-                  <p><strong>Вопрос:</strong> {q.question}</p>
-                  <p className="small muted">{q.answer}</p>
-                  <p className="small">Оценка: {q.rating === null ? 'нет' : q.rating} · {new Date(q.created_at).toLocaleString('ru-RU')}</p>
+                  <p><strong>Вопрос:</strong> {q.question || '—'}</p>
+                  <p className="small muted">{q.content || '—'}</p>
+                  <p className="small">Оценка: {q.rating === -1 ? 'Не полезно' : (q.rating ?? 'нет')} · Модель: {q.model || '—'}{q.reason ? ` · Причина: ${q.reason}` : ''} · {new Date(q.created_at).toLocaleString('ru-RU')}</p>
                 </div>
               ))}
             </>
