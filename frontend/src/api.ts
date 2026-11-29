@@ -140,6 +140,43 @@ export interface TemplateCategory {
   count?: number
 }
 
+export interface Interest395Rate {
+  from: string
+  rate: number
+}
+
+export interface Interest395Info {
+  article: string
+  plenum: string
+  formula: string
+  min_start_date: string
+  current_rate: number
+  current_rate_since: string
+  rates_verified: string
+  rates: Interest395Rate[]
+  note: string
+}
+
+export interface Interest395Segment {
+  from: string
+  to: string
+  days: number
+  rate: number
+  days_in_year: number
+  interest: number
+}
+
+export interface Interest395Result {
+  amount: number
+  start_date: string
+  end_date: string
+  days: number
+  segments: Interest395Segment[]
+  total_interest: number
+  total_due: number
+  note: string
+}
+
 export interface User {
   id?: string
   email: string
@@ -360,6 +397,9 @@ export const api = {
     setTimeout(() => URL.revokeObjectURL(url), 60_000)
   },
   deleteAccount: () => req('/account', { method: 'DELETE' }),
+  getInterest395Info: () => req<Interest395Info>('/interest-395'),
+  calculateInterest395: (amount: number, start_date: string, end_date: string) =>
+    req<Interest395Result>('/interest-395/calculate', { method: 'POST', body: JSON.stringify({ amount, start_date, end_date }) }),
 }
 
 /** Stream a chat message. Calls onDelta with each text chunk, onSources with

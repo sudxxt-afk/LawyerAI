@@ -13,6 +13,7 @@ const Constructor = lazy(() => import('./pages/Constructor'))
 const Review = lazy(() => import('./pages/Review'))
 const Documents = lazy(() => import('./pages/Documents'))
 const Library = lazy(() => import('./pages/Library'))
+const Interest395 = lazy(() => import('./pages/Interest395'))
 const PricingPage = lazy(() => import('./pages/Pricing').then((m) => ({ default: m.Pricing })))
 const BillingPage = lazy(() => import('./pages/Pricing').then((m) => ({ default: m.Billing })))
 const Settings = lazy(() => import('./pages/Settings'))
@@ -75,6 +76,7 @@ function App() {
           <Route path="/app/review" element={<Suspense fallback={<PageLoading />}><Review /></Suspense>} />
           <Route path="/app/documents" element={<Suspense fallback={<PageLoading />}><Documents /></Suspense>} />
           <Route path="/app/library" element={<Suspense fallback={<PageLoading />}><Library /></Suspense>} />
+          <Route path="/app/interest-395" element={<Suspense fallback={<PageLoading />}><Interest395 /></Suspense>} />
           <Route path="/app/billing" element={<Suspense fallback={<PageLoading />}><BillingPage /></Suspense>} />
           <Route path="/app/settings" element={<Navigate to="/app/settings/profile" replace />} />
           <Route path="/app/settings/:tab" element={<Suspense fallback={<PageLoading />}><Settings /></Suspense>} />
