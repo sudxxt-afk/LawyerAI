@@ -70,7 +70,9 @@ export function Sidebar() {
       <NavLink to="/app/review">Проверка договора</NavLink>
       <NavLink to="/app/documents">Мои документы</NavLink>
       <NavLink to="/app/library">Библиотека</NavLink>
+      <div className="side-label">Калькуляторы</div>
       <NavLink to="/app/deadlines">Калькулятор сроков</NavLink>
+      <NavLink to="/app/interest-395">Проценты по ст. 395</NavLink>
       <div className="side-label">Аккаунт</div>
       <NavLink to="/app/billing">Тариф и оплата</NavLink>
       <NavLink to="/app/settings">Настройки</NavLink>

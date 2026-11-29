@@ -131,6 +131,23 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   не считается), limitation-general (ГК 196, 3 года).
   Фронтенд: страница `/app/deadlines` (`frontend/src/pages/Deadlines.tsx`).
   Мобильный экран пока отсутствует — API готов для будущего экрана.
+- Interest-395 calculator (идея #15, `backend/app/interest395.py`, stdlib only, no DB):
+  публичные эндпоинты без авторизации и тарифа, как каталог шаблонов.
+  `GET /api/interest-395` — статья, формула, текущая ставка и вся история
+  ключевой ставки ЦБ с 01.08.2016 (54 записи, сверены с cbr.ru 2026-11-29).
+  `POST /api/interest-395/calculate` `{amount, start_date, end_date}` →
+  `{amount, start_date, end_date, days, segments:[{from, to, days, rate,
+  days_in_year, interest}], total_interest, total_due, note}`.
+  Правила: start_date — первый день просрочки, end_date (день оплаты)
+  включается в расчёт (п. 48 Пленума ВС РФ № 7 от 24.03.2016); проценты =
+  долг × ставка × дни / 365 (366 в високосном году); период разбивается
+  по датам изменения ставки и по границе года; каждый отрезок округлён
+  до копейки (полкопейки — вверх). Периоды до 01.08.2016 не считаются
+  (тогда действовали средние ставки по вкладам, п. 39 Пленума № 7).
+  Неверная сумма, end_date раньше start_date, start_date до 01.08.2016
+  или плохой формат даты → 422. Мобильного экрана нет — API готов для
+  будущего экрана. Фронтенд: страница `/app/interest-395`
+  (`frontend/src/pages/Interest395.tsx`).
 - Library/settings/billing/admin:
   `GET/PUT /api/settings` (profile, chats, documents, notifications, security, data, appearance),
   `GET/PUT /api/settings/admin` (admin only: models, search whitelist, prompts, tariffs),
