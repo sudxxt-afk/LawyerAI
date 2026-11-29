@@ -48,6 +48,7 @@ export default function Settings() {
   const [totpSecret, setTotpSecret] = useState('')
   const [totpUrl, setTotpUrl] = useState('')
   const [totpCode, setTotpCode] = useState('')
+  const [totpPassword, setTotpPassword] = useState('')
   const [backupCodes, setBackupCodes] = useState<string[]>([])
   const [totpBusy, setTotpBusy] = useState(false)
   // Смена пароля (M-F2): POST /auth/change-password. Backend при успехе
@@ -138,11 +139,15 @@ export default function Settings() {
   }
 
   const startTotpSetup = async () => {
+    // M-S3 (step-up): the backend requires the current password to
+    // start 2FA setup — the setup response contains the TOTP secret.
+    if (!totpPassword) { setError('Введите текущий пароль, чтобы начать настройку 2FA.'); return }
     setTotpBusy(true); setError('')
     try {
-      const res = await api.setup2fa()
+      const res = await api.setup2fa(totpPassword)
       setTotpSecret(res.secret)
       setTotpUrl(res.otpauth_url)
+      setTotpPassword('')
     } catch (err) { setError(err instanceof ApiError ? err.message : backendDownMessage()) }
     finally { setTotpBusy(false) }
   }
@@ -234,7 +239,11 @@ export default function Settings() {
             <>
               <p className="muted">2FA выключена. Включение: отсканируйте QR-код или введите секрет в приложении-аутентификаторе (Google Authenticator, Яндекс Ключ), затем подтвердите кодом.</p>
               {!totpSecret ? (
-                <button className="btn" onClick={startTotpSetup} disabled={totpBusy}>{totpBusy ? 'Подготовка…' : 'Включить 2FA'}</button>
+                <>
+                  <div className="field"><label htmlFor="s-totp-pw">Текущий пароль — подтверждение для настройки 2FA</label>
+                    <input id="s-totp-pw" className="input" type="password" value={totpPassword} onChange={(e) => setTotpPassword(e.target.value)} placeholder="Текущий пароль" autoComplete="current-password" /></div>
+                  <button className="btn" onClick={startTotpSetup} disabled={totpBusy}>{totpBusy ? 'Подготовка…' : 'Включить 2FA'}</button>
+                </>
               ) : (
                 <>
                   <div className="field"><label>Секрет</label>

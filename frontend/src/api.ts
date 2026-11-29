@@ -645,7 +645,11 @@ export const api = {
     try { return await req<Record<string, unknown>>('/billing/usage') }
     catch (err) { if (err instanceof ApiError && err.status === 404) return null; throw err }
   },
-  setup2fa: () => req<{ secret: string; otpauth_url: string }>('/auth/2fa/setup', { method: 'POST' }),
+  setup2fa: (password: string) =>
+    // M-S3 (step-up): setup returns the TOTP secret, so the backend
+    // requires the current password — a stolen session alone must not
+    // let an attacker plant their own authenticator.
+    req<{ secret: string; otpauth_url: string }>('/auth/2fa/setup', { method: 'POST', body: JSON.stringify({ password }) }),
   enable2fa: (code: string) => req<{ ok: boolean; backup_codes?: string[] }>('/auth/2fa/enable', { method: 'POST', body: JSON.stringify({ code }) }),
   disable2fa: (code: string) => req<{ ok: boolean }>('/auth/2fa/disable', { method: 'POST', body: JSON.stringify({ code }) }),
   adminStats: () => req<{ users: number; chats_today: number; documents: number; reviews: number }>('/admin/stats'),
