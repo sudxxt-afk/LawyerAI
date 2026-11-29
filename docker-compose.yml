@@ -12,13 +12,28 @@ services:
     env_file:
       - ./backend/.env
     environment:
-      # SQLite по умолчанию живёт внутри контейнера. Для постоянной базы
-      # задайте в backend/.env DATABASE_URL с внешним Postgres (профиль db).
-      - DATABASE_URL=${DATABASE_URL:-sqlite:///./lawyerai.db}
+      # ВНИМАНИЕ: DATABASE_URL здесь НЕ задаётся специально — значение
+      # берётся из backend/.env (env_file выше) и имеет приоритет.
+      # Раньше здесь был override ${DATABASE_URL:-sqlite:///...} из
+      # окружения хоста: environment: всегда побеждает env_file, поэтому
+      # Postgres из backend/.env молча игнорировался, а рядом бесполезно
+      # крутился сервис db. Больше так не делаем.
+      # SQLite по умолчанию: backend/.env.example задаёт
+      # sqlite:///./data/lawyerai.db — файл лежит в volume lawyerai_data
+      # (см. volumes: ниже), поэтому `docker compose down` его НЕ стирает.
+      # Стирает только `docker compose down -v`. Для внешнего Postgres
+      # задайте в backend/.env DATABASE_URL=postgresql+psycopg2://...@db:5432/...
+      # и поднимите профиль postgres.
       # Поиск через Meilisearch (профиль search): URL ноды внутри
       # сети compose. Сам Meili включается только при
       # MEILISEARCH_ENABLED=true в backend/.env (см. README).
       - MEILISEARCH_URL=http://meilisearch:7700
+    volumes:
+      # Постоянное хранилище SQLite-БД (users, chats, documents).
+      # Без этого volume `docker compose down` / пересборка образа
+      # стирала бы всю базу. Монтируется в /app/data — именно туда
+      # указывает DATABASE_URL из backend/.env.example.
+      - lawyerai_data:/app/data
     depends_on:
       meilisearch:
         condition: service_healthy
@@ -37,7 +52,11 @@ services:
       # Vite proxies /api to the backend service: inside this container
       # localhost is itself, so the target must be the service name.
       - VITE_API_PROXY_TARGET=http://backend:8000
-    command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 5173"
+    # npm install — только при первом запуске (когда node_modules пуст)
+    # или когда package-lock.json новее установленного. Раньше install шёл
+    # при КАЖДОМ старте контейнера, и рестарт падал, если реестр npm
+    # недоступен.
+    command: sh -c "if [ ! -d node_modules ] || [ ! -f node_modules/.package-lock.json ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then npm install; fi && npm run dev -- --host 0.0.0.0 --port 5173"
     ports:
       - "5173:5173"
     depends_on:
@@ -95,3 +114,4 @@ services:
 volumes:
   pgdata:
   meilidata:
+  lawyerai_data:
