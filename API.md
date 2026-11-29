@@ -189,6 +189,25 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   будущего экрана. Фронтенд: страница `/app/interest-395`
   (`frontend/src/pages/Interest395.tsx`).
   NaN/Infinity/amount > 10^12 → 422 with a plain message; max amount 1 000 000 000 000 ₽.
+- ZPP penalty calculator (идея #16, `backend/app/zpp_penalty.py`, stdlib only, no DB):
+  публичные эндпоинты без авторизации и тарифа, как каталог шаблонов.
+  `GET /api/zpp-penalty` — статья (Закон РФ № 2300-1, ст. 23, 23.1),
+  поправка ФЗ № 500-ФЗ от 28.12.2025 (ст. 3 — с 01.02.2026), режимы,
+  формула и потолок. `POST /api/zpp-penalty/calculate`
+  `{mode, amount, paid?, start_date, end_date}` →
+  `{mode, amount, paid, start_date, end_date, days, rate, raw_penalty,
+  cap, cap_applied, total_penalty, total_with_refund, note}`.
+  Режимы: `article23` — 1% цены товара за каждый день просрочки
+  (ст. 23); `article23-1` — 0,5% предоплаты за каждый день просрочки
+  передачи предварительно оплаченного товара (ст. 23.1). День начала
+  и день исполнения включаются в расчёт. Потолок: ст. 23 — уплаченная
+  сумма, только для периодов, затрагивающих 01.02.2026 и позже
+  (переходное правило ФЗ № 500-ФЗ); ст. 23.1 — сумма предоплаты,
+  всегда. Деньги — Decimal с копейками, без float; округление до
+  копейки (полкопейки — вверх). Неверная сумма, end_date раньше
+  start_date, неизвестный режим или плохой формат даты → 422.
+  Мобильного экрана нет — API готов для будущего экрана. Фронтенд:
+  страница `/app/zpp-penalty` (`frontend/src/pages/ZppPenalty.tsx`).
 - Library/settings/billing/admin:
   `GET/PUT /api/settings` (profile, chats, documents, notifications, security, data, appearance),
   `GET/PUT /api/settings/admin` (admin only: models, search whitelist, prompts, tariffs),
