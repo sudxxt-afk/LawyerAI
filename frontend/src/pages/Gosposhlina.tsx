@@ -106,7 +106,13 @@ export default function Gosposhlina() {
           )}
           <ul>
             {result.breakdown.map((b, i) => (
-              <li key={i}>{b.label} — <strong>{fmtMoney(b.value)}</strong></li>
+              <li key={i}>
+                {b.value < 0 ? (
+                  <>Снижено до максимума на <strong>{fmtMoney(-b.value)}</strong></>
+                ) : (
+                  <>{b.label} — <strong>{fmtMoney(b.value)}</strong></>
+                )}
+              </li>
             ))}
           </ul>
           {result.note && <p className="small muted">{result.note}</p>}

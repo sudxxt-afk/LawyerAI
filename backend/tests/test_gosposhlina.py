@@ -92,6 +92,27 @@ def test_general_cap():
     assert sum(b["value"] for b in r["breakdown"]) == 900_000
 
 
+def test_cap_breakdown_adjustment_row():
+    # Контракт, на который опирается фронтенд: при ограничении максимумом
+    # breakdown содержит ровно одну строку с ОТРИЦАТЕЛЬНЫМ значением —
+    # величину снижения до максимума. Страница рендерит её как
+    # «Снижено до максимума на X ₽», а не как голое отрицательное число.
+    # СОЮ: без ограничения 314 000 + 0,15% от 500 000 000 = 1 064 000.
+    r = calculate("property-general", 600_000_000)
+    neg = [b for b in r["breakdown"] if b["value"] < 0]
+    assert len(neg) == 1
+    assert neg[0]["value"] == 900_000 - 1_064_000 == -164_000
+    assert "900 000" in neg[0]["label"]
+    assert sum(b["value"] for b in r["breakdown"]) == r["fee"] == 900_000
+    # Арбитраж: без ограничения 725 000 + 0,5% от 1 950 000 000 = 10 475 000.
+    r = calculate("property-arbitration", 2_000_000_000)
+    neg = [b for b in r["breakdown"] if b["value"] < 0]
+    assert len(neg) == 1
+    assert neg[0]["value"] == 10_000_000 - 10_475_000 == -475_000
+    assert "10 000 000" in neg[0]["label"]
+    assert sum(b["value"] for b in r["breakdown"]) == r["fee"] == 10_000_000
+
+
 # --- Арбитражный суд (ст. 333.21 п. 1 пп. 1) ---
 
 def test_arbitration_min_amount():
