@@ -1,5 +1,10 @@
 import { useState, type ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import {
+  CalendarClock, CreditCard, FileSearch, FileText, FolderOpen, Home, Library, LogOut,
+  MessageSquare, Percent, Receipt, Scale, Settings, ShieldCheck, X,
+  type LucideIcon,
+} from 'lucide-react'
 import { useAuth } from '../auth'
 
 export function Header() {
@@ -59,28 +64,31 @@ export function Footer() {
 
 export function Sidebar() {
   const { user, logout } = useAuth()
+  const item = (to: string, icon: LucideIcon, label: string, end = false) => (
+    <NavLink to={to} end={end}>{(() => { const I = icon; return <I size={18} aria-hidden="true" /> })()}{label}</NavLink>
+  )
   return (
     <aside className="sidebar">
-      <NavLink to="/app" end>Главная</NavLink>
+      {item('/app', Home, 'Главная', true)}
       <div className="side-label">Чаты</div>
-      <NavLink to="/app/lawyer">Юрист</NavLink>
-      <NavLink to="/app/chat">Обычный чат</NavLink>
+      {item('/app/lawyer', Scale, 'Юрист')}
+      {item('/app/chat', MessageSquare, 'Обычный чат')}
       <div className="side-label">Документы</div>
-      <NavLink to="/app/contracts">Конструктор договоров</NavLink>
-      <NavLink to="/app/review">Проверка договора</NavLink>
-      <NavLink to="/app/documents">Мои документы</NavLink>
-      <NavLink to="/app/library">Библиотека</NavLink>
+      {item('/app/contracts', FileText, 'Конструктор договоров')}
+      {item('/app/review', FileSearch, 'Проверка договора')}
+      {item('/app/documents', FolderOpen, 'Мои документы')}
+      {item('/app/library', Library, 'Библиотека')}
       <div className="side-label">Калькуляторы</div>
-      <NavLink to="/app/deadlines">Калькулятор сроков</NavLink>
-      <NavLink to="/app/interest-395">Проценты по ст. 395</NavLink>
-      <NavLink to="/app/gosposhlina">Госпошлина</NavLink>
+      {item('/app/deadlines', CalendarClock, 'Калькулятор сроков')}
+      {item('/app/interest-395', Percent, 'Проценты по ст. 395')}
+      {item('/app/gosposhlina', Receipt, 'Госпошлина')}
       <div className="side-label">Аккаунт</div>
-      <NavLink to="/app/billing">Тариф и оплата</NavLink>
-      <NavLink to="/app/settings">Настройки</NavLink>
+      {item('/app/billing', CreditCard, 'Тариф и оплата')}
+      {item('/app/settings', Settings, 'Настройки')}
       {user?.is_admin && (
         <>
           <div className="side-label">Администрирование</div>
-          <NavLink to="/admin">Панель администратора</NavLink>
+          {item('/admin', ShieldCheck, 'Панель администратора')}
         </>
       )}
       <div className="side-user">
@@ -88,7 +96,7 @@ export function Sidebar() {
           <strong>{user?.name || user?.email || 'Гость'}</strong><br />
           <span className="muted">{user?.tariff ? `Тариф: ${user.tariff}` : 'Бесплатный тариф'}</span>
         </p>
-        <button className="btn btn-ghost btn-sm" style={{ marginLeft: '0.75rem' }} onClick={logout}>Выйти</button>
+        <button className="btn btn-ghost btn-sm" style={{ marginLeft: '0.75rem' }} onClick={logout}><LogOut size={15} aria-hidden="true" /> Выйти</button>
       </div>
     </aside>
   )
@@ -126,10 +134,22 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
       <div className="modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
           <h3 style={{ margin: 0 }}>{title}</h3>
-          <button className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Закрыть">✕</button>
+          <button className="icon-btn" onClick={onClose} aria-label="Закрыть"><X size={18} aria-hidden="true" /></button>
         </div>
         {children}
       </div>
+    </div>
+  )
+}
+
+/** Empty state: one muted icon, one line, one action. The icon is the
+ *  only illustration an empty state gets. */
+export function EmptyState({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children?: ReactNode }) {
+  return (
+    <div className="empty">
+      <div className="empty-icon"><Icon size={32} aria-hidden="true" /></div>
+      <p><strong>{title}</strong></p>
+      {children}
     </div>
   )
 }

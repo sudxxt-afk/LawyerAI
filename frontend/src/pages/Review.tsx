@@ -1,13 +1,18 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { AlertCircle, AlertTriangle, CheckCircle2, Download, Upload, type LucideIcon } from 'lucide-react'
 import { api, backendDownMessage, ApiError, type ClauseDiff } from '../api'
+import { EmptyState } from '../components/ui'
+import { usePageReveal } from '../motion'
 
 type Risk = { clause: string; risk: string; level: 'high' | 'medium' | 'low'; norm: { act: string; article: string }; suggestion: string }
 
 const LEVEL_LABEL: Record<string, string> = { high: 'Высокий риск', medium: 'Средний риск', low: 'Низкий риск' }
 const LEVEL_BADGE: Record<string, string> = { high: 'badge-red', medium: 'badge-amber', low: 'badge-green' }
+const LEVEL_ICON: Record<string, LucideIcon> = { high: AlertTriangle, medium: AlertCircle, low: CheckCircle2 }
 
 export default function Review() {
+  const pageRef = usePageReveal<HTMLDivElement>()
   const [file, setFile] = useState<File | null>(null)
   const [templateSlug, setTemplateSlug] = useState('')
   const [busy, setBusy] = useState(false)
@@ -57,11 +62,13 @@ export default function Review() {
   }
 
   return (
-    <div>
-      <h1>Проверка договора</h1>
-      <p className="muted">Загрузите договор в DOCX или PDF — сервис найдёт рискованные пункты, укажет норму закона и предложит исправление.</p>
+    <div ref={pageRef}>
+      <div className="page-head" data-reveal>
+        <h1>Проверка договора</h1>
+        <p className="muted">Загрузите договор в DOCX или PDF. Сервис найдёт рискованные пункты, укажет норму закона и предложит исправление.</p>
+      </div>
       {error && <div className="alert alert-error">{error}</div>}
-      <div className="card" style={{ marginBottom: '1.5rem' }}>
+      <div className="card" data-reveal style={{ marginBottom: '1.5rem' }}>
         <div className="field">
           <label htmlFor="review-file">Файл договора (DOCX или PDF, до 5 МБ на бесплатном тарифе)</label>
           <input id="review-file" type="file" accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -74,16 +81,16 @@ export default function Review() {
             value={templateSlug} onChange={(e) => setTemplateSlug(e.target.value)} />
           <div className="hint">Slug шаблона из каталога. Если не указать, сервис сам подберёт похожий шаблон и покажет, каких его пунктов нет в договоре.</div>
         </div>
-        <button className="btn" onClick={submit} disabled={busy || !file}>{busy ? 'Проверка…' : 'Проверить договор'}</button>
+        <button className="btn" onClick={submit} disabled={busy || !file}><Upload size={15} aria-hidden="true" /> {busy ? 'Проверка…' : 'Проверить договор'}</button>
       </div>
 
       {score !== null && (
         <>
-          <div className="card" style={{ marginBottom: '1.5rem' }}>
-            <h3>Итоговая оценка: {score} из 100</h3>
+          <div className="card result-card" data-reveal style={{ marginBottom: '1.5rem' }}>
+            <div className="result-figure">Итоговая оценка: {score} из 100</div>
             <div className="progress"><div style={{ width: `${score}%` }} /></div>
             <p className="small muted" style={{ marginTop: '0.5rem' }}>Найдено рисков: {risks.length} · высоких: {risks.filter((r) => r.level === 'high').length}</p>
-            <button className="btn btn-outline btn-sm" onClick={exportPdf}>Скачать отчёт в PDF</button>
+            <button className="btn btn-outline btn-sm" onClick={exportPdf}><Download size={14} aria-hidden="true" /> Скачать отчёт в PDF</button>
           </div>
           {clauseDiff && (
             <div className="card" style={{ marginBottom: '1.5rem' }}>
@@ -117,18 +124,28 @@ export default function Review() {
             </div>
           )}
           {risks.length === 0 ? (
-            <div className="card empty"><p><strong>Рисков не найдено</strong></p><p>В загруженном договоре явных рискованных пунктов не обнаружено.</p></div>
-          ) : risks.map((r, i) => (
+            <div className="card">
+              <EmptyState icon={CheckCircle2} title="Рисков не найдено">
+                <p>В загруженном договоре явных рискованных пунктов не обнаружено.</p>
+              </EmptyState>
+            </div>
+          ) : risks.map((r, i) => {
+            const LevelIcon = LEVEL_ICON[r.level]
+            return (
             <div key={i} className={`card risk-${r.level}`} style={{ marginBottom: '1rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
                 <strong>{r.clause}</strong>
-                <span className={`badge ${LEVEL_BADGE[r.level]}`}>{LEVEL_LABEL[r.level]}</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                  <LevelIcon size={16} aria-hidden="true" />
+                  <span className={`badge ${LEVEL_BADGE[r.level]}`}>{LEVEL_LABEL[r.level]}</span>
+                </span>
               </div>
               <p style={{ marginTop: '0.5rem' }}>{r.risk}</p>
               <p className="small muted">Норма: {r.norm.act}, ст. {r.norm.article}</p>
               <p className="small"><strong>Как исправить:</strong> {r.suggestion}</p>
             </div>
-          ))}
+            )
+          })}
         </>
       )}
     </div>

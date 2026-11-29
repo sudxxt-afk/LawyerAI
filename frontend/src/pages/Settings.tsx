@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useParams } from 'react-router-dom'
+import { Bell, Database, Download, FileText, MessageSquare, Palette, ShieldCheck, Trash2, User, type LucideIcon } from 'lucide-react'
 import { api, backendDownMessage, ApiError } from '../api'
 import { useAuth } from '../auth'
 import { useToasts, ToastHost } from '../components/ui'
+import { usePageReveal } from '../motion'
 
 const USER_TYPE_LABELS: Record<string, string> = {
   individual: 'Частное лицо',
@@ -11,14 +13,14 @@ const USER_TYPE_LABELS: Record<string, string> = {
   lawyer: 'Юрист',
 }
 
-const TABS = [
-  { id: 'profile', label: 'Профиль' },
-  { id: 'chats', label: 'Чаты' },
-  { id: 'documents', label: 'Документы' },
-  { id: 'notifications', label: 'Уведомления' },
-  { id: 'security', label: 'Безопасность' },
-  { id: 'data', label: 'Данные' },
-  { id: 'appearance', label: 'Внешний вид' },
+const TABS: { id: string; label: string; icon: LucideIcon }[] = [
+  { id: 'profile', label: 'Профиль', icon: User },
+  { id: 'chats', label: 'Чаты', icon: MessageSquare },
+  { id: 'documents', label: 'Документы', icon: FileText },
+  { id: 'notifications', label: 'Уведомления', icon: Bell },
+  { id: 'security', label: 'Безопасность', icon: ShieldCheck },
+  { id: 'data', label: 'Данные', icon: Database },
+  { id: 'appearance', label: 'Внешний вид', icon: Palette },
 ]
 
 // Server stores chat_font_size as small/normal/large/xlarge; the UI shows px.
@@ -31,6 +33,7 @@ function asRecord(v: unknown): Record<string, unknown> {
 
 export default function Settings() {
   const { tab = 'profile' } = useParams()
+  const pageRef = usePageReveal<HTMLDivElement>()
   const { user, refreshUser, logout } = useAuth()
   const { toasts, push } = useToasts()
   const [name, setName] = useState(user?.name || '')
@@ -176,14 +179,19 @@ export default function Settings() {
   }
 
   return (
-    <div>
+    <div ref={pageRef}>
       <ToastHost toasts={toasts} />
-      <h1>Настройки</h1>
+      <div className="page-head" data-reveal>
+        <h1>Настройки</h1>
+      </div>
       {error && <div className="alert alert-error">{error}</div>}
       <div className="tabs">
-        {TABS.map((t) => (
-          <NavLink key={t.id} to={`/app/settings/${t.id}`} className={({ isActive }) => (isActive || (tab === t.id) ? 'active' : '')}>{t.label}</NavLink>
-        ))}
+        {TABS.map((t) => {
+          const TabIcon = t.icon
+          return (
+            <NavLink key={t.id} to={`/app/settings/${t.id}`} className={({ isActive }) => (isActive || (tab === t.id) ? 'active' : '')}><TabIcon size={15} aria-hidden="true" /> {t.label}</NavLink>
+          )
+        })}
       </div>
 
       {tab === 'profile' && (
@@ -226,8 +234,13 @@ export default function Settings() {
         </div>
       )}
       {tab === 'security' && (
-        <div className="card" style={{ maxWidth: 640 }}>
-          <h3>Двухфакторная защита</h3>
+        <div className="card" data-reveal style={{ maxWidth: 640 }}>
+          <div className="card-head">
+            <ShieldCheck size={20} aria-hidden="true" />
+            <div className="card-head-text">
+              <h3>Двухфакторная защита</h3>
+            </div>
+          </div>
           {user?.totp_enabled ? (
             <>
               <p className="muted">2FA включена: при входе требуется код из приложения-аутентификатора.</p>
@@ -280,11 +293,11 @@ export default function Settings() {
         </div>
       )}
       {tab === 'data' && (
-        <div className="card" style={{ maxWidth: 560 }}>
+        <div className="card" data-reveal style={{ maxWidth: 560 }}>
           <h3>Мои данные</h3>
           <p className="muted">Выгрузите все чаты, документы и настройки в архив или удалите аккаунт вместе со всеми данными.</p>
-          <button className="btn btn-outline" onClick={exportData}>Выгрузить мои данные</button>{' '}
-          <button className="btn btn-danger" onClick={deleteAccount}>Удалить аккаунт</button>
+          <button className="btn btn-outline" onClick={exportData}><Download size={15} aria-hidden="true" /> Выгрузить мои данные</button>{' '}
+          <button className="btn btn-danger" onClick={deleteAccount}><Trash2 size={15} aria-hidden="true" /> Удалить аккаунт</button>
         </div>
       )}
       {tab === 'appearance' && (

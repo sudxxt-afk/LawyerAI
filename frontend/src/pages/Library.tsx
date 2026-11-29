@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Folder, Scale, Star, Trash2 } from 'lucide-react'
 import { api, type DocItem, type Chat } from '../api'
+import { EmptyState } from '../components/ui'
+import { usePageReveal } from '../motion'
 
 interface Fav { id: string; title: string; kind: string; to: string }
 
@@ -23,6 +26,7 @@ function loadNorms(): Norm[] {
 }
 
 export default function Library() {
+  const pageRef = usePageReveal<HTMLDivElement>()
   const [tab, setTab] = useState<'fav' | 'norms' | 'folders'>('fav')
   const [docs, setDocs] = useState<DocItem[]>([])
   const [chats, setChats] = useState<Chat[]>([])
@@ -80,19 +84,26 @@ export default function Library() {
   }
 
   return (
-    <div>
-      <h1>Библиотека</h1>
-      <p className="muted">Избранное, сохранённые нормы и папки.</p>
+    <div ref={pageRef}>
+      <div className="page-head" data-reveal>
+        <h1>Библиотека</h1>
+        <p className="muted">Избранное, сохранённые нормы и папки.</p>
+      </div>
       {error && <div className="alert alert-warn">{error}</div>}
       <div className="tabs">
-        <button className={tab === 'fav' ? 'active' : ''} onClick={() => setTab('fav')}>Избранное</button>
-        <button className={tab === 'norms' ? 'active' : ''} onClick={() => setTab('norms')}>Сохранённые нормы</button>
-        <button className={tab === 'folders' ? 'active' : ''} onClick={() => setTab('folders')}>Папки</button>
+        <button className={tab === 'fav' ? 'active' : ''} onClick={() => setTab('fav')}><Star size={15} aria-hidden="true" /> Избранное</button>
+        <button className={tab === 'norms' ? 'active' : ''} onClick={() => setTab('norms')}><Scale size={15} aria-hidden="true" /> Сохранённые нормы</button>
+        <button className={tab === 'folders' ? 'active' : ''} onClick={() => setTab('folders')}><Folder size={15} aria-hidden="true" /> Папки</button>
       </div>
       {tab === 'fav' && (
-        favs.length === 0 ? <div className="card empty"><p><strong>В избранном пока пусто</strong></p><p>Отметьте документ звёздочкой ☆ в разделе «Мои документы» — он появится здесь.</p><p><Link to="/app/documents">Перейти к документам →</Link></p></div>
+        favs.length === 0 ? <div className="card">
+          <EmptyState icon={Star} title="В избранном пока пусто">
+            <p>Отметьте документ звёздочкой в разделе «Мои документы», и он появится здесь.</p>
+            <p><Link to="/app/documents">Перейти к документам</Link></p>
+          </EmptyState>
+        </div>
         : <div className="grid grid-2">{favs.map((f) => (
-          <Link key={f.id} to={f.to} className="card mode-card" style={{ color: 'var(--text)' }}><span className="badge">{f.kind}</span><h3 style={{ marginTop: '0.5rem' }}>{f.title}</h3><span className="small muted">Открыть →</span></Link>
+          <Link key={f.id} to={f.to} className="card mode-card" data-reveal style={{ color: 'var(--text)' }}><span className="badge">{f.kind}</span><h3 style={{ marginTop: '0.5rem' }}>{f.title}</h3></Link>
         ))}</div>
       )}
       {tab === 'norms' && (
@@ -108,11 +119,15 @@ export default function Library() {
             <p className="small muted">Нормы хранятся в вашем браузере.</p>
           </div>
           {savedNorms.length === 0 ? (
-            <div className="card empty"><p><strong>Сохранённых норм пока нет</strong></p><p>Добавьте первую через форму выше.</p></div>
+            <div className="card">
+              <EmptyState icon={Scale} title="Сохранённых норм пока нет">
+                <p>Добавьте первую через форму выше.</p>
+              </EmptyState>
+            </div>
           ) : (
             <div className="grid grid-2">{savedNorms.map((n, i) => (
               <div key={i} className="card"><strong>{n.act}</strong><p style={{ marginTop: '0.5rem' }}>{n.article}</p><p className="small muted">{n.note}</p>
-                <button className="btn btn-ghost btn-sm" onClick={() => removeNorm(i)}>Удалить</button></div>
+                <button className="btn btn-ghost btn-sm" onClick={() => removeNorm(i)}><Trash2 size={13} aria-hidden="true" /> Удалить</button></div>
             ))}</div>
           )}
         </>
@@ -125,9 +140,9 @@ export default function Library() {
           </div>
           {folders.length === 0 ? <p className="muted">Папок пока нет. Создайте первую — например, «Работа» или «Недвижимость».</p>
           : folders.map((f, i) => (
-            <p key={`${f}-${i}`}>📁 {f} <button className="btn btn-ghost btn-sm" onClick={() => removeFolder(i)}>Удалить</button></p>
+            <p key={`${f}-${i}`} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Folder size={16} aria-hidden="true" /> {f} <button className="btn btn-ghost btn-sm" onClick={() => removeFolder(i)}><Trash2 size={13} aria-hidden="true" /> Удалить</button></p>
           ))}
-          <p className="small muted"><Link to="/app/documents">Перейти к документам →</Link></p>
+          <p className="small muted"><Link to="/app/documents">Перейти к документам</Link></p>
         </div>
       )}
     </div>
