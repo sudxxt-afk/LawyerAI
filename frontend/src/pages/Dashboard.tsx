@@ -68,7 +68,7 @@ export default function Dashboard() {
           {loading ? <p className="muted">Загрузка…</p> : chats.length === 0 ? (
             <div className="empty">Чатов пока нет. <br /><Link to="/app/lawyer">Начните первый чат с юристом</Link></div>
           ) : chats.slice(0, 5).map((c) => (
-            <p key={c.id}><Link to={c.mode === 'lawyer' ? '/app/lawyer' : '/app/chat'}>{c.title || 'Чат без названия'}</Link><br /><span className="small muted">{c.mode === 'lawyer' ? 'Юрист' : 'Обычный чат'} · {fmtDate(c.updated_at || c.created_at)}</span></p>
+            <p key={c.id}><Link to={c.mode === 'lawyer' ? `/app/lawyer?chat=${c.id}` : `/app/chat?chat=${c.id}`}>{c.title || 'Чат без названия'}</Link><br /><span className="small muted">{c.mode === 'lawyer' ? 'Юрист' : 'Обычный чат'} · {fmtDate(c.updated_at || c.created_at)}</span></p>
           ))}
         </div>
         <div className="card">
