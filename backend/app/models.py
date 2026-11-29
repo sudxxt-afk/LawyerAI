@@ -75,6 +75,8 @@ class Message(Base):
     tokens = Column(Integer, default=0)
     rating = Column(Integer, nullable=True)  # 1 | -1
     rating_reason = Column(String(500), default="")
+    # M-A6: client idempotency key (scoped per chat) for POST /messages.
+    client_msg_id = Column(String(64), default="")
     created_at = Column(DateTime, default=_now)
 
     chat = relationship("Chat", back_populates="messages")
@@ -207,6 +209,10 @@ class Review(Base):
     # template_slug, template_url}]}. Empty ("{}") for reviews created
     # before clause-diff — GET recomputes it from the stored text then.
     clause_diff_json = Column(Text, default="{}")
+    # Explicit template slug the review was requested against ("" when
+    # auto-detected): GET recompute of pre-clause-diff reviews reuses
+    # it instead of dropping to auto-detect (review LOW, 2026-11-29).
+    template_slug = Column(String(100), default="")
     report_pdf_path = Column(String(500), default="")
     created_at = Column(DateTime, default=_now)
 

@@ -40,5 +40,18 @@ def ensure_schema():
                     "ALTER TABLE reviews ADD COLUMN "
                     "clause_diff_json TEXT DEFAULT '{}'"))
             logger.info("schema: added reviews.clause_diff_json")
+        if "template_slug" not in cols:
+            with engine.begin() as conn:
+                conn.execute(text(
+                    "ALTER TABLE reviews ADD COLUMN "
+                    "template_slug VARCHAR(100) DEFAULT ''"))
+            logger.info("schema: added reviews.template_slug")
+        msg_cols = {c["name"] for c in inspect(engine).get_columns("messages")}
+        if "client_msg_id" not in msg_cols:
+            with engine.begin() as conn:
+                conn.execute(text(
+                    "ALTER TABLE messages ADD COLUMN "
+                    "client_msg_id VARCHAR(64) DEFAULT ''"))
+            logger.info("schema: added messages.client_msg_id")
     except Exception:
         logger.warning("schema: ensure_schema failed", exc_info=True)
