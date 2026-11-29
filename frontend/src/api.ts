@@ -4,6 +4,10 @@
 // browser storage. In dev only, if the backend still returns access_token in
 // the login body, it is kept in module memory as a transitional fallback
 // until cookie auth lands server-side.
+// The refresh token has NO cookie (POST /auth/refresh takes it in the
+// body), so it is kept in module memory too — in production as well,
+// or refresh could never run. A page reload drops it: after a reload
+// with an expired access cookie the user signs in again (same as before).
 // Chat messages stream via fetch + ReadableStream reader (SSE-style).
 
 export const API_BASE = '/api'
@@ -243,6 +247,31 @@ export function setToken(t: string | null) {
   if (import.meta.env.DEV) devToken = t
 }
 
+// Refresh token (POST /auth/refresh body, 7 days, rotated on use):
+// module memory only, never browser storage — same rule as the access
+// token, but NOT dev-gated: there is no refresh cookie, so in production
+// this is the only place it can live.
+let refreshToken: string | null = null
+export function getRefreshToken(): string | null {
+  return refreshToken
+}
+export function setRefreshToken(t: string | null) {
+  refreshToken = t
+}
+/** Drop both tokens (logout, dead session). */
+export function clearTokens() {
+  setToken(null)
+  setRefreshToken(null)
+}
+
+/** Fired when the session is dead and refresh failed (or no refresh token
+ *  exists to try): AuthProvider listens and signs the user out, and
+ *  RequireAuth then redirects to /login. */
+export const SESSION_EXPIRED_EVENT = 'lawyerai:session-expired'
+function notifySessionExpired() {
+  window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
+}
+
 /** Extract a human-readable message from an error body.
 
  *  API errors come in several shapes and must never surface as
@@ -277,7 +306,63 @@ function errorMessage(data: unknown, fallback: string): string {
   return fallback
 }
 
-async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
+/** Machine-readable error code from an error body, e.g. "totp_required".
+ *  Only the nested shape carries a code — {"detail": {"detail": "…", …}}
+ *  (TOTP challenge, 402 limits). A flat {"detail": "<string>"} is a human
+ *  message, never a code. */
+function extractErrorCode(data: unknown): string | undefined {
+  if (!data || typeof data !== 'object') return undefined
+  const detail = (data as Record<string, unknown>).detail
+  if (detail && typeof detail === 'object' && typeof (detail as Record<string, unknown>).detail === 'string') {
+    return (detail as Record<string, unknown>).detail as string
+  }
+  return undefined
+}
+
+/** Credential-flow paths: a 401 here means the credentials were wrong,
+ *  not that the session expired — never attempt a refresh, never fire the
+ *  session-expired event. */
+function isAuthFlowPath(path: string): boolean {
+  return ['/auth/login', '/auth/register', '/auth/forgot', '/auth/reset', '/auth/refresh', '/auth/logout']
+    .some((p) => path === p || path.startsWith(p + '?'))
+}
+
+/** Exchange the stored refresh token for a fresh pair (rotation: the old
+ *  refresh token is revoked server-side). Raw fetch, NOT req(): going
+ *  through req() would recurse into this same refresh logic. Concurrent
+ *  401s share one in-flight refresh instead of each burning the token
+ *  (the second refresh with a rotated-out token would fail).
+ *  Returns the fresh pair, or null when refresh is impossible/failed. */
+let refreshPromise: Promise<{ access_token: string; refresh_token: string } | null> | null = null
+async function tryRefresh(): Promise<{ access_token: string; refresh_token: string } | null> {
+  if (refreshPromise) return refreshPromise
+  refreshPromise = (async () => {
+    const rt = getRefreshToken()
+    if (!rt) return null
+    try {
+      const res = await fetch(`${API_BASE}/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        body: JSON.stringify({ refresh_token: rt }),
+        credentials: 'include',
+      })
+      if (!res.ok) return null
+      const data = await res.json() as Record<string, unknown>
+      if (typeof data.access_token !== 'string' || typeof data.refresh_token !== 'string') return null
+      // The backend also sets a fresh access cookie on this response.
+      setToken(data.access_token)
+      setRefreshToken(data.refresh_token)
+      return { access_token: data.access_token, refresh_token: data.refresh_token }
+    } catch {
+      return null
+    } finally {
+      refreshPromise = null
+    }
+  })()
+  return refreshPromise
+}
+
+async function req<T>(path: string, init: RequestInit = {}, _retried = false): Promise<T> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
   const token = getToken()
   if (token) headers['Authorization'] = `Bearer ${token}`
@@ -288,8 +373,40 @@ async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new ApiError(0, 'Сервер недоступен. Проверьте, что backend запущен на порту 8000.')
   }
   if (res.status === 401) {
-    setToken(null)
-    throw new ApiError(401, 'Сессия истекла. Войдите снова.')
+    // Parse the body FIRST: the backend signals TOTP via 401 with a
+    // nested {"detail": {"detail": "totp_required", ...}} body, and a
+    // wrong password via a flat {"detail": "Неверный email или пароль"}.
+    // The old code threw "Сессия истекла" for every 401 before looking
+    // at the body, which made 2FA login impossible (Auth.tsx only shows
+    // the TOTP field when err.code === 'totp_required').
+    let msg = 'Сессия истекла. Войдите снова.'
+    let code: string | undefined
+    try {
+      const data = await res.json()
+      code = extractErrorCode(data)
+      const bodyMsg = errorMessage(data, '')
+      if (bodyMsg) msg = bodyMsg
+    } catch { /* keep defaults */ }
+    // TOTP challenge: not a session problem — hand the code to Auth.tsx.
+    if (code === 'totp_required') {
+      throw new ApiError(401, msg, code)
+    }
+    if (isAuthFlowPath(path)) {
+      throw new ApiError(401, msg, code)
+    }
+    // Session 401 (expired/invalid access token): try the refresh token
+    // once, then retry the original request once.
+    if (!_retried && getRefreshToken()) {
+      if (await tryRefresh()) {
+        return req<T>(path, init, true)
+      }
+    }
+    // Refresh failed (revoked/expired refresh token) or no refresh token
+    // stored (e.g. page reloaded after the access cookie expired): the
+    // session is dead. Clear everything, let AuthProvider sign out.
+    clearTokens()
+    notifySessionExpired()
+    throw new ApiError(401, 'Сессия истекла. Войдите снова.', 'session_expired')
   }
   if (!res.ok) {
     let msg = `Ошибка ${res.status}`
@@ -297,10 +414,7 @@ async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
     try {
       const data = await res.json()
       msg = errorMessage(data, msg)
-      const detail = (data as Record<string, unknown>)?.detail
-      if (detail && typeof detail === 'object' && typeof (detail as Record<string, unknown>).detail === 'string') {
-        code = (detail as Record<string, unknown>).detail as string
-      }
+      code = extractErrorCode(data)
     } catch { /* keep default */ }
     throw new ApiError(res.status, msg, code)
   }
@@ -311,9 +425,18 @@ async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
 export const api = {
   tariffs: () => req<Tariff[]>('/tariffs'),
   register: (body: { email: string; password: string; name: string; user_type: string; consent?: boolean }) =>
-    req<{ access_token: string; user: User }>('/auth/register', { method: 'POST', body: JSON.stringify(body) }),
+    req<{ access_token: string; refresh_token: string; user: User }>('/auth/register', { method: 'POST', body: JSON.stringify(body) }),
   login: (email: string, password: string, totp_code?: string) =>
-    req<{ access_token: string; user: User }>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password, totp_code: totp_code || '' }) }),
+    req<{ access_token: string; refresh_token: string; user: User }>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password, totp_code: totp_code || '' }) }),
+  /** Refresh the session with the stored refresh token (rotates it).
+   *  The deleted dead-code version sent no body and expected only an
+   *  access token back; POST /auth/refresh requires {refresh_token} in
+   *  the body and returns a fresh {access_token, refresh_token} pair. */
+  refresh: async () => {
+    const pair = await tryRefresh()
+    if (!pair) throw new ApiError(401, 'Сессия истекла. Войдите снова.', 'session_expired')
+    return pair
+  },
   me: () => req<User>('/auth/me'),
   forgot: (email: string) => req<{ ok: boolean }>('/auth/forgot', { method: 'POST', body: JSON.stringify({ email }) }),
   sessions: () => req<{ id: string; device: string; created_at: string }[]>('/auth/sessions'),
