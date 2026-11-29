@@ -678,6 +678,9 @@ export function sendMessageStream(
           },
         );
       } else {
+        // Второй 401 подряд (обновили токен, а стрим всё равно отклонён —
+        // например, пользователя удалили): сессия мертва, уходим на вход.
+        if (xhr.status === 401) notifySessionExpired();
         let msg = `Ошибка ${xhr.status}`;
         try {
           const json = JSON.parse(xhr.responseText);
