@@ -110,6 +110,27 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   платёж»); the same contract with the deposit clause paraphrased must
   return an empty `missing` list. Tests:
   `backend/tests/test_clause_diff.py`.
+- Deadlines calculator (идея #13, `backend/app/deadlines.py`, stdlib only, no DB):
+  публичные эндпоинты без авторизации и тарифа, как каталог шаблонов.
+  `GET /api/deadlines` — 10 видов сроков: `{id, title, article, unit, value,
+  description, note}`. `POST /api/deadlines/calculate` `{kind, event_date:
+  "YYYY-MM-DD"}` → `{kind, title, article, event_date, raw_deadline,
+  deadline, shifted, shift_reason, note}`. Правила: месяцы/годы прибавляются
+  календарно с усечением до последнего дня месяца (31.01 + 1 мес. = 28.02);
+  сроки в днях считаются со дня, следующего за датой события; если последний
+  день выпадает на выходной или официальный нерабочий праздничный день —
+  перенос на следующий рабочий день (ГПК РФ ст. 108; ГК РФ ст. 193).
+  Праздники 2026–2027 в `HOLIDAYS_BY_YEAR` (ст. 112 ТК РФ: 1–8 янв, 23 фев,
+  8 мар, 1 мая, 9 мая, 12 июн, 4 ноя) — при наступлении нового года сверить
+  с производственным календарём. Неизвестный вид срока или плохая дата → 422.
+  Виды: appeal-civil (ГПК 321, 1 мес.), appeal-arbitration (АПК 259, 1 мес.),
+  cassation-civil (ГПК 376.1, 3 мес.), cassation-arbitration (АПК 276, 2 мес.),
+  appeal-admin-offence (КоАП 30.3, 10 сут.), appeal-criminal (УПК 389.4,
+  10 сут.), appeal-administrative (КАС 295, 1 мес.), complaint-bailiff
+  (229-ФЗ 122, 10 дн.), consumer-return (ЗоЗПП 25, 14 дн., день покупки
+  не считается), limitation-general (ГК 196, 3 года).
+  Фронтенд: страница `/app/deadlines` (`frontend/src/pages/Deadlines.tsx`).
+  Мобильный экран пока отсутствует — API готов для будущего экрана.
 - Library/settings/billing/admin:
   `GET/PUT /api/settings` (profile, chats, documents, notifications, security, data, appearance),
   `GET/PUT /api/settings/admin` (admin only: models, search whitelist, prompts, tariffs),

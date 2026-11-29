@@ -140,6 +140,28 @@ export interface TemplateCategory {
   count?: number
 }
 
+export interface DeadlineKind {
+  id: string
+  title: string
+  article: string
+  unit: 'days' | 'months' | 'years'
+  value: number
+  description: string
+  note?: string
+}
+
+export interface DeadlineResult {
+  kind: string
+  title: string
+  article: string
+  event_date: string
+  raw_deadline: string
+  deadline: string
+  shifted: boolean
+  shift_reason: string | null
+  note: string
+}
+
 export interface User {
   id?: string
   email: string
@@ -298,6 +320,10 @@ export const api = {
     return req<Template[]>(`/templates/public${s ? `?${s}` : ''}`)
   },
   getTemplate: (slug: string) => req<Template>(`/templates/${slug}`),
+  // Калькулятор процессуальных сроков (идея #13): публичные эндпоинты.
+  listDeadlines: () => req<DeadlineKind[]>('/deadlines'),
+  calculateDeadline: (kind: string, event_date: string) =>
+    req<DeadlineResult>('/deadlines/calculate', { method: 'POST', body: JSON.stringify({ kind, event_date }) }),
   createDocument: (template_slug: string, answers: Record<string, string>) =>
     req<DocItem>('/documents', { method: 'POST', body: JSON.stringify({ template_slug, answers }) }),
   listDocuments: () => req<DocItem[]>('/documents'),
