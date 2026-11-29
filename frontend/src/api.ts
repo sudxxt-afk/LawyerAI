@@ -287,6 +287,54 @@ export interface Indexation208Result {
   note: string
 }
 
+export interface LimitationEventType {
+  id: string
+  title: string
+  description: string
+  fields: string[]
+  kinds?: { id: string; title: string }[]
+}
+
+export interface LimitationInfo {
+  article: string
+  plenum: string
+  verified: string
+  general_years: number
+  cap_years: number
+  extension_months: number
+  event_types: LimitationEventType[]
+  article_208_exceptions: string[]
+  note: string
+}
+
+export interface LimitationEvent {
+  type: string
+  date?: string
+  kind?: string
+  start?: string
+  end?: string
+  description?: string
+}
+
+export interface LimitationResult {
+  start_date: string
+  effective_start: string
+  violation_date: string
+  base_deadline: string
+  raw_deadline: string
+  deadline: string
+  shifted: boolean
+  shift_reason: string | null
+  cap_date: string
+  cap_applied: boolean
+  cap_exempt: boolean
+  days_left: number
+  expired: boolean
+  as_of: string
+  steps: string[]
+  note: string
+}
+
 export interface GosposhlinaResult {
   kind: string
   title: string
@@ -809,6 +857,9 @@ export const api = {
   getIndexation208Info: () => req<Indexation208Info>('/indexation-208'),
   calculateIndexation208: (amount: number, decision_date: string, execution_date: string, months: { month: string; cpi: number }[]) =>
     req<Indexation208Result>('/indexation-208/calculate', { method: 'POST', body: JSON.stringify({ amount, decision_date, execution_date, months }) }),
+  getLimitationPeriodInfo: () => req<LimitationInfo>('/limitation-period'),
+  calculateLimitationPeriod: (start_date: string, violation_date: string | undefined, events: LimitationEvent[]) =>
+    req<LimitationResult>('/limitation-period/calculate', { method: 'POST', body: JSON.stringify({ start_date, ...(violation_date ? { violation_date } : {}), events }) }),
   listGosposhlina: () => req<GosposhlinaKind[]>('/gosposhlina'),
   calculateGosposhlina: (kind: string, amount?: number, payer?: 'individual' | 'legal') =>
     req<GosposhlinaResult>('/gosposhlina/calculate', { method: 'POST', body: JSON.stringify({ kind, amount, payer }) }),
