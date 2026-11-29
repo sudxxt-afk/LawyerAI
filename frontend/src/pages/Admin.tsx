@@ -109,7 +109,7 @@ export default function Admin() {
     }
     catch (err) { push(err instanceof ApiError ? err.message : backendDownMessage()) }
   }
-  const actQuality = async (id: string, action: 'reviewed' | 'dismissed') => {
+  const actQuality = async (id: number, action: 'reviewed' | 'dismissed') => {
     try {
       await api.adminQualityAction(id, action)
       setQuality((prev) => prev.filter((q) => q.id !== id))
