@@ -98,7 +98,7 @@ export default function Documents() {
             <input id="new-name" className="input" value={newName} onChange={(e) => setNewName(e.target.value)} /></div>
           <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
             <button className="btn btn-ghost" onClick={() => setRenameDoc(null)}>Отмена</button>
-            <button className="btn" onClick={() => act(() => api.patchDocument(renameDoc.id, { name: newName }), 'Документ переименован.').then(() => setRenameDoc(null))}>Сохранить</button>
+            <button className="btn" onClick={() => act(() => api.renameDocument(renameDoc.id, newName.trim()), 'Документ переименован.').then(() => setRenameDoc(null))} disabled={!newName.trim() || newName.trim() === renameDoc.name}>Сохранить</button>
           </div>
         </Modal>
       )}

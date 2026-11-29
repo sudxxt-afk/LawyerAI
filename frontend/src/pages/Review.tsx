@@ -17,8 +17,17 @@ export default function Review() {
   const [clauseDiff, setClauseDiff] = useState<ClauseDiff | null>(null)
   const [reviewId, setReviewId] = useState<string | null>(null)
 
+  // 5 МБ — лимит бесплатного тарифа из подписи к полю; сервер тоже
+  // проверяет размер по тарифу, но ранняя проверка не тратит загрузку.
+  const MAX_FILE_BYTES = 5 * 1024 * 1024
+
   const submit = async () => {
     if (!file) { setError('Выберите файл DOCX или PDF.'); return }
+    if (file.size > MAX_FILE_BYTES) { setError(`Файл больше 5 МБ (${(file.size / 1024 / 1024).toFixed(1)} МБ). Загрузите файл меньшего размера.`); return }
+    // H11: clear the previous file's results FIRST — if this upload or
+    // getReview fails, the old score/risks/clause-diff must not stay on
+    // screen as if they belonged to the new file.
+    setScore(null); setRisks([]); setClauseDiff(null); setReviewId(null)
     setBusy(true); setError('')
     try {
       const { id } = await api.uploadReview(file, templateSlug.trim() || undefined)
@@ -27,13 +36,24 @@ export default function Review() {
       setScore(res.score); setRisks(res.risks)
       setClauseDiff(res.clause_diff || null)
     } catch (err) {
+      // H11 (error path): the results were already cleared at submit
+      // start; clear again so a half-filled state can never survive a
+      // failure between uploadReview and getReview.
+      setScore(null); setRisks([]); setClauseDiff(null); setReviewId(null)
       setError(err instanceof ApiError ? err.message : backendDownMessage())
     } finally { setBusy(false) }
   }
 
-  const exportPdf = () => {
+  const exportPdf = async () => {
     if (!reviewId) return
-    window.open(`/api/review/${reviewId}/report`, '_blank')
+    try {
+      // Fetched (not window.open): an expired session shows an honest
+      // error / refreshes the token instead of opening a tab with the
+      // backend's bare 401 JSON.
+      await api.downloadReviewPdf(reviewId)
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : backendDownMessage())
+    }
   }
 
   return (
