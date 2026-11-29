@@ -57,6 +57,9 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   `POST /api/chats/{id}/messages/{mid}/retry`,
   `GET /api/chats/{id}/messages/{mid}/stream?offset=0` (SSE resume). Message object:
   `{id, role, content, sources:[{act,article,part,edition_date,url,title}], model, tokens, rating, created_at}`.
+  Lawyer-mode messages also carry `retrieval: {mode: "hybrid"|"hybrid_no_rerank"|"tfidf"|"unavailable",
+  degraded: bool, embeddings: bool, reranker: bool, hyde: bool}` (on the POST JSON and on the SSE
+  `done` event); UI should show a degraded indicator when `degraded` is true.
   History pagination (IDEAS.md #10): `GET /chats/{id}/messages` returns
   `{messages:[…], has_more, next_before_id}` — first page is the `limit`
   latest messages in chronological order; `limit` defaults to 20 and is
@@ -68,6 +71,8 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   chunks + `done` with the full message); `offset >= len(content)` yields
   only `done`; a non-assistant message or a foreign chat is 404,
   negative `offset` is 422.
+  Rate endpoint: `reason: null` clears the reason (200); `rating: null` clears the rating;
+  `rating: "1"` now coerces to 1.
 - Lawyer answer structure (7 parts, in Russian): 1 short conclusion, 2 what the law says
   (with act/article/part/edition), 3 what courts say, 4 what to do (steps), 5 risks,
   6 sources (clickable list), 7 next step (buttons: build document / check contract).
@@ -109,6 +114,8 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   DOCX via python-docx, PDF via reportlab.
   Russian sum-in-words: `backend/app/num2words_ru.py` with tests.
 - Review: `POST /api/review/upload` (docx/pdf/txt upload → text extract;
+  Upload writes nothing to `backend/uploads/` anymore (parsed from memory); DOCX decompression
+  bounded (50 MB / 1000 entries); PDF page limit 200 enforced before parsing.
   optional form field `template_slug` — reference template for clause-diff,
   see below), `GET /api/review/{id}` returns
   `{score, risks:[{clause, risk, level, norm:{act,article}, suggestion}],
@@ -180,9 +187,11 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   или плохой формат даты → 422. Мобильного экрана нет — API готов для
   будущего экрана. Фронтенд: страница `/app/interest-395`
   (`frontend/src/pages/Interest395.tsx`).
+  NaN/Infinity/amount > 10^12 → 422 with a plain message; max amount 1 000 000 000 000 ₽.
 - Library/settings/billing/admin:
   `GET/PUT /api/settings` (profile, chats, documents, notifications, security, data, appearance),
   `GET/PUT /api/settings/admin` (admin only: models, search whitelist, prompts, tariffs),
+  Settings PUT now deep-merges and returns the same shape as GET; non-dict section → 422.
   `GET /api/prompts`, `POST /api/prompts` (versioned), `GET /api/tariffs`,
   `POST /api/billing/subscribe` (mock provider), `GET /api/billing/invoices`,
   `POST /api/billing/cancel-autorenew`, `GET /api/admin/stats`, `GET /api/admin/users`,
