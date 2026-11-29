@@ -56,6 +56,11 @@ def test_create_and_download_docx_pdf(client, user_headers):
 
 def test_patch_creates_new_version(client, user_headers):
     headers, _ = user_headers
+    # H3: a patch WITH answers mints a new version and counts against
+    # the monthly docs limit, so a free user (1 doc/month) cannot patch
+    # after creating one document. Upgrade to pro for this flow.
+    assert client.post("/api/billing/subscribe",
+                       json={"tariff": "pro"}, headers=headers).status_code == 200
     slug, answers = _fill(client, headers)
     doc_id = client.post("/api/documents",
                          json={"template_slug": slug, "answers": answers},
@@ -97,6 +102,11 @@ def test_validation_errors(client, user_headers):
 
 def test_trash_restore_duplicate(client, user_headers):
     headers, _ = user_headers
+    # H3: a duplicate is a new document and counts against the monthly
+    # docs limit — a free user (1 doc/month) gets 402 after creating
+    # one document. Upgrade to pro for this flow.
+    assert client.post("/api/billing/subscribe",
+                       json={"tariff": "pro"}, headers=headers).status_code == 200
     slug, answers = _fill(client, headers)
     doc_id = client.post("/api/documents",
                          json={"template_slug": slug, "answers": answers},

@@ -197,8 +197,16 @@ async def billing_webhook(request: Request, db: Session = Depends(get_db)):
     if amount_kopecks < 0:
         raise HTTPException(400, "Некорректные данные платежа")
     # The user comes from the order, never from the request body.
-    if payload.get("user_id") is not None and int(payload["user_id"]) != payment.user_id:
-        raise HTTPException(400, "user_id не совпадает с заказом")
+    # M-A7: the int() conversion is guarded — a malformed signed
+    # payload gets a 400, not a 500 (which would trigger futile
+    # provider retries).
+    if payload.get("user_id") is not None:
+        try:
+            payload_user_id = int(payload["user_id"])
+        except (TypeError, ValueError):
+            raise HTTPException(400, "Некорректные данные платежа")
+        if payload_user_id != payment.user_id:
+            raise HTTPException(400, "user_id не совпадает с заказом")
     if status == "paid":
         expected = _expected_amount_kopecks(payment.tariff, payment.period)
         if amount_kopecks != expected:

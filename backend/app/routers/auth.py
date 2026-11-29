@@ -8,8 +8,6 @@
 - Cookie: HttpOnly SameSite=Lax access-token cookie + token in body.
 - Password change / DELETE session -> revoke ALL user sessions.
 """
-import hashlib
-import hmac
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -111,6 +109,22 @@ class ChangePasswordIn(BaseModel):
     new_password: str
 
 
+class StepUpIn(BaseModel):
+    """Step-up proof for sensitive actions (M-S3): the current password
+    OR a valid TOTP code. Either one suffices; at least one is required."""
+    password: str = ""
+    totp_code: str = ""
+
+
+def _require_step_up(user: User, data: "StepUpIn | None"):
+    """Raise 401 unless the request carries a valid step-up proof."""
+    data = data or StepUpIn()
+    if auth_mod.verify_step_up(user, data.password, data.totp_code):
+        return
+    raise HTTPException(
+        401, "Требуется подтверждение: текущий пароль или код 2FA")
+
+
 class TotpEnableIn(BaseModel):
     code: str
 
@@ -171,7 +185,15 @@ def register(data: RegisterIn, request: Request, response: Response,
     if err:
         raise HTTPException(400, err)
     if db.query(User).filter_by(email=data.email.lower()).first():
-        raise HTTPException(400, "Пользователь с таким email уже существует")
+        # Email-existence leak (review LOW): the response must not
+        # confirm that the email is taken, and the attempt is rate
+        # limited like any other registration (main.py no longer exempts
+        # duplicates). Full indistinguishability would need a
+        # confirmation-email flow; the neutral message + 3/hour/IP limit
+        # is the fix within this codebase.
+        raise HTTPException(
+            400, "Не удалось создать аккаунт с этим email. Проверьте "
+                 "введённые данные или войдите в существующий аккаунт.")
     user = User(email=data.email.lower(),
                 password_hash=auth_mod.hash_password(data.password),
                 name=data.name, user_type=data.user_type,
@@ -196,35 +218,80 @@ def login(data: LoginIn, request: Request, response: Response,
     if not user or not auth_mod.verify_password(data.password, user.password_hash):
         _record_fail(ip, data.email)
         raise HTTPException(401, "Неверный email или пароль")
+    # M-A2: the blocked-account check runs BEFORE the rehash commit, so
+    # a blocked account never gets a password-hash rewrite on login.
+    if not user.is_active:
+        raise HTTPException(403, "Аккаунт заблокирован")
     # Legacy bcrypt hashes are transparently upgraded to argon2id on
     # the first successful login (no user action, no API change).
     if auth_mod.needs_rehash(user.password_hash):
         user.password_hash = auth_mod.hash_password(data.password)
         db.commit()
-    if not user.is_active:
-        raise HTTPException(403, "Аккаунт заблокирован")
     if user.totp_enabled:
         code = (data.totp_code or "").strip()
         ok = False
-        if code and user.totp_secret:
-            ok = pyotp.TOTP(user.totp_secret).verify(code, valid_window=1)
+        secret = auth_mod.decrypt_totp_secret(user.totp_secret or "")
+        if code and secret:
+            ok = pyotp.TOTP(secret).verify(code, valid_window=1)
         if not ok and code:
-            # one-time backup code?
+            # one-time backup code? (salted slow hash, M-S7 scheme)
             import json as _json
             hashes = _json.loads(user.backup_codes_json or "[]")
-            h = auth_mod.hash_backup_code(code)
-            if h in hashes:
-                hashes.remove(h)
+            matched = next((h for h in hashes
+                            if auth_mod.verify_backup_code(code, h)), None)
+            if matched is not None:
+                hashes.remove(matched)
                 user.backup_codes_json = _json.dumps(hashes)
                 db.commit()
                 ok = True
         if not ok:
+            # M-S2: a wrong TOTP/backup code counts toward lockout like
+            # a wrong password — otherwise the 6-digit code is
+            # brute-forceable forever. An empty code is just the initial
+            # challenge ("enter your code"), not a failed guess.
+            if code:
+                _record_fail(ip, data.email)
             raise HTTPException(401, {"detail": "totp_required",
                                       "message": "Введите код из приложения-аутентификатора"})
+        # H5: a legacy plaintext secret that just verified is
+        # re-encrypted on this successful use.
+        if secret and not auth_mod.is_totp_secret_encrypted(
+                user.totp_secret or ""):
+            user.totp_secret = auth_mod.encrypt_totp_secret(secret)
+            db.commit()
     _clear_fails(ip, data.email)
     tokens = _issue_tokens(db, user, request)
     _set_cookie(response, tokens["access_token"])
     return {"user": _user_out(user), **tokens}
+
+
+def _handle_refresh_reuse(token: str, db: Session):
+    """Refresh-token reuse detection (M-S8).
+
+    A refresh token that fails the revocation check in decode_token is
+    either garbage — or a token that was already rotated. If it was
+    rotated (a revoked session row exists for its jti) AND the user
+    still has a live session (the attacker's rotated session), the token
+    was stolen: revoke the whole family and write an audit row. If no
+    live session remains (e.g. the user logged out), it is just a dead
+    token — plain 401, no alarm.
+    """
+    payload = auth_mod.decode_token_payload(token, expected_type="refresh")
+    if not payload:
+        return
+    old = db.query(DbSession).filter_by(
+        refresh_jti=payload.get("jti")).first()
+    if not old or not old.revoked:
+        return
+    live = db.query(DbSession).filter_by(
+        user_id=old.user_id, revoked=False).first()
+    if not live:
+        return
+    _revoke_all_sessions(db, old.user_id)
+    audit(db, old.user_id, "refresh_token_reuse", "session",
+          payload.get("jti"),
+          after={"reason": "revoked refresh token presented again; "
+                          "all sessions revoked"})
 
 
 @router.post("/auth/refresh")
@@ -233,9 +300,12 @@ def refresh(body: dict, request: Request, response: Response,
     payload = auth_mod.decode_token(body.get("refresh_token", ""), db,
                                     expected_type="refresh")
     if not payload:
+        _handle_refresh_reuse(body.get("refresh_token", ""), db)
         raise HTTPException(401, "Недействительный refresh-токен")
     user = db.get(User, int(payload["sub"]))
-    if not user:
+    # M-A2: a blocked/deleted account must not keep refreshing until
+    # its 7-day token expires.
+    if not user or not user.is_active or user.deleted_at:
         raise HTTPException(401, "Пользователь не найден")
     # rotation: revoke the old session row, issue a fresh pair
     old = db.query(DbSession).filter_by(refresh_jti=payload.get("jti")).first()
@@ -331,8 +401,7 @@ def reset(data: ResetIn, db: Session = Depends(get_db)):
         row.used = True
         db.commit()
         raise HTTPException(400, "Превышено число попыток, запросите новый код")
-    if not hmac.compare_digest(
-            hashlib.sha256(data.code.encode()).hexdigest(), row.code_hash):
+    if not auth_mod.verify_reset_code(data.code, row.code_hash):
         row.attempts += 1
         db.commit()
         raise HTTPException(400, "Неверный код")
@@ -348,12 +417,19 @@ def reset(data: ResetIn, db: Session = Depends(get_db)):
 
 # --- 2FA (TOTP) ---
 @router.post("/auth/2fa/setup")
-def setup_2fa(user: User = Depends(get_current_user),
+def setup_2fa(data: StepUpIn | None = None,
+              user: User = Depends(get_current_user),
               db: Session = Depends(get_db)):
+    # M-S3: setup needs step-up auth — a stolen session alone must not
+    # let an attacker plant their own authenticator (setup returns the
+    # secret, so setup+enable would lock the victim out). A password
+    # is required here (2FA is not enabled yet, so no TOTP exists).
+    _require_step_up(user, data)
     if user.totp_enabled:
         raise HTTPException(400, "2FA уже включена")
     secret = pyotp.random_base32()
-    user.totp_secret = secret
+    # H5: the secret is stored encrypted, never verbatim.
+    user.totp_secret = auth_mod.encrypt_totp_secret(secret)
     db.commit()
     uri = pyotp.TOTP(secret).provisioning_uri(name=user.email, issuer_name="LawyerAI")
     return {"secret": secret, "otpauth_url": uri}
@@ -364,9 +440,14 @@ def enable_2fa(data: TotpEnableIn, user: User = Depends(get_current_user),
                db: Session = Depends(get_db)):
     if not user.totp_secret:
         raise HTTPException(400, "Сначала выполните настройку 2FA")
-    if not pyotp.TOTP(user.totp_secret).verify(data.code.strip(), valid_window=1):
+    # M-S3: the code itself is the step-up proof (possession of the
+    # authenticator) — no extra password is needed here.
+    secret = auth_mod.decrypt_totp_secret(user.totp_secret)
+    if not secret or not pyotp.TOTP(secret).verify(data.code.strip(), valid_window=1):
         raise HTTPException(400, "Неверный код")
     user.totp_enabled = True
+    # H5: a legacy plaintext secret that just verified is re-encrypted.
+    user.totp_secret = auth_mod.encrypt_totp_secret(secret)
     import json as _json
     codes = auth_mod.generate_backup_codes()
     user.backup_codes_json = _json.dumps(
@@ -382,7 +463,10 @@ def disable_2fa(data: TotpEnableIn, user: User = Depends(get_current_user),
                 db: Session = Depends(get_db)):
     if not user.totp_enabled:
         raise HTTPException(400, "2FA не включена")
-    if not pyotp.TOTP(user.totp_secret).verify(data.code.strip(), valid_window=1):
+    # M-S3: the code itself is the step-up proof (possession of the
+    # authenticator) — a stolen session alone cannot switch 2FA off.
+    secret = auth_mod.decrypt_totp_secret(user.totp_secret or "")
+    if not secret or not pyotp.TOTP(secret).verify(data.code.strip(), valid_window=1):
         raise HTTPException(400, "Неверный код")
     user.totp_enabled = False
     user.totp_secret = ""

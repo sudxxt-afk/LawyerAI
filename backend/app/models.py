@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 
 from sqlalchemy import (Boolean, Column, DateTime, Float, ForeignKey, Integer,
-                        String, Text)
+                        String, Text, UniqueConstraint)
 from sqlalchemy.orm import relationship
 
 from .db import Base
@@ -28,7 +28,10 @@ class User(Base):
     role = Column(String(20), default="user")  # user|support|admin
     is_active = Column(Boolean, default=True)
     totp_enabled = Column(Boolean, default=False)
-    totp_secret = Column(String(64), default="")
+    # H5: Fernet-encrypted ("enc:v1:...") since the fix; legacy plaintext
+    # secrets still verify and are re-encrypted on next use. 255 chars:
+    # a Fernet token for a 16-char secret is ~120 chars.
+    totp_secret = Column(String(255), default="")
     backup_codes_json = Column(Text, default="[]")  # sha256 hashes, one-time
     consent_given = Column(Boolean, default=False)  # 152-FZ consent at registration
     created_at = Column(DateTime, default=_now)
@@ -137,6 +140,12 @@ class KnowledgeChunk(Base):
 
 class UsageCounter(Base):
     __tablename__ = "usage_counters"
+    # H6: one counter row per (user, day) — enforced in DDL for fresh
+    # DBs; pre-existing DBs get the equivalent unique index from
+    # db.ensure_schema(). Without it, concurrent first-of-day inserts
+    # create duplicate rows and check_limit undercounts.
+    __table_args__ = (UniqueConstraint("user_id", "date",
+                                       name="uq_usage_counters_user_date"),)
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     date = Column(String(10), nullable=False)  # YYYY-MM-DD
@@ -212,11 +221,13 @@ class Review(Base):
 
 
 class PasswordReset(Base):
-    """Reset codes: only sha256 hash stored, TTL 10 min, max 5 attempts."""
+    """Reset codes: salted slow hash (M-S7, pbkdf2) in DB, TTL 10 min,
+    max 5 attempts, one active. The column is 255 chars: the pbkdf2
+    format ``pbkdf2$100000$<salt hex>$<hash hex>`` is ~111 chars."""
     __tablename__ = "password_resets"
     id = Column(Integer, primary_key=True)
     email = Column(String(255), index=True, nullable=False)
-    code_hash = Column(String(64), nullable=False)
+    code_hash = Column(String(255), nullable=False)
     expires_at = Column(DateTime, nullable=False)
     attempts = Column(Integer, default=0)
     used = Column(Boolean, default=False)

@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from ..contracts import GENERATED_DIR, build_docx, build_pdf, render_template, _select_options
 from ..db import get_db
-from ..deps import bump_counter, check_limit, get_current_user
+from ..deps import check_and_bump, get_current_user
 from ..models import Document, DocumentVersion, Template, User
 from ..num2words_ru import sum_to_words
 from ..validation import (validate_date, validate_email, validate_inn,
@@ -186,7 +186,10 @@ def create_document(data: DocumentCreate, user: User = Depends(get_current_user)
                     db: Session = Depends(get_db)):
     template = _load_template(db, data.template_slug)
     _validate_answers(template, data.answers)
-    check_limit(db, user, "docs")
+    # H6: atomic reserve (check + bump in one UPDATE) instead of the
+    # old check-then-bump, so concurrent creates cannot all pass a
+    # 1-doc/month limit.
+    check_and_bump(db, user, "docs")
     answers = _enrich_answers(template, data.answers)
     doc = Document(user_id=user.id, template_slug=data.template_slug,
                    title=data.title or template.get("title", "Документ"))
@@ -198,7 +201,6 @@ def create_document(data: DocumentCreate, user: User = Depends(get_current_user)
                            answers_json=json.dumps(answers, ensure_ascii=False),
                            docx_path=docx_path, pdf_path=pdf_path))
     db.commit()
-    bump_counter(db, user.id, "docs")
     return {**_doc_out(doc, db), "preview": render_template(template, answers)}
 
 
@@ -227,8 +229,25 @@ def patch_document(doc_id: int, data: DocumentPatch,
     doc = db.query(Document).filter_by(id=doc_id, user_id=user.id).first()
     if not doc:
         raise HTTPException(404, "Документ не найден")
+    # H4: title-only patch — PATCH with only {"title": "..."} renames
+    # the document WITHOUT a new version and WITHOUT regenerating
+    # files. (Before, answers defaulted to {} and _validate_answers
+    # always 422'd on templates with required fields, so in-app Rename
+    # was broken end-to-end.) A title-only patch does not consume the
+    # monthly docs limit: no new document is produced.
+    if not data.answers:
+        if not data.title:
+            raise HTTPException(
+                400, "Нечего обновлять: укажите title или answers")
+        doc.title = data.title
+        doc.updated_at = datetime.now(timezone.utc).replace(tzinfo=None)
+        db.commit()
+        return _doc_out(doc, db)
     template = _load_template(db, doc.template_slug)
     _validate_answers(template, data.answers)
+    # H3: a patch WITH answers mints a new version with freshly
+    # generated files — it counts against the monthly docs limit.
+    check_and_bump(db, user, "docs")
     answers = _enrich_answers(template, data.answers)
     doc.current_version += 1
     if data.title:
@@ -313,6 +332,9 @@ def duplicate_document(doc_id: int, user: User = Depends(get_current_user),
     doc = db.query(Document).filter_by(id=doc_id, user_id=user.id).first()
     if not doc:
         raise HTTPException(404, "Документ не найден")
+    # H3: a duplicate is a new Document row with freshly generated
+    # files — it counts against the monthly docs limit.
+    check_and_bump(db, user, "docs")
     template = _load_template(db, doc.template_slug)
     latest = db.query(DocumentVersion).filter_by(
         document_id=doc.id).order_by(DocumentVersion.version.desc()).first()

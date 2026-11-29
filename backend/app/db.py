@@ -42,3 +42,32 @@ def ensure_schema():
             logger.info("schema: added reviews.clause_diff_json")
     except Exception:
         logger.warning("schema: ensure_schema failed", exc_info=True)
+    # H6: one counter row per (user, day) on pre-existing DBs.
+    # SQLite cannot add a UNIQUE constraint via ALTER TABLE, but a
+    # unique index enforces the same thing (works on Postgres too).
+    # If duplicate rows already exist the index build fails and is
+    # logged; deps._today_counter merges duplicates in code instead.
+    try:
+        with engine.begin() as conn:
+            conn.execute(text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS "
+                "uq_usage_counters_user_date ON usage_counters "
+                "(user_id, date)"))
+    except Exception:
+        logger.warning("schema: usage_counters unique index failed",
+                       exc_info=True)
+    # H5/M-S7: wider columns for the encrypted TOTP secret and the
+    # salted reset-code hash. SQLite ignores VARCHAR lengths, so this
+    # only matters on Postgres; it never raises.
+    if engine.dialect.name == "postgresql":
+        try:
+            with engine.begin() as conn:
+                conn.execute(text(
+                    "ALTER TABLE users ALTER COLUMN totp_secret "
+                    "TYPE VARCHAR(255)"))
+                conn.execute(text(
+                    "ALTER TABLE password_resets ALTER COLUMN code_hash "
+                    "TYPE VARCHAR(255)"))
+        except Exception:
+            logger.warning("schema: widening totp/code_hash failed",
+                           exc_info=True)
