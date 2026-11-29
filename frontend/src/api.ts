@@ -390,7 +390,11 @@ async function req<T>(path: string, init: RequestInit = {}, _retried = false): P
   let res: Response
   try {
     res = await fetch(`${API_BASE}${path}`, { ...init, credentials: 'include', headers: { ...headers, ...(init.headers as Record<string, string> | undefined) } })
-  } catch {
+  } catch (err) {
+    // An aborted request (debounced search, unmounted page) is not a
+    // dead backend: let the caller ignore it instead of showing
+    // "Сервер недоступен".
+    if (err instanceof DOMException && err.name === 'AbortError') throw err
     throw new ApiError(0, 'Сервер недоступен. Проверьте, что backend запущен на порту 8000.')
   }
   if (res.status === 401) {
@@ -443,6 +447,58 @@ async function req<T>(path: string, init: RequestInit = {}, _retried = false): P
   return res.json() as Promise<T>
 }
 
+/** Raw-fetch callers (uploadReview, streamChatMessage, exportData) bypass
+ *  req(), so they need the same 401 contract by hand: on 401 try the
+ *  refresh token once and retry the request once; if refresh fails (or
+ *  there is no refresh token) the session is dead — clear tokens, fire
+ *  the session-expired event so AuthProvider signs the user out, and
+ *  throw a session-expired ApiError instead of a misleading raw detail.
+ *  `doFetch` receives fresh auth headers so the retry is built the same
+ *  way as the first attempt. */
+async function fetchWithAuth(
+  doFetch: (headers: Record<string, string>) => Promise<Response>,
+  _retried = false,
+): Promise<Response> {
+  const headers: Record<string, string> = { 'X-Requested-With': 'XMLHttpRequest' }
+  const token = getToken()
+  if (token) headers['Authorization'] = `Bearer ${token}`
+  let res: Response
+  try {
+    res = await doFetch(headers)
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') throw err
+    throw new ApiError(0, 'Сервер недоступен. Проверьте, что backend запущен на порту 8000.')
+  }
+  if (res.status === 401 && !_retried && getRefreshToken()) {
+    if (await tryRefresh()) return fetchWithAuth(doFetch, true)
+  }
+  if (res.status === 401) {
+    clearTokens()
+    notifySessionExpired()
+    throw new ApiError(401, 'Сессия истекла. Войдите снова.', 'session_expired')
+  }
+  return res
+}
+
+/** Error message from a non-OK raw-fetch response, parsed like req(). */
+async function rawError(res: Response): Promise<ApiError> {
+  let msg = `Ошибка ${res.status}`
+  try { msg = errorMessage(await res.json(), msg) } catch { /* keep default */ }
+  return new ApiError(res.status, msg)
+}
+
+/** Id type drift: the backend returns numeric ids for chats, messages
+ *  and documents, while the frontend types them as string. Coerce once,
+ *  at the API boundary, so a numeric id never leaks into a comparison,
+ *  a localStorage key or a URL — and so a synthetic string id can never
+ *  again pass type-checking into a route that declares `mid: int`. */
+function withStringId<T extends { id: unknown }>(row: T): T & { id: string } {
+  return { ...row, id: String(row.id) }
+}
+function withStringIds<T extends { id: unknown }>(rows: T[]): (T & { id: string })[] {
+  return rows.map(withStringId)
+}
+
 export const api = {
   tariffs: () => req<Tariff[]>('/tariffs'),
   register: (body: { email: string; password: string; name: string; user_type: string; consent?: boolean }) =>
@@ -460,13 +516,23 @@ export const api = {
   },
   me: () => req<User>('/auth/me'),
   forgot: (email: string) => req<{ ok: boolean }>('/auth/forgot', { method: 'POST', body: JSON.stringify({ email }) }),
+  /** Смена пароля из настроек: требует текущий пароль. Backend при
+   *  успехе отзывает ВСЕ сессии, включая текущую, — вызывающий код
+   *  должен после успеха разлогинить пользователя и отправить на /login. */
+  changePassword: (old_password: string, new_password: string) =>
+    req<{ ok: boolean; message?: string }>('/auth/change-password', { method: 'POST', body: JSON.stringify({ old_password, new_password }) }),
+  /** Сброс пароля по коду из письма (POST /auth/reset). Пока SMTP не
+   *  настроен, forgot вернёт 503 — форма честно покажет эту ошибку. */
+  resetPassword: (email: string, code: string, new_password: string) =>
+    req<{ ok: boolean }>('/auth/reset', { method: 'POST', body: JSON.stringify({ email, code, new_password }) }),
   sessions: () => req<{ id: string; device: string; created_at: string }[]>('/auth/sessions'),
   deleteSession: (id: string) => req(`/auth/sessions/${id}`, { method: 'DELETE' }),
   logout: () => req('/auth/logout', { method: 'POST' }).catch(() => undefined),
 
-  listChats: (mode?: string) => req<Chat[]>(`/chats${mode ? `?mode=${mode}` : ''}`),
+  listChats: (mode?: string) =>
+    req<Chat[]>(`/chats${mode ? `?mode=${mode}` : ''}`).then(withStringIds),
   createChat: (mode: 'general' | 'lawyer', title?: string) =>
-    req<Chat>('/chats', { method: 'POST', body: JSON.stringify({ mode, title }) }),
+    req<Chat>('/chats', { method: 'POST', body: JSON.stringify({ mode, title }) }).then(withStringId),
   deleteChat: (id: string) => req(`/chats/${id}`, { method: 'DELETE' }),
   pinChat: (id: string) => req(`/chats/${id}/pin`, { method: 'POST' }),
   // Paginated history: first page = latest `limit` messages; pass
@@ -476,19 +542,22 @@ export const api = {
     if (params?.limit !== undefined) qs.set('limit', String(params.limit))
     if (params?.before_id !== undefined) qs.set('before_id', String(params.before_id))
     const s = qs.toString()
-    return req<MessagePage>(`/chats/${id}/messages${s ? `?${s}` : ''}`)
+    return req<MessagePage>(`/chats/${id}/messages${s ? `?${s}` : ''}`).then((page) => ({
+      ...page,
+      messages: withStringIds(page.messages),
+    }))
   },
-  rateMessage: (chatId: string, mid: string, rating: number) =>
+  rateMessage: (chatId: string, mid: string | number, rating: number) =>
     req(`/chats/${chatId}/messages/${mid}/rate`, { method: 'POST', body: JSON.stringify({ rating }) }),
-  retryMessage: (chatId: string, mid: string) => req<ChatMessage>(`/chats/${chatId}/messages/${mid}/retry`, { method: 'POST' }),
+  retryMessage: (chatId: string, mid: string | number) => req<ChatMessage>(`/chats/${chatId}/messages/${mid}/retry`, { method: 'POST' }).then((m) => withStringId(m)),
 
-  listTemplates: (params?: { q?: string; category?: string; sort?: 'popular' | 'new' | 'name' }) => {
+  listTemplates: (params?: { q?: string; category?: string; sort?: 'popular' | 'new' | 'name'; signal?: AbortSignal }) => {
     const qs = new URLSearchParams()
     if (params?.q) qs.set('q', params.q)
     if (params?.category) qs.set('category', params.category)
     if (params?.sort) qs.set('sort', params.sort)
     const s = qs.toString()
-    return req<Template[]>(`/templates${s ? `?${s}` : ''}`)
+    return req<Template[]>(`/templates${s ? `?${s}` : ''}`, params?.signal ? { signal: params.signal } : {})
   },
   getTemplateCategories: () => req<TemplateCategory[]>('/templates/categories'),
   // Public catalogue for guests: no auth, light payload (slug/title/description).
@@ -506,13 +575,21 @@ export const api = {
   calculateDeadline: (kind: string, event_date: string) =>
     req<DeadlineResult>('/deadlines/calculate', { method: 'POST', body: JSON.stringify({ kind, event_date }) }),
   createDocument: (template_slug: string, answers: Record<string, string>) =>
-    req<DocItem>('/documents', { method: 'POST', body: JSON.stringify({ template_slug, answers }) }),
-  listDocuments: () => req<DocItem[]>('/documents'),
+    req<DocItem>('/documents', { method: 'POST', body: JSON.stringify({ template_slug, answers }) }).then(withStringId),
+  listDocuments: () => req<DocItem[]>('/documents').then(withStringIds),
   patchDocument: (id: string, body: Record<string, unknown>) =>
-    req<DocItem>(`/documents/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+    req<DocItem>(`/documents/${id}`, { method: 'PATCH', body: JSON.stringify(body) }).then(withStringId),
+  /** Переименование документа (H4): контракт с backend — PATCH
+   *  /documents/{id} только с {"title": "..."}; файлы не
+   *  перегенерируются, новая версия не создаётся. НЕ отправлять {name}:
+   *  такого поля у DocumentPatch нет, Pydantic его отбрасывает, а
+   *  answers={} по умолчанию даёт 422 на любом шаблоне с обязательными
+   *  полями. */
+  renameDocument: (id: string, title: string) =>
+    api.patchDocument(id, { title }),
   deleteDocument: (id: string) => req(`/documents/${id}`, { method: 'DELETE' }),
-  restoreDocument: (id: string) => req(`/documents/${id}/restore`, { method: 'POST' }),
-  duplicateDocument: (id: string) => req<DocItem>(`/documents/${id}/duplicate`, { method: 'POST' }),
+  restoreDocument: (id: string) => req<DocItem>(`/documents/${id}/restore`, { method: 'POST' }).then((d) => withStringId(d)),
+  duplicateDocument: (id: string) => req<DocItem>(`/documents/${id}/duplicate`, { method: 'POST' }).then(withStringId),
   // Signed download (C-07): the backend requires a signed URL, so the
   // link is fetched first from POST /documents/{id}/download-link.
   // The old direct /download URL returned 403 in the UI.
@@ -527,15 +604,31 @@ export const api = {
     // Optional reference template for clause-diff (idea 11): when
     // omitted, the backend auto-detects the best-matching template.
     if (templateSlug) fd.append('template_slug', templateSlug)
-    const headers: Record<string, string> = { 'X-Requested-With': 'XMLHttpRequest' }
-    const token = getToken()
-    if (token) headers['Authorization'] = `Bearer ${token}`
-    const res = await fetch(`${API_BASE}/review/upload`, { method: 'POST', headers, body: fd, credentials: 'include' })
-    if (!res.ok) throw new ApiError(res.status, 'Не удалось загрузить файл для проверки')
+    // Same 401 contract as req(): refresh once and retry; a dead session
+    // surfaces as "Сессия истекла", not a generic upload error.
+    const res = await fetchWithAuth((headers) =>
+      fetch(`${API_BASE}/review/upload`, { method: 'POST', headers, body: fd, credentials: 'include' }))
+    if (!res.ok) throw await rawError(res)
     return res.json() as Promise<{ id: string; clause_diff?: ClauseDiff }>
   },
   getReview: (id: string) =>
     req<{ id: string; score: number; risks: { clause: string; risk: string; level: 'high' | 'medium' | 'low'; norm: { act: string; article: string }; suggestion: string }[]; clause_diff?: ClauseDiff }>(`/review/${id}`),
+  /** Скачивание PDF-отчёта проверки: через fetch (а не window.open),
+   *  чтобы истёкшая сессия не открывала новую вкладку с голым 401 JSON
+   *  от backend, а честно показывала "Сессия истекла" или обновляла
+   *  токен и скачивала файл. */
+  downloadReviewPdf: async (id: string) => {
+    const res = await fetchWithAuth((headers) =>
+      fetch(`${API_BASE}/review/${id}/report`, { method: 'GET', headers, credentials: 'include' }))
+    if (!res.ok) throw await rawError(res)
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `review-${id}.pdf`
+    document.body.appendChild(a); a.click(); a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  },
 
   getSettings: () => req<Record<string, unknown>>('/settings'),
   putSettings: (body: Record<string, unknown>) => req('/settings', { method: 'PUT', body: JSON.stringify(body) }),
@@ -559,22 +652,13 @@ export const api = {
   adminUsers: () => req<User[]>('/admin/users'),
   adminQuality: () => req<{ id: string; question: string; answer: string; rating: number | null; created_at: string }[]>('/admin/quality'),
   // POST /export returns a ZIP archive (application/zip), not JSON and
-  // not an email link: the file is downloaded immediately.
+  // not an email link: the file is downloaded immediately. Same 401
+  // contract as req(): refresh once and retry; a dead session throws
+  // "Сессия истекла" instead of a bare "Ошибка 401".
   exportData: async () => {
-    const headers: Record<string, string> = { 'X-Requested-With': 'XMLHttpRequest' }
-    const token = getToken()
-    if (token) headers['Authorization'] = `Bearer ${token}`
-    let res: Response
-    try {
-      res = await fetch(`${API_BASE}/export`, { method: 'POST', headers, credentials: 'include' })
-    } catch {
-      throw new ApiError(0, 'Сервер недоступен. Проверьте, что backend запущен на порту 8000.')
-    }
-    if (!res.ok) {
-      let msg = `Ошибка ${res.status}`
-      try { msg = errorMessage(await res.json(), msg) } catch { /* keep default */ }
-      throw new ApiError(res.status, msg)
-    }
+    const res = await fetchWithAuth((headers) =>
+      fetch(`${API_BASE}/export`, { method: 'POST', headers, credentials: 'include' }))
+    if (!res.ok) throw await rawError(res)
     const blob = await res.blob()
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -593,7 +677,14 @@ export const api = {
 }
 
 /** Stream a chat message. Calls onDelta with each text chunk, onSources with
- *  the sources array when the server sends it, returns the final message. */
+ *  the sources array when the server sends it, returns the final message.
+ *  H8: the SSE `done` event carries the real saved message (`done_msg`
+ *  with numeric `id`, `model`, `tokens`) — that id is returned, so
+ *  rating/retry hit `.../messages/<int>/rate|retry` instead of 422ing on
+ *  a synthetic `msg-<Date.now()>`. If the stream ends without a `done`
+ *  event the answer was never saved server-side, so there is no real id
+ *  to return: throw instead of inventing one — the partial text already
+ *  streamed stays in the bubble, and the caller shows the error. */
 export async function streamChatMessage(
   chatId: string,
   content: string,
@@ -602,32 +693,28 @@ export async function streamChatMessage(
   onSources: (s: Source[]) => void,
   signal: AbortSignal,
 ): Promise<ChatMessage> {
-  const token = getToken()
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-  if (token) headers['Authorization'] = `Bearer ${token}`
-  let res: Response
-  try {
-    res = await fetch(`${API_BASE}/chats/${chatId}/messages`, {
+  // Same 401 contract as req(): refresh once and retry; a dead session
+  // throws "Сессия истекла" instead of the backend's raw detail pasted
+  // into the assistant bubble as if the lawyer had answered it.
+  const res = await fetchWithAuth((headers) =>
+    fetch(`${API_BASE}/chats/${chatId}/messages`, {
       method: 'POST',
-      headers: { ...headers, 'X-Requested-With': 'XMLHttpRequest' },
+      headers: { ...headers, 'Content-Type': 'application/json' },
       body: JSON.stringify({ content, depth: opts.depth, region: opts.region }),
       signal,
       credentials: 'include',
-    })
-  } catch {
-    throw new ApiError(0, 'Сервер недоступен. Проверьте, что backend запущен на порту 8000.')
-  }
-  if (!res.ok) {
-    let msg = `Ошибка ${res.status}`
-    try { const d = await res.json(); msg = errorMessage(d, msg) } catch { /* noop */ }
-    throw new ApiError(res.status, msg)
-  }
+    }))
+  if (!res.ok) throw await rawError(res)
   const reader = res.body?.getReader()
   if (!reader) throw new ApiError(0, 'Поток ответа недоступен')
   const decoder = new TextDecoder()
   let full = ''
   let sources: Source[] = []
   let webSearch: WebSearchMeta | undefined
+  // Real saved message from the `done` event (backend _msg_out):
+  // {id: <int>, role, content, sources, model, tokens, rating, created_at}
+  // plus optional web_search attached to the done message.
+  let doneMsg: Record<string, unknown> | null = null
   let buffer = ''
   for (;;) {
     const { done, value } = await reader.read()
@@ -650,9 +737,10 @@ export async function streamChatMessage(
           else if (obj.content) { full += obj.content; onDelta(obj.content) }
           else if (obj.sources) { sources = obj.sources; onSources(sources) }
           else if (obj.done && obj.message) {
-            // Final message from the backend: real sources + web_search meta.
-            if (obj.message.sources) { sources = obj.message.sources; onSources(sources) }
-            if (obj.message.web_search) webSearch = obj.message.web_search
+            // Final message from the backend: real id + model/token meta.
+            doneMsg = obj.message as Record<string, unknown>
+            if (Array.isArray(doneMsg.sources)) { sources = doneMsg.sources as Source[]; onSources(sources) }
+            if (doneMsg.web_search) webSearch = doneMsg.web_search as WebSearchMeta
           }
           else if (obj.choices?.[0]?.delta?.content) {
             const t = obj.choices[0].delta.content
@@ -664,7 +752,22 @@ export async function streamChatMessage(
       }
     }
   }
-  return { id: `msg-${Date.now()}`, role: 'assistant', content: full, sources, web_search: webSearch }
+  if (!doneMsg || typeof doneMsg.id !== 'number') {
+    throw new ApiError(0, 'Ответ не был сохранён на сервере: поток оборвался до подтверждения. Попробуйте отправить вопрос ещё раз.')
+  }
+  return {
+    id: String(doneMsg.id),
+    role: 'assistant',
+    // The saved content is authoritative; fall back to the streamed
+    // text only if the done message somehow carries no content.
+    content: typeof doneMsg.content === 'string' && doneMsg.content ? doneMsg.content : full,
+    sources,
+    web_search: webSearch,
+    model: typeof doneMsg.model === 'string' ? doneMsg.model : undefined,
+    tokens: typeof doneMsg.tokens === 'number' ? doneMsg.tokens : undefined,
+    rating: typeof doneMsg.rating === 'number' ? doneMsg.rating : null,
+    created_at: typeof doneMsg.created_at === 'string' ? doneMsg.created_at : undefined,
+  }
 }
 
 export function backendDownMessage(): string {
