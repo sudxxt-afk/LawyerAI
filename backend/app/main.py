@@ -23,8 +23,9 @@ from .db import Base, SessionLocal, engine, ensure_schema
 from .logging_config import setup_logging
 from .metrics import metrics_middleware
 from .routers import (admin, auth, billing, chats, deadlines, documents,
-                      export, gosposhlina, interest395, metrics, review,
-                      search, settings, templates, zpp_penalty)
+                      export, gosposhlina, indexation208, interest395,
+                      metrics, review, search, settings, templates,
+                      zpp_penalty)
 
 setup_logging()
 logger = logging.getLogger("lawyerai")
@@ -267,5 +268,5 @@ for router in (auth.router, chats.router, search.router, templates.router,
                deadlines.router, interest395.router, documents.router,
                review.router, settings.router, billing.router, admin.router,
                export.router, gosposhlina.router, metrics.router,
-               zpp_penalty.router):
+               zpp_penalty.router, indexation208.router):
     app.include_router(router, prefix="/api")
