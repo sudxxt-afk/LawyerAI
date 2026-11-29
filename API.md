@@ -29,6 +29,21 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   Без новых зависимостей (stdlib). Prometheus: `scrape_configs: [{job_name:
   lawyerai, bearer_token: <admin JWT>, static_configs: [{targets: [host:8000]}]}]`
   (токен администратора протухает — для постоянного скрейпа обновляйте его).
+- Госпошлина (IDEAS.md #14): публичные эндпоинты без auth и тарифа,
+  `GET /api/gosposhlina` (6 видов расчёта: ключ, название, статья,
+  нужна ли цена иска, плательщики) и `POST /api/gosposhlina/calculate`
+  `{kind, amount?, payer?}` → `{kind, title, article, amount, fee,
+  breakdown:[{label, value}], max_fee?, note}`. Шкалы имущественных
+  исков — ст. 333.19 п. 1 пп. 1 (СОЮ, максимум 900 000 ₽) и ст. 333.21
+  п. 1 пп. 1 (арбитраж, максимум 10 000 000 ₽) в ред. ФЗ № 259-ФЗ
+  от 08.08.2024 (с 09.09.2024); фиксированные: неимущественный иск
+  3 000/20 000 ₽ (пп. 3), развод 5 000 ₽ с каждого супруга (пп. 5),
+  апелляция 3 000/15 000 ₽ (пп. 19), кассация 5 000/20 000 ₽ (пп. 20).
+  Деньги — целые рубли (int, без float), округление до полных рублей
+  по п. 6 ст. 52 НК РФ. Неизвестный вид, отсутствующая/нулевая цена
+  иска там, где нужна, неверный плательщик → 422. Мобильного экрана
+  нет — API готов для будущего экрана. Реализация: `backend/app/gosposhlina.py`
+  + `backend/app/routers/gosposhlina.py`, страница `/app/gosposhlina`.
 - Chats: `GET/POST /api/chats?mode=general|lawyer`, `GET/PATCH/DELETE /api/chats/{id}`,
   `POST /api/chats/{id}/pin`, `POST /api/chats/{id}/messages` (SSE stream),
   `GET /api/chats/{id}/messages?limit=20&before_id=…`, `POST /api/chats/{id}/messages/{mid}/rate`,
