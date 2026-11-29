@@ -276,7 +276,7 @@ cd frontend && npm run build             # фронт: tsc + vite build
 | python-jose | 3.5.0 | JWT HS256 |
 | httpx | 0.29.0 | OpenRouter + фетчер |
 | reportlab / python-docx / pypdf | 5.1.2 / 1.2.0 / 7.2.0 | генерация DOCX/PDF, разбор PDF |
-| pytest | 9.2.0 | 779 тестов бэкенда проходят, 1 skipped (2026-11-29) |
+| pytest | 9.2.0 | 865 тестов бэкенда проходят, 1 skipped (2026-11-29) |
 | Node.js | 24 | `docker-compose`: `node:24-alpine` |
 | React / React DOM | 19.3.1 | |
 | React Router | 7.18.7 | |
