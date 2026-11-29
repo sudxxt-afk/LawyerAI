@@ -7,7 +7,7 @@
 ![CI](https://github.com/sudxxt-afk/LawyerAI/actions/workflows/ci.yml/badge.svg)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688.svg)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688.svg)
 ![React 19](https://img.shields.io/badge/React-19-61DAFB.svg)
 ![Expo SDK 58](https://img.shields.io/badge/Expo-58-000020.svg)
 
@@ -106,6 +106,13 @@ docker compose up --build
 
 - Бэкенд: http://localhost:8000 (проверка: `GET /health`)
 - Фронтенд: http://localhost:5173
+
+> ⚠️ База данных SQLite по умолчанию живёт в именованном volume
+> `lawyerai_data` (`backend/data/lawyerai.db` внутри контейнера — `/app/data`),
+> поэтому `docker compose down` и пересборка образа её НЕ стирают.
+> Стирает только `docker compose down -v`. Для внешнего Postgres задайте
+> `DATABASE_URL` в `backend/.env` и поднимите профиль `postgres`
+> (`docker compose --profile postgres up`).
 
 ### Вариант 2: вручную
 
@@ -280,9 +287,10 @@ cd frontend && npm run build             # фронт: tsc + vite build
 | Meilisearch | 1.58.0 | `docker-compose`: `getmeili/meilisearch:v1.58.0`, профиль `search`, `mem_limit: 512m` |
 | meilisearch-python-sdk | 8.1.6 | клиент для индексации и поиска (`backend/app/meili_settings.py`, `backend/scripts/index_to_meilisearch.py`) |
 
-Что сознательно НЕ используется: `passlib` (заброшен, ломается на bcrypt ≥ 4.1),
-`email-validator` (в коде нет `EmailStr` — email проверяется как обычная строка,
-поэтому пакет не ставится). Устаревших API в коде нет: `datetime.utcnow()` и
+Что сознательно НЕ используется: `passlib` (заброшен, ломается на bcrypt ≥ 4.1).
+`email-validator` — наоборот, объявлен в `requirements.txt` и зафиксирован
+в lock (2.4.0) как зависимость pydantic, хотя напрямую в коде не импортируется
+(нет `EmailStr` — email проверяется как обычная строка). Устаревших API в коде нет: `datetime.utcnow()` и
 `Query.get()` заменены на `datetime.now(timezone.utc)` и `Session.get()`.
 
 ## Поиск через Meilisearch

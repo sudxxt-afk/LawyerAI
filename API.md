@@ -13,7 +13,11 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   `OPENROUTER_API_BASE=https://openrouter.ai/api/v1`, `OPENROUTER_MODEL` (default
   `deepseek/deepseek-chat-v3.1`), `OPENROUTER_LAWYER_MODEL` (default same, stronger),
   `OPENROUTER_CHEAP_MODEL` (default `deepseek/deepseek-v4.1-flash`), `DATABASE_URL`
-  (default `sqlite:///./lawyerai.db`), `JWT_SECRET` (dev default, warn), `CORS_ORIGINS`.
+  (default `sqlite:///./lawyerai.db` — когда переменная вообще не задана;
+  shipped `backend/.env.example` задаёт `sqlite:///./data/lawyerai.db`, файл
+  в compose-volume `lawyerai_data`, см. docker-compose.yml), `JWT_SECRET` (ОБЯЗАТЕЛЕН, dev default НЕТ:
+  `config._required_secret` бросает `RuntimeError` при старте, если не задан
+  или короче 32 символов), `CORS_ORIGINS`.
 - OpenRouter client: `backend/app/llm.py` — OpenAI-compatible POST /chat/completions,
   streaming SSE passthrough; if no key, mock generator returns structured legal answer
   built from local RAG citations. Never hardcode a key.
@@ -21,6 +25,9 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   `POST /api/auth/login`, `POST /api/auth/refresh`, `GET /api/auth/me`,
   `POST /api/auth/forgot`, `POST /api/auth/reset`, `GET /api/auth/sessions`,
   `DELETE /api/auth/sessions/{id}`. All other /api/* require Bearer except /health, /api/tariffs.
+  Web has a real password-change flow (`POST /api/auth/change-password` from
+  Settings) and a `/reset` page wired to `POST /api/auth/reset`. Email change
+  is explicitly unsupported by the backend (no endpoint) — do not re-implement it.
 - Metrics (IDEAS.md #12): `GET /api/metrics` — текст Prometheus 0.0.4, только для
   админа (без токена 401, обычный пользователь 403; доступен и в maintenance mode).
   Счётчики из middleware на каждый запрос (метод, шаблон пути, статус, latency
@@ -50,6 +57,9 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   `POST /api/chats/{id}/messages/{mid}/retry`,
   `GET /api/chats/{id}/messages/{mid}/stream?offset=0` (SSE resume). Message object:
   `{id, role, content, sources:[{act,article,part,edition_date,url,title}], model, tokens, rating, created_at}`.
+  Lawyer-mode messages also carry `retrieval: {mode: "hybrid"|"hybrid_no_rerank"|"tfidf"|"unavailable",
+  degraded: bool, embeddings: bool, reranker: bool, hyde: bool}` (on the POST JSON and on the SSE
+  `done` event); UI should show a degraded indicator when `degraded` is true.
   History pagination (IDEAS.md #10): `GET /chats/{id}/messages` returns
   `{messages:[…], has_more, next_before_id}` — first page is the `limit`
   latest messages in chronological order; `limit` defaults to 20 and is
@@ -61,6 +71,8 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   chunks + `done` with the full message); `offset >= len(content)` yields
   only `done`; a non-assistant message or a foreign chat is 404,
   negative `offset` is 422.
+  Rate endpoint: `reason: null` clears the reason (200); `rating: null` clears the rating;
+  `rating: "1"` now coerces to 1.
 - Lawyer answer structure (7 parts, in Russian): 1 short conclusion, 2 what the law says
   (with act/article/part/edition), 3 what courts say, 4 what to do (steps), 5 risks,
   6 sources (clickable list), 7 next step (buttons: build document / check contract).
@@ -73,6 +85,10 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   in the query to its canonical official text (pravo.gov.ru first, ConsultantPlus open
   section as fallback, schedule-gated) and extracts the article body. No paid key.
   Mock provider exists only for tests (`get_provider("mock")`).
+  `POST /api/lawyer/search` counts against the lawyer daily limit (atomic
+  check-and-bump) and downgrades deep → quick on tariffs without
+  `deep_search` (same gate as lawyer chat); response includes `depth` +
+  `deep_blocked_reason`.
   Whitelist (24 domains, single source of truth in `backend/app/search.py`):
   pravo.gov.ru, publication.pravo.gov.ru, minjust.gov.ru, rg.ru, kremlin.ru,
   government.ru, duma.gov.ru, council.gov.ru, vsrf.ru, ksrf.ru, sudact.ru, sudrf.ru,
@@ -90,10 +106,16 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   `GET /api/documents/{id}`, `PATCH /api/documents/{id}` (new version),
   `GET /api/documents/{id}/download?format=docx|pdf`, `DELETE /api/documents/{id}` (trash),
   `POST /api/documents/{id}/restore`, `POST /api/documents/{id}/duplicate`.
+  PATCH title-only contract: sending only `{"title": "..."}` renames the
+  document without minting a new version, regenerating files, or consuming
+  the docs limit. PATCH with answers keeps the old behavior (validate, new
+  version, regenerate, limit check). PATCH with neither title nor answers → 400.
   Templates in `backend/templates/*.json`: `{slug, title, category, version, fields:[{key,label,type,required,placeholder,hint,validation}], clauses:[{id,title,text,condition?}], variables}`.
   DOCX via python-docx, PDF via reportlab.
   Russian sum-in-words: `backend/app/num2words_ru.py` with tests.
 - Review: `POST /api/review/upload` (docx/pdf/txt upload → text extract;
+  Upload writes nothing to `backend/uploads/` anymore (parsed from memory); DOCX decompression
+  bounded (50 MB / 1000 entries); PDF page limit 200 enforced before parsing.
   optional form field `template_slug` — reference template for clause-diff,
   see below), `GET /api/review/{id}` returns
   `{score, risks:[{clause, risk, level, norm:{act,article}, suggestion}],
@@ -125,6 +147,8 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   платёж»); the same contract with the deposit clause paraphrased must
   return an empty `missing` list. Tests:
   `backend/tests/test_clause_diff.py`.
+  `GET /api/review/{id}/report` is consumed via authenticated fetch with
+  refresh (not `window.open`).
 - Deadlines calculator (идея #13, `backend/app/deadlines.py`, stdlib only, no DB):
   публичные эндпоинты без авторизации и тарифа, как каталог шаблонов.
   `GET /api/deadlines` — 10 видов сроков: `{id, title, article, unit, value,
@@ -163,14 +187,17 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   или плохой формат даты → 422. Мобильного экрана нет — API готов для
   будущего экрана. Фронтенд: страница `/app/interest-395`
   (`frontend/src/pages/Interest395.tsx`).
+  NaN/Infinity/amount > 10^12 → 422 with a plain message; max amount 1 000 000 000 000 ₽.
 - Library/settings/billing/admin:
   `GET/PUT /api/settings` (profile, chats, documents, notifications, security, data, appearance),
   `GET/PUT /api/settings/admin` (admin only: models, search whitelist, prompts, tariffs),
+  Settings PUT now deep-merges and returns the same shape as GET; non-dict section → 422.
   `GET /api/prompts`, `POST /api/prompts` (versioned), `GET /api/tariffs`,
   `POST /api/billing/subscribe` (mock provider), `GET /api/billing/invoices`,
   `POST /api/billing/cancel-autorenew`, `GET /api/admin/stats`, `GET /api/admin/users`,
   `GET /api/admin/quality`, `GET /api/admin/audit`, `POST /api/export` (user data archive),
-  `DELETE /api/account`.
+  `DELETE /api/account`. `DELETE /api/account` and 2FA setup require step-up
+  proof (current password or a valid TOTP code in the request body).
 - Tariffs: free (10 lawyer req/day, 3 general/day? define: free 10 lawyer + 20 general /day,
   1 doc/month, 5MB files), standard (unlimited-ish: 200 lawyer/day, 30 docs/mo),
   pro (1000/day, unlimited docs, review), team (per seat). Enforce in middleware, return
@@ -194,7 +221,8 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   (copy from ../../assets/logo.webp). Chat UI: sources panel right (lawyer mode),
   streaming, stop/retry, copy, rating. Constructor: steps + live A4 preview.
 - API client `src/api.ts` hitting same endpoints above; auth via HttpOnly Secure
-  SameSite=Lax cookie set by the backend (not localStorage).
+  SameSite=Lax cookie set by the backend (not localStorage). `COOKIE_SECURE`
+  defaults to `true` when `ENV=prod`.
 
 ## Mobile (Expo React Native, `mobile/`) — Flutter toolchain is NOT installed in this VM,
 so Expo React Native is the documented choice (one codebase, same API client, same tokens).

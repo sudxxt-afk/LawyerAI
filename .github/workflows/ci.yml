@@ -17,7 +17,12 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install dependencies
-        run: pip install -r backend/requirements.txt
+        # Install EXACTLY the pinned versions from requirements.lock —
+        # the same set pip-audit checks below. Installing the floating
+        # requirements.txt instead would test newer, unaudited versions
+        # (H14): a vulnerability or breakage in a newer release would
+        # pass the audit and still ship into the test run.
+        run: pip install -r backend/requirements.lock
       - name: Audit dependencies for known vulnerabilities
         # Падает, если в requirements.lock есть пакет с известным CVE.
         # Найденные уязвимости чинятся ОТДЕЛЬНЫМ обновлением версий.
