@@ -19,13 +19,19 @@ export default function Gosposhlina() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
+  // Retryable list load: if listGosposhlina() fails the kind select was
+  // empty, the button disabled, and there was no way out but reload.
+  const [loadFailed, setLoadFailed] = useState(false)
 
-  useEffect(() => {
+  const loadKinds = () => {
+    setLoading(true); setLoadFailed(false); setError('')
     api.listGosposhlina()
       .then((list) => { setKinds(list); if (list.length) setKindId(list[0].id) })
-      .catch(() => setError(backendDownMessage()))
+      .catch(() => { setLoadFailed(true); setError(backendDownMessage()) })
       .finally(() => setLoading(false))
-  }, [])
+  }
+
+  useEffect(loadKinds, [])
 
   const selected = kinds.find((k) => k.id === kindId)
 
@@ -55,6 +61,12 @@ export default function Gosposhlina() {
       {error && <div className="alert alert-error">{error}</div>}
       {loading ? (
         <div className="card"><p className="muted">Загрузка видов расчёта…</p></div>
+      ) : loadFailed ? (
+        <div className="card empty">
+          <p><strong>Не удалось загрузить виды расчёта</strong></p>
+          <p>Проверьте, что backend запущен, и попробуйте ещё раз.</p>
+          <button className="btn btn-outline btn-sm" onClick={loadKinds}>Повторить загрузку</button>
+        </div>
       ) : (
         <div className="card" style={{ marginBottom: '1.5rem' }}>
           <div className="field">

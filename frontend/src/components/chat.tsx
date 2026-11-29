@@ -11,8 +11,15 @@ export function ChatMessageView({ msg, chatId, onRated }: { msg: Msg; chatId: st
     setTimeout(() => setCopied(false), 2000)
   }
   const rate = async (v: number) => {
+    const prev = rating
     setRating(v)
-    try { await api.rateMessage(chatId, msg.id, v); onRated?.() } catch { /* рейтинг сохранится при следующем заходе */ }
+    try { await api.rateMessage(chatId, msg.id, v); onRated?.() }
+    catch {
+      // Optimistic rating reverts on failure: before, the 👍/👎 stayed
+      // lit and the comment claimed the rating "will be saved next
+      // visit" — false, a failed rate call is never retried.
+      setRating(prev)
+    }
   }
   return (
     <div className={`msg ${msg.role}`}>
@@ -59,7 +66,13 @@ export function SourcesPanel({ sources }: { sources: Source[] }) {
             {s.snippet && <div className="small">{s.snippet.slice(0, 300)}</div>}
             {s.aggregator && <div className="small muted">Агрегатор — сверьте норму с официальным источником.</div>}
             {s.title && s.act && <div className="small">{s.title}</div>}
-            {s.url && <a href={s.url} target="_blank" rel="noreferrer">{s.url}</a>}
+            {s.url && (/^https?:\/\//i.test(s.url) ? (
+              <a href={s.url} target="_blank" rel="noreferrer">{s.url}</a>
+            ) : (
+              // Server/search-provided URL, not http(s): never render it
+              // as a clickable href (javascript:/data: would execute).
+              <span className="small muted">{s.url}</span>
+            ))}
           </div>
         ))
       )}
