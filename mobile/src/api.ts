@@ -96,7 +96,7 @@ export interface Chat {
   last_message?: string;
 }
 
-export type TemplateSort = 'popular' | 'new' | 'name';
+export type TemplateSort = 'popular' | 'newest' | 'name';
 
 export interface TemplateField {
   key: string;
@@ -145,9 +145,10 @@ export interface DocumentItem {
   id: string;
   title: string;
   name?: string;
+  // Бэкенд отдаёт заголовок шаблона как `type` (см. _doc_out в
+  // routers/documents.py); поля template_title в ответе нет.
   type?: string;
   template_slug?: string;
-  template_title?: string;
   version?: number;
   current_version?: number;
   // Бэкенд: status 'active' | 'trash'. Поля trashed нет — не использовать.
@@ -176,18 +177,22 @@ export interface Tariff {
 
 export interface Settings {
   profile?: { name?: string; email?: string; user_type?: UserType };
-  chats?: { default_mode?: ChatMode; save_history?: boolean };
+  // Только ключи из бэкенд-DEFAULT_USER_SETTINGS (routers/settings.py):
+  // chats.default_mode, notifications.email/limits и appearance.font_size
+  // в бэкенде не существуют — их тумблеры удалены из SettingsScreen.
+  chats?: { lawyer_style?: string; search_depth?: string; show_sources?: boolean; auto_title?: boolean; save_history?: boolean };
   documents?: { default_format?: 'docx' | 'pdf' };
-  notifications?: { email?: boolean; limits?: boolean };
+  notifications?: { email_receipts?: boolean; email_tariff_end?: boolean; email_news?: boolean; push_all?: boolean };
   security?: { two_factor?: boolean };
   data?: Record<string, unknown>;
-  appearance?: { theme?: string; font_size?: string };
+  appearance?: { theme?: string; chat_font_size?: string };
   [key: string]: unknown;
 }
 
 export interface Invoice {
   id: string;
-  date?: string;
+  // Бэкенд отдаёт created_at, поля date нет (routers/billing.py).
+  created_at?: string;
   amount?: number;
   tariff?: string;
   status?: string;
@@ -203,13 +208,46 @@ export interface AuthSession {
 }
 
 export interface Usage {
-  tariff?: string;
-  lawyer_used?: number;
-  lawyer_limit?: number;
-  general_used?: number;
-  general_limit?: number;
-  docs_used?: number;
-  docs_limit?: number;
+  // Форма ответа GET /billing/usage (routers/billing.py): вложенная,
+  // а не плоская. tariff — объект, used/remaining — счётчики.
+  tariff?: {
+    id?: string;
+    name?: string;
+    lawyer_per_day?: number;
+    general_per_day?: number;
+    docs_per_month?: number;
+    deep_search?: boolean;
+    review?: boolean;
+    max_file_mb?: number;
+  };
+  used?: {
+    lawyer_today?: number;
+    general_today?: number;
+    docs_this_month?: number;
+    tokens_today?: number;
+    cost_usd_today?: number;
+  };
+  // remaining.docs === null означает «без лимита» (docs_per_month == -1).
+  remaining?: {
+    lawyer?: number | null;
+    general?: number | null;
+    docs?: number | null;
+  };
+}
+
+// ---------- Глобальная реакция на смерть сессии (M-M2) ----------
+// Когда refresh-токен мёртв, каждый экран показывал бы вечный ErrorView
+// с кнопкой «Попробовать снова», которая никогда не сработает. Вместо
+// этого api-клиент уведомляет AuthProvider, и тот разлогинивает
+// пользователя (экраны уходят на вход). Регистрируется в auth.tsx;
+// вызовы к /api/auth/login|register|forgot|reset сюда не попадают,
+// потому что там токена ещё нет (см. guard в request()).
+let onSessionExpired: (() => void) | null = null;
+export function setOnSessionExpired(cb: (() => void) | null) {
+  onSessionExpired = cb;
+}
+function notifySessionExpired() {
+  onSessionExpired?.();
 }
 
 // ---------- Низкоуровневый запрос ----------
@@ -286,6 +324,13 @@ async function request<T>(
     body = text;
   }
   if (!res.ok) {
+    // Сессия мертва (refresh не сработал или токен отклонён и после
+    // обновления): уведомляем AuthProvider — он разлогинит пользователя,
+    // а не оставит его на вечных ErrorView. Только если мы считали себя
+    // залогиненными: у запросов входа/регистрации токена нет.
+    if (res.status === 401 && (authToken || refreshTokenValue)) {
+      notifySessionExpired();
+    }
     throw new ApiError(res.status, friendlyMessage(res.status, body), errorCode(body));
   }
   return body as T;
@@ -353,17 +398,6 @@ function asArray<T>(body: unknown): T[] {
   return [];
 }
 
-// ---------- Проверка связи ----------
-
-export async function health(): Promise<boolean> {
-  try {
-    await get<{ status?: string }>('/health');
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 // ---------- Auth ----------
 
 export async function register(data: {
@@ -383,14 +417,6 @@ export async function login(data: {
   totp_code?: string;
 }): Promise<{ access_token: string; refresh_token?: string; user?: User }> {
   return post('/api/auth/login', data);
-}
-
-/** Обновление пары токенов. Бэкенд ждёт {refresh_token} в теле
- * (POST /api/auth/refresh) и ротирует обе токена. */
-export async function refreshToken(): Promise<{ access_token: string; refresh_token: string }> {
-  const stored = refreshTokenValue ?? (await loadRefreshToken());
-  if (!stored) throw new ApiError(401, 'Сессия истекла. Войдите снова.');
-  return post('/api/auth/refresh', { refresh_token: stored });
 }
 
 /** Выход: отзывает текущую сессию на сервере (иначе refresh-токен
@@ -425,14 +451,6 @@ export async function logout(): Promise<void> {
 
 export async function getMe(): Promise<User> {
   return get('/api/auth/me');
-}
-
-export async function forgotPassword(email: string): Promise<void> {
-  await post('/api/auth/forgot', { email });
-}
-
-export async function resetPassword(token: string, password: string): Promise<void> {
-  await post('/api/auth/reset', { token, password });
 }
 
 /** 2FA (TOTP): setup возвращает secret + otpauth_url, enable — backup-коды.
@@ -481,10 +499,31 @@ export async function pinChat(id: string, pinned: boolean): Promise<void> {
   await post(`/api/chats/${id}/pin`, { pinned });
 }
 
+export interface MessagesPage {
+  messages: ChatMessage[];
+  has_more: boolean;
+  next_before_id: string | null;
+}
+
+/** Одна страница истории: первая — последние `limit` сообщений.
+ * Для более ранних — передать next_before_id предыдущей страницы
+ * как before_id (бэкенд: GET /chats/{id}/messages, has_more /
+ * next_before_id). Без этого старше 100 сообщений было не достать. */
+export async function listMessagesPage(chatId: string, beforeId?: string | null): Promise<MessagesPage> {
+  const qs = beforeId
+    ? `?limit=100&before_id=${encodeURIComponent(beforeId)}`
+    : '?limit=100';
+  const body = await get<Record<string, unknown>>(`/api/chats/${chatId}/messages${qs}`);
+  const next = body?.next_before_id;
+  return {
+    messages: asArray<ChatMessage>(body),
+    has_more: body?.has_more === true,
+    next_before_id: next === null || next === undefined ? null : String(next),
+  };
+}
+
 export async function listMessages(chatId: string): Promise<ChatMessage[]> {
-  // Paginated on the backend now: first page = latest messages.
-  // Mobile has no load-older UI yet, so it takes up to 100 latest.
-  return asArray<ChatMessage>(await get(`/api/chats/${chatId}/messages?limit=100`));
+  return (await listMessagesPage(chatId)).messages;
 }
 
 export async function rateMessage(
@@ -522,6 +561,28 @@ export function sendMessageStream(
   let fullText = '';
   let sources: Source[] = [];
   let webSearch: WebSearchMeta | undefined;
+  // Сообщение из done-события: бэкенд присылает сохранённый ответ
+  // (_msg_out: числовой id, model, tokens, created_at). Раньше id
+  // выбрасывался и ставился синтетический `msg-${Date.now()}` — оценка
+  // и повтор такого сообщения всегда давали 422 (mid: int на бэкенде).
+  let doneMessage: ChatMessage | null = null;
+
+  const captureDoneMessage = (m: unknown) => {
+    if (!m || typeof m !== 'object') return;
+    const msg = m as Record<string, unknown>;
+    if (msg.id === undefined || msg.id === null) return;
+    doneMessage = {
+      id: String(msg.id),
+      role: 'assistant',
+      content: typeof msg.content === 'string' ? msg.content : fullText,
+      sources: Array.isArray(msg.sources) ? (msg.sources as Source[]) : sources,
+      web_search: (msg.web_search as WebSearchMeta | undefined) ?? webSearch,
+      model: typeof msg.model === 'string' ? msg.model : undefined,
+      tokens: typeof msg.tokens === 'number' ? msg.tokens : undefined,
+      rating: typeof msg.rating === 'number' ? (msg.rating as number) : null,
+      created_at: typeof msg.created_at === 'string' ? msg.created_at : undefined,
+    };
+  };
 
   const fail = (err: Error) => {
     if (finished) return;
@@ -549,6 +610,9 @@ export function sendMessageStream(
           if (Array.isArray(json.message.sources)) sources = json.message.sources;
           // done-событие несёт web_search meta — раньше оно игнорировалось.
           if (json.message.web_search) webSearch = json.message.web_search as WebSearchMeta;
+          // done-событие несёт и сам сохранённый ответ: его id/model/
+          // tokens забираем в onDone вместо синтетического id.
+          if (json.done) captureDoneMessage(json.message);
         }
         if (json.done && json.message?.web_search) {
           webSearch = json.message.web_search as WebSearchMeta;
@@ -581,7 +645,12 @@ export function sendMessageStream(
         retried401 = true;
         void tryRefreshSession().then((ok) => {
           if (ok && !finished) startStream();
-          else fail(new ApiError(401, 'Сессия истекла. Войдите снова.'));
+          else {
+            // Refresh мёртв — сессия кончилась посреди стрима: уводим
+            // пользователя на вход, а не оставляем вечный ErrorView.
+            notifySessionExpired();
+            fail(new ApiError(401, 'Сессия истекла. Войдите снова.'));
+          }
         });
         return;
       }
@@ -594,17 +663,20 @@ export function sendMessageStream(
             fullText = json.content || json.text || '';
             sources = json.sources || [];
             if (json.web_search) webSearch = json.web_search as WebSearchMeta;
+            captureDoneMessage(json);
           } catch {
             fullText = xhr.responseText;
           }
         }
-        callbacks.onDone({
-          id: `msg-${Date.now()}`,
-          role: 'assistant',
-          content: fullText,
-          sources,
-          web_search: webSearch,
-        });
+        callbacks.onDone(
+          doneMessage ?? {
+            id: `msg-${Date.now()}`,
+            role: 'assistant',
+            content: fullText,
+            sources,
+            web_search: webSearch,
+          },
+        );
       } else {
         let msg = `Ошибка ${xhr.status}`;
         try {
@@ -636,11 +708,6 @@ export function sendMessageStream(
       currentXhr?.abort();
     },
   };
-}
-
-/** Непотоковая отправка (запасной вариант, если SSE недоступен). */
-export async function sendMessage(chatId: string, content: string): Promise<ChatMessage> {
-  return post(`/api/chats/${chatId}/messages`, { content });
 }
 
 // ---------- Шаблоны договоров ----------
