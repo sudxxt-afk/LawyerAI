@@ -1,5 +1,5 @@
 // Двухфакторная защита (TOTP): настройка, включение, отключение.
-// Бэкенд: POST /auth/2fa/setup -> {secret, otpauth_url},
+// Бэкенд: POST /auth/2fa/setup {password} -> {secret, otpauth_url},
 // POST /auth/2fa/enable {code} -> {ok, backup_codes},
 // POST /auth/2fa/disable {code} -> {ok}.
 // Внимание: включение и отключение 2FA отзывают ВСЕ сессии пользователя,
@@ -17,6 +17,7 @@ export default function TwoFactorScreen() {
   const { user, signOut, refreshUser } = useAuth();
   const [secret, setSecret] = useState('');
   const [code, setCode] = useState('');
+  const [password, setPassword] = useState('');
   const [backupCodes, setBackupCodes] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -24,11 +25,18 @@ export default function TwoFactorScreen() {
   const enabled = !!user?.totp_enabled;
 
   const startSetup = async () => {
+    // M-S3 (step-up): бэкенд требует текущий пароль — ответ setup
+    // содержит TOTP-секрет, украденная сессия одна его получить не должна.
+    if (!password) {
+      setError('Введите текущий пароль, чтобы начать настройку 2FA.');
+      return;
+    }
     setError('');
     setBusy(true);
     try {
-      const res = await api.setup2fa();
+      const res = await api.setup2fa(password);
       setSecret(res.secret);
+      setPassword('');
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Не удалось начать настройку 2FA.');
     } finally {
@@ -122,7 +130,18 @@ export default function TwoFactorScreen() {
       </Card>
 
       {!enabled && !secret ? (
-        <Button title="Настроить 2FA" onPress={() => void startSetup()} loading={busy} />
+        <>
+          <Field
+            label="Текущий пароль — подтверждение для настройки 2FA"
+            placeholder="Текущий пароль"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+          <Button title="Настроить 2FA" onPress={() => void startSetup()} loading={busy} />
+        </>
       ) : null}
 
       {!enabled && secret ? (

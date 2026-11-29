@@ -132,7 +132,7 @@ export default function BillingScreen() {
               {inv.tariff || 'Счёт'} · {inv.amount ? `${inv.amount.toLocaleString('ru-RU')} ₽` : ''}
             </Text>
             <Text style={styles.invoiceMeta}>
-              {inv.date ? new Date(inv.date).toLocaleDateString('ru-RU') : ''} {inv.status ? `· ${inv.status}` : ''}
+              {inv.created_at ? new Date(inv.created_at).toLocaleDateString('ru-RU') : ''} {inv.status ? `· ${inv.status}` : ''}
             </Text>
           </View>
         ))

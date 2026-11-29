@@ -116,7 +116,7 @@ export default function DocumentsScreen() {
                 {item.title}
               </Text>
               <Text style={styles.meta}>
-                {item.template_title || item.template_slug || ''}
+                {item.type || item.template_slug || ''}
                 {item.version ? ` · версия ${item.version}` : ''}
               </Text>
               <Text style={styles.meta}>{formatDate(item.updated_at || item.created_at)}</Text>

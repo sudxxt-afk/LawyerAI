@@ -25,7 +25,7 @@ type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 const SORTS: { value: TemplateSort; label: string }[] = [
   { value: 'popular', label: 'Популярные' },
-  { value: 'new', label: 'Новые' },
+  { value: 'newest', label: 'Новые' },
   { value: 'name', label: 'По названию' },
 ];
 
@@ -207,7 +207,7 @@ export default function ContractsScreen() {
 function sortClient(list: ContractTemplate[], sort: TemplateSort): ContractTemplate[] {
   const copy = [...list];
   if (sort === 'name') copy.sort((a, b) => a.title.localeCompare(b.title, 'ru'));
-  else if (sort === 'new')
+  else if (sort === 'newest')
     copy.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
   else copy.sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
   return copy;

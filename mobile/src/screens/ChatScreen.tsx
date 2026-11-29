@@ -55,6 +55,12 @@ export default function ChatScreen() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  // M-M3: пагинация истории — бэкенд отдаёт has_more/next_before_id,
+  // старше 100 сообщений раньше было не достать вообще.
+  const [hasMore, setHasMore] = useState(false);
+  const [nextBeforeId, setNextBeforeId] = useState<string | null>(null);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [olderError, setOlderError] = useState('');
   const [input, setInput] = useState('');
   const [streaming, setStreaming] = useState(false);
   const [streamText, setStreamText] = useState('');
@@ -70,13 +76,34 @@ export default function ChatScreen() {
     setLoading(true);
     setError('');
     try {
-      setMessages(await api.listMessages(chatId));
+      const page = await api.listMessagesPage(chatId);
+      setMessages(page.messages);
+      setHasMore(page.has_more);
+      setNextBeforeId(page.next_before_id);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Не удалось загрузить сообщения.');
     } finally {
       setLoading(false);
     }
   }, [chatId]);
+
+  const loadOlder = useCallback(async () => {
+    if (!hasMore || !nextBeforeId || loadingOlder) return;
+    setLoadingOlder(true);
+    setOlderError('');
+    try {
+      const page = await api.listMessagesPage(chatId, nextBeforeId);
+      // Страницы приходят в хронологическом порядке внутри себя:
+      // более ранние — в начало списка, порядок не ломается.
+      setMessages((prev) => [...page.messages, ...prev]);
+      setHasMore(page.has_more);
+      setNextBeforeId(page.next_before_id);
+    } catch (e) {
+      setOlderError(e instanceof ApiError ? e.message : 'Не удалось загрузить более ранние сообщения.');
+    } finally {
+      setLoadingOlder(false);
+    }
+  }, [chatId, hasMore, nextBeforeId, loadingOlder]);
 
   useEffect(() => {
     void load();
@@ -214,6 +241,13 @@ export default function ChatScreen() {
         <View style={[styles.bubble, isUser ? styles.bubbleUser : styles.bubbleAssistant]}>
           <Text style={[styles.msgText, isUser ? styles.msgTextUser : styles.msgTextAssistant]}>{item.content}</Text>
           {!isUser && wsLabel ? <Text style={styles.webSearch}>{wsLabel}</Text> : null}
+          {!isUser && (item.model || item.tokens !== undefined) ? (
+            <Text style={styles.msgMeta}>
+              {item.model || ''}
+              {item.model && item.tokens !== undefined ? ' · ' : ''}
+              {item.tokens !== undefined ? `${item.tokens} ток.` : ''}
+            </Text>
+          ) : null}
           <Text style={[styles.msgTime, isUser ? styles.msgTimeUser : styles.msgTimeAssistant]}>
             {formatTime(item.created_at)}
           </Text>
@@ -261,6 +295,22 @@ export default function ChatScreen() {
         data={allItems}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
+        ListHeaderComponent={
+          messages.length > 0 ? (
+            <View style={styles.historyHeader}>
+              {hasMore ? (
+                <TouchableOpacity onPress={() => void loadOlder()} disabled={loadingOlder} hitSlop={8}>
+                  <Text style={styles.historyMore}>
+                    {loadingOlder ? 'Загружаем…' : 'Показать более ранние сообщения'}
+                  </Text>
+                </TouchableOpacity>
+              ) : (
+                <Text style={styles.historyStart}>Начало переписки</Text>
+              )}
+              {olderError ? <Text style={styles.historyError}>{olderError}</Text> : null}
+            </View>
+          ) : undefined
+        }
         ListEmptyComponent={
           <EmptyState
             title={isLawyer ? 'Спросите юриста' : 'Начните чат'}
@@ -375,6 +425,11 @@ const styles = StyleSheet.create({
   msgTextUser: { color: colors.bubbleUserText },
   msgTextAssistant: { color: colors.bubbleAssistantText },
   msgTime: { fontSize: 11, marginTop: 4, textAlign: 'right' },
+  msgMeta: { fontSize: 11, color: colors.secondary, marginTop: 4 },
+  historyHeader: { alignItems: 'center', paddingVertical: spacing.sm },
+  historyMore: { fontSize: 14, color: colors.accent, fontWeight: '600' },
+  historyStart: { fontSize: 13, color: colors.secondary },
+  historyError: { fontSize: 13, color: colors.danger, marginTop: 4 },
   msgTimeUser: { color: 'rgba(255,255,255,0.7)' },
   msgTimeAssistant: { color: colors.secondary },
   msgActions: { flexDirection: 'row', marginTop: spacing.sm, gap: 14 },
