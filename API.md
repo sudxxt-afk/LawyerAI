@@ -98,8 +98,9 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   Court acts from sudact.ru must be verified against the primary source.
 - Knowledge: `backend/data/knowledge/*.json`, each chunk
   `{id, act, article, part, edition_date, text, source_url, tags}`. Search = hybrid
-  RAG over chunks (TF-IDF + local ONNX embeddings + reranker, morphology via
-  pymorphy3). Seed real texts: ГК ст. 309, 310, 421, 450.1, 782;
+  RAG over chunks (SQLite FTS5 candidates + TF-IDF ranking + local ONNX
+  embeddings + reranker, morphology via pymorphy3; pure TF-IDF fallback
+  if FTS5 is unavailable, kill-switch `LAWYERAI_DISABLE_FTS5=1`). Seed real texts: ГК ст. 309, 310, 421, 450.1, 782;
   ТК ст. 80, 81, 178; ЗоЗПП ст. 17, 25, 28, 32; ГПК ст. 29; КоАП ст. 5.27; НК/ЖК excerpts.
 - Contracts: `GET /api/templates` (500 templates), `GET /api/templates/{slug}`,
   `POST /api/documents` {template_slug, answers}, `GET /api/documents`,
