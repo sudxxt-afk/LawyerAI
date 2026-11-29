@@ -232,6 +232,30 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   формат даты → 422. Мобильного экрана нет — API готов для
   будущего экрана. Фронтенд: страница `/app/indexation-208`
   (`frontend/src/pages/Indexation208.tsx`).
+- Limitation period calculator (идея #19, `backend/app/limitation.py`, stdlib only, no DB):
+  публичные эндпоинты без авторизации и тарифа, как каталог шаблонов.
+  `GET /api/limitation-period` — статья (ГК РФ, ст. 196, 200, 202–204, 208),
+  Пленум ВС РФ № 43 от 29.09.2015, типы событий, виды приостановок
+  (ст. 202) и исключения ст. 208. `POST /api/limitation-period/calculate`
+  `{start_date, violation_date?, events: [{type, date?, kind?, start?, end?, description?}]}` →
+  `{start_date, effective_start, violation_date, base_deadline, raw_deadline, deadline,
+  shifted, shift_reason, cap_date, cap_applied, cap_exempt, days_left, expired, as_of,
+  steps, note}`. Типы событий: `interruption` — перерыв (ст. 203, признание
+  долга; перезапускает 3-летний срок, только в пределах срока, п. 21 ПП № 43),
+  `suspension` — приостановка (ст. 202; виды: force_majeure, war, moratorium,
+  law_suspended, mediation), `court` — обращение в суд (ст. 204, включая судебный
+  приказ). Пауза сдвигает дедлайн на длину интервала; остаток после конца паузы
+  меньше 6 месяцев удлиняется до 6 месяцев от конца паузы (ст. 202 п. 4 / ст. 204
+  п. 3). Пересекающиеся паузы сливаются. База — start_date + 3 года календарно
+  (29.02 → 28.02); последний день на нерабочий день переносится на следующий
+  рабочий день (ст. 193 ГК РФ, производственный календарь + выходные). Предел —
+  violation_date + 10 лет (ст. 196 п. 2), применяется после переноса и сам не
+  переносится; не применяется, если перерыв или обращение в суд произошли до
+  его истечения (п. 8 ПП № 43). Нарушение после даты начала, перерыв до начала,
+  конец интервала раньше начала, неизвестный тип/вид, больше 50 событий или
+  плохой формат даты → 422. Мобильного экрана нет — API готов для будущего
+  экрана. Фронтенд: страница `/app/limitation-period`
+  (`frontend/src/pages/LimitationPeriod.tsx`).
 - Library/settings/billing/admin:
   `GET/PUT /api/settings` (profile, chats, documents, notifications, security, data, appearance),
   `GET/PUT /api/settings/admin` (admin only: models, search whitelist, prompts, tariffs),
