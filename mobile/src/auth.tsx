@@ -65,6 +65,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  // M-M2: когда refresh-токен умирает посреди сессии, api-клиент
+  // зовёт этот обработчик — сразу разлогиниваемся и уходим на вход.
+  // Без этого каждый экран показывал бы вечный ErrorView с кнопкой
+  // «Попробовать снова», которая никогда не сработает. Серверный logout
+  // здесь не вызываем: сессия уже мертва, токен всё равно отклонят.
+  const handleSessionExpired = useCallback(async () => {
+    await clearToken();
+    await clearRefreshToken();
+    api.setAuthToken(null);
+    api.setRefreshToken(null);
+    setUser(null);
+  }, []);
+
+  useEffect(() => {
+    api.setOnSessionExpired(() => void handleSessionExpired());
+    return () => api.setOnSessionExpired(null);
+  }, [handleSessionExpired]);
+
   const signIn = useCallback(
     async (email: string, password: string, totpCode?: string) => {
       const res = await api.login({ email, password, totp_code: totpCode });
