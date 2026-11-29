@@ -67,7 +67,7 @@ p { margin: 0 0 0.75em; }
 .icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* Cards */
-.card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem 1.5rem; box-shadow: var(--shadow-sm); }
+.card { display: block; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem 1.5rem; box-shadow: var(--shadow-sm); }
 .card h3:first-child { margin-top: 0; }
 
 /* Forms */
