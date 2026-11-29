@@ -254,12 +254,15 @@ def resolve_conflicts(results: list) -> list:
 # ---------------------------------------------------------------------------
 MSK = timezone(timedelta(hours=3))  # Russia has no DST; MSK is UTC+3
 
-# Fixed Russian public holidays (month, day). Movable/regional holidays are
-# not covered — the schedule check is an approximation, documented here.
-CONSULTANT_HOLIDAYS = frozenset({
-    (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7), (1, 8),
-    (2, 23), (3, 8), (5, 1), (5, 9), (6, 12), (11, 4),
-})
+# Fixed Russian public holidays (month, day) live in app.deadlines
+# (FIXED_HOLIDAYS, ст. 112 ТК РФ) together with the Government transfer
+# decrees and the ст. 112 ч. 2 auto-transfer rule — consultant_open_now
+# below reuses that single source of truth via is_non_working(), so a
+# transferred day off (e.g. 09.01.2026, 31.12.2026) counts as a holiday
+# here too, and a decree working Saturday (e.g. 20.02.2027) does not.
+# Do NOT reintroduce a local holiday set here: it went stale the same
+# way the deadlines table did (review H1).
+from .deadlines import is_non_working
 
 
 def consultant_open_now(now: datetime = None) -> bool:
@@ -269,7 +272,7 @@ def consultant_open_now(now: datetime = None) -> bool:
     if now.tzinfo is None:
         now = now.replace(tzinfo=MSK)
     now = now.astimezone(MSK)
-    if now.weekday() >= 5 or (now.month, now.day) in CONSULTANT_HOLIDAYS:
+    if is_non_working(now.date()):
         return True
     return time(20, 0) <= now.time() < time(23, 59, 59)
 
