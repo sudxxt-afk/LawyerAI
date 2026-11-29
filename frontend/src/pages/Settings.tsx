@@ -48,8 +48,30 @@ export default function Settings() {
   const [totpSecret, setTotpSecret] = useState('')
   const [totpUrl, setTotpUrl] = useState('')
   const [totpCode, setTotpCode] = useState('')
+  const [totpPassword, setTotpPassword] = useState('')
   const [backupCodes, setBackupCodes] = useState<string[]>([])
   const [totpBusy, setTotpBusy] = useState(false)
+  // Смена пароля (M-F2): POST /auth/change-password. Backend при успехе
+  // отзывает все сессии, включая текущую, — после успеха выходим и
+  // отправляем пользователя на страницу входа.
+  const [oldPassword, setOldPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [newPassword2, setNewPassword2] = useState('')
+  const [pwBusy, setPwBusy] = useState(false)
+  const changePassword = async () => {
+    if (!oldPassword || !newPassword) { setError('Введите текущий и новый пароль.'); return }
+    if (newPassword.length < 8) { setError('Новый пароль должен быть не короче 8 символов.'); return }
+    if (newPassword !== newPassword2) { setError('Новые пароли не совпадают.'); return }
+    setPwBusy(true); setError('')
+    try {
+      await api.changePassword(oldPassword, newPassword)
+      push('Пароль изменён. Все сессии завершены — войдите снова.')
+      setOldPassword(''); setNewPassword(''); setNewPassword2('')
+      logout()
+      window.location.href = '/login'
+    } catch (err) { setError(err instanceof ApiError ? err.message : backendDownMessage()) }
+    finally { setPwBusy(false) }
+  }
 
   useEffect(() => { setName(user?.name || ''); setEmail(user?.email || '') }, [user])
   useEffect(() => {
@@ -83,8 +105,12 @@ export default function Settings() {
   const save = async () => {
     setBusy(true); setError('')
     try {
+      // M-F1: email is NOT sent — the backend ignores profile.email
+      // (PUT /settings applies only name/company/inn/phone/region), so
+      // sending it and toasting "saved" lied about the login email
+      // changing. The field below is disabled with an honest note.
       await api.putSettings({
-        profile: { name, email },
+        profile: { name },
         notifications: { email_receipts: notifyEmail, email_tariff_end: notifyLimits },
         chats: { search_depth: depth },
         documents: { default_format: format },
@@ -113,11 +139,15 @@ export default function Settings() {
   }
 
   const startTotpSetup = async () => {
+    // M-S3 (step-up): the backend requires the current password to
+    // start 2FA setup — the setup response contains the TOTP secret.
+    if (!totpPassword) { setError('Введите текущий пароль, чтобы начать настройку 2FA.'); return }
     setTotpBusy(true); setError('')
     try {
-      const res = await api.setup2fa()
+      const res = await api.setup2fa(totpPassword)
       setTotpSecret(res.secret)
       setTotpUrl(res.otpauth_url)
+      setTotpPassword('')
     } catch (err) { setError(err instanceof ApiError ? err.message : backendDownMessage()) }
     finally { setTotpBusy(false) }
   }
@@ -161,7 +191,8 @@ export default function Settings() {
           <div className="field"><label htmlFor="s-name">Имя</label>
             <input id="s-name" className="input" value={name} onChange={(e) => setName(e.target.value)} /></div>
           <div className="field"><label htmlFor="s-email">Электронная почта</label>
-            <input id="s-email" className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+            <input id="s-email" className="input" type="email" value={email} disabled title="Смена адреса электронной почты пока недоступна" />
+            <div className="hint">Смена адреса электронной почты пока недоступна: сервер не меняет email через настройки. Чтобы сменить почту, напишите администратору сервиса.</div></div>
           <div className="field"><label htmlFor="s-type">Тип пользователя</label>
             <input id="s-type" className="input" value={user?.user_type ? (USER_TYPE_LABELS[user.user_type] || user.user_type) : '—'} disabled /></div>
           <button className="btn" onClick={save} disabled={busy}>{busy ? 'Сохранение…' : 'Сохранить'}</button>
@@ -208,7 +239,11 @@ export default function Settings() {
             <>
               <p className="muted">2FA выключена. Включение: отсканируйте QR-код или введите секрет в приложении-аутентификаторе (Google Authenticator, Яндекс Ключ), затем подтвердите кодом.</p>
               {!totpSecret ? (
-                <button className="btn" onClick={startTotpSetup} disabled={totpBusy}>{totpBusy ? 'Подготовка…' : 'Включить 2FA'}</button>
+                <>
+                  <div className="field"><label htmlFor="s-totp-pw">Текущий пароль — подтверждение для настройки 2FA</label>
+                    <input id="s-totp-pw" className="input" type="password" value={totpPassword} onChange={(e) => setTotpPassword(e.target.value)} placeholder="Текущий пароль" autoComplete="current-password" /></div>
+                  <button className="btn" onClick={startTotpSetup} disabled={totpBusy}>{totpBusy ? 'Подготовка…' : 'Включить 2FA'}</button>
+                </>
               ) : (
                 <>
                   <div className="field"><label>Секрет</label>
@@ -233,7 +268,15 @@ export default function Settings() {
               <button className="btn btn-ghost btn-sm" onClick={async () => { try { await api.deleteSession(s.id); setSessions((p) => p.filter((x) => x.id !== s.id)) } catch { push('Не удалось завершить сессию.') } }}>Завершить</button></p>
           ))}
           <h3 style={{ marginTop: '1.5rem' }}>Смена пароля</h3>
-          <p className="small muted">Сброс пароля по почте временно недоступен: отправка писем ещё не подключена. <a href="/forgot">Страница восстановления</a></p>
+          <div className="field"><label htmlFor="s-old-pw">Текущий пароль</label>
+            <input id="s-old-pw" className="input" type="password" autoComplete="current-password" value={oldPassword} onChange={(e) => setOldPassword(e.target.value)} /></div>
+          <div className="field"><label htmlFor="s-new-pw">Новый пароль</label>
+            <input id="s-new-pw" className="input" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+            <div className="hint">Минимум 8 символов. После смены пароля все сессии, включая текущую, будут завершены — нужно будет войти снова.</div></div>
+          <div className="field"><label htmlFor="s-new-pw2">Новый пароль ещё раз</label>
+            <input id="s-new-pw2" className="input" type="password" autoComplete="new-password" value={newPassword2} onChange={(e) => setNewPassword2(e.target.value)} /></div>
+          <button className="btn" onClick={changePassword} disabled={pwBusy}>{pwBusy ? 'Смена пароля…' : 'Сменить пароль'}</button>
+          <p className="small muted" style={{ marginTop: '0.75rem' }}>Забыли текущий пароль? <a href="/forgot">Восстановление по почте</a> — письмо придёт, когда отправка писем будет подключена; сейчас сервер честно вернёт ошибку.</p>
         </div>
       )}
       {tab === 'data' && (

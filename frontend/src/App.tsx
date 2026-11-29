@@ -3,7 +3,7 @@ import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth'
 import { Header, AppLayout } from './components/ui'
 import Landing from './pages/Landing'
-import { Login, Register, Forgot } from './pages/Auth'
+import { Login, Register, Forgot, Reset } from './pages/Auth'
 import { Privacy, Terms, Offer, NotFound } from './pages/Legal'
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const ChatPage = lazy(() => import('./pages/ChatPage'))
@@ -63,6 +63,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot" element={<Forgot />} />
+        <Route path="/reset" element={<Reset />} />
         <Route path="/pricing" element={<><Header /><Suspense fallback={<div className="container page"><p className="muted">Загрузка…</p></div>}><PricingPage /></Suspense></>} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />

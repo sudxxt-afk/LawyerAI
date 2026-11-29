@@ -58,10 +58,12 @@ export function Contracts() {
   }, [q])
 
   useEffect(() => {
+    const ctrl = new AbortController()
     setLoading(true)
-    api.listTemplates({ q: debouncedQ || undefined, category: category === 'Все' ? undefined : category, sort })
+    api.listTemplates({ q: debouncedQ || undefined, category: category === 'Все' ? undefined : category, sort, signal: ctrl.signal })
       .then((list) => { setTemplates(list); setBackendOk(true); setLoading(false) })
       .catch((err) => {
+        if (err instanceof DOMException && err.name === 'AbortError') return
         setBackendOk(false)
         // No fallback to the built-in stale catalogue (54 templates):
         // filling a questionnaire for an outdated template would fail
@@ -70,6 +72,7 @@ export function Contracts() {
         setError(err instanceof ApiError && err.status === 0 ? backendDownMessage() : 'Каталог шаблонов недоступен на сервере.')
         setLoading(false)
       })
+    return () => ctrl.abort()
   }, [debouncedQ, category, sort])
 
   const shown = useMemo(() => templates, [templates])
@@ -124,16 +127,28 @@ export function CategoryPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
+  // Same 350 ms debounce as the main catalogue, plus AbortController:
+  // without them every keystroke fired a request and a slower earlier
+  // response could overwrite the results of a later query.
+  const [debouncedQ, setDebouncedQ] = useState('')
   useEffect(() => {
+    const t = setTimeout(() => setDebouncedQ(q), 350)
+    return () => clearTimeout(t)
+  }, [q])
+
+  useEffect(() => {
+    const ctrl = new AbortController()
     setLoading(true)
-    api.listTemplates({ q: q || undefined, category: decoded, sort })
+    api.listTemplates({ q: debouncedQ || undefined, category: decoded, sort, signal: ctrl.signal })
       .then((list) => { setTemplates(list); setLoading(false) })
-      .catch(() => {
+      .catch((err) => {
+        if (err instanceof DOMException && err.name === 'AbortError') return
         setTemplates([])
         setError(backendDownMessage())
         setLoading(false)
       })
-  }, [decoded, q, sort])
+    return () => ctrl.abort()
+  }, [decoded, debouncedQ, sort])
 
   return (
     <div>

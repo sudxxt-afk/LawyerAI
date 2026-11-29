@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, backendDownMessage, ApiError } from '../api'
 import type { DeadlineKind, DeadlineResult } from '../api'
+import { plural, localIsoDate } from '../plural'
 
 function fmtDate(iso: string): string {
   const d = new Date(`${iso}T00:00:00`)
@@ -13,26 +14,32 @@ function fmtWeekday(iso: string): string {
 }
 
 function unitLabel(kind: DeadlineKind): string {
-  if (kind.unit === 'days') return `${kind.value} ${kind.value === 1 ? 'день' : kind.value < 5 ? 'дня' : 'дней'}`
-  if (kind.unit === 'months') return `${kind.value} ${kind.value === 1 ? 'месяц' : kind.value < 5 ? 'месяца' : 'месяцев'}`
-  return `${kind.value} ${kind.value === 1 ? 'год' : kind.value < 5 ? 'года' : 'лет'}`
+  if (kind.unit === 'days') return `${kind.value} ${plural(kind.value, ['день', 'дня', 'дней'])}`
+  if (kind.unit === 'months') return `${kind.value} ${plural(kind.value, ['месяц', 'месяца', 'месяцев'])}`
+  return `${kind.value} ${plural(kind.value, ['год', 'года', 'лет'])}`
 }
 
 export default function Deadlines() {
   const [kinds, setKinds] = useState<DeadlineKind[]>([])
   const [kindId, setKindId] = useState('')
-  const [eventDate, setEventDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [eventDate, setEventDate] = useState(() => localIsoDate())
   const [result, setResult] = useState<DeadlineResult | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
+  // Retryable list load: if listDeadlines() fails the kind select was
+  // empty, the button disabled, and there was no way out but reload.
+  const [loadFailed, setLoadFailed] = useState(false)
 
-  useEffect(() => {
+  const loadKinds = () => {
+    setLoading(true); setLoadFailed(false); setError('')
     api.listDeadlines()
       .then((list) => { setKinds(list); if (list.length) setKindId(list[0].id) })
-      .catch(() => setError(backendDownMessage()))
+      .catch(() => { setLoadFailed(true); setError(backendDownMessage()) })
       .finally(() => setLoading(false))
-  }, [])
+  }
+
+  useEffect(loadKinds, [])
 
   const selected = kinds.find((k) => k.id === kindId)
 
@@ -53,6 +60,12 @@ export default function Deadlines() {
       {error && <div className="alert alert-error">{error}</div>}
       {loading ? (
         <div className="card"><p className="muted">Загрузка видов сроков…</p></div>
+      ) : loadFailed ? (
+        <div className="card empty">
+          <p><strong>Не удалось загрузить виды сроков</strong></p>
+          <p>Проверьте, что backend запущен, и попробуйте ещё раз.</p>
+          <button className="btn btn-outline btn-sm" onClick={loadKinds}>Повторить загрузку</button>
+        </div>
       ) : (
         <div className="card" style={{ marginBottom: '1.5rem' }}>
           <div className="field">

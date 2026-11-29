@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api, streamChatMessage, backendDownMessage, ApiError, type Chat, type ChatMessage, type Source } from '../api'
 import { ChatMessageView, SourcesPanel } from '../components/chat'
 import { Modal } from '../components/ui'
@@ -8,8 +8,11 @@ type Props = { mode: 'lawyer' | 'general' }
 
 export default function ChatPage({ mode }: Props) {
   const nav = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [chats, setChats] = useState<Chat[]>([])
   const [chatId, setChatId] = useState<string | null>(null)
+  const chatIdRef = useRef<string | null>(null)
+  const selectChat = (id: string | null) => { chatIdRef.current = id; setChatId(id) }
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [hasMore, setHasMore] = useState(false)
   const [nextBeforeId, setNextBeforeId] = useState<number | null>(null)
@@ -28,16 +31,36 @@ export default function ChatPage({ mode }: Props) {
   const bottomRef = useRef<HTMLDivElement | null>(null)
   const isLawyer = mode === 'lawyer'
 
-  const loadChats = async () => {
+  const loadChats = async (reset = false) => {
     try {
       const list = await api.listChats(mode)
       setChats(list)
-      if (list.length > 0 && !chatId) { setChatId(list[0].id) }
+      // Deep link from the Dashboard (?chat=<id>): open that exact chat
+      // when it belongs to this mode; fall back to the first chat.
+      const wanted = searchParams.get('chat')
+      if (wanted && list.some((c) => c.id === wanted)) {
+        selectChat(wanted)
+      } else if (list.length > 0 && (reset || !chatIdRef.current)) {
+        selectChat(list[0].id)
+      }
+      if (wanted) setSearchParams({}, { replace: true })
     } catch (err) {
       setError(err instanceof ApiError && err.status === 0 ? backendDownMessage() : 'Не удалось загрузить список чатов.')
     } finally { setLoading(false) }
   }
-  useEffect(() => { loadChats() }, [mode])
+  // H9: /app/lawyer and /app/chat render the same component type, so
+  // React preserves state across the route change. Without a reset the
+  // previous mode's chatId survived and its messages stayed on screen
+  // under the other mode's heading — a question could be sent into the
+  // wrong chat. Reset the selection on every mode switch, then load
+  // that mode's own chats.
+  useEffect(() => {
+    selectChat(null)
+    setMessages([]); setSources([]); setHasMore(false); setNextBeforeId(null)
+    setLoading(true)
+    loadChats(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode])
 
   // Default answer depth comes from the server settings, not a hardcoded value.
   useEffect(() => {
@@ -54,7 +77,12 @@ export default function ChatPage({ mode }: Props) {
     if (!chatId) { setMessages([]); setSources([]); setHasMore(false); setNextBeforeId(null); return }
     api.listMessages(chatId)
       .then((page) => { setMessages(page.messages); setSources(page.messages.flatMap((x) => x.sources || [])); setHasMore(page.has_more); setNextBeforeId(page.next_before_id) })
-      .catch(() => setMessages([]))
+      .catch((err) => {
+        // Was silent (.catch(() => setMessages([]))): an empty pane
+        // looked like an empty chat. Show the failure instead.
+        setMessages([])
+        setError(err instanceof ApiError ? err.message : 'Не удалось загрузить историю чата.')
+      })
   }, [chatId])
 
   const loadOlder = async () => {
@@ -82,13 +110,13 @@ export default function ChatPage({ mode }: Props) {
   const newChat = async () => {
     try {
       const c = await api.createChat(mode)
-      setChats((prev) => [c, ...prev]); setChatId(c.id); setMessages([]); setSources([]); setHasMore(false); setNextBeforeId(null)
-    } catch {
-      // Backend недоступен — локальный черновик чата
-      const id = `local-${Date.now()}`
-      setChats((prev) => [{ id, title: 'Новый чат', mode }, ...prev])
-      setChatId(id); setMessages([]); setSources([]); setHasMore(false); setNextBeforeId(null)
-      setError(backendDownMessage())
+      setChats((prev) => [c, ...prev]); selectChat(c.id); setMessages([]); setSources([]); setHasMore(false); setNextBeforeId(null)
+    } catch (err) {
+      // M-F5: no invented `local-<ts>` chat. A fake chat can never be
+      // created server-side, so every later send to
+      // POST /chats/local-…/messages would fail and the dead chat would
+      // stay in the list. Show the error and stay where we are.
+      setError(err instanceof ApiError ? err.message : backendDownMessage())
     }
   }
 
@@ -98,7 +126,7 @@ export default function ChatPage({ mode }: Props) {
     setError('')
     let id = chatId
     if (!id) {
-      try { const c = await api.createChat(mode, text.slice(0, 60)); id = c.id; setChats((p) => [c, ...p]); setChatId(id) }
+      try { const c = await api.createChat(mode, text.slice(0, 60)); id = c.id; setChats((p) => [c, ...p]); selectChat(id) }
       catch { setError(backendDownMessage()); return }
     }
     const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: 'user', content: text }
@@ -112,11 +140,21 @@ export default function ChatPage({ mode }: Props) {
       const final = await streamChatMessage(id, text, { depth, region }, (delta) => {
         setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, content: m.content + delta } : m)))
       }, (s) => setSources(s), ctrl.signal)
-      setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, ...final, id: assistantId } : m)))
+      // H8: `final` now carries the real server id from the SSE `done`
+      // event (numeric, stringified at the api boundary) plus model and
+      // token meta — rating/retry use this id, and the meta renders in
+      // the message footer. Before, the placeholder id was kept and
+      // rating/retry 422'd on `msg-<ts>`.
+      setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...final } : m)))
       if (final.sources) setSources(final.sources)
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : 'Ответ не получен. Попробуйте ещё раз.'
-      setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, content: m.content || msg } : m)))
+      // The error is NOT pasted into the assistant bubble as if the
+      // lawyer had answered it (old code did exactly that with raw
+      // backend details like "Недействительный токен"). Partial streamed
+      // text stays; an empty placeholder is removed; the error goes to
+      // the banner above the chat.
+      setMessages((prev) => prev.filter((m) => !(m.id === assistantId && !m.content)))
       setError(msg)
     } finally { setStreaming(false); abortRef.current = null }
   }
@@ -132,7 +170,7 @@ export default function ChatPage({ mode }: Props) {
   const deleteChat = async (c: Chat) => {
     try { await api.deleteChat(c.id) } catch { /* локально удаляем в любом случае */ }
     setChats((prev) => prev.filter((x) => x.id !== c.id))
-    if (chatId === c.id) { setChatId(null); setMessages([]) }
+    if (chatId === c.id) { selectChat(null); setMessages([]) }
     setConfirmDelete(null)
   }
 
@@ -166,7 +204,7 @@ export default function ChatPage({ mode }: Props) {
               <div className="empty">По запросу «{chatQuery}» ничего не найдено.</div>
             ) : chats.filter((c) => !chatQuery || (c.title || '').toLowerCase().includes(chatQuery.toLowerCase())).map((c) => (
               <div key={c.id} style={{ display: 'flex', alignItems: 'center' }}>
-                <button className={`chat-list-item${c.id === chatId ? ' active' : ''}`} onClick={() => setChatId(c.id)}>
+                <button className={`chat-list-item${c.id === chatId ? ' active' : ''}`} onClick={() => selectChat(c.id)}>
                   {c.pinned ? '📌 ' : ''}{c.title || 'Чат без названия'}
                 </button>
                 <button className="btn btn-ghost btn-sm" title={c.pinned ? 'Открепить чат' : 'Закрепить чат'} onClick={() => togglePin(c)}>{c.pinned ? '📌' : '📍'}</button>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, backendDownMessage, ApiError } from '../api'
 import type { Interest395Info, Interest395Result } from '../api'
+import { plural, localIsoDate } from '../plural'
 
 function fmtMoney(n: number): string {
   return `${new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)} ₽`
@@ -16,13 +17,38 @@ function fmtRate(rate: number): string {
 }
 
 function todayIso(): string {
-  return new Date().toISOString().slice(0, 10)
+  // Local wall-clock date, not toISOString() (UTC): near midnight MSK
+  // the UTC date is a day early.
+  return localIsoDate()
 }
 
 function daysAgoIso(days: number): string {
   const d = new Date()
   d.setDate(d.getDate() - days)
-  return d.toISOString().slice(0, 10)
+  return localIsoDate(d)
+}
+
+/** Parse a user-typed sum: spaces are thousand separators; a single
+ *  comma is the decimal separator ("100 000,50"); several commas mean
+ *  US-style thousand separators ("1,000,000") — the old code turned
+ *  that into "1.000.000" → Number() → NaN. Rejects anything that is not
+ *  a finite number, and sums above Number.MAX_SAFE_INTEGER, where
+ *  Number() would silently lose kopecks before the backend Decimal
+ *  ever sees them. */
+function parseAmount(raw: string): number | null {
+  const s = raw.replace(/[\s_]/g, '')
+  if (!s) return null
+  const commas = (s.match(/,/g) || []).length
+  const dots = (s.match(/\./g) || []).length
+  let norm: string
+  if (commas > 1) norm = s.replace(/,/g, '')
+  else if (commas === 1 && dots === 0) norm = s.replace(',', '.')
+  else if (commas === 1 && dots >= 1) norm = s.replace(/,/g, '')
+  else norm = s
+  if (!/^\d+(\.\d+)?$/.test(norm)) return null
+  const n = Number(norm)
+  if (!Number.isFinite(n) || n <= 0 || n > Number.MAX_SAFE_INTEGER) return null
+  return n
 }
 
 export default function Interest395() {
@@ -43,9 +69,9 @@ export default function Interest395() {
   }, [])
 
   const submit = async () => {
-    const amountNum = Number(amount.replace(/\s/g, '').replace(',', '.'))
-    if (!Number.isFinite(amountNum) || amountNum <= 0) {
-      setError('Введите сумму долга — число рублей больше 0 (копейки через запятую).')
+    const amountNum = parseAmount(amount)
+    if (amountNum === null) {
+      setError('Введите сумму долга — число рублей больше 0 (копейки через запятую, например 100 000,50). Суммы больше 9 007 199 254 740 991 ₽ калькулятор не принимает: теряется точность.')
       return
     }
     if (!startDate || !endDate) {
@@ -123,7 +149,7 @@ export default function Interest395() {
       {result && (
         <div className="card" style={{ marginBottom: '1.5rem' }}>
           <h2 style={{ marginTop: 0 }}>Проценты: {fmtMoney(result.total_interest)}</h2>
-          <p className="muted">Сумма долга: {fmtMoney(result.amount)} · Период: {fmtDate(result.start_date)} — {fmtDate(result.end_date)} ({result.days} {result.days % 10 === 1 && result.days % 100 !== 11 ? 'день' : 'дней'})</p>
+          <p className="muted">Сумма долга: {fmtMoney(result.amount)} · Период: {fmtDate(result.start_date)} — {fmtDate(result.end_date)} ({result.days} {plural(result.days, ['день', 'дня', 'дней'])})</p>
           <p>Итого с долгом: <strong>{fmtMoney(result.total_due)}</strong></p>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>

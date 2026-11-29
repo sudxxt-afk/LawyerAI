@@ -90,11 +90,20 @@ export default function Admin() {
     catch (err) { push(err instanceof ApiError ? err.message : backendDownMessage()) }
   }
   const saveModels = async () => {
-    try { await api.putAdminSettings({ models }); push('Модели сохранены в настройках администратора.') }
+    try {
+      await api.putAdminSettings({ models })
+      // Honest toast: the values ARE stored in admin settings (and read
+      // back on load), but the backend still builds answers from its own
+      // config (OPENROUTER_MODEL) — saving here changes nothing live.
+      push('Модели сохранены в настройках администратора, но на ответы пока не влияют: backend использует модели из своей конфигурации.')
+    }
     catch (err) { push(err instanceof ApiError ? err.message : backendDownMessage()) }
   }
   const saveTariffs = async () => {
-    try { await api.putAdminSettings({ tariffs: tariffsEdit }); push('Тарифы сохранены в настройках администратора.') }
+    try {
+      await api.putAdminSettings({ tariffs: tariffsEdit })
+      push('Тарифы сохранены в настройках администратора, но действующие тарифы пока задаются в конфигурации backend и не изменятся.')
+    }
     catch (err) { push(err instanceof ApiError ? err.message : backendDownMessage()) }
   }
 
@@ -108,7 +117,13 @@ export default function Admin() {
           <NavLink key={t.id} to={`/admin/${t.id}`} className={({ isActive }) => (isActive || section === t.id ? 'active' : '')}>{t.label}</NavLink>
         ))}
       </div>
-      {loading ? <p className="muted">Загрузка данных…</p> : (
+      {loading ? <p className="muted">Загрузка данных…</p> : !TABS.some((t) => t.id === section) ? (
+        <div className="card empty">
+          <p><strong>Раздел «{section}» не найден</strong></p>
+          <p>Такого раздела в панели администратора нет.</p>
+          <p><a href="/admin/stats">Перейти к статистике →</a></p>
+        </div>
+      ) : (
         <>
           {section === 'stats' && (
             <div className="stat-grid">
