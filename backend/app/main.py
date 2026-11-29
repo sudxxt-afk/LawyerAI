@@ -6,12 +6,15 @@ registrations/hour. RAG index is warmed once at startup (lifespan, P0),
 never rebuilt per request.
 """
 import logging
+import math
 import os
 import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
+from decimal import Decimal
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -141,6 +144,36 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="LawyerAI API", version="1.0.0", lifespan=lifespan)
+
+
+def _json_safe(value):
+    """Recursively make a value JSON-serializable for error payloads.
+
+    Pydantic validation errors can carry unserializable objects in ctx
+    (e.g. Decimal('NaN') from a finite_number failure); Starlette's
+    default encoder then turns the 422 into a 500. Non-finite floats
+    become null, Decimals and anything else unknown become strings.
+    """
+    if isinstance(value, dict):
+        return {str(k): _json_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(v) for v in value]
+    if isinstance(value, Decimal):
+        return str(value)
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, (str, int, bool)) or value is None:
+        return value
+    return str(value)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request: Request, exc: RequestValidationError):
+    # Coordinator follow-up: a literal NaN in a JSON body (e.g. amount)
+    # used to 500 here because exc.errors() held Decimal('NaN').
+    return JSONResponse(
+        status_code=422, content={"detail": _json_safe(exc.errors())})
+
 
 origins = [o.strip() for o in os.environ.get(
     "CORS_ORIGINS", "http://localhost:5173,http://localhost:19006").split(",") if o.strip()]

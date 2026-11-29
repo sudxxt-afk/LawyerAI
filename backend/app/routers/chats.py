@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from .. import llm
@@ -32,10 +32,26 @@ class ChatPatch(BaseModel):
 
 
 class MessageIn(BaseModel):
-    content: str
+    # M-S1: no input-size cap meant one message could be megabytes and
+    # stall a worker (RAG tokenize + HyDE + full LLM call) while the
+    # daily request-count limit never bounded token cost.
+    content: str = Field(..., max_length=20000)
     depth: str = None  # deep|quick; None = user's search_depth setting
     region: str = ""
     stream: bool = True
+    # M-A6: idempotency key, scoped per chat. A retry with the same key
+    # replays the saved assistant reply instead of posting a second
+    # copy of the user message (e.g. after a lost response).
+    client_msg_id: str | None = Field(default=None, max_length=64)
+
+
+class RateIn(BaseModel):
+    # H10: a raw dict let reason: null / 123 / {} reach
+    # body["reason"][:500] and 500 with TypeError. Pydantic coerces
+    # null to None (cleared reason) and non-string scalars to str;
+    # objects/arrays are 422, never 500.
+    rating: int | None = None
+    reason: str | None = None
 
 
 def _chat_out(c: Chat) -> dict:
@@ -165,23 +181,29 @@ def _web_unavailable_note(meta: dict) -> str:
 
 
 def _auto_title(db, user: User, first_message: str, user_settings: dict,
-                fallback: str) -> str:
+                fallback: str) -> tuple:
     """Chat title for a new dialog.
 
     When the user's auto_title setting is on AND a real model is
     available, the cheap model writes a short title; any failure (or
     mock mode) falls back to truncating the first message. The title
-    call never fails the whole request and is never counted against
-    the user's limits.
+    call never fails the whole request.
+
+    Returns (title, usage, cost_usd): the title call is a real
+    cheap-model call, so its tokens/cost are counted in the request's
+    totals (M-S9) — it is not a separate request against the daily
+    limit, but it is real spend.
     """
     truncated = first_message.strip()[:60] or fallback
     if not user_settings.get("chats", {}).get("auto_title", True):
-        return truncated
+        return truncated, {}, 0.0
     if llm.is_mock_mode():
-        return truncated
+        return truncated, {}, 0.0
     try:
+        from ..costs import cost_of
+
         _lawyer, cheap_model, _lt, _gt = llm.resolve_models(db)
-        text, _usage = llm.chat_complete(
+        text, usage = llm.chat_complete(
             [{"role": "system",
               "content": "Придумай короткий заголовок диалога (до 6 слов) "
                          "по первому сообщению пользователя. Только заголовок, "
@@ -190,17 +212,23 @@ def _auto_title(db, user: User, first_message: str, user_settings: dict,
             model=cheap_model, temperature=0.3, max_tokens=40,
             task="title", user=user)
         title = " ".join(text.strip().split())[:60]
-        return title or truncated
+        cost = cost_of(cheap_model, usage.get("prompt_tokens", 0),
+                       usage.get("completion_tokens", 0))
+        return title or truncated, usage, cost
     except Exception:
-        return truncated
+        return truncated, {}, 0.0
 
 
 def _lawyer_answer(query: str, kb, user: User, depth: str, db=None):
     """Build lawyer answer: RAG + web search in parallel -> LLM or mock
     -> post-check (retry once).
 
-    Returns (answer, sources, usage, cost_usd, web_search_meta). Usage
-    comes from the real OpenRouter response when available (P0-2).
+    Returns (answer, sources, usage, cost_usd, web_search_meta,
+    retrieval). Usage comes from the real OpenRouter response when
+    available (P0-2) and INCLUDES the HyDE draft call (M-S9); cost is
+    the answer call at the lawyer-model price plus the HyDE call at
+    the cheap-model price. ``retrieval`` is kb.last_retrieval:
+    {"mode", "degraded", "embeddings", "reranker", "hyde"} (M-C4).
     RAG and web search run concurrently with a shared ~20 s deadline;
     a slow or dead web leg never blocks the answer.
 
@@ -247,12 +275,23 @@ def _lawyer_answer(query: str, kb, user: User, depth: str, db=None):
     allow_web = depth == "deep"
     top_k = 5 if depth == "deep" else 3
     # RAG and web search in parallel (ThreadPoolExecutor, shared deadline).
+    # M-C6: the pool is NOT used as a context manager and a timed-out
+    # RAG leg is NEVER re-run synchronously: the old code fell back to
+    # a bare kb.search() in the request thread, so a first-encode that
+    # already took 20 s ran a second unbounded ~2-minute pass. Now a
+    # timeout fails fast — the answer is built without local sources,
+    # flagged degraded (M-C4), and the background encode keeps warming
+    # the cache for the next request instead of blocking this one.
     from concurrent.futures import ThreadPoolExecutor
     web_meta = {"enabled": False, "used": False,
                 "provider": "duckduckgo", "results_count": 0,
                 "reason": "disabled", "engines": {}}
     web_chunks, web_links = [], []
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    retrieval = {"mode": "unknown", "degraded": True,
+                 "embeddings": False, "reranker": False, "hyde": False}
+    rag_failed = False
+    pool = ThreadPoolExecutor(max_workers=2)
+    try:
         # Chat retrieval is RAG-only by design: Meilisearch serves
         # template/document search, the lawyer chat uses the local
         # hybrid KnowledgeBase (TF-IDF + embeddings + reranker), which
@@ -264,8 +303,16 @@ def _lawyer_answer(query: str, kb, user: User, depth: str, db=None):
                                  blocked_reason=web_blocked_reason)
         try:
             chunks = rag_future.result(timeout=20)
-        except Exception:
-            chunks = kb.search(query, top_k=top_k)
+            retrieval = dict(getattr(kb, "last_retrieval", retrieval))
+        except Exception as exc:
+            logger.warning("lawyer_answer: RAG search failed/timed out "
+                           "after 20 s, answering without local sources: "
+                           "%s", exc)
+            chunks = []
+            rag_failed = True
+            retrieval = {"mode": "unavailable", "degraded": True,
+                         "embeddings": False, "reranker": False,
+                         "hyde": False}
         try:
             web_chunks, web_links, web_meta = web_future.result(timeout=20)
         except Exception as exc:  # noqa: BLE001 — web leg died: RAG-only
@@ -273,6 +320,10 @@ def _lawyer_answer(query: str, kb, user: User, depth: str, db=None):
                         "provider": "duckduckgo", "results_count": 0,
                         "reason": f"unavailable (timeout: {exc})",
                         "engines": {}}
+    finally:
+        # Do not wait for a still-running first encode: it finishes in
+        # the background and warms the cache; the request is done.
+        pool.shutdown(wait=False, cancel_futures=True)
     if web_chunks:
         seen = {(c.get("act"), str(c.get("article"))) for c in chunks}
         extra = [c for c in web_chunks
@@ -334,13 +385,28 @@ def _lawyer_answer(query: str, kb, user: User, depth: str, db=None):
     note = _web_unavailable_note(web_meta)
     if note:
         answer = answer.rstrip() + note
+    if rag_failed:
+        # M-C4/M-C6: say so in the answer itself — a degraded answer
+        # must not look like a complete one.
+        answer = answer.rstrip() + (
+            "\n\nПримечание: поиск по базе знаний временно недоступен, "
+            "ответ построен без локальных источников.")
     if not usage.get("total_tokens"):
         usage = {"prompt_tokens": len(query.split()) * 2,
                  "completion_tokens": len(answer.split()),
                  "total_tokens": len(query.split()) * 2 + len(answer.split())}
     cost = cost_of(lawyer_model, usage["prompt_tokens"],
                    usage["completion_tokens"])
-    return answer, sources, usage, cost, web_meta
+    # M-S9: the HyDE draft is a real cheap-model call (when it ran) —
+    # add its tokens and its own cost instead of hiding it behind the
+    # single answer bump.
+    hyde = getattr(kb, "last_hyde_usage", None) or {}
+    if hyde:
+        usage = {k: usage.get(k, 0) + hyde.get(k, 0)
+                 for k in ("prompt_tokens", "completion_tokens",
+                           "total_tokens")}
+        cost = round(cost + hyde.get("cost_usd", 0.0), 6)
+    return answer, sources, usage, cost, web_meta, retrieval
 
 
 def _general_answer(query: str, history: list, user: User = None, db=None):
@@ -458,6 +524,17 @@ def _sse_event(event_id: int, payload: dict) -> str:
             f"data: {json.dumps(payload, ensure_ascii=False)}\n\n")
 
 
+def _live_chunks(content: str) -> list:
+    """(event_id, delta) pairs of the live SSE stream for `content`.
+
+    The live stream splits on single spaces and appends one trailing
+    space per word, so the deltas join to ``content + " "``. The resume
+    endpoint replays exactly these chunks (M-A4) — both paths share
+    this helper, so they cannot drift apart again.
+    """
+    return [(i, word + " ") for i, word in enumerate(content.split(" "))]
+
+
 @router.get("/chats/{chat_id}/messages")
 def list_messages(chat_id: int, limit: int = 20, before_id: int = None,
                   user: User = Depends(get_current_user),
@@ -500,11 +577,14 @@ def resume_message_stream(chat_id: int, mid: int,
 
     Re-streams the already saved assistant message `mid` from `offset`
     characters into its content, with the same word `delta` chunks and
-    `id:` event numbers as the live stream, followed by a `done` event
-    carrying the full message. `offset` counts CHARACTERS (Python str
-    code points), not tokens or words; `offset >= len(content)` yields
-    only the `done` event. A non-assistant message or a foreign chat
-    is 404. Negative offset is 422.
+    the same `id:` event numbers as the live stream (M-A4): the first
+    emitted delta is the live chunk containing `offset`, sliced at the
+    offset, carrying its ORIGINAL event id — ids never restart at 0
+    and chunks are never re-split mid-word. `offset` counts CHARACTERS
+    (Python str code points), not tokens or words; `offset >=
+    len(content)` yields only the `done` event (whose id is the number
+    of live chunks). A non-assistant message or a foreign chat is 404.
+    Negative offset is 422.
     """
     chat = db.query(Chat).filter_by(id=chat_id, user_id=user.id).first()
     if not chat:
@@ -513,15 +593,23 @@ def resume_message_stream(chat_id: int, mid: int,
     if not msg or msg.role != "assistant":
         raise HTTPException(404, "Сообщение не найдено")
     content = msg.content or ""
-    remaining = content[offset:]
+    chunks = _live_chunks(content)
 
     def gen():
-        eid = 0
-        if remaining:
-            for word in remaining.split(" "):
-                yield _sse_event(eid, {"delta": word + " "})
-                eid += 1
-        yield _sse_event(eid, {"done": True, "message": _msg_out(msg)})
+        # Char offset of each live chunk start.
+        starts, pos = [], 0
+        for _eid, delta in chunks:
+            starts.append(pos)
+            pos += len(delta)
+        if offset < len(content):
+            for eid, delta in chunks:
+                start = starts[eid]
+                if start + len(delta) <= offset:
+                    continue  # fully before the resume point
+                if offset > start:
+                    delta = delta[offset - start:]
+                yield _sse_event(eid, {"delta": delta})
+        yield _sse_event(len(chunks), {"done": True, "message": _msg_out(msg)})
 
     return StreamingResponse(gen(), media_type="text/event-stream",
                             headers={"X-Accel-Buffering": "no",
@@ -532,6 +620,15 @@ def resume_message_stream(chat_id: int, mid: int,
 def send_message(chat_id: int, data: MessageIn,
                  user: User = Depends(get_current_user),
                  db: Session = Depends(get_db)):
+    """Send a message and get the answer (streamed SSE by default).
+
+    M-A6: the user message is persisted ONLY after the LLM call
+    succeeds, together with the assistant reply in one commit — a 503
+    leaves no orphan user message behind, and a client retry posts no
+    second copy (a retry with the same ``client_msg_id`` replays the
+    saved reply instead). The history passed to the general model no
+    longer contains the just-sent message twice.
+    """
     chat = db.query(Chat).filter_by(id=chat_id, user_id=user.id).first()
     if not chat:
         raise HTTPException(404, "Диалог не найден")
@@ -540,9 +637,21 @@ def send_message(chat_id: int, data: MessageIn,
     kind = "lawyer" if chat.mode == "lawyer" else "general"
     check_limit(db, user, kind)
 
-    user_msg = Message(chat_id=chat.id, role="user", content=data.content)
-    db.add(user_msg)
-    db.commit()
+    # Idempotency replay: the same key in this chat already has a
+    # saved reply — return it instead of answering twice. The reply
+    # is returned as plain JSON (its stream, if any, is long gone).
+    if data.client_msg_id:
+        existing = db.query(Message).filter_by(
+            chat_id=chat.id, role="user",
+            client_msg_id=data.client_msg_id).first()
+        if existing is not None:
+            reply = db.query(Message).filter(
+                Message.chat_id == chat.id,
+                Message.role == "assistant",
+                Message.id > existing.id).order_by(Message.id).first()
+            if reply is not None:
+                return _msg_out(reply)
+
     # Depth: explicit request value wins, else the user's search_depth
     # setting, else "deep" (downgraded to "quick" for tariffs without
     # deep_search inside _lawyer_answer).
@@ -557,15 +666,17 @@ def send_message(chat_id: int, data: MessageIn,
         depth = user_settings.get("chats", {}).get("search_depth") or "deep"
     if depth not in ("deep", "quick"):
         depth = "deep"
+    title_usage, title_cost = {}, 0.0
     if chat.title == "Новый диалог":
-        chat.title = _auto_title(db, user, data.content,
-                                 user_settings, chat.title)
+        chat.title, title_usage, title_cost = _auto_title(
+            db, user, data.content, user_settings, chat.title)
     history = db.query(Message).filter_by(chat_id=chat.id).order_by(Message.id).all()
 
     kb = get_kb()
     web_search = None
+    retrieval = None
     if chat.mode == "lawyer":
-        answer, sources, usage, cost, web_search = _lawyer_answer(
+        answer, sources, usage, cost, web_search, retrieval = _lawyer_answer(
             data.content, kb, user, depth, db=db)
         model = llm.resolve_models(db)[0]
     else:
@@ -579,10 +690,19 @@ def send_message(chat_id: int, data: MessageIn,
         model = "demo"
         usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
         cost = 0.0
+    else:
+        # M-S9: the auto-title call is real spend — add it to the
+        # request's totals (mock mode has no title call at all).
+        for key in ("prompt_tokens", "completion_tokens", "total_tokens"):
+            usage[key] = usage.get(key, 0) + title_usage.get(key, 0)
+        cost = round(cost + title_cost, 6)
 
+    user_msg = Message(chat_id=chat.id, role="user", content=data.content,
+                       client_msg_id=data.client_msg_id or "")
     assistant = Message(chat_id=chat.id, role="assistant", content=answer,
                         sources_json=json.dumps(sources, ensure_ascii=False),
                         model=model, tokens=usage.get("total_tokens", len(answer.split())))
+    db.add(user_msg)
     db.add(assistant)
     chat.updated_at = datetime.now(timezone.utc)
     db.commit()
@@ -594,26 +714,31 @@ def send_message(chat_id: int, data: MessageIn,
     if data.stream:
         def gen():
             # SSE: stream the answer in word chunks, then a done event.
-            # Each event carries a sequential `id:` (0-based, per stream).
-            eid = 0
-            for word in answer.split(" "):
-                yield _sse_event(eid, {"delta": word + " "})
-                eid += 1
+            # Chunks/ids come from _live_chunks so the resume endpoint
+            # can replay exactly these events (M-A4).
+            chunks = _live_chunks(answer)
+            for eid, delta in chunks:
+                yield _sse_event(eid, {"delta": delta})
             done_msg = _msg_out(assistant)
             if web_search is not None:
                 done_msg["web_search"] = web_search
-            yield _sse_event(eid, {"done": True, "message": done_msg})
+            if retrieval is not None:
+                done_msg["retrieval"] = retrieval
+            yield _sse_event(len(chunks),
+                             {"done": True, "message": done_msg})
         return StreamingResponse(gen(), media_type="text/event-stream",
                                 headers={"X-Accel-Buffering": "no",
                                          "Cache-Control": "no-cache"})
     out = _msg_out(assistant)
     if web_search is not None:
         out["web_search"] = web_search
+    if retrieval is not None:
+        out["retrieval"] = retrieval
     return out
 
 
 @router.post("/chats/{chat_id}/messages/{mid}/rate")
-def rate_message(chat_id: int, mid: int, body: dict,
+def rate_message(chat_id: int, mid: int, body: RateIn,
                  user: User = Depends(get_current_user),
                  db: Session = Depends(get_db)):
     msg = db.query(Message).join(Chat).filter(
@@ -621,11 +746,11 @@ def rate_message(chat_id: int, mid: int, body: dict,
         Chat.user_id == user.id).first()
     if not msg:
         raise HTTPException(404, "Сообщение не найдено")
-    rating = body.get("rating")
+    rating = body.rating
     if rating not in (1, -1, None):
         raise HTTPException(400, "rating должен быть 1, -1 или null")
     msg.rating = rating
-    msg.rating_reason = body.get("reason", "")[:500]
+    msg.rating_reason = (body.reason or "")[:500]
     db.commit()
     return _msg_out(msg)
 
@@ -647,8 +772,9 @@ def retry_message(chat_id: int, mid: int,
     check_limit(db, user, kind)
     kb = get_kb()
     web_search = None
+    retrieval = None
     if msg.chat.mode == "lawyer":
-        answer, sources, usage, cost, web_search = _lawyer_answer(
+        answer, sources, usage, cost, web_search, retrieval = _lawyer_answer(
             prev.content, kb, user, "deep", db=db)
     else:
         answer, _, usage, cost = _general_answer(prev.content, [], user,
@@ -666,4 +792,6 @@ def retry_message(chat_id: int, mid: int,
     out = _msg_out(msg)
     if web_search is not None:
         out["web_search"] = web_search
+    if retrieval is not None:
+        out["retrieval"] = retrieval
     return out

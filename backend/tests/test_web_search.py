@@ -335,7 +335,7 @@ def test_lawyer_answer_disabled_search_is_honest():
     try:
         _set_admin_search(db, web_search_enabled=False)
         user = type("U", (), {"id": 1, "tariff": "pro"})()
-        answer, sources, _usage, _cost, meta = _lawyer_answer(
+        answer, sources, _usage, _cost, meta, _retrieval = _lawyer_answer(  # M-C4: 6-tuple now, retrieval flag added
             "ЖК ст 155 до какого числа платить", get_kb(), user, "deep", db=db)
         assert meta["enabled"] is False
         assert meta["used"] is False
@@ -369,7 +369,7 @@ def test_lawyer_answer_failed_search_is_honest(monkeypatch):
         monkeypatch.setattr(
             "app.search.WebSearchProvider.search_with_meta", _dead_search)
         user = type("U", (), {"id": 1, "tariff": "pro"})()
-        answer, sources, _usage, _cost, meta = _lawyer_answer(
+        answer, sources, _usage, _cost, meta, _retrieval = _lawyer_answer(  # M-C4: 6-tuple now, retrieval flag added
             "ЖК ст 155 до какого числа платить", get_kb(), user, "deep", db=db)
         assert meta["used"] is False
         assert "веб-поиск недоступен" in answer
@@ -403,7 +403,7 @@ def test_lawyer_answer_uses_web_results(monkeypatch):
         monkeypatch.setattr(
             "app.search.WebSearchProvider.search_with_meta", _live_search)
         user = type("U", (), {"id": 1, "tariff": "pro"})()
-        answer, sources, _usage, _cost, meta = _lawyer_answer(
+        answer, sources, _usage, _cost, meta, _retrieval = _lawyer_answer(  # M-C4: 6-tuple now, retrieval flag added
             "ЖК ст 156 размер платы за жилое помещение", get_kb(), user, "deep", db=db)
         assert meta["used"] is True
         assert meta["results_count"] == 1

@@ -1,6 +1,7 @@
 """Settings (user + admin), prompts, tariffs (plan 13)."""
 import json
 from datetime import datetime, timezone
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -71,6 +72,20 @@ def _merge_defaults(defaults: dict, stored: dict) -> dict:
     return merged
 
 
+def _deep_merge(base: dict, overlay: dict) -> dict:
+    """Recursive deep merge: nested dicts merge key-wise, anything else
+    is replaced. PUT must deep-merge like GET does (M-A3) — the old
+    shallow ``{**current, **body}`` replaced a whole section, so PUT
+    and GET disagreed about the effective settings."""
+    out = dict(base or {})
+    for key, value in (overlay or {}).items():
+        if isinstance(value, dict) and isinstance(out.get(key), dict):
+            out[key] = _deep_merge(out[key], value)
+        else:
+            out[key] = value
+    return out
+
+
 def get_user_settings_dict(db: Session, user_id: int) -> dict:
     """Merged user settings (defaults + stored). Read by chats/documents
     so the settings the user saves actually drive behaviour."""
@@ -87,8 +102,8 @@ def get_admin_settings_dict(db: Session) -> dict:
         _get_setting(db, "admin", DEFAULT_ADMIN_SETTINGS))
 
 
-@router.get("/settings")
-def get_settings(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def _user_settings_response(db: Session, user: User) -> dict:
+    """The GET /settings shape: defaults + stored + live user fields."""
     data = _get_setting(db, f"user:{user.id}", DEFAULT_USER_SETTINGS)
     return {**DEFAULT_USER_SETTINGS, **data,
             "profile": {**DEFAULT_USER_SETTINGS["profile"],
@@ -98,12 +113,30 @@ def get_settings(user: User = Depends(get_current_user), db: Session = Depends(g
                         "phone": user.phone, "region": user.region}}
 
 
+@router.get("/settings")
+def get_settings(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return _user_settings_response(db, user)
+
+
 @router.put("/settings")
-def put_settings(body: dict, user: User = Depends(get_current_user),
+def put_settings(body: dict[str, dict[str, Any]],
+                 user: User = Depends(get_current_user),
                  db: Session = Depends(get_db)):
+    """Save user settings.
+
+    M-A3: the body is validated by Pydantic — every section must be a
+    dict, so ``{"profile": "name"}`` is 422, not a 500 — and merged
+    DEEP, so a partial section update never wipes the section's other
+    keys. The response is the same shape GET returns, so GET and PUT
+    agree about the effective settings.
+    """
     current = _get_setting(db, f"user:{user.id}", DEFAULT_USER_SETTINGS)
-    merged = {**current, **body}
+    merged = _deep_merge(current, body)
     profile = body.get("profile", {})
+    for field in ("name", "company", "inn", "phone", "region"):
+        if field in profile and profile[field] is not None \
+                and not isinstance(profile[field], str):
+            raise HTTPException(422, f"profile.{field} должен быть строкой")
     for field in ("name", "company", "inn", "phone", "region"):
         if field in profile:
             setattr(user, field, profile[field])
@@ -115,7 +148,7 @@ def put_settings(body: dict, user: User = Depends(get_current_user),
             raise HTTPException(400, str(exc))
     db.commit()
     _set_setting(db, f"user:{user.id}", merged, user.id)
-    return merged
+    return _user_settings_response(db, user)
 
 
 @router.get("/settings/admin")
@@ -125,10 +158,11 @@ def get_admin_settings(admin: User = Depends(require_admin),
 
 
 @router.put("/settings/admin")
-def put_admin_settings(body: dict, admin: User = Depends(require_admin),
+def put_admin_settings(body: dict[str, dict[str, Any]],
+                       admin: User = Depends(require_admin),
                        db: Session = Depends(get_db)):
     current = _get_setting(db, "admin", DEFAULT_ADMIN_SETTINGS)
-    merged = {**current, **body}
+    merged = _deep_merge(current, body)
     _set_setting(db, "admin", merged, admin.id)
     audit(db, admin.id, "update_admin_settings", "settings", "admin",
           before=current, after=merged)

@@ -10,6 +10,11 @@ from fastapi import HTTPException
 
 MAX_PAGES = 200
 MAX_CHARS = 500_000
+# M-S5: bound on DOCX decompression — a zip bomb (tiny file expanding
+# to gigabytes of XML) must be rejected before python-docx parses it.
+# 50 MB uncompressed / 1000 zip entries is far above any real contract.
+MAX_DOCX_UNCOMPRESSED_BYTES = 50_000_000
+MAX_DOCX_ENTRIES = 1000
 UPLOAD_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                           "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -30,6 +35,16 @@ def validate_upload(filename: str, data: bytes, max_bytes: int) -> str:
             with zipfile.ZipFile(io.BytesIO(data)) as z:
                 if "word/document.xml" not in z.namelist():
                     raise HTTPException(400, "Файл не является документом DOCX")
+                # M-S5: bound decompression BEFORE parsing — a zip bomb
+                # is rejected here, not after python-docx expands it.
+                entries = z.infolist()
+                if len(entries) > MAX_DOCX_ENTRIES:
+                    raise HTTPException(
+                        400, "Архив DOCX содержит слишком много файлов")
+                total = sum(info.file_size for info in entries)
+                if total > MAX_DOCX_UNCOMPRESSED_BYTES:
+                    raise HTTPException(
+                        400, "Архив DOCX превышает лимит распаковки")
         except zipfile.BadZipFile:
             raise HTTPException(400, "Повреждённый архив DOCX")
         return "docx"

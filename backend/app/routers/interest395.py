@@ -9,7 +9,7 @@ from decimal import Decimal, InvalidOperation
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, field_validator
 
-from ..interest395 import calculate, info
+from ..interest395 import MAX_AMOUNT, calculate, info
 
 router = APIRouter(tags=["interest395"])
 
@@ -34,9 +34,21 @@ class CalculateRequest(BaseModel):
         if isinstance(v, (int, float, str)):
             try:
                 # Через str, чтобы float 100000.5 не дал 100000.4999...
-                return Decimal(str(v).strip())
+                d = Decimal(str(v).strip())
             except (InvalidOperation, ValueError):
                 raise ValueError("сумма долга (amount) должна быть числом рублей")
+            # M-C3: finite + max проверяются ЗДЕСЬ, до Decimal-валидации
+            # Pydantic: сам Pydantic отклоняет не-конечные Decimal
+            # ошибкой finite_number, в которой лежит несериализуемый
+            # Decimal('NaN') — и Starlette роняет уже 422-ответ в 500.
+            if not d.is_finite():
+                raise ValueError(
+                    "сумма долга (amount) должна быть конечным числом")
+            if d > MAX_AMOUNT:
+                raise ValueError(
+                    "сумма долга (amount) не может превышать "
+                    "1 000 000 000 000 ₽")
+            return d
         raise ValueError("сумма долга (amount) должна быть числом рублей")
 
 

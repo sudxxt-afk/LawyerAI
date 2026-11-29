@@ -43,8 +43,12 @@ def format_date_ru(value) -> str:
     s = str(value).strip()
     d = parse_date(s)
     if d is None:
+        # Slashed dates are DD/MM/YYYY ONLY when unambiguous: the first
+        # component must be > 12 (it cannot be a month). An ambiguous
+        # «11/12/2026» is returned as-is — guessing DD/MM would bake a
+        # wrong date into a contract when the input was MM/DD.
         m = re.match(r"^(\d{1,2})/(\d{1,2})/(\d{4})$", s)
-        if m:
+        if m and int(m.group(1)) > 12 and int(m.group(2)) <= 12:
             d = parse_date(f"{m.group(1)}.{m.group(2)}.{m.group(3)}")
     if d is None:
         return s
@@ -179,28 +183,80 @@ def _signature_lines(template: dict, answers: dict) -> list:
     return lines
 
 
+def _cond_truthy(value) -> bool:
+    """Truthiness of a RAW answer for a bare clause condition.
+
+    Booleans as-is; the strings «false»/«нет»/«0»/«» are falsy —
+    ``bool("нет")`` is True in Python, which used to include every
+    checkbox clause even when the box was unchecked (H7).
+    """
+    if isinstance(value, bool):
+        return value
+    if value is None:
+        return False
+    if isinstance(value, (int, float)):
+        return value != 0
+    s = str(value).strip().lower()
+    return s not in _BOOL_FALSE and s not in ("", "0")
+
+
+def _cond_value(value) -> str:
+    """Canonical string for ==/!= comparison on RAW answers.
+
+    Booleans and their word forms («да»/«нет», «true»/«false») map to
+    one spelling, so ``has_car==да`` works on a raw ``True``; anything
+    else compares as the stripped string.
+    """
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    s = str(value).strip()
+    low = s.lower()
+    if low in _BOOL_TRUE:
+        return "true"
+    if low in _BOOL_FALSE:
+        return "false"
+    return s
+
+
 def condition_met(condition, answers: dict) -> bool:
+    """Evaluate a clause condition against RAW answers (H7).
+
+    ``answers`` must be the raw stored values, NOT the display-mapped
+    ones: a select code («separate») must match ``==separate``, and a
+    bare checkbox condition must be false when the box is unchecked.
+    """
     if not condition:
         return True
     if "==" in condition:
         k, v = condition.split("==", 1)
-        return str(answers.get(k.strip(), "")) == v.strip().strip("'\"")
+        return _cond_value(answers.get(k.strip(), "")) == \
+            _cond_value(v.strip().strip("'\""))
     if "!=" in condition:
         k, v = condition.split("!=", 1)
-        return str(answers.get(k.strip(), "")) != v.strip().strip("'\"")
-    return bool(answers.get(condition.strip()))
+        return _cond_value(answers.get(k.strip(), "")) != \
+            _cond_value(v.strip().strip("'\""))
+    return _cond_truthy(answers.get(condition.strip()))
 
 
 def render_template(template: dict, answers: dict) -> dict:
-    """Return {'title':..., 'body': [(clause_title, text), ...]}."""
-    answers = _display_answers(template, answers)
+    """Return {'title':..., 'body': [(clause_title, text), ...]}.
+
+    H7: clause conditions are evaluated on the RAW answers, the body
+    is rendered with the DISPLAY answers (select codes become labels,
+    checkboxes become «да»/«нет»). The old order — display mapping
+    first, conditions second — made select conditions never fire
+    (``separate`` became its label) and bare checkbox conditions
+    always fire (``bool("нет")`` is True).
+    """
+    raw = dict(answers or {})
+    display = _display_answers(template, answers)
     body = []
     for clause in template.get("clauses", []):
-        if not condition_met(clause.get("condition"), answers):
+        if not condition_met(clause.get("condition"), raw):
             continue
         body.append((clause.get("title", ""),
-                     render_text(clause.get("text", ""), answers)))
-    return {"title": render_text(template.get("title", ""), answers),
+                     render_text(clause.get("text", ""), display)))
+    return {"title": render_text(template.get("title", ""), display),
             "body": body}
 
 

@@ -28,7 +28,9 @@ class CalculateRequest(BaseModel):
     def kind_must_not_be_empty(cls, v: str) -> str:
         if not v or not v.strip():
             raise ValueError("вид срока (kind) обязателен")
-        return v.strip()
+        # Kind ids are lowercase kebab-case: "APPEAL-CIVIL" and
+        # " appeal-civil " are the same kind, not a 422 (LOW).
+        return v.strip().lower()
 
 
 @router.post("/deadlines/calculate", status_code=200)

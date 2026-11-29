@@ -22,6 +22,7 @@ from ..db import get_db
 from ..deps import get_current_user
 from ..models import Review, Template, User
 from ..tariffs import get_tariff
+from ..uploads import MAX_PAGES
 
 router = APIRouter(tags=["review"])
 
@@ -62,19 +63,31 @@ RISK_RULES = [
 ]
 
 
-def extract_text(filename: str, data: bytes) -> str:
+def extract_text(filename: str, data: bytes, ext: str | None = None) -> str:
+    """Extract text by the VALIDATED type (magic bytes), not the
+    extension: a PDF named .docx used to 500 (review LOW) because the
+    magic-byte check said «pdf» while extraction trusted the name.
+    `ext` is the value validate_upload() returned; without it the
+    extension is used as before.
+    """
     lower = filename.lower()
-    if lower.endswith(".docx"):
+    kind = ext or ("docx" if lower.endswith(".docx")
+                   else "pdf" if lower.endswith(".pdf")
+                   else "txt" if lower.endswith(".txt") else None)
+    if kind == "docx":
         from docx import Document as DocxDocument
         import io
         doc = DocxDocument(io.BytesIO(data))
         return "\n".join(p.text for p in doc.paragraphs)
-    if lower.endswith(".pdf"):
+    if kind == "pdf":
         from pypdf import PdfReader
         import io
         reader = PdfReader(io.BytesIO(data))
+        if len(reader.pages) > MAX_PAGES:
+            raise HTTPException(
+                400, f"Документ превышает лимит {MAX_PAGES} страниц")
         return "\n".join((p.extract_text() or "") for p in reader.pages)
-    if lower.endswith(".txt"):
+    if kind == "txt":
         return data.decode("utf-8", errors="ignore")
     raise HTTPException(400, "Поддерживаются только DOCX, PDF и TXT")
 
@@ -141,7 +154,7 @@ async def upload_review(request: Request, file: UploadFile = File(...),
                         template_slug: str | None = Form(None),
                         user: User = Depends(get_current_user),
                         db: Session = Depends(get_db)):
-    from ..uploads import check_text_limits, safe_upload_path, validate_upload
+    from ..uploads import MAX_PAGES, check_text_limits, validate_upload
 
     tariff = get_tariff(user.tariff)
     if not tariff.get("review"):
@@ -168,18 +181,24 @@ async def upload_review(request: Request, file: UploadFile = File(...),
             raise HTTPException(413, "Файл превышает лимит тарифа")
         chunks.append(chunk)
     data = b"".join(chunks)
-    # H-01: magic bytes, not the extension; size by tariff; uuid file name
+    # H-01: magic bytes, not the extension; size by tariff; the DOCX
+    # decompression bound is enforced inside validate_upload (M-S5).
+    # M-S5: the upload is parsed from memory only — the old code wrote
+    # every file to backend/uploads/ and never read it back, leaking
+    # one file per review (orphans on failed validations too).
     ext = validate_upload(file.filename, data, max_bytes)
-    path = safe_upload_path(ext)
-    with open(path, "wb") as f:
-        f.write(data)
-    os.chmod(path, 0o600)
-    text = extract_text(file.filename, data)
+    # Page limit before text extraction (M-S5): for PDFs the reader
+    # counts pages before any text is pulled out; extract_text enforces
+    # the same limit, so a >200-page file is rejected before parsing.
     pages = 0
     if ext == "pdf":
         from pypdf import PdfReader
         import io
         pages = len(PdfReader(io.BytesIO(data)).pages)
+        if pages > MAX_PAGES:
+            raise HTTPException(
+                400, f"Документ превышает лимит {MAX_PAGES} страниц")
+    text = extract_text(file.filename, data, ext=ext)
     check_text_limits(text, pages)
     if not text.strip():
         raise HTTPException(400, "Не удалось извлечь текст из файла")
@@ -188,7 +207,8 @@ async def upload_review(request: Request, file: UploadFile = File(...),
     review = Review(user_id=user.id, filename=os.path.basename(file.filename or "document"),
                     text=text[:20000],
                     score=score, risks_json=json.dumps(risks, ensure_ascii=False),
-                    clause_diff_json=json.dumps(clause_diff, ensure_ascii=False))
+                    clause_diff_json=json.dumps(clause_diff, ensure_ascii=False),
+                    template_slug=template_slug or "")
     db.add(review)
     db.commit()
     db.refresh(review)
@@ -208,11 +228,21 @@ def get_review(review_id: int, user: User = Depends(get_current_user),
         clause_diff = {}
     if not clause_diff:
         # Review created before clause-diff: recompute from the stored
-        # text (auto-detect) so old reports get the section too.
+        # text so old reports get the section too. The ORIGINAL explicit
+        # slug is reused (stored on upload), not dropped to auto-detect,
+        # and the recomputed section is PERSISTED, so it is computed
+        # once instead of on every GET (review LOW, 2026-11-29).
         try:
-            clause_diff = _clause_diff_for(db, r.text or "", None)
+            clause_diff = _clause_diff_for(db, r.text or "",
+                                           r.template_slug or None)
         except Exception:
             clause_diff = no_template_diff()
+        try:
+            r.clause_diff_json = json.dumps(clause_diff,
+                                            ensure_ascii=False)
+            db.commit()
+        except Exception:
+            db.rollback()
     return {"id": r.id, "filename": r.filename, "score": r.score,
             "risks": json.loads(r.risks_json or "[]"),
             "clause_diff": clause_diff,
