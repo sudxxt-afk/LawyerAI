@@ -10,7 +10,10 @@
   argon2id on the next successful login (see needs_rehash /
   verify_and_upgrade and the login endpoint).
 """
+import base64
 import hashlib
+import hmac
+import os
 import re
 import secrets
 import uuid
@@ -19,8 +22,12 @@ from datetime import datetime, timedelta, timezone
 from argon2 import PasswordHasher
 from argon2.exceptions import (InvalidHashError, VerificationError,
                                VerifyMismatchError)
+from cryptography.fernet import Fernet, InvalidToken
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from jose import JWTError, jwt
 import bcrypt
+import pyotp
 
 from . import config
 
@@ -174,6 +181,22 @@ def create_refresh_token(user_id: int):
                        timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS))
 
 
+def decode_token_payload(token: str, expected_type: str = "access"):
+    """Decode + verify signature/expiry/type, WITHOUT the sessions-table
+    revocation check. Used only by refresh-reuse detection (M-S8): a
+    revoked refresh token must still be attributable to its user so the
+    whole token family can be revoked. Never use for authorisation."""
+    if not token:
+        return None
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+    except JWTError:
+        return None
+    if payload.get("type") != expected_type or not payload.get("jti"):
+        return None
+    return payload
+
+
 def decode_token(token: str, db, expected_type: str = "access"):
     """Decode + verify type + check jti against sessions (revoked?)."""
     from .models import Session as DbSession
@@ -195,7 +218,41 @@ def decode_token(token: str, db, expected_type: str = "access"):
 
 
 def hash_reset_code(code: str) -> str:
-    return hashlib.sha256(code.encode()).hexdigest()
+    """Salted slow hash of a 6-digit reset code (M-S7).
+
+    Format: ``pbkdf2$<iterations>$<salt_hex>$<hash_hex>`` (PBKDF2-HMAC-SHA256,
+    100k iterations, per-code 16-byte salt). A leaked ``password_resets``
+    row no longer cracks offline in milliseconds: each 6-digit guess now
+    costs a full PBKDF2 run. See :func:`verify_reset_code`.
+    """
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac("sha256", code.encode(), salt, 100_000,
+                                 dklen=32)
+    return f"pbkdf2$100000${salt.hex()}${digest.hex()}"
+
+
+def verify_reset_code(code: str, stored: str) -> bool:
+    """Verify a reset code against a stored hash.
+
+    Accepts the pbkdf2 format from :func:`hash_reset_code` and, for
+    rows written before M-S7, the legacy bare ``sha256(code)`` hex
+    (those rows expire after 10 minutes anyway, so the fallback is
+    short-lived by construction).
+    """
+    if not isinstance(code, str) or not isinstance(stored, str) or not stored:
+        return False
+    if stored.startswith("pbkdf2$"):
+        try:
+            _, iters, salt_hex, hash_hex = stored.split("$")
+            digest = hashlib.pbkdf2_hmac(
+                "sha256", code.encode(), bytes.fromhex(salt_hex),
+                int(iters), dklen=32)
+            return hmac.compare_digest(digest.hex(), hash_hex)
+        except Exception:
+            return False
+    # Legacy: plain sha256 hex (pre-M-S7 rows).
+    return hmac.compare_digest(hashlib.sha256(code.encode()).hexdigest(),
+                               stored)
 
 
 def generate_reset_code() -> str:
@@ -203,12 +260,120 @@ def generate_reset_code() -> str:
 
 
 def hash_backup_code(code: str) -> str:
-    return hashlib.sha256(code.encode()).hexdigest()
+    """Salted slow hash of a one-time backup code (same scheme as
+    reset codes — the old unsalted sha256 is kept only as a verify
+    fallback, see :func:`verify_backup_code`)."""
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac("sha256", code.encode(), salt, 100_000,
+                                 dklen=32)
+    return f"pbkdf2$100000${salt.hex()}${digest.hex()}"
+
+
+def verify_backup_code(code: str, stored: str) -> bool:
+    """Verify a backup code against a stored hash (pbkdf2, with a
+    legacy bare-sha256 fallback for codes issued before the change)."""
+    if not isinstance(code, str) or not isinstance(stored, str) or not stored:
+        return False
+    if stored.startswith("pbkdf2$"):
+        try:
+            _, iters, salt_hex, hash_hex = stored.split("$")
+            digest = hashlib.pbkdf2_hmac(
+                "sha256", code.encode(), bytes.fromhex(salt_hex),
+                int(iters), dklen=32)
+            return hmac.compare_digest(digest.hex(), hash_hex)
+        except Exception:
+            return False
+    return hmac.compare_digest(hashlib.sha256(code.encode()).hexdigest(),
+                               stored)
 
 
 def generate_backup_codes(n: int = 10) -> list:
     return ["".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789")
                     for _ in range(8)) for _ in range(n)]
+
+
+# --- TOTP secret encryption at rest (H5) -------------------------------
+# Stored as ``enc:v1:<fernet token>``. Key: TOTP_ENCRYPTION_KEY (a Fernet
+# key) when set, otherwise derived from JWT_SECRET via HKDF, so existing
+# deploys keep working with no new secret to provision. Plaintext
+# secrets written before H5 still verify as-is and are re-encrypted on
+# the next successful use (see routers/auth.py login/enable).
+_TOTP_KEY_SALT = b"lawyerai-totp-v1"
+_TOTP_FERNET_CACHE: dict = {}
+
+
+def _totp_fernet() -> Fernet:
+    raw = os.environ.get("TOTP_ENCRYPTION_KEY", "")
+    cached = _TOTP_FERNET_CACHE.get("key")
+    if cached is not None and cached[0] == raw:
+        return cached[1]
+    if raw:
+        try:
+            decoded = base64.urlsafe_b64decode(raw.encode())
+            if len(decoded) != 32:
+                raise ValueError("not 32 bytes")
+            fernet_key = base64.urlsafe_b64encode(decoded)
+        except Exception:
+            raise ValueError(
+                "TOTP_ENCRYPTION_KEY must be a Fernet key: generate one "
+                "with Fernet.generate_key()")
+    else:
+        hkdf = HKDF(algorithm=hashes.SHA256(), length=32,
+                    salt=_TOTP_KEY_SALT, info=b"lawyerai-totp-encryption")
+        fernet_key = base64.urlsafe_b64encode(hkdf.derive(SECRET_KEY.encode()))
+    fernet = Fernet(fernet_key)
+    _TOTP_FERNET_CACHE["key"] = (raw, fernet)
+    return fernet
+
+
+def encrypt_totp_secret(secret: str) -> str:
+    """Encrypt a plaintext TOTP secret for storage (``enc:v1:...``)."""
+    if not secret:
+        return ""
+    return "enc:v1:" + _totp_fernet().encrypt(secret.encode()).decode()
+
+
+def decrypt_totp_secret(stored: str) -> str:
+    """Return the plaintext TOTP secret from storage.
+
+    ``enc:v1:...`` values are decrypted; anything else is a legacy
+    plaintext secret (pre-H5) returned as-is. An undecryptable value
+    (e.g. key rotated by mistake) returns "" — fail closed, never crash
+    login; backup codes still work for the user.
+    """
+    if not stored:
+        return ""
+    if stored.startswith("enc:v1:"):
+        try:
+            return _totp_fernet().decrypt(
+                stored[len("enc:v1:"):].encode()).decode()
+        except InvalidToken:
+            return ""
+    return stored
+
+
+def is_totp_secret_encrypted(stored: str) -> bool:
+    return (stored or "").startswith("enc:v1:")
+
+
+def verify_step_up(user, password: str = "", totp_code: str = "") -> bool:
+    """Step-up auth (M-S3): the current password OR a valid TOTP code.
+
+    ``user`` is a User row (only .password_hash/.totp_enabled/
+    .totp_secret are read). Returns True when either proof checks out.
+    """
+    if password and verify_password(password, user.password_hash or ""):
+        return True
+    if totp_code and getattr(user, "totp_enabled", False):
+        secret = decrypt_totp_secret(getattr(user, "totp_secret", "") or "")
+        if secret:
+            try:
+                if pyotp.TOTP(secret).verify(totp_code.strip(),
+                                            valid_window=1):
+                    return True
+            except Exception:
+                return False
+    return False
 
 
 def truncate_ip(ip: str) -> str:

@@ -214,7 +214,13 @@ def test_2fa_flow(client):
                     json={"email": email, "password": "StrongPass123",
                     "consent": True})
     headers = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    # M-S3: 2FA setup needs step-up auth — setup without the current
+    # password is refused (a stolen session alone must not plant an
+    # authenticator). The old test called setup with no body.
     r = client.post("/api/auth/2fa/setup", headers=headers)
+    assert r.status_code == 401, r.text
+    r = client.post("/api/auth/2fa/setup",
+                    json={"password": "StrongPass123"}, headers=headers)
     assert r.status_code == 200
     secret = r.json()["secret"]
     code = pyotp.TOTP(secret).now()

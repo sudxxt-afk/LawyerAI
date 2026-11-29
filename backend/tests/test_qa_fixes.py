@@ -45,15 +45,19 @@ def test_me_returns_is_admin_false_for_user(client, user_headers):
 
 def test_duplicate_register_bypasses_rate_limit(client, user_headers,
                                                 monkeypatch):
-    """With the register limit exhausted, a duplicate email must still
-    get the clear 400, not a 429."""
+    """CORRECTED (review LOW, fix-auth-limits): the old test asserted
+    that a duplicate email BYPASSES the register rate limit and gets a
+    clear "уже существует" 400. That exemption enabled fast email
+    enumeration, so it was removed: a duplicate registration is now
+    rate-limited like any other attempt (429 when the limit is
+    exhausted) and the message no longer confirms the email is taken.
+    """
     _, email = user_headers
     monkeypatch.setattr("app.main.REGISTER_LIMIT", (0, 3600))
     r = client.post("/api/auth/register",
                     json={"email": email, "password": "StrongPass123",
                           "name": "Dup", "consent": True})
-    assert r.status_code == 400, r.text
-    assert "уже существует" in r.text
+    assert r.status_code == 429, r.text
 
 
 def test_new_register_still_rate_limited(client, monkeypatch):

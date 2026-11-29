@@ -39,6 +39,9 @@ from .search import WHITELIST
 HTTP_ALLOWED_HOSTS = {"pravo.gov.ru", "publication.pravo.gov.ru"}
 MAX_BODY_BYTES = 2 * 1024 * 1024
 TIMEOUT_SECONDS = 10
+# LOW: redirect recursion was unbounded (each hop a fresh 10 s timeout,
+# recursion until Python's recursion limit). 5 hops max, same as browsers.
+MAX_REDIRECTS = 5
 SYSTEM_CA_BUNDLE = "/etc/ssl/certs/ca-certificates.crt"
 
 # Deployments whose DNS is intercepted (this sandbox's resolver answers the
@@ -108,14 +111,18 @@ def is_fetchable(url: str) -> bool:
     return resolve_host_is_public(host)
 
 
-def fetch_url(url: str, timeout: float = TIMEOUT_SECONDS) -> str:
+def fetch_url(url: str, timeout: float = TIMEOUT_SECONDS,
+              _redirects: int = 0) -> str:
     """Fetch one whitelisted URL, return text (max 2 MB). Raises on failure.
 
     The body is read in 64 KB chunks and the stream is closed as soon as
     the 2 MB cap is reached — a huge response never lands in memory whole
     (the old code did resp.content[:MAX_BODY_BYTES], i.e. downloaded
-    everything first).
+    everything first). Redirects are followed at most MAX_REDIRECTS
+    times (each hop re-validated against the whitelist by is_fetchable).
     """
+    if _redirects > MAX_REDIRECTS:
+        raise ValueError("Too many redirects")
     if not is_fetchable(url):
         raise ValueError(f"URL not allowed: {url}")
     with _client(timeout) as client:
@@ -125,7 +132,8 @@ def fetch_url(url: str, timeout: float = TIMEOUT_SECONDS) -> str:
                 if not location or not is_fetchable(location):
                     raise ValueError("Redirect outside whitelist")
                 resp.close()
-                return fetch_url(location, timeout=timeout)
+                return fetch_url(location, timeout=timeout,
+                                 _redirects=_redirects + 1)
             resp.raise_for_status()
             chunks = []
             total = 0

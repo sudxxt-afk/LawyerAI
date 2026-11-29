@@ -71,7 +71,14 @@ def meilisearch_index_prefix() -> str:
     return MEILISEARCH_INDEX_PREFIX
 
 
-COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "false").lower() == "true"
+COOKIE_SECURE = os.environ.get(
+    "COOKIE_SECURE",
+    # M-S6: the auth cookie defaults to Secure in production (ENV
+    # defaults to "prod" below); an explicit COOKIE_SECURE env value
+    # still wins. Dev keeps the old default (false) so http://localhost
+    # logins keep working.
+    "true" if os.environ.get("ENV", "prod") == "prod" else "false"
+).lower() == "true"
 # Fail closed: without an explicit ENV the app runs as production.
 # "dev" enables the mock billing provider and the demo user, so it must
 # never be the default of a forgotten deploy.

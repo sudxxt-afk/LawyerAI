@@ -1,10 +1,13 @@
 """Shared dependencies: current user, admin/support guards, usage limits,
 audit (C-04, C-08, H-08)."""
 import json
+import time
 from datetime import date
 
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 
 from . import auth as auth_mod
@@ -76,13 +79,101 @@ def audit(db: Session, actor_id, action: str, entity: str = "",
 
 def _today_counter(db: Session, user_id: int) -> UsageCounter:
     today = date.today().isoformat()
-    counter = db.query(UsageCounter).filter_by(user_id=user_id, date=today).first()
-    if not counter:
-        counter = UsageCounter(user_id=user_id, date=today)
-        db.add(counter)
+    rows = db.query(UsageCounter).filter_by(user_id=user_id, date=today).order_by(
+        UsageCounter.id).all()
+    if len(rows) > 1:
+        # Defensive dedupe (H6): DBs created before the
+        # uq_usage_counters_user_date index may hold duplicate rows for
+        # one day (concurrent first-of-day inserts). Merge the counts
+        # into the oldest row and drop the rest, so check_limit never
+        # undercounts by reading only first().
+        first = rows[0]
+        for extra in rows[1:]:
+            first.lawyer_requests += extra.lawyer_requests or 0
+            first.chat_requests += extra.chat_requests or 0
+            first.docs_generated += extra.docs_generated or 0
+            first.tokens += extra.tokens or 0
+            first.cost_usd += extra.cost_usd or 0
+            db.delete(extra)
         db.commit()
-        db.refresh(counter)
+        db.refresh(first)
+        return first
+    if rows:
+        return rows[0]
+    counter = UsageCounter(user_id=user_id, date=today)
+    db.add(counter)
+    try:
+        db.commit()
+    except IntegrityError:
+        # Lost the first-of-day race against a concurrent request that
+        # just created the row (unique index): re-read it.
+        db.rollback()
+        counter = db.query(UsageCounter).filter_by(
+            user_id=user_id, date=today).first()
+        if counter is None:
+            raise
+    db.refresh(counter)
     return counter
+
+
+# kind -> (counter column, tariff limit key)
+_LIMIT_KINDS = {
+    "lawyer": ("lawyer_requests", "lawyer_per_day"),
+    "general": ("chat_requests", "general_per_day"),
+    "docs": ("docs_generated", "docs_per_month"),
+}
+
+
+def check_and_bump(db: Session, user: User, kind: str):
+    """Atomically reserve one unit of `kind` or raise 402 (H6).
+
+    A single ``UPDATE ... SET col = col + 1 WHERE count < limit``: the
+    rowcount decides, so N concurrent requests can never all pass the
+    check and all succeed — exactly `limit` of them reserve a unit.
+    For "docs" the limit is monthly, so the WHERE clause compares the
+    month-wide SUM across the user's counter rows. A negative limit
+    (-1) means unlimited and returns immediately. On SQLite lock
+    contention the statement is retried a few times.
+    """
+    tariff = get_tariff(user.tariff)
+    column_name, limit_key = _LIMIT_KINDS[kind]
+    limit = tariff[limit_key]
+    if limit is not None and limit < 0:
+        return
+    column = getattr(UsageCounter, column_name)
+    counter = _today_counter(db, user.id)
+    for attempt in range(5):
+        try:
+            if kind == "docs":
+                month = date.today().isoformat()[:7]
+                month_total = db.query(
+                    func.coalesce(func.sum(UsageCounter.docs_generated), 0)
+                ).filter(UsageCounter.user_id == user.id,
+                         UsageCounter.date.like(month + "%")
+                         ).scalar_subquery()
+                done = db.query(UsageCounter).filter(
+                    UsageCounter.id == counter.id,
+                    month_total < limit).update(
+                    {column: column + 1}, synchronize_session=False)
+            else:
+                done = db.query(UsageCounter).filter(
+                    UsageCounter.id == counter.id,
+                    column < limit).update(
+                    {column: column + 1}, synchronize_session=False)
+            db.commit()
+            if done == 1:
+                return
+            raise HTTPException(
+                status_code=402,
+                detail=limit_exceeded_response(tariff, kind))
+        except OperationalError:
+            # SQLite: concurrent writers serialize with "database is
+            # locked" — back off and retry the atomic statement.
+            db.rollback()
+            time.sleep(0.05 * (attempt + 1))
+            counter = _today_counter(db, user.id)
+            continue
+    raise HTTPException(503, "Сервис перегружен, попробуйте ещё раз")
 
 
 def check_limit(db: Session, user: User, kind: str):

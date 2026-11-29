@@ -2,7 +2,8 @@
 
 Security: CSP + security headers (C-03), exact-origin CORS (H-03),
 in-memory rate limits (C-08): 100 req/min per IP, 5 logins/min, 3
-registrations/hour. RAG index is warmed once at startup (lifespan, P0),
+registrations/hour, 5 password-reset requests/hour, 10 reset
+submissions/hour. RAG index is warmed once at startup (lifespan, P0),
 never rebuilt per request.
 """
 import logging
@@ -21,7 +22,6 @@ from fastapi.responses import JSONResponse
 from .db import Base, SessionLocal, engine, ensure_schema
 from .logging_config import setup_logging
 from .metrics import metrics_middleware
-from .models import User
 from .routers import (admin, auth, billing, chats, deadlines, documents,
                       export, gosposhlina, interest395, metrics, review,
                       search, settings, templates)
@@ -37,6 +37,11 @@ _RATE = defaultdict(deque)  # key -> deque of timestamps
 GLOBAL_LIMIT = (int(os.environ.get("RATE_GLOBAL_N", "100")), 60)  # req/min/IP
 LOGIN_LIMIT = (int(os.environ.get("RATE_LOGIN_N", "5")), 60)      # logins/min/IP
 REGISTER_LIMIT = (int(os.environ.get("RATE_REGISTER_N", "3")), 3600)  # reg/hour/IP
+# Dedicated limits for password recovery (review LOW): /auth/forgot
+# and /auth/reset used to share only the global 100/min/IP limit, so a
+# single IP could hammer code delivery / code guessing across emails.
+FORGOT_LIMIT = (int(os.environ.get("RATE_FORGOT_N", "5")), 3600)  # forgot/hour/IP
+RESET_LIMIT = (int(os.environ.get("RATE_RESET_N", "10")), 3600)   # reset/hour/IP
 
 
 def _hit(key: str, limit: int, window: int) -> bool:
@@ -49,32 +54,6 @@ def _hit(key: str, limit: int, window: int) -> bool:
         return False
     q.append(now)
     return True
-
-
-async def _email_already_registered(request: Request) -> bool:
-    """True if the register body carries an email that already exists.
-
-    Reads the cached request body (Starlette caches it, so the endpoint
-    can still read it). Any parse/DB error -> False (rate limit applies).
-    """
-    try:
-        import json
-        body = json.loads(await request.body() or b"{}")
-        email = str(body.get("email") or "").strip().lower()
-        if not email:
-            return False
-        db = SessionLocal()
-        try:
-            return db.query(User).filter_by(email=email).first() is not None
-        finally:
-            db.close()
-    except Exception:
-        # Never silently swallow this: if the duplicate check is down,
-        # the user gets a misleading rate-limit error instead of
-        # "email уже занят" — the log is the only trace.
-        logger.warning("_email_already_registered: check failed, "
-                       "falling back to rate limit", exc_info=True)
-        return False
 
 
 # --- maintenance mode (admin setting system.maintenance) -------------
@@ -177,10 +156,12 @@ async def validation_error_handler(request: Request, exc: RequestValidationError
 
 origins = [o.strip() for o in os.environ.get(
     "CORS_ORIGINS", "http://localhost:5173,http://localhost:19006").split(",") if o.strip()]
-# Never ["*"] with credentials (H-03).
-app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True,
-                   allow_methods=ALLOWED_METHODS, allow_headers=ALLOWED_HEADERS,
-                   max_age=600)
+# NOTE (M-A1): CORSMiddleware is added LAST, below — in Starlette the
+# last-added middleware is the outermost, so CORS headers are present
+# on 429/503 responses from the rate limiter / maintenance mode too.
+# (It used to be added here, first, i.e. innermost: a cross-origin
+# frontend hitting a rate limit got a CORS-blocked 429 and saw a
+# network error instead of "too many attempts".)
 
 Base.metadata.create_all(bind=engine)
 
@@ -236,14 +217,24 @@ async def rate_limit(request: Request, call_next):
                                 status_code=429,
                                 headers={"Retry-After": "60"})
     elif path == "/api/auth/register" and request.method == "POST":
-        # A duplicate email must get the endpoint's clear 400
-        # ("Пользователь с таким email уже существует"), not a 429:
-        # the rate limiter runs before the endpoint, so check first.
-        if not await _email_already_registered(request):
-            if not _hit(f"register:{ip}", *REGISTER_LIMIT):
-                return JSONResponse({"detail": "Слишком много регистраций"},
-                                    status_code=429,
-                                    headers={"Retry-After": "3600"})
+        # No exemption for duplicate emails (review LOW): every
+        # registration attempt is rate-limited, so email existence
+        # cannot be enumerated fast. The endpoint itself returns a
+        # neutral message instead of "email уже существует".
+        if not _hit(f"register:{ip}", *REGISTER_LIMIT):
+            return JSONResponse({"detail": "Слишком много регистраций"},
+                                status_code=429,
+                                headers={"Retry-After": "3600"})
+    elif path == "/api/auth/forgot" and request.method == "POST":
+        if not _hit(f"forgot:{ip}", *FORGOT_LIMIT):
+            return JSONResponse(
+                {"detail": "Слишком много запросов восстановления пароля"},
+                status_code=429, headers={"Retry-After": "3600"})
+    elif path == "/api/auth/reset" and request.method == "POST":
+        if not _hit(f"reset:{ip}", *RESET_LIMIT):
+            return JSONResponse(
+                {"detail": "Слишком много попыток сброса пароля"},
+                status_code=429, headers={"Retry-After": "3600"})
     elif path.startswith("/api/"):
         if not _hit(f"global:{ip}", *GLOBAL_LIMIT):
             return JSONResponse({"detail": "Слишком много запросов"},
@@ -252,10 +243,17 @@ async def rate_limit(request: Request, call_next):
     return await call_next(request)
 
 
-# Metrics middleware is registered LAST so it runs FIRST (Starlette:
-# the last added middleware is the outermost) and records every
-# request, including 429s from rate_limit and 503s from maintenance.
+# Metrics middleware runs right inside CORS (Starlette: the last
+# added middleware is the outermost) and records every request,
+# including 429s from rate_limit and 503s from maintenance.
 app.middleware("http")(metrics_middleware)
+
+# M-A1: CORSMiddleware added LAST = outermost (Starlette: last-added
+# is outermost), so 429/503 responses carry CORS headers. Never ["*"]
+# with credentials (H-03).
+app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True,
+                   allow_methods=ALLOWED_METHODS, allow_headers=ALLOWED_HEADERS,
+                   max_age=600)
 
 
 @app.get("/health")

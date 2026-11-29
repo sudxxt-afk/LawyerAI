@@ -177,7 +177,10 @@ def test_account_purge_deletes_user_and_data(client, user_headers):
     client.post(f"/api/chats/{chat_id}/messages",
                 json={"content": "ЖК ст 155", "stream": False},
                 headers=headers)
-    r = client.delete("/api/account", headers=headers)
+    # M-S3: account deletion needs step-up auth (current password or a
+    # valid TOTP code) — the old call with no body is now refused.
+    r = client.request("DELETE", "/api/account",
+                       json={"password": "StrongPass123"}, headers=headers)
     assert r.status_code == 200, r.text
     assert r.json()["deleted"]["chats"] == 1
     # the user is gone: login fails, token is dead

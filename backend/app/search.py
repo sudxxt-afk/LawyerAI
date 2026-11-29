@@ -38,7 +38,7 @@ import time as _time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, time, timedelta, timezone
 from html.parser import HTMLParser
-from urllib.parse import parse_qs, quote_plus, urlparse
+from urllib.parse import parse_qs, quote_plus, urljoin, urlparse
 
 import httpx
 
@@ -319,6 +319,24 @@ DDG_HTML_URL = "https://html.duckduckgo.com/html/"
 DDG_USER_AGENT = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
                   "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36")
 DDG_MAX_RESULTS = 10
+# LOW: redirect allowlist for the DDG provider — a DDG response may only
+# redirect within DuckDuckGo itself (html.duckduckgo.com / duckduckgo.com
+# and subdomains), over https. Anything else is rejected in _fetch.
+DDG_REDIRECT_HOSTS = ("duckduckgo.com",)
+MAX_DDG_REDIRECTS = 5
+
+
+def _is_ddg_redirect_allowed(url: str) -> bool:
+    """True when a DDG redirect target is a DuckDuckGo https URL."""
+    try:
+        parsed = urlparse(url)
+    except Exception:
+        return False
+    if parsed.scheme != "https":
+        return False
+    host = (parsed.hostname or "").lower()
+    return any(host == d or host.endswith("." + d)
+               for d in DDG_REDIRECT_HOSTS)
 
 # Markers of the DuckDuckGo "anomaly" bot-check page (HTTP 202 + image
 # challenge). When they appear, the response carries NO results — it must
@@ -412,8 +430,10 @@ class DuckDuckGoSearchProvider(SearchProvider):
     - Results are filtered by the whitelist AFTER parsing; everything else
       is dropped silently. The host is FIXED (html.duckduckgo.com) and the
       query is URL-encoded, so no SSRF surface: no DNS pre-check is needed
-      here (unlike fetcher, which handles user-controlled URLs). Traffic
-      goes through the environment egress proxy when one is set.
+      here (unlike fetcher, which handles user-controlled URLs). Redirects
+      are followed only to DuckDuckGo hosts (DDG_REDIRECT_HOSTS), max 5
+      hops. Traffic goes through the environment egress proxy when one
+      is set.
     - http_get is injectable for tests: fn(url, headers, timeout) ->
       object with .status_code, .text, .headers (dict-like).
     """
@@ -432,21 +452,48 @@ class DuckDuckGoSearchProvider(SearchProvider):
         verify = ("/etc/ssl/certs/ca-certificates.crt"
                   if os.path.exists("/etc/ssl/certs/ca-certificates.crt")
                   else True)
-        with httpx.Client(timeout=timeout, follow_redirects=True,
+        # LOW: follow_redirects=False — redirects are followed by _fetch
+        # with an allowlist (DDG hosts only), never blindly by httpx.
+        with httpx.Client(timeout=timeout, follow_redirects=False,
                           trust_env=False, proxy=proxy, verify=verify) as c:
             resp = c.get(url, headers=headers)
             return resp
 
     def _fetch(self, url: str):
-        """GET with 1 retry; returns (status, text, headers) or raises."""
+        """GET with 1 retry; returns (status, text, headers) or raises.
+
+        Redirects (301/302/303/307/308) are followed manually, at most
+        MAX_DDG_REDIRECTS hops, and only to DuckDuckGo hosts (LOW:
+        the old follow_redirects=True let a DDG response redirect the
+        request to any host). Relative Location values resolve against
+        the current URL.
+        """
         headers = {"User-Agent": DDG_USER_AGENT,
                    "Accept": "text/html,application/xhtml+xml",
                    "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8"}
         last_exc = None
+        current_url = url
         for attempt in range(2):
             try:
-                resp = self.http_get(url, headers, self.timeout)
-                status = resp.status_code
+                resp = None
+                status = 0
+                for _hop in range(MAX_DDG_REDIRECTS + 1):
+                    resp = self.http_get(current_url, headers, self.timeout)
+                    status = resp.status_code
+                    if status not in (301, 302, 303, 307, 308):
+                        break
+                    hdrs = resp.headers or {}
+                    location = (hdrs.get("location", "")
+                                or hdrs.get("Location", ""))
+                    if not location:
+                        break
+                    target = urljoin(current_url, location)
+                    if not _is_ddg_redirect_allowed(target):
+                        raise ValueError(
+                            f"DDG redirect outside allowlist: {target}")
+                    current_url = target
+                else:
+                    raise ValueError("DDG: too many redirects")
                 if status == 429 and attempt == 0:
                     retry_after = 0
                     try:

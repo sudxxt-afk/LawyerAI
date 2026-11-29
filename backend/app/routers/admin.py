@@ -79,6 +79,10 @@ def quality(admin: User = Depends(require_support), db: Session = Depends(get_db
 @router.get("/admin/audit")
 def audit_log(admin: User = Depends(require_admin), db: Session = Depends(get_db),
               limit: int = 100):
+    # M-T4: clamp the limit — limit=-1 means "no limit" in
+    # SQLAlchemy/SQLite and would dump the whole audit table in one
+    # call; the cap is 500 rows.
+    limit = max(1, min(limit, 500))
     rows = db.query(AuditLog).order_by(AuditLog.created_at.desc()).limit(limit).all()
     return [{"id": a.id, "actor_id": a.actor_id, "action": a.action,
              "entity": a.entity, "entity_id": a.entity_id,

@@ -7,21 +7,25 @@ import asyncio
 import json
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from ..db import get_db
-from ..deps import get_current_user
+from ..deps import check_and_bump, get_current_user
 from ..models import SearchLog, User
 from ..rag import get_kb
 from ..search import (WHITELIST, WebSearchProvider, get_search_settings,
                       is_p3, priority_of)
+from ..tariffs import get_tariff
 
 router = APIRouter(tags=["search"])
 
 
 class SearchIn(BaseModel):
-    query: str
+    # M-S1: cap the LLM input — an unbounded query is passed through
+    # anonymize -> RAG tokenize -> HyDE draft -> a full LLM call, and
+    # the request-count limit does not bound token cost.
+    query: str = Field(..., max_length=2000)
     region: str = ""
     depth: str = "deep"
 
@@ -36,10 +40,24 @@ def _search_flags(db: Session) -> dict:
 @router.post("/lawyer/search")
 async def lawyer_search(data: SearchIn, user: User = Depends(get_current_user),
                         db: Session = Depends(get_db)):
+    # H2: a search costs a HyDE LLM call whenever embeddings + a key are
+    # available, and it used to be unmetered. It counts against the
+    # lawyer-chat daily limit (atomic reserve — see deps.check_and_bump)
+    # and deep search is a paid-tariff feature, with the same gate as
+    # the lawyer chat (routers/chats.py): a "deep" request on a tariff
+    # without deep_search is downgraded to "quick".
+    check_and_bump(db, user, "lawyer")
+    tariff = get_tariff(user.tariff)
+    depth = data.depth
+    deep_blocked_reason = ""
+    if depth == "deep" and not tariff.get("deep_search"):
+        depth = "quick"
+        deep_blocked_reason = ("Глубокий поиск включён на тарифе "
+                               "«Стандарт» и выше")
     flags = _search_flags(db)
     settings = get_search_settings(db)
     kb = get_kb()
-    top_k = 5 if data.depth == "deep" else 3
+    top_k = 5 if depth == "deep" else 3
 
     async def rag_search():
         # RAG-only by design (hybrid decision 2026-11-28): the lawyer
@@ -50,6 +68,12 @@ async def lawyer_search(data: SearchIn, user: User = Depends(get_current_user),
         return await asyncio.to_thread(kb.search, data.query, top_k=top_k)
 
     async def web_search():
+        if depth != "deep":
+            return [], {"enabled": False, "used": False,
+                        "provider": settings.get("provider", "duckduckgo"),
+                        "results_count": 0,
+                        "reason": deep_blocked_reason or "quick",
+                        "engines": {}}
         if not flags["web_search_enabled"]:
             return [], {"enabled": False, "used": False,
                         "provider": settings.get("provider", "duckduckgo"),
@@ -91,5 +115,6 @@ async def lawyer_search(data: SearchIn, user: User = Depends(get_current_user),
     return {"results": results, "whitelist": WHITELIST,
             "provider": web_meta.get("provider", "duckduckgo"),
             "web_search": web_meta, "search_backend": search_backend,
+            "depth": depth, "deep_blocked_reason": deep_blocked_reason,
             "p3": {"consultant_enabled": flags["consultant_enabled"],
                    "garant_enabled": flags["garant_enabled"]}}
