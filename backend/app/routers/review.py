@@ -1,16 +1,26 @@
 """Contract review (plan 10): upload DOCX/PDF, extract text, split by
-clauses, flag risks with cited norms, export report PDF."""
+clauses, flag risks with cited norms, export report PDF.
+
+Clause-diff (idea 11): the report also compares the upload against a
+reference template and lists template clauses missing from the text —
+see app/clause_diff.py. The reference template is either the explicit
+``template_slug`` form field or the best auto-detected template; an
+unknown slug falls back to auto-detection (never a 400) and the
+fallback is recorded in the report.
+"""
+import json
 import os
 import re
 
-from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
+from ..clause_diff import no_template_diff, resolve_clause_diff
 from ..contracts import GENERATED_DIR, build_report_pdf
 from ..db import get_db
 from ..deps import get_current_user
-from ..models import Review, User
+from ..models import Review, Template, User
 from ..tariffs import get_tariff
 
 router = APIRouter(tags=["review"])
@@ -92,8 +102,43 @@ def analyze(text: str) -> tuple:
     return score, risks
 
 
+def _load_template(db: Session, slug: str):
+    """Full template dict for a slug, or None (unknown / unpublished)."""
+    row = db.query(Template).filter_by(slug=slug, published=True).first()
+    if not row:
+        return None
+    try:
+        schema = json.loads(row.schema_json or "{}")
+    except ValueError:
+        return None
+    if not isinstance(schema, dict):
+        return None
+    schema.setdefault("slug", row.slug)
+    schema.setdefault("title", row.title)
+    return schema
+
+
+def _template_summaries(db: Session) -> list:
+    """Light catalogue rows for auto-detection: slug/title/category only.
+
+    The full schema of every template is never loaded here — only the
+    top candidates from this cheap stage get their full text scored
+    (see clause_diff.detect_template).
+    """
+    return [{"slug": t.slug, "title": t.title, "category": t.category}
+            for t in db.query(Template).filter_by(published=True).all()]
+
+
+def _clause_diff_for(db: Session, text: str, template_slug: str | None) -> dict:
+    return resolve_clause_diff(
+        text, template_slug,
+        summaries=_template_summaries(db),
+        load_template=lambda slug: _load_template(db, slug))
+
+
 @router.post("/review/upload")
 async def upload_review(request: Request, file: UploadFile = File(...),
+                        template_slug: str | None = Form(None),
                         user: User = Depends(get_current_user),
                         db: Session = Depends(get_db)):
     from ..uploads import check_text_limits, safe_upload_path, validate_upload
@@ -139,14 +184,16 @@ async def upload_review(request: Request, file: UploadFile = File(...),
     if not text.strip():
         raise HTTPException(400, "Не удалось извлечь текст из файла")
     score, risks = analyze(text)
+    clause_diff = _clause_diff_for(db, text, template_slug)
     review = Review(user_id=user.id, filename=os.path.basename(file.filename or "document"),
                     text=text[:20000],
-                    score=score, risks_json=__import__("json").dumps(risks, ensure_ascii=False))
+                    score=score, risks_json=json.dumps(risks, ensure_ascii=False),
+                    clause_diff_json=json.dumps(clause_diff, ensure_ascii=False))
     db.add(review)
     db.commit()
     db.refresh(review)
     return {"id": review.id, "filename": review.filename, "score": score,
-            "risks": risks}
+            "risks": risks, "clause_diff": clause_diff}
 
 
 @router.get("/review/{review_id}")
@@ -155,16 +202,26 @@ def get_review(review_id: int, user: User = Depends(get_current_user),
     r = db.query(Review).filter_by(id=review_id, user_id=user.id).first()
     if not r:
         raise HTTPException(404, "Проверка не найдена")
-    import json
+    try:
+        clause_diff = json.loads(r.clause_diff_json or "{}")
+    except ValueError:
+        clause_diff = {}
+    if not clause_diff:
+        # Review created before clause-diff: recompute from the stored
+        # text (auto-detect) so old reports get the section too.
+        try:
+            clause_diff = _clause_diff_for(db, r.text or "", None)
+        except Exception:
+            clause_diff = no_template_diff()
     return {"id": r.id, "filename": r.filename, "score": r.score,
             "risks": json.loads(r.risks_json or "[]"),
+            "clause_diff": clause_diff,
             "created_at": r.created_at.isoformat() if r.created_at else None}
 
 
 @router.get("/review/{review_id}/report")
 def review_report(review_id: int, user: User = Depends(get_current_user),
                   db: Session = Depends(get_db)):
-    import json
     r = db.query(Review).filter_by(id=review_id, user_id=user.id).first()
     if not r:
         raise HTTPException(404, "Проверка не найдена")
