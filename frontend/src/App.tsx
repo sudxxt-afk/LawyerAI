@@ -19,6 +19,7 @@ const PricingPage = lazy(() => import('./pages/Pricing').then((m) => ({ default:
 const BillingPage = lazy(() => import('./pages/Pricing').then((m) => ({ default: m.Billing })))
 const Settings = lazy(() => import('./pages/Settings'))
 const Admin = lazy(() => import('./pages/Admin'))
+const Gosposhlina = lazy(() => import('./pages/Gosposhlina'))
 
 function PageLoading() {
   return <div className="page"><div className="card" style={{ height: 120, marginBottom: '1rem' }} /><div className="card" style={{ height: 200 }} /><p className="muted">Загрузка страницы…</p></div>
@@ -75,6 +76,7 @@ function App() {
           <Route path="/app/contracts/category/:category" element={<Suspense fallback={<PageLoading />}><CategoryPage /></Suspense>} />
           <Route path="/app/contracts/:slug" element={<Suspense fallback={<PageLoading />}><Constructor /></Suspense>} />
           <Route path="/app/review" element={<Suspense fallback={<PageLoading />}><Review /></Suspense>} />
+          <Route path="/app/gosposhlina" element={<Suspense fallback={<PageLoading />}><Gosposhlina /></Suspense>} />
           <Route path="/app/documents" element={<Suspense fallback={<PageLoading />}><Documents /></Suspense>} />
           <Route path="/app/library" element={<Suspense fallback={<PageLoading />}><Library /></Suspense>} />
           <Route path="/app/deadlines" element={<Suspense fallback={<PageLoading />}><Deadlines /></Suspense>} />

@@ -154,6 +154,16 @@ export interface DeadlineKind {
   note?: string
 }
 
+export interface GosposhlinaKind {
+  id: string
+  title: string
+  article: string
+  needs_amount: boolean
+  payers: ('individual' | 'legal')[] | null
+  description: string
+  note?: string
+}
+
 export interface DeadlineResult {
   kind: string
   title: string
@@ -200,6 +210,17 @@ export interface Interest395Result {
   segments: Interest395Segment[]
   total_interest: number
   total_due: number
+  note: string
+}
+
+export interface GosposhlinaResult {
+  kind: string
+  title: string
+  article: string
+  amount: number | null
+  fee: number
+  breakdown: { label: string; value: number }[]
+  max_fee?: number
   note: string
 }
 
@@ -566,6 +587,9 @@ export const api = {
   getInterest395Info: () => req<Interest395Info>('/interest-395'),
   calculateInterest395: (amount: number, start_date: string, end_date: string) =>
     req<Interest395Result>('/interest-395/calculate', { method: 'POST', body: JSON.stringify({ amount, start_date, end_date }) }),
+  listGosposhlina: () => req<GosposhlinaKind[]>('/gosposhlina'),
+  calculateGosposhlina: (kind: string, amount?: number, payer?: 'individual' | 'legal') =>
+    req<GosposhlinaResult>('/gosposhlina/calculate', { method: 'POST', body: JSON.stringify({ kind, amount, payer }) }),
 }
 
 /** Stream a chat message. Calls onDelta with each text chunk, onSources with
