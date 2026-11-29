@@ -121,7 +121,7 @@ export default function Admin() {
         <div className="card empty">
           <p><strong>Раздел «{section}» не найден</strong></p>
           <p>Такого раздела в панели администратора нет.</p>
-          <p><a href="/admin/stats">Перейти к статистике →</a></p>
+          <p><a href="/admin/stats">Перейти к статистике</a></p>
         </div>
       ) : (
         <>
@@ -207,7 +207,7 @@ export default function Admin() {
           {section === 'templates' && (
             <div className="card"><h3>Шаблоны договоров</h3>
               <p className="muted">В каталоге {templateCount === null ? '…' : `${templateCount} шаблонов`}. Шаблоны управляются в backend (каталог шаблонов).</p>
-              <p><a href="/app/contracts">Открыть каталог →</a></p></div>
+              <p><a href="/app/contracts">Открыть каталог</a></p></div>
           )}
           {section === 'tariffs' && (
             <div className="card" style={{ maxWidth: 640 }}>
@@ -224,7 +224,7 @@ export default function Admin() {
                 </div>
               ))}
               <button className="btn" onClick={saveTariffs}>Сохранить тарифы</button>
-              <p style={{ marginTop: '0.75rem' }}><a href="/pricing">Открыть страницу тарифов →</a></p>
+              <p style={{ marginTop: '0.75rem' }}><a href="/pricing">Открыть страницу тарифов</a></p>
             </div>
           )}
         </>

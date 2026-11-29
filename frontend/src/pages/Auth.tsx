@@ -2,11 +2,13 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { ApiError, api } from '../api'
+import { usePageReveal } from '../motion'
 
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
+  const shellRef = usePageReveal<HTMLDivElement>()
   return (
-    <div className="container">
-      <div className="auth-wrap">
+    <div className="container" ref={shellRef}>
+      <div className="auth-wrap" data-reveal>
         <div className="logo-big"><img src="/logo.webp" alt="LawyerAI" /></div>
         <h1 style={{ textAlign: 'center' }}>{title}</h1>
         {subtitle && <p className="muted" style={{ textAlign: 'center' }}>{subtitle}</p>}

@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Check } from 'lucide-react'
 import { api, backendDownMessage, ApiError, type Tariff } from '../api'
 import { useAuth } from '../auth'
+import { usePageReveal } from '../motion'
 
 export function Pricing() {
   const { user, refreshUser } = useAuth()
+  const pageRef = usePageReveal<HTMLDivElement>()
   const [tariffs, setTariffs] = useState<Tariff[]>([])
   const [loading, setLoading] = useState(true)
   const [msg, setMsg] = useState('')
@@ -21,27 +24,29 @@ export function Pricing() {
   }
 
   return (
-    <div className="container page">
-      <h1>Тарифы LawyerAI</h1>
-      <p className="muted">Выберите тариф под свои задачи. Лимиты обновляются ежедневно, документы — ежемесячно.</p>
+    <div className="container page" ref={pageRef}>
+      <div className="page-head" data-reveal>
+        <h1>Тарифы LawyerAI</h1>
+        <p className="muted">Выберите тариф под свои задачи. Лимиты обновляются ежедневно, документы — ежемесячно.</p>
+      </div>
       {msg && <div className="alert alert-info">{msg}</div>}
       {error && <div className="alert alert-error">{error}</div>}
       {loading ? <p className="muted">Загрузка тарифов…</p> : tariffs.length === 0 ? (
-        <p className="muted">Тарифы недоступны — backend не запущен. Цены и лимиты берутся только с сервера.</p>
+        <p className="muted">Тарифы недоступны, backend не запущен. Цены и лимиты берутся только с сервера.</p>
       ) : (
         <div className="grid grid-4">
           {tariffs.map((t) => (
-            <div key={t.id} className="card">
+            <div key={t.id} className="card" data-reveal>
               <h3>{t.name}</h3>
               <p style={{ fontSize: '1.6rem', fontWeight: 800 }}>{t.price === 0 ? '0 ₽' : `${t.price.toLocaleString('ru-RU')} ₽/мес`}</p>
-              <ul className="small" style={{ paddingLeft: '1.1rem' }}>
-                <li>{t.lawyer_per_day} запросов юристу в день</li>
-                <li>{t.general_per_day} общих запросов в день</li>
-                <li>{t.docs_per_month >= 1000000 ? 'Документы без ограничений' : `${t.docs_per_month} документов в месяц`}</li>
-                {(t.features ?? []).map((f) => <li key={f}>{f}</li>)}
+              <ul className="small" style={{ paddingLeft: 0, listStyle: 'none', display: 'grid', gap: '0.35rem' }}>
+                <li style={{ display: 'flex', gap: '0.45rem', alignItems: 'flex-start' }}><Check size={15} aria-hidden="true" style={{ flex: 'none', marginTop: '0.2rem', color: 'var(--accent)' }} />{t.lawyer_per_day} запросов юристу в день</li>
+                <li style={{ display: 'flex', gap: '0.45rem', alignItems: 'flex-start' }}><Check size={15} aria-hidden="true" style={{ flex: 'none', marginTop: '0.2rem', color: 'var(--accent)' }} />{t.general_per_day} общих запросов в день</li>
+                <li style={{ display: 'flex', gap: '0.45rem', alignItems: 'flex-start' }}><Check size={15} aria-hidden="true" style={{ flex: 'none', marginTop: '0.2rem', color: 'var(--accent)' }} />{t.docs_per_month >= 1000000 ? 'Документы без ограничений' : `${t.docs_per_month} документов в месяц`}</li>
+                {(t.features ?? []).map((f) => <li key={f} style={{ display: 'flex', gap: '0.45rem', alignItems: 'flex-start' }}><Check size={15} aria-hidden="true" style={{ flex: 'none', marginTop: '0.2rem', color: 'var(--accent)' }} />{f}</li>)}
               </ul>
               <button className="btn btn-block" style={{ marginTop: '0.75rem' }} onClick={() => choose(t.id)} disabled={user?.tariff === t.id}>
-                {user?.tariff === t.id ? 'Текущий тариф' : t.price === 0 ? 'Начать бесплатно' : 'Выбрать тариф'}
+                {user?.tariff === t.id ? <><Check size={15} aria-hidden="true" /> Текущий тариф</> : t.price === 0 ? 'Начать бесплатно' : 'Выбрать тариф'}
               </button>
             </div>
           ))}

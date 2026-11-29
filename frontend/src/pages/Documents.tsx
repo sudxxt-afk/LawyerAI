@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Copy, Download, FolderOpen, Pencil, Plus, RotateCcw, Star, Trash2 } from 'lucide-react'
 import { api, backendDownMessage, ApiError, type DocItem } from '../api'
-import { Modal, useToasts, ToastHost } from '../components/ui'
+import { EmptyState, Modal, useToasts, ToastHost } from '../components/ui'
+import { usePageReveal } from '../motion'
 
 export default function Documents() {
+  const pageRef = usePageReveal<HTMLDivElement>()
   const [docs, setDocs] = useState<DocItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -44,20 +47,21 @@ export default function Documents() {
   const fmtDate = (s?: string) => (s ? new Date(s).toLocaleDateString('ru-RU') : '—')
 
   return (
-    <div>
+    <div ref={pageRef}>
       <ToastHost toasts={toasts} />
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }} data-reveal>
         <h1>Мои документы</h1>
-        <Link className="btn btn-sm" to="/app/contracts">+ Новый договор</Link>
+        <Link className="btn btn-sm" to="/app/contracts"><Plus size={15} aria-hidden="true" /> Новый договор</Link>
       </div>
       {error && <div className="alert alert-warn">{error}</div>}
       {loading ? (
         <div className="card"><p className="muted">Загрузка документов…</p></div>
       ) : docs.length === 0 ? (
-        <div className="card empty">
-          <p><strong>Документов пока нет</strong></p>
-          <p>Составьте первый договор в конструкторе — он появится здесь с версиями и скачиванием в DOCX и PDF.</p>
-          <Link className="btn" to="/app/contracts">Перейти к конструктору</Link>
+        <div className="card">
+          <EmptyState icon={FolderOpen} title="Документов пока нет">
+            <p>Составьте первый договор в конструкторе. Он появится здесь с версиями и скачиванием в DOCX и PDF.</p>
+            <Link className="btn" to="/app/contracts">Перейти к конструктору</Link>
+          </EmptyState>
         </div>
       ) : (
         <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
@@ -73,15 +77,15 @@ export default function Documents() {
                   <td><span className={`badge ${d.status === 'deleted' ? 'badge-red' : d.status === 'draft' ? 'badge-grey' : 'badge-green'}`}>{d.status === 'deleted' ? 'В корзине' : d.status === 'draft' ? 'Черновик' : 'Готов'}</span></td>
                   <td>
                     <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
-                      <button className="btn btn-ghost btn-sm" title={favs.includes(d.id) ? 'Убрать из избранного' : 'В избранное'} onClick={() => toggleFav(d.id)}>{favs.includes(d.id) ? '★' : '☆'}</button>
-                      <button className="btn btn-ghost btn-sm" onClick={() => download(d, 'docx')}>DOCX</button>
-                      <button className="btn btn-ghost btn-sm" onClick={() => download(d, 'pdf')}>PDF</button>
-                      <button className="btn btn-ghost btn-sm" onClick={() => act(() => api.duplicateDocument(d.id), 'Копия документа создана.')}>Дублировать</button>
-                      <button className="btn btn-ghost btn-sm" onClick={() => { setRenameDoc(d); setNewName(d.name) }}>Переименовать</button>
+                      <button className="icon-btn" title={favs.includes(d.id) ? 'Убрать из избранного' : 'В избранное'} aria-label={favs.includes(d.id) ? 'Убрать из избранного' : 'В избранное'} onClick={() => toggleFav(d.id)}><Star size={15} aria-hidden="true" fill={favs.includes(d.id) ? 'currentColor' : 'none'} /></button>
+                      <button className="btn btn-ghost btn-sm" onClick={() => download(d, 'docx')}><Download size={13} aria-hidden="true" /> DOCX</button>
+                      <button className="btn btn-ghost btn-sm" onClick={() => download(d, 'pdf')}><Download size={13} aria-hidden="true" /> PDF</button>
+                      <button className="btn btn-ghost btn-sm" onClick={() => act(() => api.duplicateDocument(d.id), 'Копия документа создана.')}><Copy size={13} aria-hidden="true" /> Дублировать</button>
+                      <button className="btn btn-ghost btn-sm" onClick={() => { setRenameDoc(d); setNewName(d.name) }}><Pencil size={13} aria-hidden="true" /> Переименовать</button>
                       {d.status === 'deleted' ? (
-                        <button className="btn btn-ghost btn-sm" onClick={() => act(() => api.restoreDocument(d.id), 'Документ восстановлен.')}>Восстановить</button>
+                        <button className="btn btn-ghost btn-sm" onClick={() => act(() => api.restoreDocument(d.id), 'Документ восстановлен.')}><RotateCcw size={13} aria-hidden="true" /> Восстановить</button>
                       ) : (
-                        <button className="btn btn-danger btn-sm" onClick={() => setDeleteDoc(d)}>Удалить</button>
+                        <button className="btn btn-danger btn-sm" onClick={() => setDeleteDoc(d)}><Trash2 size={13} aria-hidden="true" /> Удалить</button>
                       )}
                     </div>
                   </td>

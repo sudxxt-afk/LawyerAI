@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { FileText, Search, SearchX } from 'lucide-react'
 import { api, backendDownMessage, ApiError, shortTemplateDescription, type Template, type TemplateCategory } from '../api'
 import { TEMPLATE_CATEGORIES } from '../data'
+import { EmptyState } from '../components/ui'
+import { usePageReveal } from '../motion'
 
 type Sort = 'popular' | 'new' | 'name'
 
@@ -13,7 +16,12 @@ function TemplateCard({ t }: { t: Template }) {
         <span className="badge">{t.category_name || t.category}</span>
         {t.popular && <span className="badge badge-amber">Популярный</span>}
       </div>
-      <h3 style={{ marginTop: '0.6rem' }}>{t.title}</h3>
+      <div className="card-head" style={{ marginTop: '0.6rem' }}>
+        <FileText size={19} aria-hidden="true" />
+        <div className="card-head-text">
+          <h3>{t.title}</h3>
+        </div>
+      </div>
       {desc && desc !== t.title && (
         <p className="small muted" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{desc}</p>
       )}
@@ -23,10 +31,20 @@ function TemplateCard({ t }: { t: Template }) {
 }
 
 function SkeletonCard() {
-  return <div className="card" aria-hidden="true"><div style={{ height: 20, width: '40%', background: 'var(--bg-soft)', borderRadius: 6, marginBottom: 12 }} /><div style={{ height: 22, background: 'var(--bg-soft)', borderRadius: 6, marginBottom: 8 }} /><div style={{ height: 14, background: 'var(--bg-soft)', borderRadius: 6, width: '80%' }} /></div>
+  return <div className="card skeleton" aria-hidden="true"><div style={{ height: 20, width: '40%', background: 'var(--bg-soft)', borderRadius: 6, marginBottom: 12 }} /><div style={{ height: 22, background: 'var(--bg-soft)', borderRadius: 6, marginBottom: 8 }} /><div style={{ height: 14, background: 'var(--bg-soft)', borderRadius: 6, width: '80%' }} /></div>
+}
+
+function SearchInput({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
+  return (
+    <div style={{ position: 'relative', flex: '1 1 280px' }}>
+      <Search size={17} aria-hidden="true" style={{ position: 'absolute', left: '0.8rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-3)', pointerEvents: 'none' }} />
+      <input className="input" style={{ paddingLeft: '2.4rem' }} placeholder="Поиск по названию шаблона…" value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} />
+    </div>
+  )
 }
 
 export function Contracts() {
+  const pageRef = usePageReveal<HTMLDivElement>()
   const [q, setQ] = useState('')
   const [category, setCategory] = useState('Все')
   const [sort, setSort] = useState<Sort>('popular')
@@ -78,13 +96,15 @@ export function Contracts() {
   const shown = useMemo(() => templates, [templates])
 
   return (
-    <div>
-      <h1>Конструктор договоров</h1>
-      <p className="muted">Выберите шаблон, ответьте на вопросы анкеты — и скачайте готовый договор в DOCX и PDF.</p>
+    <div ref={pageRef}>
+      <div className="page-head" data-reveal>
+        <h1>Конструктор договоров</h1>
+        <p className="muted">Выберите шаблон, ответьте на вопросы анкеты, и скачайте готовый договор в DOCX и PDF.</p>
+      </div>
       {!backendOk && error && <div className="alert alert-warn">{error}</div>}
 
       <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
-        <input className="input" style={{ flex: '1 1 280px' }} placeholder="Поиск по названию шаблона…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Поиск по названию" />
+        <SearchInput value={q} onChange={setQ} label="Поиск по названию" />
         <select className="select" style={{ width: 'auto' }} value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Сортировка">
           <option value="popular">Сначала популярные</option>
           <option value="new">Сначала новые</option>
@@ -103,15 +123,16 @@ export function Contracts() {
       {loading ? (
         <div className="grid grid-3">{[0, 1, 2, 3, 4, 5].map((i) => <SkeletonCard key={i} />)}</div>
       ) : shown.length === 0 ? (
-        <div className="card empty">
-          <p><strong>Ничего не найдено</strong></p>
-          <p>Попробуйте изменить запрос или выбрать другую категорию.</p>
-          <button className="btn btn-outline btn-sm" onClick={() => { setQ(''); setCategory('Все') }}>Сбросить фильтры</button>
+        <div className="card">
+          <EmptyState icon={SearchX} title="Ничего не найдено">
+            <p>Попробуйте изменить запрос или выбрать другую категорию.</p>
+            <button className="btn btn-outline btn-sm" onClick={() => { setQ(''); setCategory('Все') }}>Сбросить фильтры</button>
+          </EmptyState>
         </div>
       ) : (
         <>
           <p className="small muted">Найдено шаблонов: {shown.length}</p>
-          <div className="grid grid-3">{shown.map((t) => <TemplateCard key={t.slug} t={t} />)}</div>
+          <div className="grid grid-3">{shown.map((t) => <div key={t.slug} data-reveal><TemplateCard t={t} /></div>)}</div>
         </>
       )}
     </div>
@@ -121,6 +142,7 @@ export function Contracts() {
 export function CategoryPage() {
   const { category = '' } = useParams()
   const decoded = decodeURIComponent(category)
+  const pageRef = usePageReveal<HTMLDivElement>()
   const [q, setQ] = useState('')
   const [sort, setSort] = useState<Sort>('popular')
   const [templates, setTemplates] = useState<Template[]>([])
@@ -151,13 +173,13 @@ export function CategoryPage() {
   }, [decoded, debouncedQ, sort])
 
   return (
-    <div>
+    <div ref={pageRef}>
       <p className="small"><Link to="/app/contracts">← Все шаблоны</Link></p>
       <h1>Категория: {decoded}</h1>
       {error && <div className="alert alert-warn">{error}</div>}
       <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
-        <input className="input" style={{ flex: '1 1 280px' }} placeholder="Поиск по названию шаблона…" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select className="select" style={{ width: 'auto' }} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+        <SearchInput value={q} onChange={setQ} label="Поиск по названию" />
+        <select className="select" style={{ width: 'auto' }} value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Сортировка">
           <option value="popular">Сначала популярные</option>
           <option value="new">Сначала новые</option>
           <option value="name">По названию</option>
@@ -166,9 +188,13 @@ export function CategoryPage() {
       {loading ? (
         <div className="grid grid-3">{[0, 1, 2].map((i) => <SkeletonCard key={i} />)}</div>
       ) : templates.length === 0 ? (
-        <div className="card empty"><p><strong>В этой категории пока нет шаблонов</strong></p><p><Link to="/app/contracts">Посмотреть все шаблоны</Link></p></div>
+        <div className="card">
+          <EmptyState icon={SearchX} title="В этой категории пока нет шаблонов">
+            <p><Link to="/app/contracts">Посмотреть все шаблоны</Link></p>
+          </EmptyState>
+        </div>
       ) : (
-        <div className="grid grid-3">{templates.map((t) => <TemplateCard key={t.slug} t={t} />)}</div>
+        <div className="grid grid-3">{templates.map((t) => <div key={t.slug} data-reveal><TemplateCard t={t} /></div>)}</div>
       )}
     </div>
   )

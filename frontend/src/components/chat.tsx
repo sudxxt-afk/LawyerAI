@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Check, Copy, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { api, type ChatMessage as Msg, type Source } from '../api'
 import { formatRuDate, sumToWords } from '../num2words'
 
@@ -15,7 +16,7 @@ export function ChatMessageView({ msg, chatId, onRated }: { msg: Msg; chatId: st
     setRating(v)
     try { await api.rateMessage(chatId, msg.id, v); onRated?.() }
     catch {
-      // Optimistic rating reverts on failure: before, the 👍/👎 stayed
+      // Optimistic rating reverts on failure: before, the thumbs stayed
       // lit and the comment claimed the rating "will be saved next
       // visit" — false, a failed rate call is never retried.
       setRating(prev)
@@ -26,10 +27,10 @@ export function ChatMessageView({ msg, chatId, onRated }: { msg: Msg; chatId: st
       {msg.content}
       {msg.role === 'assistant' && (
         <div className="msg-meta">
-          <button onClick={copy}>{copied ? 'Скопировано' : 'Копировать'}</button>
+          <button onClick={copy}>{copied ? <><Check size={13} aria-hidden="true" /> Скопировано</> : <><Copy size={13} aria-hidden="true" /> Копировать</>}</button>
           <span>Оценка:</span>
-          <button onClick={() => rate(1)} aria-label="Полезно" style={{ color: rating === 1 ? 'var(--accent)' : undefined }}>👍</button>
-          <button onClick={() => rate(-1)} aria-label="Не полезно" style={{ color: rating === -1 ? 'var(--accent)' : undefined }}>👎</button>
+          <button onClick={() => rate(1)} aria-label="Полезно" style={{ color: rating === 1 ? 'var(--accent)' : undefined }}><ThumbsUp size={14} aria-hidden="true" /></button>
+          <button onClick={() => rate(-1)} aria-label="Не полезно" style={{ color: rating === -1 ? 'var(--accent)' : undefined }}><ThumbsDown size={14} aria-hidden="true" /></button>
           {msg.model && <span>Модель: {msg.model === 'demo' ? 'Демо-режим' : msg.model}</span>}
           {msg.model !== 'demo' && msg.tokens ? <span>{msg.tokens} токенов</span> : null}
           {msg.web_search && (

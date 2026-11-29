@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
+import { Percent } from 'lucide-react'
 import { api, backendDownMessage, ApiError } from '../api'
 import type { Interest395Info, Interest395Result } from '../api'
 import { plural, localIsoDate } from '../plural'
+import { usePageReveal } from '../motion'
 
 function fmtMoney(n: number): string {
   return `${new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)} ₽`
@@ -52,6 +54,7 @@ function parseAmount(raw: string): number | null {
 }
 
 export default function Interest395() {
+  const pageRef = usePageReveal<HTMLDivElement>()
   const [info, setInfo] = useState<Interest395Info | null>(null)
   const [amount, setAmount] = useState('')
   const [startDate, setStartDate] = useState(daysAgoIso(30))
@@ -95,9 +98,11 @@ export default function Interest395() {
   }
 
   return (
-    <div>
-      <h1>Проценты по ст. 395 ГК РФ</h1>
-      <p className="muted">Проценты за пользование чужими денежными средствами — по ключевой ставке Банка России, действовавшей в каждый период просрочки (ГК РФ, ст. 395). Период разбивается по датам изменения ставки и по границе года.</p>
+    <div ref={pageRef}>
+      <div className="page-head" data-reveal>
+        <h1>Проценты по ст. 395 ГК РФ</h1>
+        <p className="muted">Проценты за пользование чужими денежными средствами. Считаются по ключевой ставке Банка России, действовавшей в каждый период просрочки (ГК РФ, ст. 395). Период разбивается по датам изменения ставки и по границе года.</p>
+      </div>
       {info && (
         <p className="muted">Текущая ключевая ставка — <strong>{fmtRate(info.current_rate)}</strong> годовых (с {fmtDate(info.current_rate_since)}). Таблица ставок сверена с Банком России {fmtDate(info.rates_verified)}.</p>
       )}
@@ -105,7 +110,7 @@ export default function Interest395() {
       {loading ? (
         <div className="card"><p className="muted">Загрузка ставок…</p></div>
       ) : (
-        <div className="card" style={{ marginBottom: '1.5rem' }}>
+        <div className="card" data-reveal style={{ marginBottom: '1.5rem' }}>
           <div className="field">
             <label htmlFor="interest395-amount">Сумма долга, ₽</label>
             <input
@@ -147,9 +152,14 @@ export default function Interest395() {
       )}
 
       {result && (
-        <div className="card" style={{ marginBottom: '1.5rem' }}>
-          <h2 style={{ marginTop: 0 }}>Проценты: {fmtMoney(result.total_interest)}</h2>
-          <p className="muted">Сумма долга: {fmtMoney(result.amount)} · Период: {fmtDate(result.start_date)} — {fmtDate(result.end_date)} ({result.days} {plural(result.days, ['день', 'дня', 'дней'])})</p>
+        <div className="card result-card" data-reveal style={{ marginBottom: '1.5rem' }}>
+          <div className="result-head">
+            <Percent size={24} aria-hidden="true" />
+            <div>
+              <div className="result-figure">Проценты: {fmtMoney(result.total_interest)}</div>
+              <p className="muted" style={{ marginBottom: 0 }}>Сумма долга: {fmtMoney(result.amount)} · Период: {fmtDate(result.start_date)} — {fmtDate(result.end_date)} ({result.days} {plural(result.days, ['день', 'дня', 'дней'])})</p>
+            </div>
+          </div>
           <p>Итого с долгом: <strong>{fmtMoney(result.total_due)}</strong></p>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>

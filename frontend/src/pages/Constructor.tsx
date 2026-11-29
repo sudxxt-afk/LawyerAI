@@ -174,7 +174,7 @@ export default function Constructor() {
             <div style={{ marginTop: '1rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
               <button className="btn btn-outline" onClick={() => download('docx')}>Скачать DOCX</button>
               <button className="btn btn-outline" onClick={() => download('pdf')}>Скачать PDF</button>
-              <Link className="btn btn-ghost" to="/app/documents">Мои документы →</Link>
+              <Link className="btn btn-ghost" to="/app/documents">Мои документы</Link>
             </div>
           )}
         </div>

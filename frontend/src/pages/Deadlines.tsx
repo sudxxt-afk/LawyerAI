@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
+import { CalendarClock } from 'lucide-react'
 import { api, backendDownMessage, ApiError } from '../api'
 import type { DeadlineKind, DeadlineResult } from '../api'
 import { plural, localIsoDate } from '../plural'
+import { usePageReveal } from '../motion'
 
 function fmtDate(iso: string): string {
   const d = new Date(`${iso}T00:00:00`)
@@ -20,6 +22,7 @@ function unitLabel(kind: DeadlineKind): string {
 }
 
 export default function Deadlines() {
+  const pageRef = usePageReveal<HTMLDivElement>()
   const [kinds, setKinds] = useState<DeadlineKind[]>([])
   const [kindId, setKindId] = useState('')
   const [eventDate, setEventDate] = useState(() => localIsoDate())
@@ -54,9 +57,11 @@ export default function Deadlines() {
   }
 
   return (
-    <div>
-      <h1>Калькулятор процессуальных сроков</h1>
-      <p className="muted">Введите дату события и вид срока — сервис посчитает точный последний день для действия и укажет норму закона. Пропущенный срок — самая частая фатальная ошибка в суде.</p>
+    <div ref={pageRef}>
+      <div className="page-head" data-reveal>
+        <h1>Калькулятор процессуальных сроков</h1>
+        <p className="muted">Введите дату события и вид срока. Сервис посчитает последний день для действия и укажет норму закона.</p>
+      </div>
       {error && <div className="alert alert-error">{error}</div>}
       {loading ? (
         <div className="card"><p className="muted">Загрузка видов сроков…</p></div>
@@ -67,7 +72,7 @@ export default function Deadlines() {
           <button className="btn btn-outline btn-sm" onClick={loadKinds}>Повторить загрузку</button>
         </div>
       ) : (
-        <div className="card" style={{ marginBottom: '1.5rem' }}>
+        <div className="card" data-reveal style={{ marginBottom: '1.5rem' }}>
           <div className="field">
             <label htmlFor="deadline-kind">Вид срока</label>
             <select id="deadline-kind" value={kindId} onChange={(e) => setKindId(e.target.value)}>
@@ -89,9 +94,14 @@ export default function Deadlines() {
       )}
 
       {result && (
-        <div className="card">
-          <h2 style={{ marginTop: 0 }}>Последний день: {fmtDate(result.deadline)}</h2>
-          <p className="muted">{fmtWeekday(result.deadline)} · {result.title} · {result.article}</p>
+        <div className="card result-card" data-reveal>
+          <div className="result-head">
+            <CalendarClock size={24} aria-hidden="true" />
+            <div>
+              <div className="result-figure">Последний день: {fmtDate(result.deadline)}</div>
+              <p className="muted" style={{ marginBottom: 0 }}>{fmtWeekday(result.deadline)} · {result.title} · {result.article}</p>
+            </div>
+          </div>
           <p>Дата события: {fmtDate(result.event_date)}</p>
           {result.shifted ? (
             <div className="alert" role="status">

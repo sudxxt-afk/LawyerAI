@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import { Receipt } from 'lucide-react'
 import { api, backendDownMessage, ApiError } from '../api'
 import type { GosposhlinaKind, GosposhlinaResult } from '../api'
+import { usePageReveal } from '../motion'
 
 function fmtMoney(n: number): string {
   return `${new Intl.NumberFormat('ru-RU').format(n)} ₽`
@@ -11,6 +13,7 @@ function payerLabel(p: 'individual' | 'legal'): string {
 }
 
 export default function Gosposhlina() {
+  const pageRef = usePageReveal<HTMLDivElement>()
   const [kinds, setKinds] = useState<GosposhlinaKind[]>([])
   const [kindId, setKindId] = useState('')
   const [payer, setPayer] = useState<'individual' | 'legal'>('individual')
@@ -55,9 +58,11 @@ export default function Gosposhlina() {
   }
 
   return (
-    <div>
-      <h1>Калькулятор госпошлины</h1>
-      <p className="muted">Выберите вид обращения в суд — сервис посчитает госпошлину по НК РФ (ст. 333.19 и 333.21 в редакции закона № 259-ФЗ, действуют с 09.09.2024) и покажет пошаговый расчёт. Неверная сумма пошлины — иск оставят без движения.</p>
+    <div ref={pageRef}>
+      <div className="page-head" data-reveal>
+        <h1>Калькулятор госпошлины</h1>
+        <p className="muted">Выберите вид обращения в суд. Сервис посчитает госпошлину по НК РФ (ст. 333.19 и 333.21 в редакции закона № 259-ФЗ, действуют с 09.09.2024) и покажет пошаговый расчёт. Неверная сумма пошлины — иск оставят без движения.</p>
+      </div>
       {error && <div className="alert alert-error">{error}</div>}
       {loading ? (
         <div className="card"><p className="muted">Загрузка видов расчёта…</p></div>
@@ -68,7 +73,7 @@ export default function Gosposhlina() {
           <button className="btn btn-outline btn-sm" onClick={loadKinds}>Повторить загрузку</button>
         </div>
       ) : (
-        <div className="card" style={{ marginBottom: '1.5rem' }}>
+        <div className="card" data-reveal style={{ marginBottom: '1.5rem' }}>
           <div className="field">
             <label htmlFor="gosposhlina-kind">Вид обращения</label>
             <select id="gosposhlina-kind" value={kindId} onChange={(e) => setKindId(e.target.value)}>
@@ -109,9 +114,14 @@ export default function Gosposhlina() {
       )}
 
       {result && (
-        <div className="card">
-          <h2 style={{ marginTop: 0 }}>Госпошлина: {fmtMoney(result.fee)}</h2>
-          <p className="muted">{result.title} · {result.article}</p>
+        <div className="card result-card" data-reveal>
+          <div className="result-head">
+            <Receipt size={24} aria-hidden="true" />
+            <div>
+              <div className="result-figure">Госпошлина: {fmtMoney(result.fee)}</div>
+              <p className="muted" style={{ marginBottom: 0 }}>{result.title} · {result.article}</p>
+            </div>
+          </div>
           {result.amount !== null && <p>Цена иска: {fmtMoney(result.amount)}</p>}
           {result.max_fee !== undefined && (
             <p className="muted">Максимальный размер пошлины — {fmtMoney(result.max_fee)}.</p>

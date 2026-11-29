@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { ChevronUp, MessageSquare, Paperclip, Pin, Plus, RotateCcw, Send, Square, X } from 'lucide-react'
 import { api, streamChatMessage, backendDownMessage, ApiError, type Chat, type ChatMessage, type Source } from '../api'
 import { ChatMessageView, SourcesPanel } from '../components/chat'
-import { Modal } from '../components/ui'
+import { EmptyState, Modal } from '../components/ui'
 
 type Props = { mode: 'lawyer' | 'general' }
 
@@ -187,7 +188,7 @@ export default function ChatPage({ mode }: Props) {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
         <h1 style={{ margin: 0 }}>{isLawyer ? 'Чат с юристом' : 'Обычный чат'}</h1>
-        <button className="btn btn-sm" onClick={newChat}>+ Новый чат</button>
+        <button className="btn btn-sm" onClick={newChat}><Plus size={15} aria-hidden="true" /> Новый чат</button>
       </div>
       {error && <div className="alert alert-warn">{error}</div>}
       <div className={`chat-layout${isLawyer ? '' : ' no-sources'}`}>
@@ -199,16 +200,20 @@ export default function ChatPage({ mode }: Props) {
             {loading ? (
               <p className="muted small" style={{ padding: '0.5rem' }}>Загрузка чатов…</p>
             ) : chats.length === 0 ? (
-              <div className="empty">Чатов пока нет.<br />Нажмите «Новый чат».</div>
+              <EmptyState icon={MessageSquare} title="Чатов пока нет">
+                <p>Нажмите «Новый чат».</p>
+              </EmptyState>
             ) : chats.filter((c) => !chatQuery || (c.title || '').toLowerCase().includes(chatQuery.toLowerCase())).length === 0 ? (
-              <div className="empty">По запросу «{chatQuery}» ничего не найдено.</div>
+              <EmptyState icon={MessageSquare} title="Ничего не найдено">
+                <p>По запросу «{chatQuery}» ничего нет.</p>
+              </EmptyState>
             ) : chats.filter((c) => !chatQuery || (c.title || '').toLowerCase().includes(chatQuery.toLowerCase())).map((c) => (
               <div key={c.id} style={{ display: 'flex', alignItems: 'center' }}>
                 <button className={`chat-list-item${c.id === chatId ? ' active' : ''}`} onClick={() => selectChat(c.id)}>
-                  {c.pinned ? '📌 ' : ''}{c.title || 'Чат без названия'}
+                  {c.title || 'Чат без названия'}
                 </button>
-                <button className="btn btn-ghost btn-sm" title={c.pinned ? 'Открепить чат' : 'Закрепить чат'} onClick={() => togglePin(c)}>{c.pinned ? '📌' : '📍'}</button>
-                <button className="btn btn-ghost btn-sm" title="Удалить чат" onClick={() => setConfirmDelete(c)}>✕</button>
+                <button className={`icon-btn${c.pinned ? ' active' : ''}`} title={c.pinned ? 'Открепить чат' : 'Закрепить чат'} aria-label={c.pinned ? 'Открепить чат' : 'Закрепить чат'} onClick={() => togglePin(c)}><Pin size={15} aria-hidden="true" /></button>
+                <button className="icon-btn" title="Удалить чат" aria-label="Удалить чат" onClick={() => setConfirmDelete(c)}><X size={15} aria-hidden="true" /></button>
               </div>
             ))}
           </div>
@@ -219,7 +224,7 @@ export default function ChatPage({ mode }: Props) {
             {hasMore && (
               <div style={{ textAlign: 'center', marginBottom: '0.5rem' }}>
                 <button className="btn btn-ghost btn-sm" onClick={loadOlder} disabled={loadingOlder}>
-                  {loadingOlder ? 'Загрузка…' : '↑ Показать более ранние сообщения'}
+                  <ChevronUp size={15} aria-hidden="true" /> {loadingOlder ? 'Загрузка…' : 'Показать более ранние сообщения'}
                 </button>
               </div>
             )}
@@ -238,7 +243,7 @@ export default function ChatPage({ mode }: Props) {
               <div key={m.id}>
                 <ChatMessageView msg={m} chatId={chatId || ''} />
                 {m.role === 'assistant' && m.content && (
-                  <button className="btn btn-ghost btn-sm" style={{ marginTop: '0.25rem' }} onClick={() => retry(m.id)} disabled={streaming}>↻ Повторить ответ</button>
+                  <button className="btn btn-ghost btn-sm" style={{ marginTop: '0.25rem' }} onClick={() => retry(m.id)} disabled={streaming}><RotateCcw size={14} aria-hidden="true" /> Повторить ответ</button>
                 )}
               </div>
             ))}
@@ -258,7 +263,7 @@ export default function ChatPage({ mode }: Props) {
               </div>
             )}
             <div className="chat-input-row">
-              <button className="btn btn-ghost btn-sm" title="Прикрепление файлов скоро появится" disabled aria-disabled="true">📎</button>
+              <button className="icon-btn" title="Прикрепление файлов скоро появится" aria-label="Прикрепить файл" disabled aria-disabled="true"><Paperclip size={17} aria-hidden="true" /></button>
               <textarea
                 className="textarea" rows={2} placeholder="Напишите вопрос… (Enter — отправить, Shift+Enter — новая строка)"
                 value={input}
@@ -266,14 +271,14 @@ export default function ChatPage({ mode }: Props) {
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }}
               />
               {streaming ? (
-                <button className="btn btn-danger" onClick={() => abortRef.current?.abort()}>Стоп</button>
+                <button className="btn btn-danger" onClick={() => abortRef.current?.abort()}><Square size={14} aria-hidden="true" /> Стоп</button>
               ) : (
-                <button className="btn" onClick={send} disabled={!input.trim()}>Отправить</button>
+                <button className="btn" onClick={send} disabled={!input.trim()}><Send size={15} aria-hidden="true" /> Отправить</button>
               )}
             </div>
             <p className="small muted" style={{ margin: '0.5rem 0 0' }}>
               {isLawyer ? 'Ответ формируется по базе норм и судебной практики с указанием источников.' : 'Короткий ответ на общий юридический вопрос.'}
-              {' '}<button className="btn btn-ghost btn-sm" onClick={() => nav('/app/contracts')}>Составить документ →</button>
+              {' '}<button className="btn btn-ghost btn-sm" onClick={() => nav('/app/contracts')}>Составить документ</button>
             </p>
           </div>
         </div>
