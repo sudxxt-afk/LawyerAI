@@ -73,6 +73,7 @@ export function Sidebar() {
       <div className="side-label">Калькуляторы</div>
       <NavLink to="/app/deadlines">Калькулятор сроков</NavLink>
       <NavLink to="/app/interest-395">Проценты по ст. 395</NavLink>
+      <NavLink to="/app/gosposhlina">Госпошлина</NavLink>
       <div className="side-label">Аккаунт</div>
       <NavLink to="/app/billing">Тариф и оплата</NavLink>
       <NavLink to="/app/settings">Настройки</NavLink>
