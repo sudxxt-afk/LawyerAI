@@ -455,9 +455,11 @@ export async function getMe(): Promise<User> {
 
 /** 2FA (TOTP): setup возвращает secret + otpauth_url, enable — backup-коды.
  * Внимание: enable/disable на бэкенде отзывают ВСЕ сессии — после успеха
- * нужно перелогиниться. */
-export async function setup2fa(): Promise<{ secret: string; otpauth_url: string }> {
-  return post('/api/auth/2fa/setup');
+ * нужно перелогиниться. Setup требует текущий пароль (M-S3 step-up:
+ * ответ содержит TOTP-секрет, украденная сессия одна его получить
+ * не должна). */
+export async function setup2fa(password: string): Promise<{ secret: string; otpauth_url: string }> {
+  return post('/api/auth/2fa/setup', { password });
 }
 
 export async function enable2fa(code: string): Promise<{ ok: boolean; backup_codes?: string[] }> {
