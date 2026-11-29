@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { ChevronUp, MessageSquare, Paperclip, Pin, Plus, RotateCcw, Send, Square, X } from 'lucide-react'
+import { ChevronUp, Download, MessageSquare, Paperclip, Pin, Plus, RotateCcw, Send, Square, X } from 'lucide-react'
 import { api, streamChatMessage, backendDownMessage, ApiError, type Chat, type ChatAttachment, type ChatMessage, type Source } from '../api'
 import { ChatMessageView, SourcesPanel } from '../components/chat'
 import { EmptyState, Modal } from '../components/ui'
@@ -30,6 +30,7 @@ export default function ChatPage({ mode }: Props) {
   const [confirmDelete, setConfirmDelete] = useState<Chat | null>(null)
   const [pending, setPending] = useState<ChatAttachment[]>([])
   const [uploading, setUploading] = useState(false)
+  const [exportingPdf, setExportingPdf] = useState(false)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const abortRef = useRef<AbortController | null>(null)
   const bottomRef = useRef<HTMLDivElement | null>(null)
@@ -233,13 +234,27 @@ export default function ChatPage({ mode }: Props) {
     } catch { setError('Не удалось закрепить чат. Попробуйте ещё раз.') }
   }
 
+  // Chat export to PDF (IDEAS.md #18): the whole consultation as one
+  // file. Disabled while there is no open chat; a failure shows in
+  // the banner instead of a fake download.
+  const exportPdf = async () => {
+    if (!chatId || exportingPdf) return
+    setExportingPdf(true)
+    try { await api.exportChatPdf(chatId) }
+    catch (err) { setError(err instanceof ApiError ? err.message : 'Не удалось экспортировать чат в PDF.') }
+    finally { setExportingPdf(false) }
+  }
+
   const lastAssistant = [...messages].reverse().find((m) => m.role === 'assistant')
 
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
         <h1 style={{ margin: 0 }}>{isLawyer ? 'Чат с юристом' : 'Обычный чат'}</h1>
-        <button className="btn btn-sm" onClick={newChat}><Plus size={15} aria-hidden="true" /> Новый чат</button>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <button className="btn btn-sm" onClick={exportPdf} disabled={!chatId || exportingPdf}><Download size={15} aria-hidden="true" /> {exportingPdf ? 'Экспорт…' : 'Экспорт в PDF'}</button>
+          <button className="btn btn-sm" onClick={newChat}><Plus size={15} aria-hidden="true" /> Новый чат</button>
+        </div>
       </div>
       {error && <div className="alert alert-warn">{error}</div>}
       <div className={`chat-layout${isLawyer ? '' : ' no-sources'}`}>

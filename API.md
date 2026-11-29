@@ -52,6 +52,7 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   нет — API готов для будущего экрана. Реализация: `backend/app/gosposhlina.py`
   + `backend/app/routers/gosposhlina.py`, страница `/app/gosposhlina`.
 - Chats: `GET/POST /api/chats?mode=general|lawyer`, `GET/PATCH/DELETE /api/chats/{id}`,
+  `GET /api/chats/{id}/export-pdf` (whole consultation as PDF, owner only — IDEA #18),
   `POST /api/chats/{id}/pin`, `POST /api/chats/{id}/messages` (SSE stream),
   `GET /api/chats/{id}/messages?limit=20&before_id=…`, `POST /api/chats/{id}/messages/{mid}/rate`,
   `POST /api/chats/{id}/messages/{mid}/retry`,
