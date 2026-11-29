@@ -4,6 +4,7 @@ Lawyer mode: 7-part answer (plan 7), RAG-first, post-check strips invented
 citations and regenerates once (plan 12).
 """
 import json
+import os
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -14,9 +15,10 @@ from sqlalchemy.orm import Session
 from .. import llm
 from ..db import get_db
 from ..deps import bump_counter, check_limit, get_current_user
-from ..models import Chat, Message, User
+from ..models import Chat, ChatAttachment, Message, User
 from ..rag import (KnowledgeBase, check_citations, get_kb,
                    strip_invented_citations)
+from .attachments import build_attachment_context
 
 router = APIRouter(tags=["chats"])
 
@@ -43,6 +45,9 @@ class MessageIn(BaseModel):
     # replays the saved assistant reply instead of posting a second
     # copy of the user message (e.g. after a lost response).
     client_msg_id: str | None = Field(default=None, max_length=64)
+    # Chat attachments: ids uploaded to this chat and still pending.
+    # Validated in send_message (this chat, not yet sent); at most 5.
+    attachment_ids: list[int] = Field(default_factory=list, max_length=5)
 
 
 class RateIn(BaseModel):
@@ -60,7 +65,7 @@ def _chat_out(c: Chat) -> dict:
             "updated_at": c.updated_at.isoformat() if c.updated_at else None}
 
 
-def _msg_out(m: Message) -> dict:
+def _msg_out(m: Message, attachments: list | None = None) -> dict:
     try:
         sources = json.loads(m.sources_json or "[]")
     except ValueError:
@@ -68,6 +73,7 @@ def _msg_out(m: Message) -> dict:
     return {"id": m.id, "role": m.role, "content": m.content,
             "sources": sources, "model": m.model, "tokens": m.tokens,
             "rating": m.rating,
+            "attachments": attachments or [],
             "created_at": m.created_at.isoformat() if m.created_at else None}
 
 
@@ -219,9 +225,28 @@ def _auto_title(db, user: User, first_message: str, user_settings: dict,
         return truncated, {}, 0.0
 
 
-def _lawyer_answer(query: str, kb, user: User, depth: str, db=None):
+def _append_attachment_block(answer: str, attachment_context: str) -> str:
+    """Mock-mode only: append the files' own text under a labelled
+    heading, capped — the user sees the file was actually read. The
+    real mode already had the files in the LLM context, so it must
+    NOT get this block (it would duplicate the file text)."""
+    shown = attachment_context[:3000]
+    out = answer.rstrip() + "\n\nПрикреплённые файлы:\n" + shown
+    if len(attachment_context) > 3000:
+        out += "…"
+    return out
+
+
+def _lawyer_answer(query: str, kb, user: User, depth: str, db=None,
+                   attachment_context: str = ""):
     """Build lawyer answer: RAG + web search in parallel -> LLM or mock
     -> post-check (retry once).
+
+    ``attachment_context`` is the extracted text of the files sent with
+    this message (see routers/attachments.py): in real mode it goes
+    into the LLM context as its own labelled block; in mock mode it is
+    appended verbatim under «Прикреплённые файлы» — the file's own
+    text, never presented as law.
 
     Returns (answer, sources, usage, cost_usd, web_search_meta,
     retrieval). Usage comes from the real OpenRouter response when
@@ -265,7 +290,7 @@ def _lawyer_answer(query: str, kb, user: User, depth: str, db=None):
     # Tariff gate for deep search (P1-6): deep = top_k 5 + web search,
     # otherwise top_k 3 without web. A "deep" request on a tariff without
     # deep_search is downgraded to "quick".
-    deep_allowed = bool(get_tariff(getattr(user, "tariff", "free"))
+    deep_allowed = bool(get_tariff(getattr(user, "tariff", "free"), db)
                         .get("deep_search"))
     web_blocked_reason = ""
     if depth == "deep" and not deep_allowed:
@@ -354,10 +379,15 @@ def _lawyer_answer(query: str, kb, user: User, depth: str, db=None):
             f"[{i + 1}] {c.get('act')} ст. {c.get('article')} "
             f"(ред. {c.get('edition_date', '')}): {c.get('text', '')}"
             for i, c in enumerate(chunks))
+        user_content = f"Контекст из базы знаний:\n{context}\n\nВопрос: {query}"
+        if attachment_context:
+            user_content = (
+                f"Контекст из базы знаний:\n{context}\n\n"
+                f"Прикреплённые файлы:\n{attachment_context}\n\n"
+                f"Вопрос: {query}")
         messages = [
             {"role": "system", "content": system_prompt},
-            {"role": "user", "content":
-             f"Контекст из базы знаний:\n{context}\n\nВопрос: {query}"},
+            {"role": "user", "content": user_content},
         ]
         try:
             answer, usage = llm.chat_complete(
@@ -382,6 +412,8 @@ def _lawyer_answer(query: str, kb, user: User, depth: str, db=None):
             answer = llm.mock_lawyer_answer(query, chunks, style=style)
             if check_citations(answer, check_kb):
                 answer = strip_invented_citations(answer, check_kb)
+    if attachment_context and llm.is_mock_mode():
+        answer = _append_attachment_block(answer, attachment_context)
     note = _web_unavailable_note(web_meta)
     if note:
         answer = answer.rstrip() + note
@@ -409,7 +441,8 @@ def _lawyer_answer(query: str, kb, user: User, depth: str, db=None):
     return answer, sources, usage, cost, web_meta, retrieval
 
 
-def _general_answer(query: str, history: list, user: User = None, db=None):
+def _general_answer(query: str, history: list, user: User = None, db=None,
+                    attachment_context: str = ""):
     import logging
 
     from ..costs import cost_of
@@ -419,13 +452,18 @@ def _general_answer(query: str, history: list, user: User = None, db=None):
     system_prompt = llm.get_system_prompt("general", db)
     if llm.is_mock_mode():
         answer = llm.mock_general_answer(query)
+        if attachment_context:
+            answer = _append_attachment_block(answer, attachment_context)
         return answer, "demo", {"prompt_tokens": 0,
                                 "completion_tokens": len(answer.split()),
                                 "total_tokens": len(answer.split())}, 0.0
     messages = [{"role": "system", "content": system_prompt}]
     for m in history[-10:]:
         messages.append({"role": m.role, "content": m.content})
-    messages.append({"role": "user", "content": query})
+    user_content = query
+    if attachment_context:
+        user_content = query + "\n\nПрикреплённые файлы:\n" + attachment_context
+    messages.append({"role": "user", "content": user_content})
     try:
         answer, usage = llm.chat_complete(
             messages, model=cheap_model, temperature=general_temp,
@@ -435,6 +473,8 @@ def _general_answer(query: str, history: list, user: User = None, db=None):
         return answer, cheap_model, usage, cost
     except llm._MockMode:
         answer = llm.mock_general_answer(query)
+        if attachment_context:
+            answer = _append_attachment_block(answer, attachment_context)
         return answer, "demo", {"prompt_tokens": 0,
                                 "completion_tokens": len(answer.split()),
                                 "total_tokens": len(answer.split())}, 0.0
@@ -501,8 +541,18 @@ def delete_chat(chat_id: int, user: User = Depends(get_current_user),
     chat = db.query(Chat).filter_by(id=chat_id, user_id=user.id).first()
     if not chat:
         raise HTTPException(404, "Диалог не найден")
+    # Attachment files on disk are not covered by the ORM cascade:
+    # remove them after the rows are gone, best-effort.
+    paths = [a.path for a in db.query(ChatAttachment)
+             .filter_by(chat_id=chat.id).all()]
     db.delete(chat)
     db.commit()
+    for p in paths:
+        try:
+            if p and os.path.exists(p):
+                os.remove(p)
+        except OSError:
+            pass
     return {"ok": True}
 
 
@@ -563,7 +613,17 @@ def list_messages(chat_id: int, limit: int = 20, before_id: int = None,
     rows = query.order_by(Message.id.desc()).limit(limit + 1).all()
     has_more = len(rows) > limit
     page = rows[:limit][::-1]  # chronological order within the page
-    return {"messages": [_msg_out(m) for m in page],
+    # Attachments ride with their user message (one batch query, not
+    # one per message): {id, filename, size_bytes} for the UI chips.
+    att_rows = (db.query(ChatAttachment).filter(
+        ChatAttachment.message_id.in_([m.id for m in page])).all()
+        if page else [])
+    by_msg: dict[int, list] = {}
+    for a in att_rows:
+        by_msg.setdefault(a.message_id, []).append(
+            {"id": a.id, "filename": a.filename,
+             "size_bytes": a.size_bytes})
+    return {"messages": [_msg_out(m, by_msg.get(m.id, [])) for m in page],
             "has_more": has_more,
             "next_before_id": page[0].id if has_more else None}
 
@@ -670,6 +730,21 @@ def send_message(chat_id: int, data: MessageIn,
     if chat.title == "Новый диалог":
         chat.title, title_usage, title_cost = _auto_title(
             db, user, data.content, user_settings, chat.title)
+    # Attachments: only pending files of THIS chat. A wrong id (foreign
+    # chat, already sent, unknown) is 400, not a silent skip. The
+    # context is built BEFORE the answer call; the files are linked to
+    # the user message only AFTER the answer succeeds, in the same
+    # commit — a 503 never consumes them.
+    attachments = []
+    if data.attachment_ids:
+        ids = list(dict.fromkeys(data.attachment_ids))
+        attachments = (db.query(ChatAttachment)
+                       .filter(ChatAttachment.chat_id == chat.id,
+                               ChatAttachment.id.in_(ids),
+                               ChatAttachment.message_id.is_(None)).all())
+        if len(attachments) != len(ids):
+            raise HTTPException(400, "Вложение не найдено или уже отправлено")
+    attachment_ctx = build_attachment_context(attachments)
     history = db.query(Message).filter_by(chat_id=chat.id).order_by(Message.id).all()
 
     kb = get_kb()
@@ -677,11 +752,13 @@ def send_message(chat_id: int, data: MessageIn,
     retrieval = None
     if chat.mode == "lawyer":
         answer, sources, usage, cost, web_search, retrieval = _lawyer_answer(
-            data.content, kb, user, depth, db=db)
+            data.content, kb, user, depth, db=db,
+            attachment_context=attachment_ctx)
         model = llm.resolve_models(db)[0]
     else:
         answer, model, usage, cost = _general_answer(data.content, history,
-                                                     user, db=db)
+                                                     user, db=db,
+                                                     attachment_context=attachment_ctx)
         sources = []
 
     if llm.is_mock_mode():
@@ -703,6 +780,9 @@ def send_message(chat_id: int, data: MessageIn,
                         sources_json=json.dumps(sources, ensure_ascii=False),
                         model=model, tokens=usage.get("total_tokens", len(answer.split())))
     db.add(user_msg)
+    db.flush()  # user_msg.id is needed to link the attachments below
+    for a in attachments:
+        a.message_id = user_msg.id
     db.add(assistant)
     chat.updated_at = datetime.now(timezone.utc)
     db.commit()
@@ -773,12 +853,19 @@ def retry_message(chat_id: int, mid: int,
     kb = get_kb()
     web_search = None
     retrieval = None
+    # Retry answers the same question with the same files: rebuild the
+    # context from the attachments linked to the original user message.
+    prev_atts = (db.query(ChatAttachment)
+                 .filter_by(message_id=prev.id).all())
+    attachment_ctx = build_attachment_context(prev_atts)
     if msg.chat.mode == "lawyer":
         answer, sources, usage, cost, web_search, retrieval = _lawyer_answer(
-            prev.content, kb, user, "deep", db=db)
+            prev.content, kb, user, "deep", db=db,
+            attachment_context=attachment_ctx)
     else:
         answer, _, usage, cost = _general_answer(prev.content, [], user,
-                                                 db=db)
+                                                 db=db,
+                                                 attachment_context=attachment_ctx)
         sources = []
     if llm.is_mock_mode():
         msg.model = "demo"

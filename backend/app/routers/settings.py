@@ -161,6 +161,28 @@ def get_admin_settings(admin: User = Depends(require_admin),
 def put_admin_settings(body: dict[str, dict[str, Any]],
                        admin: User = Depends(require_admin),
                        db: Session = Depends(get_db)):
+    # Tariff overrides apply immediately to limits and prices, so a
+    # bad value stored here would silently break billing: validate the
+    # block up front (422), the same rules get_effective_tariffs()
+    # enforces defensively when reading.
+    from ..tariffs import _TARIFF_OVERRIDE_FIELDS
+
+    tariffs_block = (body or {}).get("tariffs")
+    if tariffs_block is not None:
+        if not isinstance(tariffs_block, dict):
+            raise HTTPException(422, "tariffs должен быть объектом")
+        for tariff_id, patch in tariffs_block.items():
+            if tariff_id not in TARIFFS:
+                raise HTTPException(422, f"Неизвестный тариф: {tariff_id}")
+            if not isinstance(patch, dict):
+                raise HTTPException(422, f"tariffs.{tariff_id} должен быть объектом")
+            for key, value in patch.items():
+                if key not in _TARIFF_OVERRIDE_FIELDS:
+                    raise HTTPException(422, f"tariffs.{tariff_id}.{key} не редактируется")
+                if isinstance(value, bool) or not isinstance(value, int):
+                    raise HTTPException(422, f"tariffs.{tariff_id}.{key} должен быть целым числом")
+                if value < _TARIFF_OVERRIDE_FIELDS[key]:
+                    raise HTTPException(422, f"tariffs.{tariff_id}.{key} не может быть меньше {_TARIFF_OVERRIDE_FIELDS[key]}")
     current = _get_setting(db, "admin", DEFAULT_ADMIN_SETTINGS)
     merged = _deep_merge(current, body)
     _set_setting(db, "admin", merged, admin.id)
@@ -177,8 +199,15 @@ def put_admin_settings(body: dict[str, dict[str, Any]],
 
 
 @router.get("/tariffs")
-def list_tariffs():
-    return [{**t, "price_kopecks": t["price"] * 100} for t in TARIFFS.values()]
+def list_tariffs(db: Session = Depends(get_db)):
+    """Public tariff list — the EFFECTIVE tariffs (admin overrides
+    applied), so the Pricing page shows the prices the admin set and
+    the prices subscribe() actually charges."""
+    from ..tariffs import get_effective_tariffs
+
+    tariffs = get_effective_tariffs(db)
+    return [{**t, "price_kopecks": t["price"] * 100}
+            for t in tariffs.values()]
 
 
 class PromptIn(BaseModel):

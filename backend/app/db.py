@@ -53,6 +53,16 @@ def ensure_schema():
                     "ALTER TABLE messages ADD COLUMN "
                     "client_msg_id VARCHAR(64) DEFAULT ''"))
             logger.info("schema: added messages.client_msg_id")
+        # Quality-queue moderation columns (stub-sweep): pre-existing
+        # messages tables lack them, and every quality query would fail.
+        for col, ddl in (
+                ("quality_status", "quality_status VARCHAR(20) DEFAULT ''"),
+                ("quality_note", "quality_note TEXT DEFAULT ''"),
+                ("quality_reviewed_at", "quality_reviewed_at TIMESTAMP NULL")):
+            if col not in msg_cols:
+                with engine.begin() as conn:
+                    conn.execute(text(f"ALTER TABLE messages ADD COLUMN {ddl}"))
+                logger.info(f"schema: added messages.{col}")
     except Exception:
         logger.warning("schema: ensure_schema failed", exc_info=True)
     # H6: one counter row per (user, day) on pre-existing DBs.

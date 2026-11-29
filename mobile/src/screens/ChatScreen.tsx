@@ -1,6 +1,8 @@
 // Экран чата: сообщения, потоковый ответ, стоп/повтор, копирование,
 // оценка, источники (режим юриста) — шторка снизу, статус веб-поиска.
-// Вложения фото/файла пока отключены (честно: загрузки в чат нет).
+// Вложения: PDF/DOCX/TXT через системный выбор файлов; сервер читает
+// файл и учитывает его в ответе. Фото не принимаются — бэкенд берёт
+// только документы (PDF/DOCX/TXT), поэтому кнопки «фото» нет.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
@@ -17,9 +19,10 @@ import {
   View,
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
+import * as DocumentPicker from 'expo-document-picker';
 import { RouteProp, useRoute } from '@react-navigation/native';
 import * as api from '../api';
-import { ApiError, ChatMessage, Source, WebSearchMeta } from '../api';
+import { ApiError, ChatAttachment, ChatMessage, Source, WebSearchMeta } from '../api';
 import { colors, radius, spacing } from '../theme';
 import { Button, EmptyState, ErrorView, LoadingView } from '../components/ui';
 import { RootStackParamList } from '../navigation';
@@ -68,6 +71,10 @@ export default function ChatScreen() {
   const [streamWebSearch, setStreamWebSearch] = useState<WebSearchMeta | undefined>(undefined);
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [sourcesFor, setSourcesFor] = useState<Source[]>([]);
+  // Pending attachments: uploaded to this chat, sent with the next
+  // message (at most 5). They survive a reload — loaded with history.
+  const [pending, setPending] = useState<ChatAttachment[]>([]);
+  const [uploading, setUploading] = useState(false);
 
   const streamRef = useRef<{ stop: () => void } | null>(null);
   const listRef = useRef<FlatList>(null);
@@ -80,6 +87,12 @@ export default function ChatScreen() {
       setMessages(page.messages);
       setHasMore(page.has_more);
       setNextBeforeId(page.next_before_id);
+      try {
+        setPending(await api.listAttachments(chatId));
+      } catch {
+        // History loads even if the pending list does not.
+        setPending([]);
+      }
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Не удалось загрузить сообщения.');
     } finally {
@@ -143,7 +156,8 @@ export default function ChatScreen() {
     const text = input.trim();
     if (!text || streaming) return;
     setInput('');
-    const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: 'user', content: text };
+    const sentAttachments = pending;
+    const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: 'user', content: text, attachments: sentAttachments.length ? sentAttachments : undefined };
     setMessages((prev) => [...prev, userMsg]);
     setStreaming(true);
     setStreamText('');
@@ -160,10 +174,14 @@ export default function ChatScreen() {
         setStreamText('');
         setStreamSources([]);
         setStreamWebSearch(undefined);
+        // Sent: the files are now linked to the user message.
+        setPending([]);
         setMessages((prev) => [...prev, message]);
       },
       onError: (err) => {
         setStreaming(false);
+        // Pending files stay pending — the message was never sent, so
+        // the user can retry with them.
         if (streamText.trim()) {
           setMessages((prev) => [
             ...prev,
@@ -184,7 +202,57 @@ export default function ChatScreen() {
           { text: 'Повторить', onPress: () => retryLast() },
         ]);
       },
-    });
+    }, sentAttachments.map((a) => a.id));
+  };
+
+  // Pick PDF/DOCX/TXT files with the system picker (copyToCacheDirectory
+  // so the upload can read them right away) and upload each one.
+  // A failed file shows the server's error (wrong type, over the tariff
+  // cap) and the rest still go. At most 5 pending files per message.
+  const pickFiles = async () => {
+    if (pending.length >= 5) {
+      Alert.alert('Лимит', 'Не больше 5 файлов в одном сообщении.');
+      return;
+    }
+    try {
+      const res = await DocumentPicker.getDocumentAsync({
+        type: [
+          'application/pdf',
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          'text/plain',
+        ],
+        multiple: true,
+        copyToCacheDirectory: true,
+      });
+      if (res.canceled || !res.assets) return;
+      setUploading(true);
+      let count = pending.length;
+      for (const asset of res.assets) {
+        if (count >= 5) break;
+        try {
+          const att = await api.uploadAttachment(chatId, {
+            uri: asset.uri,
+            name: asset.name,
+            mimeType: asset.mimeType ?? 'application/octet-stream',
+          });
+          count += 1;
+          setPending((prev) => [...prev, att]);
+        } catch (e) {
+          Alert.alert('Не удалось загрузить файл', e instanceof ApiError ? e.message : 'Попробуйте ещё раз.');
+        }
+      }
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const removePending = async (att: ChatAttachment) => {
+    try {
+      await api.deleteAttachment(chatId, att.id);
+    } catch {
+      // The file is already sent or gone — drop the chip either way.
+    }
+    setPending((prev) => prev.filter((a) => a.id !== att.id));
   };
 
   const retryLast = async () => {
@@ -224,10 +292,6 @@ export default function ChatScreen() {
     Alert.alert('Скопировано', 'Текст сообщения скопирован в буфер обмена.');
   };
 
-  // Вложения в чат не реализованы: раньше кнопки фото/файла обманывали —
-  // алерт обещал отправку, а сообщение уходило без файла.
-  // Кнопки отключены и помечены «скоро», пока загрузки нет.
-
   const openSources = (sources: Source[]) => {
     setSourcesFor(sources);
     setSourcesOpen(true);
@@ -239,6 +303,15 @@ export default function ChatScreen() {
     return (
       <View style={[styles.msgRow, isUser ? styles.msgRowUser : styles.msgRowAssistant]}>
         <View style={[styles.bubble, isUser ? styles.bubbleUser : styles.bubbleAssistant]}>
+          {item.attachments && item.attachments.length > 0 ? (
+            <View style={styles.attachChips}>
+              {item.attachments.map((a) => (
+                <Text key={a.id} style={[styles.attachChip, isUser ? styles.attachChipUser : styles.attachChipAssistant]}>
+                  📎 {a.filename}
+                </Text>
+              ))}
+            </View>
+          ) : null}
           <Text style={[styles.msgText, isUser ? styles.msgTextUser : styles.msgTextAssistant]}>{item.content}</Text>
           {!isUser && wsLabel ? <Text style={styles.webSearch}>{wsLabel}</Text> : null}
           {!isUser && (item.model || item.tokens !== undefined) ? (
@@ -342,20 +415,22 @@ export default function ChatScreen() {
         }
       />
 
+      {pending.length > 0 ? (
+        <View style={styles.pendingRow}>
+          {pending.map((a) => (
+            <TouchableOpacity key={a.id} style={styles.pendingChip} onPress={() => void removePending(a)} accessibilityLabel={`Убрать файл ${a.filename}`}>
+              <Text style={styles.pendingChipText}>📎 {a.filename} ✕</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      ) : null}
       <View style={styles.composer}>
-        {/* Вложения — скоро: кнопки отключены, пока загрузки файлов в чат нет. */}
         <TouchableOpacity
-          style={[styles.attachBtn, styles.attachBtnDisabled]}
-          disabled
-          accessibilityLabel="Фото — скоро"
-          accessibilityHint="Загрузка файлов в чат пока недоступна">
-          <Text style={styles.attachBtnText}>📷</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.attachBtn, styles.attachBtnDisabled]}
-          disabled
-          accessibilityLabel="Файл — скоро"
-          accessibilityHint="Загрузка файлов в чат пока недоступна">
+          style={[styles.attachBtn, (uploading || pending.length >= 5) && styles.attachBtnDisabled]}
+          onPress={() => void pickFiles()}
+          disabled={uploading || pending.length >= 5}
+          accessibilityLabel="Прикрепить файл"
+          accessibilityHint="PDF, DOCX или TXT — не больше 5 файлов в одном сообщении">
           <Text style={styles.attachBtnText}>📎</Text>
         </TouchableOpacity>
         <TextInput
@@ -464,6 +539,29 @@ const styles = StyleSheet.create({
   },
   attachBtnDisabled: { opacity: 0.4 },
   attachBtnText: { fontSize: 18 },
+  pendingRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm,
+  },
+  pendingChip: {
+    backgroundColor: colors.bgMuted,
+    borderRadius: radius.sm,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+  },
+  pendingChipText: { fontSize: 13, color: colors.text },
+  attachChips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 4,
+    marginBottom: 4,
+  },
+  attachChip: { fontSize: 13 },
+  attachChipUser: { color: colors.bubbleUserText },
+  attachChipAssistant: { color: colors.text },
   input: {
     flex: 1,
     backgroundColor: colors.inputBg,

@@ -1,11 +1,17 @@
 import { useState } from 'react'
-import { Check, Copy, ThumbsDown, ThumbsUp } from 'lucide-react'
+import { Check, Copy, Paperclip, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { api, type ChatMessage as Msg, type Source } from '../api'
 import { formatRuDate, sumToWords } from '../num2words'
 
 export function ChatMessageView({ msg, chatId, onRated }: { msg: Msg; chatId: string; onRated?: () => void }) {
   const [copied, setCopied] = useState(false)
   const [rating, setRating] = useState<number | null>(msg.rating ?? null)
+  const [dlError, setDlError] = useState('')
+  const download = async (att: { id: number; filename: string; size_bytes: number }) => {
+    setDlError('')
+    try { await api.downloadAttachment(chatId, att) }
+    catch { setDlError('Не удалось скачать файл.') }
+  }
   const copy = async () => {
     try { await navigator.clipboard.writeText(msg.content) } catch { /* clipboard недоступен */ }
     setCopied(true)
@@ -24,6 +30,16 @@ export function ChatMessageView({ msg, chatId, onRated }: { msg: Msg; chatId: st
   }
   return (
     <div className={`msg ${msg.role}`}>
+      {msg.attachments && msg.attachments.length > 0 && (
+        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginBottom: '0.4rem' }}>
+          {msg.attachments.map((a) => (
+            <button key={a.id} className="chip" title="Скачать файл" onClick={() => download(a)}>
+              <Paperclip size={13} aria-hidden="true" /> {a.filename}
+            </button>
+          ))}
+        </div>
+      )}
+      {dlError && <p className="small" style={{ color: 'var(--danger, #b91c1c)' }}>{dlError}</p>}
       {msg.content}
       {msg.role === 'assistant' && (
         <div className="msg-meta">

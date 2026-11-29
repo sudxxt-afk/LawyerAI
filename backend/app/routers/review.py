@@ -156,7 +156,7 @@ async def upload_review(request: Request, file: UploadFile = File(...),
                         db: Session = Depends(get_db)):
     from ..uploads import MAX_PAGES, check_text_limits, validate_upload
 
-    tariff = get_tariff(user.tariff)
+    tariff = get_tariff(user.tariff, db)
     if not tariff.get("review"):
         raise HTTPException(402, "Проверка договора доступна на тарифе «Профи» и выше")
     max_bytes = tariff["max_file_mb"] * 1024 * 1024

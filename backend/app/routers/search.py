@@ -47,7 +47,7 @@ async def lawyer_search(data: SearchIn, user: User = Depends(get_current_user),
     # the lawyer chat (routers/chats.py): a "deep" request on a tariff
     # without deep_search is downgraded to "quick".
     check_and_bump(db, user, "lawyer")
-    tariff = get_tariff(user.tariff)
+    tariff = get_tariff(user.tariff, db)
     depth = data.depth
     deep_blocked_reason = ""
     if depth == "deep" and not tariff.get("deep_search"):

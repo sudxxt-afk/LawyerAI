@@ -1,4 +1,76 @@
-"""Tariffs and limits (plan section 15, API contract)."""
+"""Tariffs and limits (plan section 15, API contract).
+
+The built-in table below is the default. The Admin UI saves tariff
+overrides (price / lawyer_per_day / docs_per_month) into the "admin"
+settings row — :func:`get_effective_tariffs` merges them over the
+defaults, so an admin price/limit change takes effect immediately,
+without a restart and without editing code. Invalid stored values are
+ignored (fail-closed to the built-in table).
+"""
+import copy
+import json
+import logging
+
+logger = logging.getLogger(__name__)
+
+# Admin-editable fields per tariff (the Admin UI edits exactly these)
+# with their minimum allowed values: price and lawyer_per_day >= 0,
+# docs_per_month >= -1 (-1 = unlimited).
+_TARIFF_OVERRIDE_FIELDS = {
+    "price": 0,
+    "lawyer_per_day": 0,
+    "docs_per_month": -1,
+}
+
+
+def _coerce_override(key: str, value) -> int | None:
+    """Validate one admin override value; return the int or None to ignore it.
+
+    Only real ints count — floats (1.5 -> int() would silently become 1),
+    bools and strings are ignored, exactly like the PUT /settings/admin
+    validation (422) enforces up front."""
+    if isinstance(value, bool) or not isinstance(value, int):
+        return None
+    if value < _TARIFF_OVERRIDE_FIELDS[key]:
+        return None
+    return value
+
+
+def get_effective_tariffs(db=None) -> dict:
+    """Built-in tariffs merged with the admin-settings overrides (if any)."""
+    merged = copy.deepcopy(TARIFFS)
+    if db is None:
+        return merged
+    try:
+        from .models import Setting
+
+        row = db.get(Setting, "admin")
+        if not row:
+            return merged
+        stored = json.loads(row.value_json or "{}")
+        overrides = stored.get("tariffs") or {}
+        if not isinstance(overrides, dict):
+            return merged
+        for tariff_id, patch in overrides.items():
+            if tariff_id not in merged or not isinstance(patch, dict):
+                continue
+            for key in _TARIFF_OVERRIDE_FIELDS:
+                if key in patch:
+                    n = _coerce_override(key, patch[key])
+                    if n is not None:
+                        merged[tariff_id][key] = n
+    except Exception:
+        logger.warning("tariffs: failed to read admin overrides, "
+                       "using defaults", exc_info=True)
+    return merged
+
+
+def get_tariff(name: str, db=None) -> dict:
+    tariffs = get_effective_tariffs(db)
+    tariff = tariffs.get(name or "free", tariffs["free"])
+    return {**tariff, "price_kopecks": tariff["price"] * 100}
+
+
 TARIFFS = {
     "free": {
         "id": "free", "name": "Бесплатный", "price": 0, "currency": "RUB",
@@ -29,11 +101,6 @@ TARIFFS = {
         "features": ["1000 запросов чата Юрист в день", "1000 запросов обычного чата в день", "Документы без лимита", "Файлы до 50 МБ", "Проверка договора", "Глубокий поиск", "Общие шаблоны и биллинг"],
     },
 }
-
-
-def get_tariff(name: str) -> dict:
-    tariff = TARIFFS.get(name or "free", TARIFFS["free"])
-    return {**tariff, "price_kopecks": tariff["price"] * 100}
 
 
 def limit_exceeded_response(tariff: dict, kind: str) -> dict:
