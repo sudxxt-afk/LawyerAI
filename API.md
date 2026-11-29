@@ -13,7 +13,11 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   `OPENROUTER_API_BASE=https://openrouter.ai/api/v1`, `OPENROUTER_MODEL` (default
   `deepseek/deepseek-chat-v3.1`), `OPENROUTER_LAWYER_MODEL` (default same, stronger),
   `OPENROUTER_CHEAP_MODEL` (default `deepseek/deepseek-v4.1-flash`), `DATABASE_URL`
-  (default `sqlite:///./lawyerai.db`), `JWT_SECRET` (dev default, warn), `CORS_ORIGINS`.
+  (default `sqlite:///./lawyerai.db` — когда переменная вообще не задана;
+  shipped `backend/.env.example` задаёт `sqlite:///./data/lawyerai.db`, файл
+  в compose-volume `lawyerai_data`, см. docker-compose.yml), `JWT_SECRET` (ОБЯЗАТЕЛЕН, dev default НЕТ:
+  `config._required_secret` бросает `RuntimeError` при старте, если не задан
+  или короче 32 символов), `CORS_ORIGINS`.
 - OpenRouter client: `backend/app/llm.py` — OpenAI-compatible POST /chat/completions,
   streaming SSE passthrough; if no key, mock generator returns structured legal answer
   built from local RAG citations. Never hardcode a key.
