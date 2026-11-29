@@ -19,8 +19,8 @@ from .db import Base, SessionLocal, engine
 from .logging_config import setup_logging
 from .metrics import metrics_middleware
 from .models import User
-from .routers import (admin, auth, billing, chats, documents, export, metrics,
-                      review, search, settings, templates)
+from .routers import (admin, auth, billing, chats, deadlines, documents,
+                      export, metrics, review, search, settings, templates)
 
 setup_logging()
 logger = logging.getLogger("lawyerai")
@@ -228,6 +228,7 @@ def health():
 
 
 for router in (auth.router, chats.router, search.router, templates.router,
-               documents.router, review.router, settings.router,
-               billing.router, admin.router, export.router, metrics.router):
+               deadlines.router, documents.router, review.router,
+               settings.router, billing.router, admin.router, export.router,
+               metrics.router):
     app.include_router(router, prefix="/api")
