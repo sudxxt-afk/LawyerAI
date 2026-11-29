@@ -22,6 +22,7 @@ from ..db import get_db
 from ..deps import get_current_user
 from ..models import Review, Template, User
 from ..tariffs import get_tariff
+from ..uploads import MAX_PAGES
 
 router = APIRouter(tags=["review"])
 
