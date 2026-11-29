@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import {
   BadgePercent, CalendarClock, CreditCard, FileSearch, FileText, FolderOpen, Home, Hourglass, Library, LogOut,
-  MessageSquare, Percent, Receipt, Scale, Settings, ShieldCheck, TrendingUp, X,
+  MessageSquare, Percent, Receipt, Scale, Settings, ShieldCheck, TrendingUp, Wallet, X,
   type LucideIcon,
 } from 'lucide-react'
 import { useAuth } from '../auth'
@@ -81,6 +81,7 @@ export function Sidebar() {
       <div className="side-label">Калькуляторы</div>
       {item('/app/deadlines', CalendarClock, 'Калькулятор сроков')}
       {item('/app/interest-395', Percent, 'Проценты по ст. 395')}
+      {item('/app/salary-delay', Wallet, 'Задержка зарплаты')}
       {item('/app/gosposhlina', Receipt, 'Госпошлина')}
       {item('/app/zpp-penalty', BadgePercent, 'Неустойка по ЗоЗПП')}
       {item('/app/indexation-208', TrendingUp, 'Индексация сумм')}
