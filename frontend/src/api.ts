@@ -150,6 +150,20 @@ export interface User {
   tariff?: string
 }
 
+/** Clause-diff section of a review report (idea 11). */
+export interface ClauseDiff {
+  template: { slug: string; title: string; url: string } | null
+  matched_by: 'explicit' | 'auto' | null
+  confidence: number
+  explicit_slug_unknown?: boolean
+  requested_slug?: string
+  no_template_found: boolean
+  message?: string
+  clauses_checked: number
+  clauses_present: number
+  missing: { clause_id: string; title: string; template_slug: string; template_url: string }[]
+}
+
 export class ApiError extends Error {
   status: number
   /** Machine-readable error code from the backend, e.g. "totp_required". */
@@ -300,18 +314,21 @@ export const api = {
     return data.url
   },
 
-  uploadReview: async (file: File) => {
+  uploadReview: async (file: File, templateSlug?: string) => {
     const fd = new FormData()
     fd.append('file', file)
+    // Optional reference template for clause-diff (idea 11): when
+    // omitted, the backend auto-detects the best-matching template.
+    if (templateSlug) fd.append('template_slug', templateSlug)
     const headers: Record<string, string> = { 'X-Requested-With': 'XMLHttpRequest' }
     const token = getToken()
     if (token) headers['Authorization'] = `Bearer ${token}`
     const res = await fetch(`${API_BASE}/review/upload`, { method: 'POST', headers, body: fd, credentials: 'include' })
     if (!res.ok) throw new ApiError(res.status, 'Не удалось загрузить файл для проверки')
-    return res.json() as Promise<{ id: string }>
+    return res.json() as Promise<{ id: string; clause_diff?: ClauseDiff }>
   },
   getReview: (id: string) =>
-    req<{ id: string; score: number; risks: { clause: string; risk: string; level: 'high' | 'medium' | 'low'; norm: { act: string; article: string }; suggestion: string }[] }>(`/review/${id}`),
+    req<{ id: string; score: number; risks: { clause: string; risk: string; level: 'high' | 'medium' | 'low'; norm: { act: string; article: string }; suggestion: string }[]; clause_diff?: ClauseDiff }>(`/review/${id}`),
 
   getSettings: () => req<Record<string, unknown>>('/settings'),
   putSettings: (body: Record<string, unknown>) => req('/settings', { method: 'PUT', body: JSON.stringify(body) }),

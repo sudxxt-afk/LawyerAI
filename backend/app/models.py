@@ -201,6 +201,12 @@ class Review(Base):
     text = Column(Text, default="")
     score = Column(Integer, default=0)
     risks_json = Column(Text, default="[]")
+    # clause-diff section of the review report (JSON, same style as
+    # risks_json): {"template": {...}|null, "matched_by": ...,
+    # "no_template_found": bool, "missing": [{clause_id, title,
+    # template_slug, template_url}]}. Empty ("{}") for reviews created
+    # before clause-diff — GET recomputes it from the stored text then.
+    clause_diff_json = Column(Text, default="{}")
     report_pdf_path = Column(String(500), default="")
     created_at = Column(DateTime, default=_now)
 

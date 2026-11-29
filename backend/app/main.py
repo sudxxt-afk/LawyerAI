@@ -15,7 +15,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .db import Base, SessionLocal, engine
+from .db import Base, SessionLocal, engine, ensure_schema
 from .logging_config import setup_logging
 from .metrics import metrics_middleware
 from .models import User
@@ -149,6 +149,10 @@ app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True
                    max_age=600)
 
 Base.metadata.create_all(bind=engine)
+
+# Column added after the table was first created (clause-diff): add it
+# to pre-existing databases; create_all() alone cannot do that.
+ensure_schema()
 
 
 @app.middleware("http")

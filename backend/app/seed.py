@@ -39,6 +39,8 @@ def _admin_password() -> str:
 
 def seed():
     Base.metadata.create_all(bind=engine)
+    from .db import ensure_schema
+    ensure_schema()  # column added after the table was first created
     db = SessionLocal()
     try:
         if not db.query(User).filter_by(email="admin@lawyerai.ru").first():

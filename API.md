@@ -78,8 +78,38 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   Templates in `backend/templates/*.json`: `{slug, title, category, version, fields:[{key,label,type,required,placeholder,hint,validation}], clauses:[{id,title,text,condition?}], variables}`.
   DOCX via python-docx, PDF via reportlab.
   Russian sum-in-words: `backend/app/num2words_ru.py` with tests.
-- Review: `POST /api/review/upload` (docx/pdf upload → text extract), `GET /api/review/{id}`
-  returns `{score, risks:[{clause, risk, level, norm:{act,article}, suggestion}]}`.
+- Review: `POST /api/review/upload` (docx/pdf/txt upload → text extract;
+  optional form field `template_slug` — reference template for clause-diff,
+  see below), `GET /api/review/{id}` returns
+  `{score, risks:[{clause, risk, level, norm:{act,article}, suggestion}],
+  clause_diff:{template:{slug,title,url}|null, matched_by:"explicit"|"auto"|null,
+  confidence, explicit_slug_unknown, no_template_found, clauses_checked,
+  clauses_present, missing:[{clause_id, title, template_slug,
+  template_url}]}}`.
+  Clause-diff (idea 11): compares the upload against a reference template
+  and lists its clauses missing from the text. Matching is tolerant to
+  wording: normalisation (case, punctuation, ё/е), 4-letter prefix match
+  for Russian inflection, and a short synonym map (залог/депозит for
+  обеспечительный платёж, наём for аренда, штраф/пеня for неустойка);
+  a clause counts as present at >= 50% matched keyword weight
+  (`backend/app/clause_diff.py`, tuned: no-deposit contract scores 0.38
+  on the deposit clause, paraphrases 0.79–0.92, present clauses 0.67–1.00).
+  Template resolution: explicit `template_slug`, else auto-detect
+  (cheap title-overlap stage over the catalogue, full clause scoring
+  only for the top 5 candidates). Unknown `template_slug` falls back to
+  auto-detection (never a 400) with `explicit_slug_unknown: true`; when
+  no template matches confidently the report says so
+  (`no_template_found: true`, `template: null`) instead of an empty list.
+  The section is stored in `reviews.clause_diff_json` (same style as
+  `risks_json`); `app/db.py:ensure_schema()` adds the column to
+  pre-existing databases, and GET recomputes it from the stored text for
+  reviews created before clause-diff. `template_url` is the frontend
+  route `/app/contracts/{slug}`. Verify: upload a rental contract
+  without a deposit clause with `template_slug=rent-nonresidential` —
+  `clause_diff.missing` must contain `deposit` («Обеспечительный
+  платёж»); the same contract with the deposit clause paraphrased must
+  return an empty `missing` list. Tests:
+  `backend/tests/test_clause_diff.py`.
 - Library/settings/billing/admin:
   `GET/PUT /api/settings` (profile, chats, documents, notifications, security, data, appearance),
   `GET/PUT /api/settings/admin` (admin only: models, search whitelist, prompts, tariffs),
