@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ChevronUp, MessageSquare, Paperclip, Pin, Plus, RotateCcw, Send, Square, X } from 'lucide-react'
-import { api, streamChatMessage, backendDownMessage, ApiError, type Chat, type ChatMessage, type Source } from '../api'
+import { api, streamChatMessage, backendDownMessage, ApiError, type Chat, type ChatAttachment, type ChatMessage, type Source } from '../api'
 import { ChatMessageView, SourcesPanel } from '../components/chat'
 import { EmptyState, Modal } from '../components/ui'
 
@@ -28,6 +28,9 @@ export default function ChatPage({ mode }: Props) {
   const [region, setRegion] = useState('')
   const [chatQuery, setChatQuery] = useState('')
   const [confirmDelete, setConfirmDelete] = useState<Chat | null>(null)
+  const [pending, setPending] = useState<ChatAttachment[]>([])
+  const [uploading, setUploading] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
   const abortRef = useRef<AbortController | null>(null)
   const bottomRef = useRef<HTMLDivElement | null>(null)
   const isLawyer = mode === 'lawyer'
@@ -75,7 +78,7 @@ export default function ChatPage({ mode }: Props) {
   }, [])
 
   useEffect(() => {
-    if (!chatId) { setMessages([]); setSources([]); setHasMore(false); setNextBeforeId(null); return }
+    if (!chatId) { setMessages([]); setSources([]); setHasMore(false); setNextBeforeId(null); setPending([]); return }
     api.listMessages(chatId)
       .then((page) => { setMessages(page.messages); setSources(page.messages.flatMap((x) => x.sources || [])); setHasMore(page.has_more); setNextBeforeId(page.next_before_id) })
       .catch((err) => {
@@ -84,6 +87,8 @@ export default function ChatPage({ mode }: Props) {
         setMessages([])
         setError(err instanceof ApiError ? err.message : 'Не удалось загрузить историю чата.')
       })
+    // Pending files survive a reload: they belong to this chat until sent.
+    api.listAttachments(chatId).then(setPending).catch(() => setPending([]))
   }, [chatId])
 
   const loadOlder = async () => {
@@ -126,6 +131,43 @@ export default function ChatPage({ mode }: Props) {
     }
   }
 
+  const ensureChat = async (): Promise<string | null> => {
+    if (chatIdRef.current) return chatIdRef.current
+    try {
+      const c = await api.createChat(mode, input.trim().slice(0, 60) || undefined)
+      setChats((p) => [c, ...p]); selectChat(c.id)
+      return c.id
+    } catch { setError(backendDownMessage()); return null }
+  }
+
+  // Attachments: PDF/DOCX/TXT, at most 5 pending files per message.
+  // Upload is per-file and immediate; a failed file shows the server's
+  // error (wrong type, over the tariff size cap) and the rest still go.
+  const onPickFiles = async () => {
+    const id = await ensureChat()
+    if (id) fileInputRef.current?.click()
+  }
+  const onFiles = async (files: FileList | null) => {
+    const id = chatIdRef.current
+    if (!files || !id) return
+    setUploading(true)
+    for (const file of Array.from(files)) {
+      if (pending.length >= 5) { setError('Не больше 5 файлов в одном сообщении.'); break }
+      try {
+        const att = await api.uploadAttachment(id, file)
+        setPending((prev) => [...prev, att])
+      } catch (err) {
+        setError(err instanceof ApiError ? err.message : 'Не удалось загрузить файл.')
+      }
+    }
+    setUploading(false)
+    if (fileInputRef.current) fileInputRef.current.value = ''
+  }
+  const removePending = async (att: ChatAttachment) => {
+    try { await api.deleteAttachment(chatIdRef.current || '', att.id) } catch { /* файл уже ушёл или удалён */ }
+    setPending((prev) => prev.filter((a) => a.id !== att.id))
+  }
+
   const send = async () => {
     const text = input.trim()
     if (!text || streaming) return
@@ -135,7 +177,8 @@ export default function ChatPage({ mode }: Props) {
       try { const c = await api.createChat(mode, text.slice(0, 60)); id = c.id; setChats((p) => [c, ...p]); selectChat(id) }
       catch { setError(backendDownMessage()); return }
     }
-    const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: 'user', content: text }
+    const sentAttachments = pending
+    const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: 'user', content: text, attachments: sentAttachments.length ? sentAttachments : undefined }
     setMessages((prev) => [...prev, userMsg])
     setInput(''); setStreaming(true)
     const assistantId = `a-${Date.now()}`
@@ -143,7 +186,7 @@ export default function ChatPage({ mode }: Props) {
     const ctrl = new AbortController()
     abortRef.current = ctrl
     try {
-      const final = await streamChatMessage(id, text, { depth, region }, (delta) => {
+      const final = await streamChatMessage(id, text, { depth, region, attachmentIds: sentAttachments.map((a) => a.id) }, (delta) => {
         setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, content: m.content + delta } : m)))
       }, (s) => setSources(s), ctrl.signal)
       // H8: `final` now carries the real server id from the SSE `done`
@@ -153,13 +196,16 @@ export default function ChatPage({ mode }: Props) {
       // rating/retry 422'd on `msg-<ts>`.
       setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...final } : m)))
       if (final.sources) setSources(final.sources)
+      // Sent: the files are now linked to the user message, no longer pending.
+      setPending([])
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : 'Ответ не получен. Попробуйте ещё раз.'
       // The error is NOT pasted into the assistant bubble as if the
       // lawyer had answered it (old code did exactly that with raw
       // backend details like "Недействительный токен"). Partial streamed
       // text stays; an empty placeholder is removed; the error goes to
-      // the banner above the chat.
+      // the banner above the chat. Pending files stay pending — the
+      // message was never sent, so the user can retry with them.
       setMessages((prev) => prev.filter((m) => !(m.id === assistantId && !m.content)))
       setError(msg)
     } finally { setStreaming(false); abortRef.current = null }
@@ -267,8 +313,28 @@ export default function ChatPage({ mode }: Props) {
                   <input className="input" style={{ width: '160px', padding: '0.4rem 0.6rem' }} placeholder="Например, Москва" value={region} onChange={(e) => setRegion(e.target.value)} /></span>
               </div>
             )}
+            {pending.length > 0 && (
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.5rem' }} aria-label="Прикреплённые файлы">
+                {pending.map((a) => (
+                  <span key={a.id} className="chip" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                    <Paperclip size={13} aria-hidden="true" /> {a.filename}
+                    <button className="icon-btn" style={{ padding: 0, minWidth: 'auto' }} title="Убрать файл" aria-label={`Убрать файл ${a.filename}`} onClick={() => removePending(a)}><X size={13} aria-hidden="true" /></button>
+                  </span>
+                ))}
+              </div>
+            )}
             <div className="chat-input-row">
-              <button className="icon-btn" title="Прикрепление файлов скоро появится" aria-label="Прикрепить файл" disabled aria-disabled="true"><Paperclip size={17} aria-hidden="true" /></button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                multiple
+                accept=".pdf,.docx,.txt"
+                style={{ display: 'none' }}
+                aria-hidden="true"
+                tabIndex={-1}
+                onChange={(e) => onFiles(e.target.files)}
+              />
+              <button className="icon-btn" title={pending.length >= 5 ? 'Не больше 5 файлов в одном сообщении' : 'Прикрепить файл (PDF, DOCX, TXT)'} aria-label="Прикрепить файл" onClick={onPickFiles} disabled={uploading || pending.length >= 5} aria-disabled={uploading || pending.length >= 5}><Paperclip size={17} aria-hidden="true" /></button>
               <textarea
                 className="textarea" rows={2} placeholder="Напишите вопрос… (Enter — отправить, Shift+Enter — новая строка)"
                 value={input}

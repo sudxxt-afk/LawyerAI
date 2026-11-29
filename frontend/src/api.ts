@@ -37,6 +37,13 @@ export interface WebSearchMeta {
   engines?: Record<string, { status: string; results: number }>
 }
 
+export interface ChatAttachment {
+  id: number
+  filename: string
+  size_bytes: number
+  created_at?: string
+}
+
 export interface ChatMessage {
   id: string
   role: 'user' | 'assistant'
@@ -46,6 +53,7 @@ export interface ChatMessage {
   model?: string
   tokens?: number
   rating?: number | null
+  attachments?: ChatAttachment[]
   created_at?: string
 }
 
@@ -585,6 +593,40 @@ export const api = {
   rateMessage: (chatId: string, mid: string | number, rating: number) =>
     req(`/chats/${chatId}/messages/${mid}/rate`, { method: 'POST', body: JSON.stringify({ rating }) }),
   retryMessage: (chatId: string, mid: string | number) => req<ChatMessage>(`/chats/${chatId}/messages/${mid}/retry`, { method: 'POST' }).then((m) => withStringId(m)),
+  // Chat attachments (stub-sweep): PDF/DOCX/TXT, validated server-side
+  // (magic bytes, tariff size cap). Upload returns the pending file;
+  // pass its id in streamChatMessage's attachmentIds to send it with
+  // a message — the server reads the file and cites it in the answer.
+  uploadAttachment: async (chatId: string, file: File): Promise<ChatAttachment> => {
+    const form = new FormData()
+    form.append('file', file)
+    const res = await fetchWithAuth((headers) =>
+      fetch(`${API_BASE}/chats/${chatId}/attachments`, {
+        method: 'POST', headers, body: form, credentials: 'include',
+      }))
+    if (!res.ok) throw await rawError(res)
+    return res.json() as Promise<ChatAttachment>
+  },
+  listAttachments: (chatId: string) =>
+    req<ChatAttachment[]>(`/chats/${chatId}/attachments`),
+  deleteAttachment: (chatId: string, attId: number) =>
+    req(`/chats/${chatId}/attachments/${attId}`, { method: 'DELETE' }),
+  // Download needs the Bearer token, so a plain <a href> will not do:
+  // fetch the blob with auth and trigger a browser download.
+  downloadAttachment: async (chatId: string, att: ChatAttachment) => {
+    const res = await fetchWithAuth((headers) =>
+      fetch(`${API_BASE}/chats/${chatId}/attachments/${att.id}/download`, {
+        headers, credentials: 'include',
+      }))
+    if (!res.ok) throw await rawError(res)
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = att.filename
+    a.click()
+    URL.revokeObjectURL(url)
+  },
 
   listTemplates: (params?: { q?: string; category?: string; sort?: 'popular' | 'new' | 'name'; signal?: AbortSignal }) => {
     const qs = new URLSearchParams()
@@ -690,6 +732,10 @@ export const api = {
   adminStats: () => req<{ users: number; chats_today: number; documents: number; reviews: number }>('/admin/stats'),
   adminUsers: () => req<User[]>('/admin/users'),
   adminQuality: () => req<{ id: string; question: string; answer: string; rating: number | null; created_at: string }[]>('/admin/quality'),
+  // Quality moderation (stub-sweep): mark a downvoted answer reviewed
+  // or dismissed — it leaves the queue, the action is audit-logged.
+  adminQualityAction: (id: string, action: 'reviewed' | 'dismissed', note?: string) =>
+    req<{ ok: boolean; quality_status: string }>(`/admin/quality/${id}/action`, { method: 'POST', body: JSON.stringify({ action, note: note ?? '' }) }),
   // POST /export returns a ZIP archive (application/zip), not JSON and
   // not an email link: the file is downloaded immediately. Same 401
   // contract as req(): refresh once and retry; a dead session throws
@@ -730,7 +776,7 @@ export const api = {
 export async function streamChatMessage(
   chatId: string,
   content: string,
-  opts: { depth?: string; region?: string },
+  opts: { depth?: string; region?: string; attachmentIds?: number[] },
   onDelta: (text: string) => void,
   onSources: (s: Source[]) => void,
   signal: AbortSignal,
@@ -742,7 +788,7 @@ export async function streamChatMessage(
     fetch(`${API_BASE}/chats/${chatId}/messages`, {
       method: 'POST',
       headers: { ...headers, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ content, depth: opts.depth, region: opts.region }),
+      body: JSON.stringify({ content, depth: opts.depth, region: opts.region, attachment_ids: opts.attachmentIds ?? [] }),
       signal,
       credentials: 'include',
     }))

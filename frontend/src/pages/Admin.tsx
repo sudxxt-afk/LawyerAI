@@ -92,17 +92,28 @@ export default function Admin() {
   const saveModels = async () => {
     try {
       await api.putAdminSettings({ models })
-      // Honest toast: the values ARE stored in admin settings (and read
-      // back on load), but the backend still builds answers from its own
-      // config (OPENROUTER_MODEL) — saving here changes nothing live.
-      push('Модели сохранены в настройках администратора, но на ответы пока не влияют: backend использует модели из своей конфигурации.')
+      // Models ARE applied now (stub-sweep): llm.resolve_models reads
+      // these admin settings for every new answer. In demo mode (no
+      // OpenRouter key) there is no model to apply them to yet — the
+      // values still take effect the moment a key appears.
+      push('Модели сохранены и применяются к новым ответам.')
     }
     catch (err) { push(err instanceof ApiError ? err.message : backendDownMessage()) }
   }
   const saveTariffs = async () => {
     try {
       await api.putAdminSettings({ tariffs: tariffsEdit })
-      push('Тарифы сохранены в настройках администратора, но действующие тарифы пока задаются в конфигурации backend и не изменятся.')
+      // Tariffs ARE applied now (stub-sweep): limits and subscribe
+      // prices read the effective tariffs — the change is live at once.
+      push('Тарифы сохранены и действуют сразу: лимиты и цены подписки берутся из этой таблицы.')
+    }
+    catch (err) { push(err instanceof ApiError ? err.message : backendDownMessage()) }
+  }
+  const actQuality = async (id: string, action: 'reviewed' | 'dismissed') => {
+    try {
+      await api.adminQualityAction(id, action)
+      setQuality((prev) => prev.filter((q) => q.id !== id))
+      push(action === 'reviewed' ? 'Ответ отмечен проверенным и убран из очереди.' : 'Ответ отклонён и убран из очереди.')
     }
     catch (err) { push(err instanceof ApiError ? err.message : backendDownMessage()) }
   }
@@ -143,12 +154,16 @@ export default function Admin() {
           )}
           {section === 'quality' && (
             <>
-              <p className="small muted">Ответы с низкими оценками. Действия модерации (одобрить/отклонить ответ) пока не подключены: эндпоинта для них на сервере нет.</p>
+              <p className="small muted">Ответы с низкими оценками. Проверенный или отклонённый ответ уходит из очереди, действие записывается в журнал аудита.</p>
               {quality.length === 0 ? <div className="card empty">Очередь качества пуста.</div> : quality.map((q) => (
                 <div key={q.id} className="card" style={{ marginBottom: '1rem' }}>
                   <p><strong>Вопрос:</strong> {q.question}</p>
                   <p className="small muted">{q.answer}</p>
                   <p className="small">Оценка: {q.rating === null ? 'нет' : q.rating} · {new Date(q.created_at).toLocaleString('ru-RU')}</p>
+                  <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
+                    <button className="btn btn-sm" onClick={() => actQuality(q.id, 'reviewed')}>Проверено</button>
+                    <button className="btn btn-ghost btn-sm" onClick={() => actQuality(q.id, 'dismissed')}>Отклонить</button>
+                  </div>
                 </div>
               ))}
             </>
@@ -169,7 +184,7 @@ export default function Admin() {
           {section === 'models' && (
             <div className="card" style={{ maxWidth: 640 }}>
               <h3>Модели</h3>
-              <p className="muted small">Значения сохраняются в настройках администратора. Сейчас ответы строятся по моделям из конфигурации backend (OPENROUTER_MODEL): применение этих значений из настроек — в разработке.</p>
+              <p className="muted small">Модели из этих настроек применяются к новым ответам. В демо-режиме (без ключа OpenRouter) ответы строятся без модели — значения вступят в силу, как только появится ключ.</p>
               <div className="field"><label htmlFor="m-lawyer">Модель юриста</label>
                 <input id="m-lawyer" className="input" value={models.lawyer_model} onChange={(e) => setModels((p) => ({ ...p, lawyer_model: e.target.value }))} placeholder="vendor/model-name" /></div>
               <div className="field"><label htmlFor="m-cheap">Дешёвая модель (обычный чат)</label>
@@ -212,7 +227,7 @@ export default function Admin() {
           {section === 'tariffs' && (
             <div className="card" style={{ maxWidth: 640 }}>
               <h3>Тарифы</h3>
-              <p className="muted small">Значения сохраняются в настройках администратора. Действующие на сайте тарифы пока задаются в конфигурации backend; применение этих значений из настроек — в разработке.</p>
+              <p className="muted small">Значения применяются сразу: лимиты запросов и документов, а также цены подписки берутся из этой таблицы. −1 в документах — без лимита. Неверные значения отклоняются при сохранении.</p>
               {Object.entries(tariffsEdit).map(([id, t]) => (
                 <div key={id} style={{ borderTop: '1px solid var(--border)', paddingTop: '0.75rem', marginBottom: '0.75rem' }}>
                   <strong>{id}</strong>

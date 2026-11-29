@@ -74,6 +74,13 @@ export interface WebSearchMeta {
   engines?: Record<string, { status: string; results: number }>;
 }
 
+export interface ChatAttachment {
+  id: number;
+  filename: string;
+  size_bytes: number;
+  created_at?: string;
+}
+
 export interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
@@ -83,6 +90,7 @@ export interface ChatMessage {
   model?: string;
   tokens?: number;
   rating?: number | null;
+  attachments?: ChatAttachment[];
   created_at?: string;
 }
 
@@ -542,6 +550,61 @@ export async function retryMessage(chatId: string, messageId: string): Promise<C
   return post(`/api/chats/${chatId}/messages/${messageId}/retry`);
 }
 
+// ---------- Вложения в чат (stub-sweep) ----------
+
+/** Загрузить файл в чат (PDF/DOCX/TXT, проверка — magic bytes и лимит
+ * тарифа — на сервере). Возвращает pending-вложение: его id уходит
+ * в sendMessageStream вместе со следующим сообщением. */
+export async function uploadAttachment(
+  chatId: string,
+  file: { uri: string; name: string; mimeType: string },
+): Promise<ChatAttachment> {
+  const form = new FormData();
+  // RN FormData: файл — объект {uri, name, type}; Content-Type с
+  // boundary выставляет сам fetch, поэтому request() (который всегда
+  // ставит application/json) здесь не подходит — прямой fetch.
+  form.append('file', {
+    uri: file.uri,
+    name: file.name,
+    type: file.mimeType,
+  } as unknown as Blob);
+  const doFetch = () =>
+    fetch(`${API_URL}/api/chats/${chatId}/attachments`, {
+      method: 'POST',
+      headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+      body: form,
+    });
+  let res: Response;
+  try {
+    res = await doFetch();
+  } catch {
+    throw new ApiError(0, 'Нет связи с сервером. Проверьте интернет и попробуйте снова.');
+  }
+  if (res.status === 401) {
+    const ok = await tryRefreshSession();
+    if (ok) res = await doFetch();
+  }
+  let body: unknown = null;
+  try {
+    body = await res.json();
+  } catch {
+    body = null;
+  }
+  if (!res.ok) {
+    if (res.status === 401 && (authToken || refreshTokenValue)) notifySessionExpired();
+    throw new ApiError(res.status, friendlyMessage(res.status, body), errorCode(body));
+  }
+  return body as ChatAttachment;
+}
+
+export async function listAttachments(chatId: string): Promise<ChatAttachment[]> {
+  return get<ChatAttachment[]>(`/api/chats/${chatId}/attachments`);
+}
+
+export async function deleteAttachment(chatId: string, attId: number): Promise<void> {
+  await del(`/api/chats/${chatId}/attachments/${attId}`);
+}
+
 /**
  * Отправка сообщения с потоковой SSE-ответкой.
  * React Native fetch не даёт потокового чтения тела, поэтому используется
@@ -556,6 +619,7 @@ export function sendMessageStream(
     onDone: (message: ChatMessage) => void;
     onError: (error: Error) => void;
   },
+  attachmentIds?: number[],
 ): { stop: () => void } {
   let finished = false;
   let retried401 = false;
@@ -703,7 +767,7 @@ export function sendMessageStream(
     };
 
     xhr.timeout = 120000;
-    xhr.send(JSON.stringify({ content }));
+    xhr.send(JSON.stringify({ content, attachment_ids: attachmentIds ?? [] }));
   };
 
   startStream();

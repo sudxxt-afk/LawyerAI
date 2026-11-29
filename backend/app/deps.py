@@ -135,7 +135,7 @@ def check_and_bump(db: Session, user: User, kind: str):
     (-1) means unlimited and returns immediately. On SQLite lock
     contention the statement is retried a few times.
     """
-    tariff = get_tariff(user.tariff)
+    tariff = get_tariff(user.tariff, db)
     column_name, limit_key = _LIMIT_KINDS[kind]
     limit = tariff[limit_key]
     if limit is not None and limit < 0:
@@ -179,7 +179,7 @@ def check_and_bump(db: Session, user: User, kind: str):
 def check_limit(db: Session, user: User, kind: str):
     """Raise 402 if the tariff limit for kind (lawyer|general|docs) is hit.
     Called BEFORE the model call (C-08)."""
-    tariff = get_tariff(user.tariff)
+    tariff = get_tariff(user.tariff, db)
     counter = _today_counter(db, user.id)
     if kind == "lawyer" and counter.lawyer_requests >= tariff["lawyer_per_day"]:
         raise HTTPException(status_code=402, detail=limit_exceeded_response(tariff, "lawyer"))

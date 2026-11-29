@@ -1,6 +1,8 @@
 """Admin: stats, users, quality queue, audit log (plan 16)."""
+from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -62,18 +64,50 @@ def quality(admin: User = Depends(require_support), db: Session = Depends(get_db
     """Downvoted answers queue for quality review (plan 12/16).
 
     Support sees metadata only — never Message.content (H-08).
+    Items already acted on (reviewed/dismissed) leave the queue.
     """
-    rows = db.query(Message).filter(Message.rating == -1).order_by(
-        Message.created_at.desc()).limit(100).all()
+    rows = db.query(Message).filter(
+        Message.rating == -1,
+        (Message.quality_status == "") | (Message.quality_status.is_(None))
+    ).order_by(Message.created_at.desc()).limit(100).all()
     out = []
     for m in rows:
         item = {"id": m.id, "chat_id": m.chat_id,
                 "reason": m.rating_reason, "model": m.model,
+                "quality_status": m.quality_status or "",
                 "created_at": m.created_at.isoformat() if m.created_at else None}
         if admin.role == "admin":
             item["content"] = (m.content or "")[:500]
         out.append(item)
     return out
+
+
+class QualityActionIn(BaseModel):
+    action: str  # reviewed|dismissed
+    note: str = ""
+
+
+@router.post("/admin/quality/{message_id}/action")
+def quality_action(message_id: int, data: QualityActionIn,
+                   admin: User = Depends(require_support),
+                   db: Session = Depends(get_db)):
+    """Moderation action on a queued answer (stub-sweep): mark it as
+    reviewed or dismissed with an optional note. The item leaves the
+    queue; the action is audit-logged. Support and admins both act —
+    the queue is theirs to work."""
+    if data.action not in ("reviewed", "dismissed"):
+        raise HTTPException(400, "action должен быть reviewed или dismissed")
+    msg = db.query(Message).filter_by(id=message_id).first()
+    if not msg or msg.rating != -1:
+        raise HTTPException(404, "Ответ не найден в очереди качества")
+    msg.quality_status = data.action
+    msg.quality_note = (data.note or "")[:500]
+    msg.quality_reviewed_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    db.commit()
+    audit(db, admin.id, "quality_action", "message", message_id,
+          after={"action": data.action, "note": msg.quality_note})
+    return {"ok": True, "id": msg.id,
+            "quality_status": msg.quality_status}
 
 
 @router.get("/admin/audit")

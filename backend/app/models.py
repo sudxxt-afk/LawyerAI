@@ -65,6 +65,8 @@ class Chat(Base):
 
     user = relationship("User", back_populates="chats")
     messages = relationship("Message", back_populates="chat", cascade="all, delete-orphan")
+    attachments = relationship("ChatAttachment", back_populates="chat",
+                               cascade="all, delete-orphan")
 
 
 class Message(Base):
@@ -80,9 +82,39 @@ class Message(Base):
     rating_reason = Column(String(500), default="")
     # M-A6: client idempotency key (scoped per chat) for POST /messages.
     client_msg_id = Column(String(64), default="")
+    # Quality-queue moderation (admin/support): "" = not reviewed,
+    # "reviewed" = checked, "dismissed" = rejected as not an issue.
+    quality_status = Column(String(20), default="")
+    quality_note = Column(Text, default="")
+    quality_reviewed_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=_now)
 
     chat = relationship("Chat", back_populates="messages")
+
+
+class ChatAttachment(Base):
+    """A file attached to a chat message (idea: chat attachments).
+
+    Uploaded first (pending, message_id NULL), linked to the user
+    message it is sent with. The extracted text is stored so the
+    answer can be built from the file's content; the file itself lives
+    on disk under a UUID name (see uploads.safe_upload_path).
+    """
+    __tablename__ = "chat_attachments"
+    id = Column(Integer, primary_key=True)
+    chat_id = Column(Integer, ForeignKey("chats.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    message_id = Column(Integer, ForeignKey("messages.id"), nullable=True)
+    filename = Column(String(255), default="")
+    mime = Column(String(100), default="")
+    size_bytes = Column(Integer, default=0)
+    path = Column(String(500), default="")
+    text = Column(Text, default="")
+    created_at = Column(DateTime, default=_now)
+
+    chat = relationship("Chat", back_populates="attachments")
+
+    message = relationship("Message")
 
 
 class Document(Base):

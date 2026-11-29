@@ -25,10 +25,12 @@ PROVIDER = "mock"  # provider name used ONLY for the dev-only mock
 # a payment must name its real provider, never silently "mock".
 
 
-def _expected_amount_kopecks(tariff: str, period: str) -> int:
+def _expected_amount_kopecks(tariff: str, period: str, db=None) -> int:
     """Price of a tariff in kopecks — the single source of truth used by
-    both subscribe() and the webhook check (C-NEW-4)."""
-    t = TARIFFS[tariff]
+    both subscribe() and the webhook check (C-NEW-4). Uses the EFFECTIVE
+    tariff (admin overrides applied), so an admin price change is what
+    the user is actually charged and what the webhook verifies."""
+    t = get_tariff(tariff, db)
     amount = t["price"] * 100 * (12 if period == "year" else 1)
     if period == "year":
         amount = round(amount * 0.8)  # 20% discount for a year
@@ -53,7 +55,7 @@ def usage(user: User = Depends(get_current_user), db: Session = Depends(get_db))
 
     from ..deps import _today_counter
 
-    tariff = get_tariff(user.tariff)
+    tariff = get_tariff(user.tariff, db)
     counter = _today_counter(db, user.id)
     month = date.today().isoformat()[:7]
     docs_total = sum(
@@ -116,7 +118,7 @@ def subscribe(data: SubscribeIn, user: User = Depends(get_current_user),
     if data.tariff != "free" and config.ENV != "dev":
         raise HTTPException(501, "Оплата пока не подключена: платёжный "
                                  "провайдер не настроен")
-    amount_kopecks = _expected_amount_kopecks(data.tariff, data.period)
+    amount_kopecks = _expected_amount_kopecks(data.tariff, data.period, db)
     payment = Payment(user_id=user.id, tariff=data.tariff,
                       amount=amount_kopecks,
                       provider=PROVIDER, status="paid" if amount_kopecks == 0 else "pending",
@@ -208,7 +210,7 @@ async def billing_webhook(request: Request, db: Session = Depends(get_db)):
         if payload_user_id != payment.user_id:
             raise HTTPException(400, "user_id не совпадает с заказом")
     if status == "paid":
-        expected = _expected_amount_kopecks(payment.tariff, payment.period)
+        expected = _expected_amount_kopecks(payment.tariff, payment.period, db)
         if amount_kopecks != expected:
             raise HTTPException(400, "Сумма не совпадает с ценой тарифа")
         payment.amount = amount_kopecks
