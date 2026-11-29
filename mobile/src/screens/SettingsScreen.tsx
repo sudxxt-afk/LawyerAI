@@ -1,5 +1,7 @@
 // Настройки: профиль, чаты, документы, уведомления, безопасность,
-// данные, внешний вид — по API.md §settings (GET/PUT /api/settings).
+// данные — по API.md §settings (раздел «Внешний вид» убран: тумблер
+// крупного шрифта сохранял несуществующий ключ appearance.font_size,
+// а appearance.chat_font_size ни один экран не читает).
 import React, { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -146,7 +148,6 @@ export default function SettingsScreen() {
   const chats = settings.chats || {};
   const docs = settings.documents || {};
   const notif = settings.notifications || {};
-  const appearance = settings.appearance || {};
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.content}>
@@ -158,14 +159,6 @@ export default function SettingsScreen() {
 
       <Card>
         <Text style={styles.section}>Чаты</Text>
-        <Row label="Чат юриста по умолчанию" hint="Новые чаты будут открываться в режиме юриста">
-          <Switch
-            value={chats.default_mode === 'lawyer'}
-            onValueChange={(v) => update({ chats: { ...chats, default_mode: v ? 'lawyer' : 'general' } })}
-            trackColor={{ false: colors.border, true: colors.accent }}
-            thumbColor="#FFFFFF"
-          />
-        </Row>
         <Row label="Сохранять историю чатов" hint="Отключение удаляет историю при выходе">
           <Switch
             value={chats.save_history !== false}
@@ -190,18 +183,34 @@ export default function SettingsScreen() {
 
       <Card>
         <Text style={styles.section}>Уведомления</Text>
-        <Row label="Уведомления на email">
+        <Row label="Письма о платежах">
           <Switch
-            value={notif.email !== false}
-            onValueChange={(v) => update({ notifications: { ...notif, email: v } })}
+            value={notif.email_receipts !== false}
+            onValueChange={(v) => update({ notifications: { ...notif, email_receipts: v } })}
             trackColor={{ false: colors.border, true: colors.accent }}
             thumbColor="#FFFFFF"
           />
         </Row>
-        <Row label="Предупреждения о лимитах" hint="Письмо, когда запросы тарифа заканчиваются">
+        <Row label="Напоминание об окончании тарифа">
           <Switch
-            value={notif.limits !== false}
-            onValueChange={(v) => update({ notifications: { ...notif, limits: v } })}
+            value={notif.email_tariff_end !== false}
+            onValueChange={(v) => update({ notifications: { ...notif, email_tariff_end: v } })}
+            trackColor={{ false: colors.border, true: colors.accent }}
+            thumbColor="#FFFFFF"
+          />
+        </Row>
+        <Row label="Новости сервиса">
+          <Switch
+            value={notif.email_news === true}
+            onValueChange={(v) => update({ notifications: { ...notif, email_news: v } })}
+            trackColor={{ false: colors.border, true: colors.accent }}
+            thumbColor="#FFFFFF"
+          />
+        </Row>
+        <Row label="Push-уведомления">
+          <Switch
+            value={notif.push_all !== false}
+            onValueChange={(v) => update({ notifications: { ...notif, push_all: v } })}
             trackColor={{ false: colors.border, true: colors.accent }}
             thumbColor="#FFFFFF"
           />
@@ -232,18 +241,6 @@ export default function SettingsScreen() {
         <Text style={styles.rowHint}>
           Сервер не отмечает, какая сессия — текущая, поэтому завершаются все сразу, включая это устройство.
         </Text>
-      </Card>
-
-      <Card>
-        <Text style={styles.section}>Внешний вид</Text>
-        <Row label="Крупный шрифт" hint="Увеличивает текст в чатах и документах">
-          <Switch
-            value={appearance.font_size === 'large'}
-            onValueChange={(v) => update({ appearance: { ...appearance, font_size: v ? 'large' : 'normal' } })}
-            trackColor={{ false: colors.border, true: colors.accent }}
-            thumbColor="#FFFFFF"
-          />
-        </Row>
       </Card>
 
       <Card>

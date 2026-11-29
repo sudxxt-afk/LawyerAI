@@ -139,7 +139,7 @@ export default function DocumentDetailScreen() {
     <ScrollView style={styles.root} contentContainerStyle={styles.content}>
       <Text style={styles.title}>{doc.title}</Text>
       <Text style={styles.meta}>
-        {doc.template_title || doc.template_slug || ''}
+        {doc.type || doc.template_slug || ''}
         {doc.version ? ` · версия ${doc.version}` : ''}
       </Text>
       {doc.created_at ? (
