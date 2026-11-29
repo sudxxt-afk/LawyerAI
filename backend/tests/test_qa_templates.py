@@ -15,6 +15,8 @@ subcategory, sort by popularity.
 import json
 import re
 
+import pytest
+
 from qa_reference import LAWYERAI_ROOT, RESEARCH_ROOT, require_backend_module
 
 RESEARCH_CATALOGUE = RESEARCH_ROOT / "templates.json"
@@ -56,6 +58,14 @@ def search_templates(templates, q=None, category=None):
 
 
 def load_research_catalogue():
+    # The research catalogue lives OUTSIDE the repo
+    # (~/workspace/lawyerai-research/templates.json): it exists on the
+    # dev machine, not on CI runners. The 9 tests that read it verify
+    # the research artefact against the product — when the artefact is
+    # absent there is nothing to verify, so skip instead of failing
+    # (this was the whole CI failure on main: 9 × FileNotFoundError).
+    if not RESEARCH_CATALOGUE.exists():
+        pytest.skip(f"research catalogue not present: {RESEARCH_CATALOGUE}")
     with open(RESEARCH_CATALOGUE, encoding="utf-8") as f:
         return json.load(f)
 

@@ -88,5 +88,6 @@ def test_support_cannot_see_message_content(client, admin_headers):
     assert r.status_code == 200
     for item in r.json():
         assert "content" not in item
+        assert "question" not in item
     # but support cannot access admin-only stats
     assert client.get("/api/admin/stats", headers=headers).status_code == 403

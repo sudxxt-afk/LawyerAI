@@ -107,7 +107,7 @@ export default function Dashboard() {
         {tariff ? (
           <>
             <h3>Тариф: {tariff.name}</h3>
-            <p className="muted small">Лимиты на сегодня: {tariff.lawyer_per_day} запросов юристу · {tariff.general_per_day} общих запросов · {tariff.docs_per_month >= 1000000 ? 'документы без ограничений' : `${tariff.docs_per_month} документов в месяц`}.</p>
+            <p className="muted small">Лимиты на сегодня: {tariff.lawyer_per_day} запросов юристу · {tariff.general_per_day} общих запросов · {tariff.docs_per_month < 0 || tariff.docs_per_month >= 1000000 ? 'документы без ограничений' : `${tariff.docs_per_month} документов в месяц`}.</p>
             {usageRows.length > 0 ? (
               <div className="stat-list">
                 {usageRows.map((r) => (
