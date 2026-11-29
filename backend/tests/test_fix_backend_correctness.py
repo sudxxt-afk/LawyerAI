@@ -632,3 +632,28 @@ def test_review_get_recomputes_and_persists_with_explicit_slug(
         db.close()
     r2 = client.get(f"/api/review/{review_id}", headers=headers)
     assert r2.json()["clause_diff"] == section
+
+
+# --- Coordinator follow-up: gosposhlina kind case-insensitive + raw NaN ---
+
+def test_gosposhlina_kind_case_insensitive_and_stripped(client):
+    # " DIVORCE " must behave exactly like "divorce" (same as deadlines).
+    for raw in ("divorce", "DIVORCE", " Divorce ", "dIvOrCe"):
+        r = client.post("/api/gosposhlina/calculate", json={"kind": raw})
+        assert r.status_code == 200, (raw, r.text)
+        assert r.json()["fee"] == 5000
+
+
+def test_raw_nan_literal_in_json_body_is_422_not_500(client):
+    # A literal NaN in the JSON body used to 500: Pydantic's
+    # finite_number error carries Decimal('NaN') in ctx, which
+    # Starlette's default encoder cannot serialize. The main.py
+    # RequestValidationError handler must sanitize it to a clean 422.
+    r = client.post(
+        "/api/interest-395/calculate",
+        content='{"amount": NaN, "start_date": "2026-01-01", '
+                '"end_date": "2026-01-31"}',
+        headers={"Content-Type": "application/json"},
+    )
+    assert r.status_code == 422, r.text
+    assert "amount" in r.text

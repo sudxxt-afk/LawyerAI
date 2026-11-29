@@ -27,7 +27,9 @@ class CalculateRequest(BaseModel):
     def kind_must_not_be_empty(cls, v: str) -> str:
         if not v or not v.strip():
             raise ValueError("вид расчёта (kind) обязателен")
-        return v.strip()
+        # Как deadlines (coordinator follow-up): вид нечувствителен к
+        # регистру и пробелам — " DIVORCE " и "Divorce" тоже работают.
+        return v.strip().lower()
 
     @field_validator("amount")
     @classmethod
