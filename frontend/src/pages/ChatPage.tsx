@@ -105,7 +105,7 @@ export default function ChatPage({ mode }: Props) {
   useEffect(() => {
     // Prepending older messages must not yank the view to the bottom.
     if (loadingOlderRef.current) { loadingOlderRef.current = false; return }
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }, [messages])
 
   const newChat = async () => {
