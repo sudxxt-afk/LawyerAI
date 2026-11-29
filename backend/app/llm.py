@@ -218,6 +218,41 @@ _QUOTE_LIMIT_MARKERS = (
 )
 
 
+# Words whose period is an abbreviation, not a sentence end (M-C5):
+# «ст. 81», «п. 5», «ч. 2», «2026 г.», «100 руб.» — splitting after
+# them drops the middle of a citation («Согласно ст. Размер выплаты…»).
+_ABBREV_WORDS = {
+    "ст", "статья", "п", "ч", "гл", "разд", "раздел", "пп", "абз",
+    "г", "руб", "коп", "тыс", "млн", "млрд", "см", "ул", "д",
+    "т", "тд", "тп",
+}
+
+
+def _split_sentences(text: str) -> list:
+    """Split into sentences without cutting after abbreviations.
+
+    A boundary needs a sentence-ending mark, whitespace, and a capital
+    letter (or quote) next — and the word before the mark must not be
+    an abbreviation: «Согласно ст. 81 ТК РФ … расторгнут. Размер…»
+    splits only after «расторгнут.», never after «ст.».
+    """
+    parts = []
+    last = 0
+    for m in re.finditer(r"(?<=[.!?])\s+", text):
+        nxt = text[m.end()] if m.end() < len(text) else ""
+        if not nxt or (not nxt.isupper() and nxt not in "«\"'("):
+            continue
+        before = text[:m.start()].rstrip()
+        tail = before.rsplit(None, 1)
+        word = tail[-1].lower().replace(".", "") if tail else ""
+        if word in _ABBREV_WORDS:
+            continue
+        parts.append(text[last:m.start()].strip())
+        last = m.end()
+    parts.append(text[last:].strip())
+    return [p for p in parts if p]
+
+
 def _relevant_quote(text: str, quote_len: int) -> str:
     """Цитата из чанка: первое предложение + предложения с маркерами
     ограничений/исключений (V-42). Если маркеров нет — старое поведение:
@@ -226,8 +261,7 @@ def _relevant_quote(text: str, quote_len: int) -> str:
     text = (text or "").strip()
     if not text:
         return ""
-    sentences = [s.strip() for s in
-                 re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+    sentences = _split_sentences(text)
     if not sentences:
         return text[:quote_len]
     marked = [s for s in sentences[1:]

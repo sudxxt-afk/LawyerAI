@@ -50,12 +50,20 @@ def parse_date(value: str):
 
 
 def validate_sum(value) -> bool:
-    """Positive amount, max two decimal places, not absurdly large."""
+    """Positive amount, max two decimal places, not absurdly large.
+
+    Scientific notation («1e3») is rejected: a sum in a contract must
+    be written out plainly, and «1e3»/«1E+3» is not a plain amount.
+    """
+    if isinstance(value, str) and "e" in value.lower():
+        return False
     try:
         from decimal import Decimal, InvalidOperation
 
         d = Decimal(str(value))
     except (InvalidOperation, ValueError):
+        return False
+    if "e" in str(d).lower():
         return False
     if d <= 0 or d >= Decimal("1000000000000"):
         return False
@@ -92,7 +100,9 @@ def validate_passport(value: str) -> bool:
     if not m:
         return False
     digits = re.sub(r"\D", "", m.group(1))
-    return len(digits) >= 10
+    # Exactly 10 digits (4 series + 6 number): a longer digit run is
+    # a pasted series+number+extra digits, not a valid passport (M-C7).
+    return len(digits) == 10
 
 
 def validate_phone(value: str) -> bool:

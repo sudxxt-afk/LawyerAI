@@ -16,7 +16,9 @@ Matching, briefly
    fingerprint.
 3. A keyword counts as found when some token of the uploaded text
    matches it: exact match, or — for words of 4+ letters — a shared
-   prefix of 4+ letters. That makes the match tolerant to Russian
+   prefix of 4+ letters (6+ when the shorter word has 8+ letters:
+   «ответчик» shares only «ответ» with «ответственность» and must
+   NOT match it — M-C1). That makes the match tolerant to Russian
    inflection and paraphrase: «обеспечительный» matches
    «обеспечительного», «платёж» matches «платежа», «возвращается»
    matches «возврат». Tokens are bucketed by their first 4 letters, so
@@ -24,15 +26,23 @@ Matching, briefly
 4. A clause is PRESENT when the matched keyword weight is >=
    ``PRESENT_THRESHOLD`` (0.50) of its total weight; otherwise it is
    MISSING. The threshold is tuned, not guessed: against the rental
-   template a contract with no deposit clause scores 0.38 on it, a
-   paraphrased deposit clause 0.92, and every genuinely present clause
-   0.67-1.00, so 0.50 sits in the middle of both gaps.
+   template a contract with no deposit clause scores 0.33 on it, a
+   paraphrased deposit clause (наниматель/залоговая сумма/возврат)
+   0.50, and every genuinely present clause 0.67-1.00 — 0.50 sits in
+   the middle of both gaps (re-tuned 2026-11-29, M-C1: the old
+   prefix-4 rule let «ответчик» match the liability clause at 0.50
+   and the deposit paraphrase scored only 0.47 against a 0.40
+   rent-only text).
 5. Synonyms: a few different-root words for the same concept count as
    a match (``залог``/``депозит`` for ``обеспечительный платёж``,
-   ``наём`` for ``аренда``, ``штраф``/``пеня`` for ``неустойка``),
-   so a clause written in other words is not flagged missing. The
-   list is deliberately short — each pair is a genuine synonym, not a
-   loose association, to avoid false «present» verdicts.
+   ``наём``/``наниматель`` for ``аренда``/``арендатор``,
+   ``долг`` for ``задолженность``, ``штраф``/``пеня`` for
+   ``неустойка``), so a clause written in other words is not flagged
+   missing. The list is deliberately short — each pair is a genuine
+   synonym, not a loose association, to avoid false «present»
+   verdicts. Synonym lookup is stem-based, so inflected keywords
+   («аренды», «задолженности», «обеспечительного») find their group
+   too, not just the dictionary form.
 
 Template resolution
 -------------------
@@ -58,8 +68,9 @@ gap. A template with no clauses yields an empty missing list.
 import re
 
 # A clause counts as present at >= 50% matched keyword weight.
-# Tuned against rent-nonresidential: a contract with no deposit clause
-# scores 0.38 on it, a paraphrased deposit clause 0.92, and every
+# Tuned against rent-nonresidential (re-tuned 2026-11-29, M-C1):
+# a contract with no deposit clause scores 0.33 on it, a paraphrased
+# deposit clause (наниматель/залоговая сумма/возврат) 0.50, and every
 # genuinely present clause 0.67-1.00 — 0.50 sits in the middle of both
 # gaps, so neither side is a near miss.
 PRESENT_THRESHOLD = 0.50
@@ -100,7 +111,8 @@ STOPWORDS = {
     "договор", "договора", "договору", "договором", "договоре",
     "сторона", "стороны", "сторон", "стороне", "стороной", "сторонам",
     "сторонами", "условия", "условий", "условиям", "условиях",
-    "условие", "условии", "соответствии", "случае", "случаев",
+    "условие", "условии", "условиями", "условием", "условию",
+    "соответствии", "случае", "случаев",
     "случае", "пункт", "пункта", "пункту", "пунктом", "пункте",
     "раздел", "раздела", "разделу", "разделом", "разделе",
     "течение", "обязан", "обязана", "обязаны", "вправе",
@@ -118,14 +130,76 @@ SYNONYMS = {
     "залог": {"обеспечительный", "депозит", "гарантийный"},
     "депозит": {"обеспечительный", "залог", "гарантийный"},
     "гарантийный": {"обеспечительный", "залог", "депозит"},
-    "аренда": {"наем"},
-    "наем": {"аренда"},
+    "аренда": {"наем", "найм"},
+    "наем": {"аренда", "найм"},
+    "найм": {"аренда", "наем"},
     "арендный": {"наемный"},
     "наемный": {"арендный"},
+    "арендатор": {"наниматель"},
+    "наниматель": {"арендатор"},
+    "задолженность": {"долг"},
+    "долг": {"задолженность"},
     "неустойка": {"штраф", "пеня"},
     "штраф": {"неустойка", "пеня"},
     "пеня": {"неустойка", "штраф"},
 }
+
+# Inflectional endings stripped (longest first, repeatedly) to get a
+# stem for synonym lookup only — see _stem(). «аренды»/«аренда»,
+# «задолженности»/«задолженность», «залоговую»/«залог» must land in
+# the same synonym group; the direct prefix match is unaffected.
+_STEM_ENDINGS = (
+    "ого", "его", "ому", "ему", "ыми", "ами", "ями", "ах", "ях",
+    "ов", "ев", "ей", "ой", "ый", "ая", "ое", "ые", "ых", "ую",
+    "а", "я", "у", "ю", "и", "ы", "е", "о", "ь",
+)
+
+
+def _stem(word: str) -> str:
+    """Crude Russian stem for synonym lookup only.
+
+    Strips inflectional endings while the remainder stays >= 3 letters.
+    Only used to find which SYNONYMS group a keyword belongs to — never
+    for the direct word match, so a wrong stem can only miss a synonym,
+    never invent a match between unrelated words.
+    """
+    w = word
+    while len(w) > 3:
+        for end in _STEM_ENDINGS:
+            if w.endswith(end) and len(w) - len(end) >= 3:
+                w = w[: -len(end)]
+                break
+        else:
+            break
+    return w
+
+
+def _build_synonym_stem_map(synonyms):
+    """stem -> the other members of that synonym group.
+
+    Groups are symmetric: every member expands to all other members,
+    keyed by stem so inflected keywords («аренды», «арендатору»,
+    «задолженности») find their group just like the dictionary form.
+    """
+    groups = {}
+    for canon, syns in synonyms.items():
+        members = {canon} | set(syns)
+        for m in members:
+            groups.setdefault(m, set()).update(members)
+    by_stem = {}
+    for member, others in groups.items():
+        by_stem.setdefault(_stem(member), set()).update(others - {member})
+    return by_stem
+
+
+_SYNONYM_BY_STEM = _build_synonym_stem_map(SYNONYMS)
+
+
+def _synonyms_for(word: str) -> set:
+    """Synonyms of a (possibly inflected) keyword."""
+    out = set(SYNONYMS.get(word, ()))
+    out.update(_SYNONYM_BY_STEM.get(_stem(word), ()))
+    return out
 
 
 def normalize_text(text: str) -> str:
@@ -152,14 +226,24 @@ def tokens_match(a: str, b: str) -> bool:
 
     Exact match always counts. Otherwise (words of 4+ letters) a shared
     prefix of 4+ letters counts, e.g. обеспечительный/обеспечительного,
-    платёж/платежа, срок/срока. 3-letter words must match exactly, so
-    short roots do not collide.
+    платёж/платежа, срок/срока — EXCEPT for long words, where a mere
+    4-letter prefix is not a shared root: «ответчик» must not match
+    «ответственность» (common prefix «ответ», 5 letters). Once the
+    shorter word has 8+ letters, 6+ shared letters are required;
+    genuine inflections keep a long shared stem (расторжение/
+    расторгнут share 6, возвращается/возврата share 6). 3-letter words
+    must match exactly, so short roots do not collide.
     """
     if a == b:
         return True
     if min(len(a), len(b)) < 4:
         return False
-    return _prefix_len(a, b) >= 4
+    prefix = _prefix_len(a, b)
+    if prefix < 4:
+        return False
+    if min(len(a), len(b)) >= 8 and prefix < 6:
+        return False
+    return True
 
 
 class TokenIndex:
@@ -180,7 +264,7 @@ class TokenIndex:
             for tok in self.buckets.get(word[:4], ()):
                 if tokens_match(word, tok):
                     return True
-        for syn in SYNONYMS.get(word, ()):
+        for syn in _synonyms_for(word):
             if syn in self.exact:
                 return True
             if len(syn) >= 4:
@@ -227,11 +311,17 @@ def _doc_freq(clauses: list) -> dict:
 
 def clause_coverage(clause: dict, doc_freq: dict, n_clauses: int,
                     index: TokenIndex) -> tuple:
-    """(coverage 0..1, matched_weight, total_weight) for one clause."""
+    """(coverage 0..1, matched_weight, total_weight) for one clause.
+
+    A clause with no keywords at all (e.g. a title of pure stopwords
+    such as «Условия договора» with empty text) scores 0.0 MISSING:
+    there is nothing in the upload that could prove it present, so it
+    must never report 1.0 PRESENT (M-C2).
+    """
     keywords = _clause_keywords(clause, doc_freq, n_clauses)
     total = sum(keywords.values())
     if total == 0:
-        return 1.0, 0.0, 0.0
+        return 0.0, 0.0, 0.0
     matched = sum(w for word, w in keywords.items()
                   if index.contains(word))
     return matched / total, matched, total

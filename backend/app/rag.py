@@ -90,6 +90,10 @@ def _build_synonym_map(synonyms):
 _SYNONYM_MAP = _build_synonym_map(SYNONYMS)
 
 # Кэш разбора морфологии: parse() дорог, уникальных слов в базе мало.
+# Bounded (M-C4 LOW): an unbounded process-global dict grows with
+# every unseen word from user queries; at the cap it is dropped whole
+# (lemmas are recomputed on demand — a cache, not state).
+_LEMMA_CACHE_MAX = 20_000
 _lemma_cache = {}
 _morph = None
 _morph_tried = False
@@ -125,6 +129,8 @@ def lemmatize(word: str) -> str:
             lemma = morph.parse(word)[0].normal_form
         except Exception:
             lemma = word
+        if len(_lemma_cache) >= _LEMMA_CACHE_MAX:
+            _lemma_cache.clear()
         _lemma_cache[word] = lemma
     return lemma
 
@@ -162,7 +168,12 @@ def _load_chunks_from_files() -> list:
                 data = json.load(f)
             if isinstance(data, list):
                 chunks.extend(data)
-        except (OSError, ValueError):
+        except (OSError, ValueError) as exc:
+            # M-C4: a corrupt knowledge file used to drop its chunks
+            # silently — log it, so a broken KB file is visible in the
+            # logs instead of quietly shrinking the search base.
+            logger.warning("rag: skipping corrupt knowledge file %s: %s",
+                           name, exc)
             continue
     return chunks
 
@@ -533,30 +544,33 @@ def hyde_available() -> bool:
 
 
 def _generate_hyde_draft(query: str):
-    """Гипотетический ответ на вопрос (2–4 предложения) или None.
+    """Гипотетический ответ на вопрос (2–4 предложения) + usage, или
+    (None, None).
 
     None при ЛЮБОЙ проблеме (нет ключа, таймаут, ошибка API) —
     вызывающий код молча откатывается на обычный поиск. Идёт через
     llm.chat_complete с task='hyde' (дешёвая модель, см. CHEAP_TASKS),
     поэтому персональные данные в запросе анонимизируются, как в
-    любом исходящем вызове.
+    любом исходящем вызове. Usage возвращается, чтобы вызов HyDE
+    считался в токенах/стоимости ответа (M-S9), а не прятался за
+    одним bump_counter.
     """
     try:
         from .llm import chat_complete
     except Exception as exc:  # noqa: BLE001 — без llm черновика нет
         logger.warning("hyde draft unavailable (llm import): %s", exc)
-        return None
+        return None, None
     try:
-        text, _usage = chat_complete(
+        text, usage = chat_complete(
             [{"role": "system", "content": HYDE_SYSTEM_PROMPT},
              {"role": "user", "content": query}],
             task="hyde", temperature=HYDE_TEMPERATURE,
             max_tokens=HYDE_MAX_TOKENS, timeout=HYDE_TIMEOUT)
         draft = (text or "").strip()
-        return draft or None
+        return (draft or None), usage
     except Exception as exc:  # noqa: BLE001 — таймаут/API/mock: тихий откат
         logger.warning("hyde draft failed, plain search: %s", exc)
-        return None
+        return None, None
 
 
 class KnowledgeBase:
@@ -568,6 +582,18 @@ class KnowledgeBase:
         self.use_embeddings = use_embeddings
         self.use_reranker = use_reranker
         self.use_hyde = use_hyde
+        # M-C4: how the last search() actually retrieved — the UI shows
+        # a degraded mode instead of silently serving TF-IDF-only
+        # answers. {"mode": "hybrid" | "hybrid_no_rerank" | "tfidf" |
+        # "unavailable", "degraded": bool, "embeddings"/"reranker"/
+        # "hyde": bool}. Set by search(); "unknown" before any search.
+        self.last_retrieval = {"mode": "unknown", "degraded": True,
+                               "embeddings": False, "reranker": False,
+                               "hyde": False}
+        # M-S9: usage of the last HyDE draft call (None when HyDE did
+        # not run) — the chats router adds it to the answer's tokens
+        # and cost instead of hiding a real model call.
+        self.last_hyde_usage = None
         # Фаза 3: векторы чанков — при первом поиске (см.
         # _ensure_embeddings) или заранее через warmup() из lifespan
         # (V-44): get_kb() в lifespan греет TF-IDF-индекс и модели.
@@ -663,9 +689,23 @@ class KnowledgeBase:
         черновик не сгенерировался или эмбеддинги недоступны."""
         if not self.use_hyde or not hyde_available():
             return []
-        draft = _generate_hyde_draft(query)
+        draft, usage = _generate_hyde_draft(query)
         if not draft:
             return []
+        if usage:
+            # M-S9: record the real HyDE call for token/cost accounting.
+            from .costs import cost_of
+            from .llm import CHEAP_MODEL
+
+            self.last_hyde_usage = {
+                "model": CHEAP_MODEL,
+                "prompt_tokens": usage.get("prompt_tokens", 0),
+                "completion_tokens": usage.get("completion_tokens", 0),
+                "total_tokens": usage.get("total_tokens", 0),
+                "cost_usd": cost_of(
+                    CHEAP_MODEL, usage.get("prompt_tokens", 0),
+                    usage.get("completion_tokens", 0)),
+            }
         return self._embedding_ranked(draft, top_n)
 
     def _build_index(self):
@@ -773,7 +813,13 @@ class KnowledgeBase:
         """
         q = Counter(tokenize(query))
         if not q or not self.chunks:
+            self.last_hyde_usage = None
+            self.last_retrieval = {
+                "mode": "unavailable" if not self.chunks else "tfidf",
+                "degraded": not self.chunks,
+                "embeddings": False, "reranker": False, "hyde": False}
             return []
+        self.last_hyde_usage = None
         # Фаза 2b: префикс-4 применяется ВСЕГДА (и с лемматизацией,
         # и без неё — fallback при недоступном pymorphy3). Без префикса
         # замер хуже: леммы не сводят «увольнение»/«уволить» и т.п.
@@ -781,8 +827,13 @@ class KnowledgeBase:
         q = self._expand_query(q)
         tfidf_ranked = self._tfidf_ranked(q)
         emb_ranked = self._embedding_ranked(query, EMBEDDING_FUSE_TOP)
+        hyde_ranked = []
         if not emb_ranked:
             # Fallback без модели: старое поведение, без изменений.
+            # M-C4: это деградация — поиск шёл только по TF-IDF.
+            self.last_retrieval = {"mode": "tfidf", "degraded": True,
+                                   "embeddings": False, "reranker": False,
+                                   "hyde": False}
             results = [(s, i) for s, i in
                        self._apply_boosts(query, tfidf_ranked) if s > 0]
             results.sort(key=lambda x: -x[0])
@@ -813,10 +864,18 @@ class KnowledgeBase:
                     key=lambda x: -x[0])
                 results = self._apply_boosts(
                     query, reranked, scale=RERANK_BOOST_SCALE)
+                self.last_retrieval = {
+                    "mode": "hybrid", "degraded": False,
+                    "embeddings": True, "reranker": True,
+                    "hyde": bool(hyde_ranked)}
             else:
                 # rrf_fuse возвращает (индекс, скор) — бустам нужен (скор, индекс)
                 results = self._apply_boosts(
                     query, [(s, i) for i, s in fused], scale=BOOST_SCALE)
+                self.last_retrieval = {
+                    "mode": "hybrid_no_rerank", "degraded": False,
+                    "embeddings": True, "reranker": False,
+                    "hyde": bool(hyde_ranked)}
             results.sort(key=lambda x: -x[0])
         out = []
         for score, idx in results[:top_k]:

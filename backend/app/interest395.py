@@ -55,6 +55,11 @@ LAW = "ГК РФ, ст. 395 (в ред. ФЗ № 315-ФЗ от 03.07.2016, с 01
 PLENUM = "Постановление Пленума ВС РФ от 24.03.2016 № 7, пп. 39, 48, 84"
 MIN_START_DATE = date(2016, 8, 1)  # раньше — средние ставки по вкладам
 RATES_VERIFIED = "2026-11-29"  # дата сверки таблицы с cbr.ru
+# Максимальная сумма долга: 10^12 ₽ (та же граница, что и в
+# validation.validate_sum). Больше — отклоняется с ValueError (422):
+# без верхней границы Decimal("1E+308") ронял расчёт с
+# InvalidOperation/TypeError вместо 422 (M-C3).
+MAX_AMOUNT = Decimal("1000000000000")
 
 # Ставка — проценты годовых. Дата — первый день действия ставки.
 # Таблица покрывает весь период с 01.08.2016; последняя запись
@@ -137,18 +142,6 @@ def _round_kopecks(value: Decimal) -> Decimal:
     return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
-def _fmt(n: Decimal) -> str:
-    """Деньги с пробелами-разделителями тысяч: 100000.50 -> '100 000,50'."""
-    whole, _, frac = f"{n:.2f}".partition(".")
-    grouped = f"{int(whole):,}".replace(",", " ")
-    return f"{grouped},{frac}"
-
-
-def _format_rate(rate: Decimal) -> str:
-    """Ставка строкой с запятой: 14% -> '14%', 14,25% -> '14,25%'."""
-    return f"{rate}".replace(".", ",") + "%"
-
-
 def rate_on(day: date) -> Decimal:
     """Ключевая ставка, действовавшая в день `day` (% годовых)."""
     current = KEY_RATES[0].rate
@@ -190,8 +183,20 @@ def calculate(amount: Decimal, start: date, end: date) -> dict:
     amount — сумма долга в рублях (Decimal, не более 2 знаков после
     запятой, > 0); start — первый день просрочки; end — день оплаты
     (включительно). Периоды до 01.08.2016, end < start и неверные
-    суммы — ValueError.
+    суммы — ValueError. Не-конечные суммы (NaN/Infinity) и суммы
+    больше MAX_AMOUNT — тоже ValueError: раньше NaN давал
+    InvalidOperation, Infinity — TypeError, а 1E+308 — InvalidOperation
+    в _round_kopecks (M-C3); все они доходили до 500 вместо 422.
     """
+    if not isinstance(amount, Decimal):
+        amount = Decimal(str(amount))
+    if not amount.is_finite():
+        raise ValueError("сумма долга (amount) должна быть конечным числом")
+    if amount > MAX_AMOUNT:
+        raise ValueError(
+            "сумма долга (amount) не может превышать "
+            "1 000 000 000 000 ₽"
+        )
     if amount <= 0:
         raise ValueError("сумма долга (amount) должна быть больше 0")
     if -amount.as_tuple().exponent > 2:

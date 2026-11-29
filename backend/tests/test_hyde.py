@@ -83,14 +83,21 @@ def llm_available(monkeypatch):
 @pytest.fixture()
 def draft_spy(monkeypatch):
     """Мок _generate_hyde_draft: возвращает canned-черновик,
-    фиксирует вызовы. Возвращает (calls,)."""
+    фиксирует вызовы. Возвращает (calls,).
+
+    NOTE (M-S9, 2026-11-29): _generate_hyde_draft now returns
+    (draft, usage) — the HyDE call is a real model call whose tokens
+    are counted — so the fake returns the same tuple shape.
+    """
     calls = []
 
     def _fake(query):
         calls.append(query)
-        return ("Гипотетический ответ: работник вправе требовать "
-                "выплату задержанной зарплаты и обжаловать действия "
-                "работодателя в установленный срок.")
+        return (("Гипотетический ответ: работник вправе требовать "
+                 "выплату задержанной зарплаты и обжаловать действия "
+                 "работодателя в установленный срок."),
+                {"prompt_tokens": 10, "completion_tokens": 5,
+                 "total_tokens": 15})
 
     monkeypatch.setattr(rag, "_generate_hyde_draft", _fake)
     return calls
@@ -160,8 +167,11 @@ def test_hyde_draft_uses_cheap_model(monkeypatch, llm_available):
 
     monkeypatch.setattr(llm, "chat_complete", _fake_chat)
     assert llm.route_task("hyde") == llm.CHEAP_MODEL
-    draft = rag._generate_hyde_draft("Меня уволили. Что делать?")
+    # NOTE (M-S9, 2026-11-29): _generate_hyde_draft returns
+    # (draft, usage) now — the usage is counted in the answer's tokens.
+    draft, usage = rag._generate_hyde_draft("Меня уволили. Что делать?")
     assert draft == "Краткий гипотетический ответ."
+    assert usage == {}
     assert seen.get("task") == "hyde"
     # Промпт — короткий ответ «как если бы знал закон», без требования
     # номеров статей: черновик не должен их выдумывать.
@@ -238,8 +248,11 @@ def test_generate_hyde_draft_none_on_empty_and_error(monkeypatch,
                                                     llm_available):
     monkeypatch.setattr(llm, "chat_complete",
                         lambda *a, **k: ("   ", {}))
-    assert rag._generate_hyde_draft("вопрос") is None
+    # NOTE (M-S9, 2026-11-29): the failure value is (None, usage) now —
+    # _generate_hyde_draft returns (draft, usage). An empty draft still
+    # carries the (empty) usage dict; only an LLM error yields None usage.
+    assert rag._generate_hyde_draft("вопрос") == (None, {})
     monkeypatch.setattr(llm, "chat_complete",
                         lambda *a, **k: (_ for _ in ()).throw(
                             ValueError("bad response")))
-    assert rag._generate_hyde_draft("вопрос") is None
+    assert rag._generate_hyde_draft("вопрос") == (None, None)
