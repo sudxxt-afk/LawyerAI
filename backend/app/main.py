@@ -20,8 +20,8 @@ from .logging_config import setup_logging
 from .metrics import metrics_middleware
 from .models import User
 from .routers import (admin, auth, billing, chats, deadlines, documents,
-                      export, interest395, metrics, review, search, settings,
-                      templates)
+                      export, gosposhlina, interest395, metrics, review,
+                      search, settings, templates)
 
 setup_logging()
 logger = logging.getLogger("lawyerai")
@@ -235,5 +235,5 @@ def health():
 for router in (auth.router, chats.router, search.router, templates.router,
                deadlines.router, interest395.router, documents.router,
                review.router, settings.router, billing.router, admin.router,
-               export.router, metrics.router):
+               export.router, gosposhlina.router, metrics.router):
     app.include_router(router, prefix="/api")
