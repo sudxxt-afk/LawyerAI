@@ -784,6 +784,21 @@ export const api = {
     document.body.appendChild(a); a.click(); a.remove()
     setTimeout(() => URL.revokeObjectURL(url), 60_000)
   },
+  // Chat export to PDF (IDEAS.md #18): the whole consultation —
+  // questions, answers, sources — as one PDF file. Same blob-download
+  // pattern as exportData; the filename carries the chat id and date.
+  exportChatPdf: async (id: string) => {
+    const res = await fetchWithAuth((headers) =>
+      fetch(`${API_BASE}/chats/${id}/export-pdf`, { method: 'GET', headers, credentials: 'include' }))
+    if (!res.ok) throw await rawError(res)
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `chat_${id}_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.pdf`
+    document.body.appendChild(a); a.click(); a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  },
   deleteAccount: () => req('/account', { method: 'DELETE' }),
   getInterest395Info: () => req<Interest395Info>('/interest-395'),
   calculateInterest395: (amount: number, start_date: string, end_date: string) =>

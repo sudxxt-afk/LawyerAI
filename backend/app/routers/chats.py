@@ -8,11 +8,13 @@ import os
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from .. import llm
+from ..chat_export import build_chat_pdf
+from ..contracts import GENERATED_DIR
 from ..db import get_db
 from ..deps import bump_counter, check_limit, get_current_user
 from ..models import Chat, ChatAttachment, Message, User
@@ -565,6 +567,34 @@ def pin_chat(chat_id: int, user: User = Depends(get_current_user),
     chat.pinned = not chat.pinned
     db.commit()
     return _chat_out(chat)
+
+
+@router.get("/chats/{chat_id}/export-pdf")
+def export_chat_pdf(chat_id: int, user: User = Depends(get_current_user),
+                    db: Session = Depends(get_db)):
+    """Export the whole consultation to PDF (IDEAS.md #18).
+
+    All messages, in chronological order, with the assistant's
+    sources. Owner only: a foreign chat is 404, same as the other
+    chat endpoints. The file is generated on the fly into
+    GENERATED_DIR and served with an ASCII-only filename (Cyrillic
+    in Content-Disposition breaks latin-1).
+    """
+    chat = db.query(Chat).filter_by(id=chat_id, user_id=user.id).first()
+    if not chat:
+        raise HTTPException(404, "Диалог не найден")
+    messages = (db.query(Message).filter_by(chat_id=chat_id)
+                .order_by(Message.id).all())
+    attachments = db.query(ChatAttachment).filter_by(chat_id=chat_id).all()
+    path = os.path.join(GENERATED_DIR, f"chat_{chat.id}.pdf")
+    build_chat_pdf(chat, messages, path, attachments=attachments)
+    safe_name = (f"chat_{chat.id}_"
+                 f"{datetime.now(timezone.utc).strftime('%Y%m%d')}.pdf")
+    return FileResponse(path, media_type="application/pdf",
+                        filename=safe_name,
+                        headers={"Content-Disposition":
+                                 f'attachment; filename="{safe_name}"',
+                                 "X-Content-Type-Options": "nosniff"})
 
 
 def _sse_event(event_id: int, payload: dict) -> str:
