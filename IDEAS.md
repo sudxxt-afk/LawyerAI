@@ -163,8 +163,8 @@ calculatorov.ru (сходятся между собой; шкалы непрер
 `{kind: "property-general", amount: 100000}` → `fee 4000`;
 `amount: 300000` → `fee 10000`; `{kind: "divorce"}` → `fee 5000`;
 иск на 600 000 000 ₽ → `fee 900000` (максимум).
-Тесты: `backend/tests/test_gosposhlina.py` — 66 тестов, все зелёные;
-полный прогон: 685 passed / 12 skipped (baseline main: 619 / 12).
+Тесты: `backend/tests/test_gosposhlina.py` — 67 тестов, все зелёные;
+полный прогон: 772 passed / 1 skipped (база main: 705 passed / 1 skipped).
 
 ## 15. Калькулятор процентов по ст. 395 ГК РФ ✅ ГОТОВО (ветка feature/interest-395, НЕ в main)
 **Что даёт пользователю:** перед подачей иска человек узнаёт точную
