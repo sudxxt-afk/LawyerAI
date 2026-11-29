@@ -105,7 +105,12 @@ export default function ChatPage({ mode }: Props) {
   useEffect(() => {
     // Prepending older messages must not yank the view to the bottom.
     if (loadingOlderRef.current) { loadingOlderRef.current = false; return }
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    // Scroll only the thread pane: scrollIntoView() would also scroll
+    // every scrollable ancestor, including the .chat-layout grid itself,
+    // dragging the chat list and sources panels out of view on long
+    // threads (the grid row is sized by the thread content).
+    const thread = bottomRef.current?.parentElement
+    thread?.scrollTo({ top: thread.scrollHeight, behavior: 'smooth' })
   }, [messages])
 
   const newChat = async () => {
