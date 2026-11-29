@@ -245,6 +245,68 @@ def test_start_on_2016_08_01_ok():
     assert r["total_interest"] == D("28.69")  # 10 500 / 366 = 28,6885
 
 
+def test_non_finite_amount_raises_value_error():
+    """M-C3: NaN/Infinity used to raise InvalidOperation/TypeError
+    (HTTP 500) — the router only catches ValueError. They are
+    ValueError now, i.e. 422."""
+    for bad in (D("NaN"), D("Infinity"), D("-Infinity")):
+        with pytest.raises(ValueError):
+            calculate(bad, date(2026, 8, 1), date(2026, 8, 31))
+
+
+def test_huge_amount_raises_value_error():
+    """M-C3: Decimal("1E+308") used to die in _round_kopecks quantize
+    (default context precision 28). Amounts above MAX_AMOUNT are a
+    plain ValueError now."""
+    with pytest.raises(ValueError):
+        calculate(D("1E+308"), date(2026, 8, 1), date(2026, 8, 31))
+    with pytest.raises(ValueError):
+        calculate(D("1000000000001"), date(2026, 8, 1), date(2026, 8, 31))
+    # Exactly at the cap still computes.
+    r = calculate(D("1000000000000"), date(2026, 8, 1), date(2026, 8, 1))
+    assert r["total_interest"] > 0
+
+
+def test_calculate_nan_amount_422(client):
+    """M-C3 end-to-end: NaN / Infinity / huge amounts are 422, not 500."""
+    for bad in ("NaN", "Infinity", "1E+308"):
+        r = client.post("/api/interest-395/calculate", json={
+            "amount": bad, "start_date": "2026-08-01",
+            "end_date": "2026-08-31"})
+        assert r.status_code == 422, (bad, r.text)
+
+
+def test_key_rate_table_is_current():
+    """M-T7 staleness guard: the key-rate table must be re-verified
+    after every CBR decision, or the calculator silently computes
+    with an outdated rate while every other test still passes.
+
+    - RATES_VERIFIED must be recent (60 days): the next CBR meeting
+      after the 2026-11-29 verification is 18.12.2026, so this fails
+      in late January 2027 if nobody re-checked the table.
+    - The last table entry must cover today and be at most 200 days
+      old (CBR meets ~8 times a year; a longer gap means the table
+      was abandoned).
+    - The table must start before MIN_START_DATE, so rate_on() never
+      falls back to a rate from before the calculator's range.
+    """
+    from datetime import date as _date
+
+    from app.interest395 import KEY_RATES, MIN_START_DATE, RATES_VERIFIED
+
+    today = _date.today()
+    verified = _date.fromisoformat(RATES_VERIFIED)
+    assert (today - verified).days <= 60, (
+        f"key-rate table last verified {RATES_VERIFIED} — re-check it "
+        "against cbr.ru after the latest CBR decision and update "
+        "KEY_RATES + RATES_VERIFIED")
+    assert KEY_RATES[0].effective_from <= MIN_START_DATE
+    assert KEY_RATES[-1].effective_from <= today
+    assert (today - KEY_RATES[-1].effective_from).days <= 200, (
+        "key-rate table has no entry from the last 200 days — it is "
+        "stale; add the latest CBR decision to KEY_RATES")
+
+
 # --- API ---
 
 def test_get_interest_395_info(client):
