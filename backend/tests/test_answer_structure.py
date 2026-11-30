@@ -87,6 +87,11 @@ def test_mock_answer_passes_structure():
 
 def _fake_chat_complete_factory(answers, calls):
     def fake(messages, model=None, **kwargs):
+        # With RAG models available, kb.search() runs a HyDE draft via
+        # chat_complete(task="hyde") before the lawyer answer: the fake
+        # must not count it or eat an answer from the sequence.
+        if kwargs.get("task") == "hyde":
+            return "гипотетический документ", dict(_USAGE)
         calls.append(messages)
         return answers.pop(0), dict(_USAGE)
     return fake
@@ -121,6 +126,10 @@ def test_lawyer_answer_keeps_first_when_repair_fails(monkeypatch):
     calls = []
 
     def fake(messages, model=None, **kwargs):
+        # HyDE draft (see _fake_chat_complete_factory): not a lawyer
+        # answer call, must not consume the sequence or count.
+        if kwargs.get("task") == "hyde":
+            return "гипотетический документ", dict(_USAGE)
         calls.append(messages)
         if len(calls) == 1:
             return BAD, dict(_USAGE)
