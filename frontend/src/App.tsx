@@ -15,6 +15,7 @@ const Documents = lazy(() => import('./pages/Documents'))
 const Library = lazy(() => import('./pages/Library'))
 const Deadlines = lazy(() => import('./pages/Deadlines'))
 const Interest395 = lazy(() => import('./pages/Interest395'))
+const SalaryDelay = lazy(() => import('./pages/SalaryDelay'))
 const ZppPenalty = lazy(() => import('./pages/ZppPenalty'))
 const Indexation208 = lazy(() => import('./pages/Indexation208'))
 const LimitationPeriod = lazy(() => import('./pages/LimitationPeriod'))
@@ -85,6 +86,7 @@ function App() {
           <Route path="/app/library" element={<Suspense fallback={<PageLoading />}><Library /></Suspense>} />
           <Route path="/app/deadlines" element={<Suspense fallback={<PageLoading />}><Deadlines /></Suspense>} />
           <Route path="/app/interest-395" element={<Suspense fallback={<PageLoading />}><Interest395 /></Suspense>} />
+          <Route path="/app/salary-delay" element={<Suspense fallback={<PageLoading />}><SalaryDelay /></Suspense>} />
           <Route path="/app/zpp-penalty" element={<Suspense fallback={<PageLoading />}><ZppPenalty /></Suspense>} />
           <Route path="/app/indexation-208" element={<Suspense fallback={<PageLoading />}><Indexation208 /></Suspense>} />
           <Route path="/app/limitation-period" element={<Suspense fallback={<PageLoading />}><LimitationPeriod /></Suspense>} />

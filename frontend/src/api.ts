@@ -221,6 +221,38 @@ export interface Interest395Result {
   note: string
 }
 
+export interface SalaryDelayInfo {
+  article: string
+  amendment: string
+  formula: string
+  first_delay_day: string
+  min_due_date: string
+  current_rate: number
+  current_rate_since: string
+  rates_verified: string
+  rates: Interest395Rate[]
+  note: string
+}
+
+export interface SalaryDelaySegment {
+  from: string
+  to: string
+  days: number
+  rate: number
+  compensation: number
+}
+
+export interface SalaryDelayResult {
+  amount: number
+  due_date: string
+  pay_date: string
+  days: number
+  segments: SalaryDelaySegment[]
+  total_compensation: number
+  total_due: number
+  note: string
+}
+
 export interface ZppPenaltyModeInfo {
   id: string
   title: string
@@ -851,6 +883,9 @@ export const api = {
   getInterest395Info: () => req<Interest395Info>('/interest-395'),
   calculateInterest395: (amount: number, start_date: string, end_date: string) =>
     req<Interest395Result>('/interest-395/calculate', { method: 'POST', body: JSON.stringify({ amount, start_date, end_date }) }),
+  getSalaryDelayInfo: () => req<SalaryDelayInfo>('/salary-delay'),
+  calculateSalaryDelay: (amount: number, due_date: string, pay_date: string) =>
+    req<SalaryDelayResult>('/salary-delay/calculate', { method: 'POST', body: JSON.stringify({ amount, due_date, pay_date }) }),
   getZppPenaltyInfo: () => req<ZppPenaltyInfo>('/zpp-penalty'),
   calculateZppPenalty: (mode: string, amount: number, start_date: string, end_date: string, paid?: number) =>
     req<ZppPenaltyResult>('/zpp-penalty/calculate', { method: 'POST', body: JSON.stringify({ mode, amount, start_date, end_date, ...(paid !== undefined ? { paid } : {}) }) }),
