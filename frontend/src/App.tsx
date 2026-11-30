@@ -18,6 +18,7 @@ const Interest395 = lazy(() => import('./pages/Interest395'))
 const ZppPenalty = lazy(() => import('./pages/ZppPenalty'))
 const Indexation208 = lazy(() => import('./pages/Indexation208'))
 const LimitationPeriod = lazy(() => import('./pages/LimitationPeriod'))
+const Alimony = lazy(() => import('./pages/Alimony'))
 const PricingPage = lazy(() => import('./pages/Pricing').then((m) => ({ default: m.Pricing })))
 const BillingPage = lazy(() => import('./pages/Pricing').then((m) => ({ default: m.Billing })))
 const Settings = lazy(() => import('./pages/Settings'))
@@ -88,6 +89,7 @@ function App() {
           <Route path="/app/zpp-penalty" element={<Suspense fallback={<PageLoading />}><ZppPenalty /></Suspense>} />
           <Route path="/app/indexation-208" element={<Suspense fallback={<PageLoading />}><Indexation208 /></Suspense>} />
           <Route path="/app/limitation-period" element={<Suspense fallback={<PageLoading />}><LimitationPeriod /></Suspense>} />
+          <Route path="/app/alimony" element={<Suspense fallback={<PageLoading />}><Alimony /></Suspense>} />
           <Route path="/app/billing" element={<Suspense fallback={<PageLoading />}><BillingPage /></Suspense>} />
           <Route path="/app/settings" element={<Navigate to="/app/settings/profile" replace />} />
           <Route path="/app/settings/:tab" element={<Suspense fallback={<PageLoading />}><Settings /></Suspense>} />
