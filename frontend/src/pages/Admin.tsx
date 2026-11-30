@@ -38,12 +38,18 @@ const WHITELIST_PRIORITY: Record<string, string> = {
   'garant.ru': 'P3 — справочные системы (только открытые разделы)',
 }
 
+type SourceHealthItem = { domain: string; url: string; status: string; http_status: number | null; latency_ms: number | null; tier: string; checked_at: string; note: string | null }
+type SourceHealth = { checked_at: string; cached: boolean; sources: SourceHealthItem[]; failed: string[]; summary: { total: number; ok: number; fail: number; scheduled: number; p0_failed: string[] } }
+
 export default function Admin() {
   const { section = 'stats' } = useParams()
   const { toasts, push } = useToasts()
   const [stats, setStats] = useState<{ users: number; chats_today: number; documents: number; reviews: number } | null>(null)
   const [users, setUsers] = useState<{ email: string; name?: string; tariff?: string; role?: string }[]>([])
   const [quality, setQuality] = useState<{ id: number; chat_id: number; question?: string | null; content?: string | null; rating?: number | null; model?: string; reason?: string | null; created_at: string }[]>([])
+  const [sourceHealth, setSourceHealth] = useState<SourceHealth | null>(null)
+  const [healthLoading, setHealthLoading] = useState(false)
+  const [healthRefreshing, setHealthRefreshing] = useState(false)
   const [prompts, setPrompts] = useState<{ id: string; name: string; version: number; text: string }[]>([])
   const [adminSettings, setAdminSettings] = useState<Record<string, unknown>>({})
   const [models, setModels] = useState({ lawyer_model: '', cheap_model: '', lawyer_temperature: 0.25, general_temperature: 0.7 })
@@ -83,6 +89,30 @@ export default function Admin() {
         setLoading(false)
       })
   }, [])
+
+  // Source health (IDEAS.md #25): loaded lazily when the tab opens —
+  // the first call may run a live probe, later ones serve the cache.
+  useEffect(() => {
+    if (section !== 'sources' || sourceHealth) return
+    setHealthLoading(true)
+    api.adminSourceHealth()
+      .then(setSourceHealth)
+      .catch((err) => push(err instanceof ApiError ? err.message : backendDownMessage()))
+      .finally(() => setHealthLoading(false))
+  }, [section]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const refreshHealth = async () => {
+    setHealthRefreshing(true)
+    try {
+      const data = await api.refreshSourceHealth()
+      setSourceHealth(data)
+      push(data.summary.fail === 0
+        ? 'Источники перепроверены: все доступны.'
+        : `Источники перепроверены: недоступно ${data.summary.fail} из ${data.summary.total}.`)
+    }
+    catch (err) { push(err instanceof ApiError ? err.message : backendDownMessage()) }
+    finally { setHealthRefreshing(false) }
+  }
 
   const savePrompt = async () => {
     if (!promptName.trim() || !promptText.trim()) { push('Заполните название и текст промпта.'); return }
@@ -197,6 +227,7 @@ export default function Admin() {
             </div>
           )}
           {section === 'sources' && (
+            <>
             <div className="card" style={{ maxWidth: 640 }}>
               <h3>Белый список источников поиска</h3>
               <p className="small muted">Поиск ходит только по этим доменам. Форумы, блоги и пересказы новостей не используются.</p>
@@ -218,6 +249,25 @@ export default function Admin() {
               })()}
               <p className="small">sudact.ru — агрегатор судебных актов: его нормы сверяются с официальным источником и не могут быть единственным источником ответа.</p>
             </div>
+            <div className="card" style={{ maxWidth: 640, marginTop: '1rem' }}>
+              <h3>Доступность источников</h3>
+              <p className="small muted">Проверка доступности каждого домена из белого списка (кэш ~15 минут). Если источник P0 недоступен — ответы юриста строятся без него.</p>
+              {healthLoading ? <p className="muted">Проверка источников…</p> : sourceHealth ? (
+                <>
+                  <p className="small">Проверено: {new Date(sourceHealth.checked_at).toLocaleString('ru-RU')}{sourceHealth.cached ? ' (из кэша)' : ''} · Доступно {sourceHealth.summary.ok} из {sourceHealth.summary.total}{sourceHealth.summary.fail > 0 ? ` · Недоступно: ${sourceHealth.failed.join(', ')}` : ''}</p>
+                  <table className="table"><thead><tr><th>Источник</th><th>Статус</th><th>Ответ</th></tr></thead>
+                  <tbody>{sourceHealth.sources.map((s) => (
+                    <tr key={s.domain}>
+                      <td>{s.domain} <span className="badge">{s.tier}</span>{s.note ? <div className="small muted">{s.note}</div> : null}</td>
+                      <td>{s.status === 'ok' ? 'Доступна' : s.status === 'scheduled' ? 'По расписанию' : 'Недоступна'}</td>
+                      <td className="small muted">{s.http_status ? `HTTP ${s.http_status}` : '—'}{s.latency_ms !== null ? ` · ${s.latency_ms} мс` : ''}</td>
+                    </tr>
+                  ))}</tbody></table>
+                </>
+              ) : <p className="muted small">Данные о доступности не загружены.</p>}
+              <button className="btn" style={{ marginTop: '0.75rem' }} onClick={refreshHealth} disabled={healthRefreshing}>{healthRefreshing ? 'Проверка…' : 'Перепроверить'}</button>
+            </div>
+            </>
           )}
           {section === 'templates' && (
             <div className="card"><h3>Шаблоны договоров</h3>

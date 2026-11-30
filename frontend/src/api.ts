@@ -913,6 +913,20 @@ export const api = {
   // or dismissed — it leaves the queue, the action is audit-logged.
   adminQualityAction: (id: number, action: 'reviewed' | 'dismissed', note?: string) =>
     req<{ ok: boolean; quality_status: string }>(`/admin/quality/${id}/action`, { method: 'POST', body: JSON.stringify({ action, note: note ?? '' }) }),
+  // Source health (IDEAS.md #25): availability of the whitelisted
+  // legal sources; GET serves the ~15 min cache, POST forces a recheck.
+  adminSourceHealth: () => req<{
+    checked_at: string; cached: boolean
+    sources: { domain: string; url: string; status: string; http_status: number | null; latency_ms: number | null; tier: string; checked_at: string; note: string | null }[]
+    failed: string[]
+    summary: { total: number; ok: number; fail: number; scheduled: number; p0_failed: string[] }
+  }>('/admin/source-health'),
+  refreshSourceHealth: () => req<{
+    checked_at: string; cached: boolean
+    sources: { domain: string; url: string; status: string; http_status: number | null; latency_ms: number | null; tier: string; checked_at: string; note: string | null }[]
+    failed: string[]
+    summary: { total: number; ok: number; fail: number; scheduled: number; p0_failed: string[] }
+  }>('/admin/source-health/refresh', { method: 'POST' }),
   // POST /export returns a ZIP archive (application/zip), not JSON and
   // not an email link: the file is downloaded immediately. Same 401
   // contract as req(): refresh once and retry; a dead session throws

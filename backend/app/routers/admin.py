@@ -9,8 +9,30 @@ from sqlalchemy.orm import Session
 from ..db import get_db
 from ..deps import audit, require_admin, require_support
 from ..models import AuditLog, Chat, Document, Message, Payment, Review, User
+from ..source_health import get_cached_health, refresh_health
 
 router = APIRouter(tags=["admin"])
+
+
+@router.get("/admin/source-health")
+def source_health(admin: User = Depends(require_admin)):
+    """Health of the whitelisted legal sources (idea #25).
+
+    Served from the in-memory cache (TTL ~15 min); the first call after
+    a cold cache runs a live check. Admin only.
+    """
+    return get_cached_health()
+
+
+@router.post("/admin/source-health/refresh")
+def source_health_refresh(admin: User = Depends(require_admin),
+                          db: Session = Depends(get_db)):
+    """Force a fresh probe of every whitelisted source. Admin only."""
+    result = refresh_health()
+    audit(db, admin.id, "source_health_refresh", "source_health", "",
+          after={"failed": result["failed"],
+                 "p0_failed": result["summary"]["p0_failed"]})
+    return result
 
 
 @router.post("/admin/kb/reload")
