@@ -367,6 +367,53 @@ export interface LimitationResult {
   note: string
 }
 
+export interface AlimonyShare {
+  children_count: number
+  share: string
+  percent: number
+}
+
+export interface AlimonyInfo {
+  article: string
+  plenum: string
+  amendment: string
+  formula: string
+  shares: AlimonyShare[]
+  penalty_rate: number
+  min_penalty_date: string
+  first_delay_day: string
+  note: string
+}
+
+export interface AlimonyArrearsItem {
+  amount: number
+  start_date: string
+  end_date: string
+  days: number
+  penalty_rate: number
+  penalty: number
+}
+
+export interface AlimonyArrearsInput {
+  amount: number
+  start_date: string
+  end_date: string
+}
+
+export interface AlimonyResult {
+  income: number
+  children_count: number
+  share: string
+  share_percent: number
+  monthly_amount: number
+  per_child: number
+  arrears: AlimonyArrearsItem[]
+  total_debt: number
+  total_penalty: number
+  total_due: number
+  note: string
+}
+
 export interface GosposhlinaResult {
   kind: string
   title: string
@@ -895,6 +942,9 @@ export const api = {
   getLimitationPeriodInfo: () => req<LimitationInfo>('/limitation-period'),
   calculateLimitationPeriod: (start_date: string, violation_date: string | undefined, events: LimitationEvent[]) =>
     req<LimitationResult>('/limitation-period/calculate', { method: 'POST', body: JSON.stringify({ start_date, ...(violation_date ? { violation_date } : {}), events }) }),
+  getAlimonyInfo: () => req<AlimonyInfo>('/alimony'),
+  calculateAlimony: (income: number, children_count: number, arrears: AlimonyArrearsInput[]) =>
+    req<AlimonyResult>('/alimony/calculate', { method: 'POST', body: JSON.stringify({ income, children_count, arrears }) }),
   listGosposhlina: () => req<GosposhlinaKind[]>('/gosposhlina'),
   calculateGosposhlina: (kind: string, amount?: number, payer?: 'individual' | 'legal') =>
     req<GosposhlinaResult>('/gosposhlina/calculate', { method: 'POST', body: JSON.stringify({ kind, amount, payer }) }),

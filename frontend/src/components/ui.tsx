@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import {
   BadgePercent, CalendarClock, CreditCard, FileSearch, FileText, FolderOpen, Home, Hourglass, Library, LogOut,
-  MessageSquare, Percent, Receipt, Scale, Settings, ShieldCheck, TrendingUp, Wallet, X,
+  MessageSquare, Percent, Receipt, Scale, Settings, ShieldCheck, TrendingUp, Users, Wallet, X,
   type LucideIcon,
 } from 'lucide-react'
 import { useAuth } from '../auth'
@@ -86,6 +86,7 @@ export function Sidebar() {
       {item('/app/zpp-penalty', BadgePercent, 'Неустойка по ЗоЗПП')}
       {item('/app/indexation-208', TrendingUp, 'Индексация сумм')}
       {item('/app/limitation-period', Hourglass, 'Срок давности')}
+      {item('/app/alimony', Users, 'Алименты')}
       <div className="side-label">Аккаунт</div>
       {item('/app/billing', CreditCard, 'Тариф и оплата')}
       {item('/app/settings', Settings, 'Настройки')}
