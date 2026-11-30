@@ -28,6 +28,10 @@ services:
       # сети compose. Сам Meili включается только при
       # MEILISEARCH_ENABLED=true в backend/.env (см. README).
       - MEILISEARCH_URL=http://meilisearch:7700
+      # Rate limits и блокировка входа (IDEAS.md #28): счётчики живут
+      # в Redis и переживают рестарт бэкенда. Если сервис недоступен,
+      # бэкенд молча работает на счётчиках в памяти (как раньше).
+      - REDIS_URL=redis://redis:6379/0
     volumes:
       # Постоянное хранилище SQLite-БД (users, chats, documents).
       # Без этого volume `docker compose down` / пересборка образа
@@ -37,6 +41,10 @@ services:
     depends_on:
       meilisearch:
         condition: service_healthy
+      # service_started, не service_healthy: если Redis лёг, бэкенд
+      # всё равно стартует — на счётчиках в памяти (см. rate_store).
+      redis:
+        condition: service_started
     ports:
       - "8000:8000"
     restart: unless-stopped
@@ -61,6 +69,23 @@ services:
       - "5173:5173"
     depends_on:
       - backend
+    restart: unless-stopped
+
+  # Redis для rate limits и блокировки входа (IDEAS.md #3/#28).
+  # Без профиля: поднимается всегда вместе с бэкендом. Порт наружу
+  # не публикуется: Redis доступен только внутри сети compose.
+  # Данные — в именованном volume redisdata, поэтому `docker compose
+  # down` счётчики НЕ стирает (стирает только `down -v`).
+  redis:
+    image: redis:8-alpine
+    container_name: lawyerai-redis
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
     restart: unless-stopped
 
   # Meilisearch для поиска по каталогу шаблонов (гибрид: база знаний
@@ -115,3 +140,4 @@ volumes:
   pgdata:
   meilidata:
   lawyerai_data:
+  redisdata:

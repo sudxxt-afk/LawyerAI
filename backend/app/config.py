@@ -96,6 +96,14 @@ SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
 SMTP_FROM = os.environ.get("SMTP_FROM", "") or SMTP_USER
 SMTP_USE_TLS = os.environ.get("SMTP_USE_TLS", "true").lower() == "true"
 
+# Redis for rate limits / login lockout (IDEAS.md #3/#28). Empty =
+# in-memory fallback (previous behaviour). In docker-compose the
+# redis service is reachable as redis://redis:6379/0; locally use
+# redis://127.0.0.1:6379/0. The URL may carry a password
+# (redis://:pass@host:6379/0); it is never logged in full, only the
+# part after '@' (see rate_store._try_redis_store).
+REDIS_URL = os.environ.get("REDIS_URL", "")
+
 # IPs of reverse proxies allowed to set X-Forwarded-For (H-NEW-2).
 # Empty by default: X-Forwarded-For is then ignored entirely and the
 # direct TCP peer (request.client.host) is used for rate limits and

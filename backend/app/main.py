@@ -1,16 +1,15 @@
 """LawyerAI API entrypoint.
 
 Security: CSP + security headers (C-03), exact-origin CORS (H-03),
-in-memory rate limits (C-08): 100 req/min per IP, 5 logins/min, 3
-registrations/hour, 5 password-reset requests/hour, 10 reset
-submissions/hour. RAG index is warmed once at startup (lifespan, P0),
-never rebuilt per request.
+Redis-backed rate limits with in-memory fallback (IDEAS.md #3/#28):
+100 req/min per IP, 5 logins/min, 3 registrations/hour, 5
+password-reset requests/hour, 10 reset submissions/hour. RAG index is
+warmed once at startup (lifespan, P0), never rebuilt per request.
 """
 import logging
 import math
 import os
 import time
-from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from decimal import Decimal
 
@@ -22,6 +21,7 @@ from fastapi.responses import JSONResponse
 from .db import Base, SessionLocal, engine, ensure_schema
 from .logging_config import setup_logging
 from .metrics import metrics_middleware
+from .rate_store import get_rate_store
 from .routers import (admin, alimony, attachments, auth, backups, billing, chats, deadlines,
                       documents, export, gosposhlina, indexation208,
                       interest395, limitation, metrics, review, salary_delay,
@@ -33,8 +33,9 @@ logger = logging.getLogger("lawyerai")
 ALLOWED_METHODS = ["GET", "POST", "PATCH", "DELETE"]
 ALLOWED_HEADERS = ["Authorization", "Content-Type", "X-Requested-With"]
 
-# --- rate limiting (in-memory; Redis in production) ---
-_RATE = defaultdict(deque)  # key -> deque of timestamps
+# --- rate limiting (Redis-backed, in-memory fallback; IDEAS.md #28) ---
+# Limits and windows are unchanged from the old in-memory version; only
+# the storage moved to rate_store.get_rate_store().allow().
 GLOBAL_LIMIT = (int(os.environ.get("RATE_GLOBAL_N", "100")), 60)  # req/min/IP
 LOGIN_LIMIT = (int(os.environ.get("RATE_LOGIN_N", "5")), 60)      # logins/min/IP
 REGISTER_LIMIT = (int(os.environ.get("RATE_REGISTER_N", "3")), 3600)  # reg/hour/IP
@@ -46,15 +47,8 @@ RESET_LIMIT = (int(os.environ.get("RATE_RESET_N", "10")), 3600)   # reset/hour/I
 
 
 def _hit(key: str, limit: int, window: int) -> bool:
-    """True if the request is within the limit."""
-    now = time.time()
-    q = _RATE[key]
-    while q and q[0] <= now - window:
-        q.popleft()
-    if len(q) >= limit:
-        return False
-    q.append(now)
-    return True
+    """True if the request is within the limit (fixed window)."""
+    return get_rate_store().allow(key, limit, window)
 
 
 # --- maintenance mode (admin setting system.maintenance) -------------
