@@ -72,9 +72,21 @@ def get_tariff(name: str, db=None) -> dict:
 
 
 TARIFFS = {
+    # max_cost_usd_per_day — дневной лимит РАСХОДОВ на модель (идея #24).
+    # Счётчик запросов (lawyer_per_day) никогда не ограничивал траты:
+    # 10 сообщений по 20 000 символов с глубоким поиском стоят в разы
+    # дороже 10 коротких. Реальная цена — costs.py: deepseek-chat-v3.1
+    # $0.25/1M вход, $0.95/1M выход; тяжёлый ответ юриста (~8k prompt +
+    # ~2k completion) ≈ $0.004, обычный ≈ $0.0015. Капы — предохранитель
+    # от неконтролируемых трат, а не второй счётчик запросов: у каждого
+    # тарифа запас ~3–7x над обычными тратами его дневного лимита
+    # запросов; срабатывают только при злоупотреблении (максимальные
+    # входные тексты, глубокий поиск каждый раз, длинные ответы подряд).
+    # None = без лимита. В мок-режиме траты 0.0, кап не срабатывает.
     "free": {
         "id": "free", "name": "Бесплатный", "price": 0, "currency": "RUB",
         "lawyer_per_day": 10, "general_per_day": 20, "docs_per_month": 1,
+        "max_cost_usd_per_day": 0.15,
         "max_file_mb": 5, "review": False, "deep_search": False,
         "description": "Попробовать оба чата и один договор.",
         "features": ["10 запросов чата Юрист в день", "20 запросов обычного чата в день", "1 документ в месяц", "Файлы до 5 МБ"],
@@ -82,6 +94,7 @@ TARIFFS = {
     "standard": {
         "id": "standard", "name": "Стандарт", "price": 990, "currency": "RUB",
         "lawyer_per_day": 200, "general_per_day": 200, "docs_per_month": 30,
+        "max_cost_usd_per_day": 2.0,
         "max_file_mb": 20, "review": False, "deep_search": True,
         "description": "Полный чат Юрист и каталог шаблонов для частных лиц и ИП.",
         "features": ["200 запросов чата Юрист в день", "200 запросов обычного чата в день", "30 документов в месяц", "Файлы до 20 МБ", "Глубокий поиск"],
@@ -89,6 +102,7 @@ TARIFFS = {
     "pro": {
         "id": "pro", "name": "Профи", "price": 2990, "currency": "RUB",
         "lawyer_per_day": 1000, "general_per_day": 1000, "docs_per_month": -1,
+        "max_cost_usd_per_day": 5.0,
         "max_file_mb": 50, "review": True, "deep_search": True,
         "description": "Повышенные лимиты, проверка договора, глубокий поиск.",
         "features": ["1000 запросов чата Юрист в день", "1000 запросов обычного чата в день", "Документы без лимита", "Файлы до 50 МБ", "Проверка договора", "Глубокий поиск"],
@@ -96,6 +110,7 @@ TARIFFS = {
     "team": {
         "id": "team", "name": "Команда", "price": 4990, "currency": "RUB",
         "lawyer_per_day": 1000, "general_per_day": 1000, "docs_per_month": -1,
+        "max_cost_usd_per_day": 5.0,
         "max_file_mb": 50, "review": True, "deep_search": True, "per_seat": True,
         "description": "Рабочее пространство: цена за участника, общие шаблоны и биллинг.",
         "features": ["1000 запросов чата Юрист в день", "1000 запросов обычного чата в день", "Документы без лимита", "Файлы до 50 МБ", "Проверка договора", "Глубокий поиск", "Общие шаблоны и биллинг"],
@@ -118,6 +133,12 @@ def limit_exceeded_response(tariff: dict, kind: str) -> dict:
         when = "Лимит обновится завтра."
     elif kind == "general":
         what = f"запросов обычного чата: {tariff['general_per_day']} в день"
+        when = "Лимит обновится завтра."
+    elif kind == "cost":
+        # Идея #24: дневной лимит расходов на модель. Формат суммы —
+        # доллары с двумя знаками, как в биллинге (cost_usd).
+        cap = tariff.get("max_cost_usd_per_day")
+        what = f"расходов на модель: ${cap:.2f} в день" if cap is not None else "расходов на модель"
         when = "Лимит обновится завтра."
     else:
         what = kind

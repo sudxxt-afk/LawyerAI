@@ -178,7 +178,22 @@ def check_and_bump(db: Session, user: User, kind: str):
 
 def check_limit(db: Session, user: User, kind: str):
     """Raise 402 if the tariff limit for kind (lawyer|general|docs) is hit.
-    Called BEFORE the model call (C-08)."""
+    Called BEFORE the model call (C-08).
+
+    Idea #24: besides the request-count limit, enforce the daily MODEL
+    COST cap (tariff max_cost_usd_per_day) for the chat kinds. The
+    count limit never bounded token cost: 10 max-length messages with
+    deep search cost many times more than 10 short ones, and a stolen
+    token could burn real OpenRouter money up to the count limit.
+    UsageCounter.cost_usd is already accumulated by bump_counter after
+    every successful model call, so this is a read of existing data.
+    The cap is a safety valve, not exact accounting: like the count
+    check here, concurrent requests can pass together and overshoot
+    slightly (the atomic check_and_bump variant cannot be used — a
+    failed LLM call must not consume the limit). Mock mode spends 0.0,
+    so the cap never binds there. Docs generation is template-based
+    (no model call), so kind "docs" is NOT cost-checked.
+    """
     tariff = get_tariff(user.tariff, db)
     counter = _today_counter(db, user.id)
     if kind == "lawyer" and counter.lawyer_requests >= tariff["lawyer_per_day"]:
@@ -194,6 +209,19 @@ def check_limit(db: Session, user: User, kind: str):
         limit = tariff["docs_per_month"]
         if limit >= 0 and total >= limit:
             raise HTTPException(status_code=402, detail=limit_exceeded_response(tariff, "docs"))
+        return
+    if kind in ("lawyer", "general"):
+        # Idea #24: daily model-cost cap. None = unlimited; a negative
+        # value is treated as unlimited too (same convention as -1 for
+        # docs_per_month). Checked AFTER the count limits so the 402
+        # body names the limit the user actually hit first.
+        cap = tariff.get("max_cost_usd_per_day")
+        if cap is not None and cap >= 0:
+            spent = counter.cost_usd or 0.0
+            if spent >= cap:
+                raise HTTPException(
+                    status_code=402,
+                    detail=limit_exceeded_response(tariff, "cost"))
 
 
 def bump_counter(db: Session, user_id: int, kind: str, tokens: int = 0,
