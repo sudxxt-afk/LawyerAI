@@ -79,6 +79,9 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   6 sources (clickable list), 7 next step (buttons: build document / check contract).
   Max 2 clarifying questions. Post-check: every cited article must exist in the
   knowledge base — invented numbers are stripped and regeneration is attempted once.
+  Structure post-check (IDEAS.md #26): the answer must keep all 7 section headers;
+  in real mode a missing section triggers one repair regeneration (mock answers
+  are always structured).
 - Search: `POST /api/lawyer/search {query, region?, depth?}` returns
   `{results:[{title, act, article, snippet, url, source, date, priority,
   needs_primary_verification}], whitelist, provider: "real", p3}` from local RAG first,

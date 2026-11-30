@@ -1366,6 +1366,54 @@ def strip_invented_citations(text: str, kb: KnowledgeBase = None) -> str:
     return " ".join(kept)
 
 
+# Lawyer-answer structure (idea #26): the 7 sections the system prompt
+# requires. The post-check verifies each section opens a line with its
+# number and title; tolerant to markdown ("##", "**...**", "1)").
+LAWYER_SECTIONS = (
+    "Короткий вывод",
+    "Что говорит закон",
+    "Что говорят суды",
+    "Что делать",
+    "Риски и нюансы",
+    "Источники",
+    "Следующий шаг",
+)
+
+
+def _section_header(line: str):
+    """Return the section title if the line is a lawyer-answer header.
+
+    Accepts "1. Короткий вывод", "**Короткий вывод**", "## 2. Что говорит
+    закон", "4) Что делать (шаги)", "6. Источники (дата обращения ...)".
+    A mere mention inside body text ("что делать дальше: ...") is not
+    a header: after the title only a parenthetical suffix is allowed.
+    """
+    s = line.strip().strip("*").strip()
+    s = re.sub(r"^#{1,6}\s*", "", s)
+    s = re.sub(r"^\d+[.)]\s*", "", s)
+    s = s.strip("*").strip().rstrip(":.").strip()
+    low = s.lower()
+    for title in LAWYER_SECTIONS:
+        t = title.lower()
+        if low == t or low.startswith(t + " ("):
+            return title
+    return None
+
+
+def check_answer_structure(text: str) -> list:
+    """Post-check (idea #26): which of the 7 lawyer-answer sections are
+    missing as headers. Returns the missing titles, in order; [] means
+    the answer has the full structure."""
+    if not isinstance(text, str) or not text.strip():
+        return list(LAWYER_SECTIONS)
+    found = set()
+    for line in text.splitlines():
+        title = _section_header(line)
+        if title:
+            found.add(title)
+    return [t for t in LAWYER_SECTIONS if t not in found]
+
+
 # Код -> полное имя акта (для сопоставления упоминаний в strip, V-31).
 _CODE_TO_ACT = {
     "гк": "Гражданский кодекс", "тк": "Трудовой кодекс",

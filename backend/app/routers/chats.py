@@ -18,8 +18,8 @@ from ..contracts import GENERATED_DIR
 from ..db import get_db
 from ..deps import bump_counter, check_limit, get_current_user
 from ..models import Chat, ChatAttachment, Message, User
-from ..rag import (KnowledgeBase, check_citations, get_kb,
-                   strip_invented_citations)
+from ..rag import (KnowledgeBase, check_answer_structure,
+                   check_citations, get_kb, strip_invented_citations)
 from .attachments import build_attachment_context
 
 router = APIRouter(tags=["chats"])
@@ -414,6 +414,30 @@ def _lawyer_answer(query: str, kb, user: User, depth: str, db=None,
             answer = llm.mock_lawyer_answer(query, chunks, style=style)
             if check_citations(answer, check_kb):
                 answer = strip_invented_citations(answer, check_kb)
+    # structure post-check (idea #26): the answer must keep all 7 sections
+    # as headers; in real mode retry once with a repair instruction.
+    missing = check_answer_structure(answer)
+    if missing and not llm.is_mock_mode():
+        repair = (
+            "Перепиши тот же ответ, сохранив смысл и все нормы, но строго "
+            "в 7 разделах, каждый — с номера и названия: 1. Короткий вывод, "
+            "2. Что говорит закон, 3. Что говорят суды, 4. Что делать, "
+            "5. Риски и нюансы, 6. Источники, 7. Следующий шаг. "
+            f"Недостающие разделы: {', '.join(missing)}."
+        )
+        try:
+            repaired, usage2 = llm.chat_complete(
+                messages + [{"role": "user", "content": repair}],
+                model=lawyer_model, temperature=lawyer_temp,
+                max_tokens=3000, task="lawyer_answer", user=user)
+            if check_citations(repaired, check_kb):
+                repaired = strip_invented_citations(repaired, check_kb)
+            answer = repaired
+            usage = {"prompt_tokens": usage["prompt_tokens"] + usage2["prompt_tokens"],
+                     "completion_tokens": usage["completion_tokens"] + usage2["completion_tokens"],
+                     "total_tokens": usage["total_tokens"] + usage2["total_tokens"]}
+        except Exception:
+            pass  # keep the first answer
     if attachment_context and llm.is_mock_mode():
         answer = _append_attachment_block(answer, attachment_context)
     note = _web_unavailable_note(web_meta)
