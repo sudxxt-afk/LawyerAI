@@ -14,6 +14,8 @@ from sqlalchemy.orm import Session
 
 from .. import llm
 from ..chat_export import build_chat_pdf
+from ..chat_fts import (SEARCH_SNIPPETS_PER_CHAT, search_chats_fts,
+                        search_chats_scan)
 from ..contracts import GENERATED_DIR
 from ..db import get_db
 from ..deps import bump_counter, check_limit, get_current_user
@@ -501,32 +503,13 @@ def list_chats(mode: str = None, q: str = None,
     return [_chat_out(c) for c in rows]
 
 
-# --- Idea #22: полнотекстовый поиск по истории диалогов -------------------
+# --- Idea #22/#23: полнотекстовый поиск по истории диалогов -----------
 # GET /chats?q= ищет только по названиям; здесь — по названиям И по
 # тексту сообщений (вопросы пользователя и ответы юриста) с фрагментами.
-# SQLite LIKE регистронезависим только для ASCII, поэтому совпадения
-# ищем в Python через casefold — для кириллицы «Алименты» и «алименты»
-# это одно и то же. Сканирование ограничено: не более
-# _SEARCH_SCAN_MESSAGES последних сообщений пользователя; для личного
-# ассистента с историей одного человека этого достаточно, а полный
-# FTS5-индекс по сообщениям — отдельная задача.
-_SEARCH_SCAN_MESSAGES = 2000
-_SEARCH_SNIPPETS_PER_CHAT = 3
-_SEARCH_SNIPPET_BEFORE = 40
-_SEARCH_SNIPPET_AFTER = 80
-
-
-def _make_snippet(flat: str, pos: int, qlen: int) -> str:
-    start = max(0, pos - _SEARCH_SNIPPET_BEFORE)
-    end = min(len(flat), pos + qlen + _SEARCH_SNIPPET_AFTER)
-    out = flat[start:end]
-    if start > 0:
-        out = "…" + out.lstrip()
-    if end < len(flat):
-        out = out.rstrip() + "…"
-    return out
-
-
+# Путь #23: FTS5-индекс `messages_fts` (см. app/chat_fts.py) — ищет по
+# всей истории, без лимита. Когда FTS5 недоступен или выключен
+# (LAWYERAI_DISABLE_FTS5=1) — тот же ответ даёт casefold-скан #22 по
+# 2000 последним сообщениям.
 @router.get("/chats/search")
 def search_chats(q: str = Query(..., min_length=1, max_length=200),
                  mode: str = None,
@@ -536,39 +519,21 @@ def search_chats(q: str = Query(..., min_length=1, max_length=200),
     needle = (q or "").strip()
     if len(needle) < 2:
         raise HTTPException(422, "Запрос для поиска — от 2 символов")
-    folded = needle.casefold()
-
+    mode_filter = mode if mode in ("general", "lawyer") else None
     chat_q = db.query(Chat).filter_by(user_id=user.id)
-    if mode in ("general", "lawyer"):
-        chat_q = chat_q.filter_by(mode=mode)
+    if mode_filter:
+        chat_q = chat_q.filter_by(mode=mode_filter)
     chats = chat_q.order_by(Chat.updated_at.desc()).all()
     if not chats:
         return []
     chat_ids = [c.id for c in chats]
     by_id = {c.id: c for c in chats}
 
-    # Последние сообщения пользователя (по всем его чатам сразу),
-    # чтобы свежие диалоги проверялись первыми.
-    msgs = (db.query(Message).filter(Message.chat_id.in_(chat_ids))
-            .order_by(Message.id.desc())
-            .limit(_SEARCH_SCAN_MESSAGES).all())
+    hits = search_chats_fts(db, chat_ids, needle)
+    if hits is None:
+        hits = search_chats_scan(db, chat_ids, needle)
 
-    hits: dict[int, dict] = {}
-    for m in msgs:
-        flat = " ".join((m.content or "").split())
-        pos = flat.casefold().find(folded)
-        if pos < 0:
-            continue
-        h = hits.setdefault(m.chat_id, {"matches": [], "count": 0,
-                                        "last": m.created_at})
-        h["count"] += 1
-        if len(h["matches"]) < _SEARCH_SNIPPETS_PER_CHAT:
-            h["matches"].append({
-                "message_id": m.id, "role": m.role,
-                "snippet": _make_snippet(flat, pos, len(needle))})
-        if m.created_at and (h["last"] is None or m.created_at > h["last"]):
-            h["last"] = m.created_at
-
+    folded = needle.casefold()
     for c in chats:
         title = c.title or ""
         if folded in title.casefold():
@@ -577,20 +542,22 @@ def search_chats(q: str = Query(..., min_length=1, max_length=200),
             h["count"] += 1
             h["matches"].insert(0, {"message_id": None, "role": "title",
                                     "snippet": title})
-            h["matches"] = h["matches"][:_SEARCH_SNIPPETS_PER_CHAT]
+            h["matches"] = h["matches"][:SEARCH_SNIPPETS_PER_CHAT]
             if c.updated_at and (h["last"] is None
                                  or c.updated_at > h["last"]):
                 h["last"] = c.updated_at
 
     results = []
     for chat_id, h in hits.items():
-        c = by_id[chat_id]
+        c = by_id.get(chat_id)
+        if c is None:
+            continue
         out = _chat_out(c)
         out["match_count"] = h["count"]
         out["matches"] = h["matches"]
         results.append((h["last"] or c.updated_at, out))
     results.sort(key=lambda t: (t[0].replace(tzinfo=None)
-                                 if t[0] is not None else datetime.min),
+                                if t[0] is not None else datetime.min),
                  reverse=True)
     return [out for _, out in results[:limit]]
 
