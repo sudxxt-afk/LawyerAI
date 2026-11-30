@@ -2,6 +2,9 @@ fastapi>=0.165.0
 uvicorn[standard]>=0.54.0
 sqlalchemy>=2.0
 python-jose[cryptography]>=3.5.0
+# Direct dependency since IDEAS.md #27: Fernet for encrypted DB backups
+# (and TOTP secrets at rest). Locked version already in requirements.lock.
+cryptography>=44.0
 bcrypt>=5.0
 argon2-cffi>=25.1.0
 python-multipart>=0.0.34

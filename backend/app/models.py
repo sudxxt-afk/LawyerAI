@@ -236,6 +236,20 @@ class AuditLog(Base):
     created_at = Column(DateTime, default=_now)
 
 
+class Backup(Base):
+    """Encrypted DB backup (IDEAS.md #27): metadata row; the encrypted
+    blob itself is a file in BACKUP_DIR. The passphrase is never stored —
+    without it the file cannot be decrypted (see app/backups.py)."""
+    __tablename__ = "backups"
+    id = Column(Integer, primary_key=True)
+    filename = Column(String(255), default="", nullable=False)
+    db_kind = Column(String(20), default="sqlite")  # sqlite|postgresql
+    size_bytes = Column(Integer, default=0)
+    sha256 = Column(String(64), default="")  # of the encrypted blob
+    created_by = Column(Integer, nullable=True)
+    created_at = Column(DateTime, default=_now)
+
+
 class Review(Base):
     __tablename__ = "reviews"
     id = Column(Integer, primary_key=True)
