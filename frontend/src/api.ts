@@ -461,6 +461,17 @@ export interface ClauseDiff {
   missing: { clause_id: string; title: string; template_slug: string; template_url: string }[]
 }
 
+/** Encrypted DB backup metadata (IDEAS.md #27). The passphrase is never
+ *  returned: without it the downloaded file cannot be decrypted. */
+export interface BackupMeta {
+  id: number
+  filename: string
+  db_kind: string
+  size_bytes: number
+  sha256: string
+  created_at: string
+}
+
 export class ApiError extends Error {
   status: number
   /** Machine-readable error code from the backend, e.g. "totp_required". */
@@ -927,6 +938,29 @@ export const api = {
     failed: string[]
     summary: { total: number; ok: number; fail: number; scheduled: number; p0_failed: string[] }
   }>('/admin/source-health/refresh', { method: 'POST' }),
+  // Encrypted DB backups (IDEAS.md #27): admin only. The passphrase is
+  // typed on every create/restore and is never stored server-side.
+  listBackups: () => req<BackupMeta[]>('/admin/backups'),
+  createBackup: (passphrase: string) =>
+    req<BackupMeta>('/admin/backups', { method: 'POST', body: JSON.stringify({ passphrase }) }),
+  downloadBackup: async (b: BackupMeta) => {
+    const res = await fetchWithAuth((headers) =>
+      fetch(`${API_BASE}/admin/backups/${b.id}/download`, {
+        headers, credentials: 'include',
+      }))
+    if (!res.ok) throw await rawError(res)
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = b.filename
+    document.body.appendChild(a); a.click(); a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  },
+  restoreBackup: (id: number, passphrase: string) =>
+    req<{ restored: boolean; backup_id: number; db_kind: string; note: string }>(`/admin/backups/${id}/restore`, { method: 'POST', body: JSON.stringify({ passphrase }) }),
+  deleteBackup: (id: number) =>
+    req<{ deleted: boolean }>(`/admin/backups/${id}`, { method: 'DELETE' }),
   // POST /export returns a ZIP archive (application/zip), not JSON and
   // not an email link: the file is downloaded immediately. Same 401
   // contract as req(): refresh once and retry; a dead session throws
