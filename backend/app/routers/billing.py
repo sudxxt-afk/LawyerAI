@@ -72,6 +72,8 @@ def usage(user: User = Depends(get_current_user), db: Session = Depends(get_db))
             "lawyer_per_day": lawyer_limit,
             "general_per_day": general_limit,
             "docs_per_month": docs_limit,
+            # Idea #24: дневной лимит расходов на модель (None = без лимита).
+            "max_cost_usd_per_day": tariff.get("max_cost_usd_per_day"),
             "deep_search": bool(tariff.get("deep_search")),
             "review": bool(tariff.get("review")),
             "max_file_mb": tariff["max_file_mb"],
@@ -88,6 +90,11 @@ def usage(user: User = Depends(get_current_user), db: Session = Depends(get_db))
             "lawyer": max(0, lawyer_limit - counter.lawyer_requests),
             "general": max(0, general_limit - counter.chat_requests),
             "docs": None if docs_limit < 0 else max(0, docs_limit - docs_total),
+            # Idea #24: остаток дневного лимита расходов на модель
+            # (None = без лимита); округлён до 6 знаков, как cost_usd.
+            "cost_usd": (None if tariff.get("max_cost_usd_per_day") is None
+                         else round(max(0.0, tariff["max_cost_usd_per_day"]
+                                        - (counter.cost_usd or 0.0)), 6)),
         },
     }
 
