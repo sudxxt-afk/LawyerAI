@@ -72,6 +72,17 @@ export interface Chat {
   updated_at?: string
 }
 
+export interface ChatSearchMatch {
+  message_id: number | null
+  role: 'user' | 'assistant' | 'title'
+  snippet: string
+}
+
+export interface ChatSearchResult extends Chat {
+  match_count: number
+  matches: ChatSearchMatch[]
+}
+
 export interface TemplateFieldOption {
   value: string
   label: string
@@ -733,6 +744,13 @@ export const api = {
 
   listChats: (mode?: string) =>
     req<Chat[]>(`/chats${mode ? `?mode=${mode}` : ''}`).then(withStringIds),
+  // Idea #22: поиск по истории диалогов — по названиям и по тексту
+  // сообщений. GET /chats?q= ищет только по названиям.
+  searchChats: (q: string, mode?: string, limit = 20) => {
+    const qs = new URLSearchParams({ q, limit: String(limit) })
+    if (mode) qs.set('mode', mode)
+    return req<ChatSearchResult[]>(`/chats/search?${qs.toString()}`).then(withStringIds)
+  },
   createChat: (mode: 'general' | 'lawyer', title?: string) =>
     req<Chat>('/chats', { method: 'POST', body: JSON.stringify({ mode, title }) }).then(withStringId),
   deleteChat: (id: string) => req(`/chats/${id}`, { method: 'DELETE' }),

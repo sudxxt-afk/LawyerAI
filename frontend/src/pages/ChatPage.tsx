@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ChevronUp, Download, MessageSquare, Paperclip, Pin, Plus, RotateCcw, Send, Square, X } from 'lucide-react'
-import { api, streamChatMessage, backendDownMessage, ApiError, type Chat, type ChatAttachment, type ChatMessage, type Source } from '../api'
+import { api, streamChatMessage, backendDownMessage, ApiError, type Chat, type ChatAttachment, type ChatMessage, type ChatSearchResult, type Source } from '../api'
 import { ChatMessageView, SourcesPanel } from '../components/chat'
 import { EmptyState, Modal } from '../components/ui'
 
@@ -27,6 +27,11 @@ export default function ChatPage({ mode }: Props) {
   const [depth, setDepth] = useState('deep')
   const [region, setRegion] = useState('')
   const [chatQuery, setChatQuery] = useState('')
+  // Idea #22: серверный поиск по истории — по названиям и по тексту
+  // сообщений. null = поиск не активен, показывается обычный список.
+  const [searchResults, setSearchResults] = useState<ChatSearchResult[] | null>(null)
+  const [searching, setSearching] = useState(false)
+  const searchSeqRef = useRef(0)
   const [confirmDelete, setConfirmDelete] = useState<Chat | null>(null)
   const [pending, setPending] = useState<ChatAttachment[]>([])
   const [uploading, setUploading] = useState(false)
@@ -77,6 +82,23 @@ export default function ChatPage({ mode }: Props) {
       })
       .catch(() => { /* keep the default */ })
   }, [])
+
+  // Idea #22: серверный поиск по истории диалогов (названия + текст
+  // сообщений). От 2 символов, с дебаунсом; короткие запросы ищут
+  // только по названиям локально, как раньше.
+  useEffect(() => {
+    const q = chatQuery.trim()
+    if (q.length < 2) { setSearchResults(null); setSearching(false); return }
+    setSearching(true)
+    const seq = ++searchSeqRef.current
+    const t = setTimeout(() => {
+      api.searchChats(q, mode)
+        .then((rows) => { if (seq === searchSeqRef.current) setSearchResults(rows) })
+        .catch(() => { if (seq === searchSeqRef.current) setSearchResults([]) })
+        .finally(() => { if (seq === searchSeqRef.current) setSearching(false) })
+    }, 300)
+    return () => clearTimeout(t)
+  }, [chatQuery, mode])
 
   useEffect(() => {
     if (!chatId) { setMessages([]); setSources([]); setHasMore(false); setNextBeforeId(null); setPending([]); return }
@@ -265,6 +287,26 @@ export default function ChatPage({ mode }: Props) {
           <div className="chat-list-items">
             {loading ? (
               <p className="muted small" style={{ padding: '0.5rem' }}>Загрузка чатов…</p>
+            ) : searchResults !== null ? (
+              searching ? (
+                <p className="muted small" style={{ padding: '0.5rem' }}>Идёт поиск…</p>
+              ) : searchResults.length === 0 ? (
+                <EmptyState icon={MessageSquare} title="Ничего не найдено">
+                  <p>По запросу «{chatQuery.trim()}» нет совпадений ни в названиях, ни в тексте диалогов.</p>
+                </EmptyState>
+              ) : searchResults.map((c) => (
+                <div key={c.id} style={{ display: 'flex', alignItems: 'center' }}>
+                  <button className={`chat-list-item${c.id === chatId ? ' active' : ''}`} onClick={() => { selectChat(c.id); setChatQuery('') }} style={{ textAlign: 'left' }}>
+                    <span style={{ display: 'block' }}>{c.title || 'Чат без названия'}</span>
+                    {c.matches[0] && (
+                      <span className="muted small" style={{ display: 'block', whiteSpace: 'normal' }}>{c.matches[0].snippet}</span>
+                    )}
+                    <span className="muted small">Совпадений: {c.match_count}</span>
+                  </button>
+                  <button className={`icon-btn${c.pinned ? ' active' : ''}`} title={c.pinned ? 'Открепить чат' : 'Закрепить чат'} aria-label={c.pinned ? 'Открепить чат' : 'Закрепить чат'} onClick={() => togglePin(c)}><Pin size={15} aria-hidden="true" /></button>
+                  <button className="icon-btn" title="Удалить чат" aria-label="Удалить чат" onClick={() => setConfirmDelete(c)}><X size={15} aria-hidden="true" /></button>
+                </div>
+              ))
             ) : chats.length === 0 ? (
               <EmptyState icon={MessageSquare} title="Чатов пока нет">
                 <p>Нажмите «Новый чат».</p>
