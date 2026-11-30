@@ -268,6 +268,14 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   `POST /api/billing/subscribe` (mock provider), `GET /api/billing/invoices`,
   `POST /api/billing/cancel-autorenew`, `GET /api/admin/stats`, `GET /api/admin/users`,
   `GET /api/admin/quality`, `GET /api/admin/audit`, `POST /api/export` (user data archive),
+  `POST /api/admin/backups` (admin only: encrypted DB snapshot, body `{passphrase}` 12–512 chars),
+  `GET /api/admin/backups`, `GET /api/admin/backups/{id}/download`,
+  `POST /api/admin/backups/{id}/restore` (SQLite only; Postgres → 501, restore via psql),
+  `DELETE /api/admin/backups/{id}`. Backups: `LAWBK1` + salt + Fernet token
+  (PBKDF2-HMAC-SHA256, 390k iterations); passphrase never stored; files in
+  BACKUP_DIR (default `backend/data/backups`, inside the Docker volume).
+  Restore replaces the whole DB with the snapshot — the backups table
+  itself reverts to the snapshot state. See IDEAS.md #27.
   `DELETE /api/account`. `DELETE /api/account` and 2FA setup require step-up
   proof (current password or a valid TOTP code in the request body).
 - Tariffs: free (10 lawyer req/day, 3 general/day? define: free 10 lawyer + 20 general /day,

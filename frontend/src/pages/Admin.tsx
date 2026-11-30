@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useParams } from 'react-router-dom'
-import { api, backendDownMessage, ApiError } from '../api'
+import { api, backendDownMessage, ApiError, type BackupMeta } from '../api'
 import { useToasts, ToastHost } from '../components/ui'
 
 const TABS = [
@@ -12,6 +12,7 @@ const TABS = [
   { id: 'sources', label: 'Источники' },
   { id: 'templates', label: 'Шаблоны' },
   { id: 'tariffs', label: 'Тарифы' },
+  { id: 'backups', label: 'Бэкапы' },
 ]
 
 // Whitelist as it is in the backend code (search.py): 24 domains.
@@ -55,6 +56,9 @@ export default function Admin() {
   const [models, setModels] = useState({ lawyer_model: '', cheap_model: '', lawyer_temperature: 0.25, general_temperature: 0.7 })
   const [tariffsEdit, setTariffsEdit] = useState<Record<string, { price: number; lawyer_per_day: number; docs_per_month: number }>>({})
   const [templateCount, setTemplateCount] = useState<number | null>(null)
+  const [backups, setBackups] = useState<BackupMeta[]>([])
+  const [backupsLoaded, setBackupsLoaded] = useState(false)
+  const [backupPass, setBackupPass] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [promptName, setPromptName] = useState('')
@@ -112,6 +116,50 @@ export default function Admin() {
     }
     catch (err) { push(err instanceof ApiError ? err.message : backendDownMessage()) }
     finally { setHealthRefreshing(false) }
+  }
+
+  // Encrypted DB backups (IDEAS.md #27): loaded lazily when the tab
+  // opens. The passphrase is typed here for every create/restore and
+  // is never stored — lose it and the backup cannot be decrypted.
+  useEffect(() => {
+    if (section !== 'backups' || backupsLoaded) return
+    api.listBackups()
+      .then((list) => { setBackups(list); setBackupsLoaded(true) })
+      .catch((err) => push(err instanceof ApiError ? err.message : backendDownMessage()))
+  }, [section]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const createBackup = async () => {
+    if (backupPass.length < 12) { push('Парольная фраза — минимум 12 символов.'); return }
+    try {
+      const created = await api.createBackup(backupPass)
+      setBackups((prev) => [created, ...prev])
+      push('Бэкап создан и зашифрован. Сохраните парольную фразу — без неё файл не восстановить.')
+    }
+    catch (err) { push(err instanceof ApiError ? err.message : backendDownMessage()) }
+  }
+  const downloadBackup = async (b: BackupMeta) => {
+    try { await api.downloadBackup(b); push('Зашифрованный файл бэкапа скачан.') }
+    catch (err) { push(err instanceof ApiError ? err.message : backendDownMessage()) }
+  }
+  const restoreBackup = async (b: BackupMeta) => {
+    if (backupPass.length < 12) { push('Введите парольную фразу этого бэкапа (минимум 12 символов).'); return }
+    if (!window.confirm(`Восстановить базу из бэкапа ${b.filename}? Текущие данные заменятся снимком на момент бэкапа.`)) return
+    try {
+      const res = await api.restoreBackup(b.id, backupPass)
+      push(`База восстановлена из бэкапа. ${res.note}`)
+      const list = await api.listBackups()
+      setBackups(list)
+    }
+    catch (err) { push(err instanceof ApiError ? err.message : backendDownMessage()) }
+  }
+  const deleteBackup = async (b: BackupMeta) => {
+    if (!window.confirm(`Удалить бэкап ${b.filename}? Файл и запись удалятся безвозвратно.`)) return
+    try {
+      await api.deleteBackup(b.id)
+      setBackups((prev) => prev.filter((x) => x.id !== b.id))
+      push('Бэкап удалён.')
+    }
+    catch (err) { push(err instanceof ApiError ? err.message : backendDownMessage()) }
   }
 
   const savePrompt = async () => {
@@ -290,6 +338,30 @@ export default function Admin() {
               ))}
               <button className="btn" onClick={saveTariffs}>Сохранить тарифы</button>
               <p style={{ marginTop: '0.75rem' }}><a href="/pricing">Открыть страницу тарифов</a></p>
+            </div>
+          )}
+          {section === 'backups' && (
+            <div className="card" style={{ maxWidth: 720 }}>
+              <h3>Резервные копии базы</h3>
+              <p className="muted small">Зашифрованный снимок всей базы (пользователи, чаты, документы). Парольная фраза вводится при каждом создании и восстановлении и нигде не хранится: потеряли фразу — бэкап не восстановить. Восстановление заменяет текущую базу снимком; запись этого бэкапа после этого может исчезнуть из списка (таблица бэкапов тоже возвращается к снимку), файл на диске сохраняется.</p>
+              <div className="field"><label htmlFor="bk-pass">Парольная фраза (минимум 12 символов)</label>
+                <input id="bk-pass" className="input" type="password" value={backupPass} onChange={(e) => setBackupPass(e.target.value)} autoComplete="off" /></div>
+              <button className="btn" onClick={createBackup}>Создать бэкап</button>
+              {backups.length === 0 ? <p className="muted" style={{ marginTop: '1rem' }}>Бэкапов пока нет.</p> : (
+                <table className="table" style={{ marginTop: '1rem' }}><thead><tr><th>Файл</th><th>Размер</th><th>Создан</th><th></th></tr></thead>
+                <tbody>{backups.map((b) => (
+                  <tr key={b.id}>
+                    <td className="small">{b.filename}<div className="small muted">{b.db_kind} · sha256 {b.sha256.slice(0, 12)}…</div></td>
+                    <td className="small">{(b.size_bytes / 1024).toFixed(1)} КБ</td>
+                    <td className="small">{new Date(b.created_at).toLocaleString('ru-RU')}</td>
+                    <td style={{ whiteSpace: 'nowrap' }}>
+                      <button className="btn btn-sm" onClick={() => downloadBackup(b)}>Скачать</button>{' '}
+                      <button className="btn btn-sm" onClick={() => restoreBackup(b)}>Восстановить</button>{' '}
+                      <button className="btn btn-ghost btn-sm" onClick={() => deleteBackup(b)}>Удалить</button>
+                    </td>
+                  </tr>
+                ))}</tbody></table>
+              )}
             </div>
           )}
         </>
