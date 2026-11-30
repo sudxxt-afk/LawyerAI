@@ -94,3 +94,15 @@ def ensure_schema():
         except Exception:
             logger.warning("schema: widening totp/code_hash failed",
                            exc_info=True)
+    # Idea #23: FTS5 index over chat messages (app/chat_fts.py).
+    # Idempotent, SQLite-only, never raises; on Postgres or with
+    # LAWYERAI_DISABLE_FTS5 it is a no-op and chat search falls back
+    # to the casefold scan. Local import: db must not import app
+    # modules at module level (import cycle via models).
+    try:
+        from .chat_fts import ensure_messages_fts
+
+        ensure_messages_fts(engine)
+    except Exception:
+        logger.warning("schema: messages_fts ensure failed",
+                       exc_info=True)
