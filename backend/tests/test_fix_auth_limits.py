@@ -474,8 +474,11 @@ def test_blocked_login_does_not_rehash(client):
 
 def test_rate_limit_429_carries_cors_headers(client, monkeypatch):
     import app.main as main
+    from app.rate_store import reset_rate_store
 
-    main._RATE.clear()
+    # Drop the process-wide store so the limiter starts empty
+    # (IDEAS.md #28: the old main._RATE dict is gone).
+    reset_rate_store()
     monkeypatch.setattr(main, "GLOBAL_LIMIT", (1, 60))
     origin = {"Origin": "http://localhost:5173"}
     r = client.get("/api/auth/me", headers=origin)

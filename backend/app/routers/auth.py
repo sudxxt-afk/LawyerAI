@@ -1,6 +1,7 @@
 """Auth endpoints (API contract) with C-01/C-05 hardening.
 
-- Lockout: 5 failed logins (same IP+email) -> block 15 min (in-memory).
+- Lockout: 5 failed logins (same IP+email) -> block 15 min
+  (Redis-backed via rate_store, in-memory fallback; IDEAS.md #28).
 - Password policy: 8..72 bytes, common passwords rejected.
 - Reset codes: sha256 hash in DB, TTL 10 min, max 5 attempts, one active.
 - 2FA: TOTP (pyotp) + one-time backup codes (hashed).
@@ -8,7 +9,6 @@
 - Cookie: HttpOnly SameSite=Lax access-token cookie + token in body.
 - Password change / DELETE session -> revoke ALL user sessions.
 """
-import time
 from datetime import datetime, timedelta, timezone
 
 import pyotp
@@ -24,11 +24,13 @@ from ..db import get_db
 from ..deps import (COOKIE_NAME, _token_from_request, audit, bearer,
                     get_current_user)
 from ..models import PasswordReset, Session as DbSession, User
+from ..rate_store import get_rate_store
 
 router = APIRouter(tags=["auth"])
 
-# --- in-memory login lockout: (ip, email) -> {"fails": int, "blocked_until": float}
-_LOGIN_ATTEMPTS = {}
+# --- login lockout (IDEAS.md #28): counters live in the shared rate
+# store (Redis when configured, in-memory fallback). One store key per
+# (ip, email); the store derives the fails counter and the blocked flag.
 LOCKOUT_AFTER = 5
 LOCKOUT_SECONDS = 900  # 15 min
 
@@ -44,20 +46,19 @@ def _lockout_key(ip: str, email: str) -> str:
 
 
 def _is_blocked(ip: str, email: str) -> bool:
-    rec = _LOGIN_ATTEMPTS.get(_lockout_key(ip, email))
-    return bool(rec and rec["blocked_until"] > time.time())
+    return get_rate_store().is_blocked(_lockout_key(ip, email))
 
 
 def _record_fail(ip: str, email: str):
+    store = get_rate_store()
     key = _lockout_key(ip, email)
-    rec = _LOGIN_ATTEMPTS.setdefault(key, {"fails": 0, "blocked_until": 0})
-    rec["fails"] += 1
-    if rec["fails"] >= LOCKOUT_AFTER:
-        rec["blocked_until"] = time.time() + LOCKOUT_SECONDS
+    fails = store.record_fail(key, LOCKOUT_SECONDS)
+    if fails >= LOCKOUT_AFTER:
+        store.set_blocked(key, LOCKOUT_SECONDS)
 
 
 def _clear_fails(ip: str, email: str):
-    _LOGIN_ATTEMPTS.pop(_lockout_key(ip, email), None)
+    get_rate_store().clear(_lockout_key(ip, email))
 
 
 def _email_str(v: str) -> str:

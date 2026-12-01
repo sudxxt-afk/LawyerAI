@@ -49,6 +49,7 @@ python-dotenv==1.2.4
 python-jose==3.5.0
 python-multipart==0.0.34
 PyYAML==6.0.4
+redis==8.2.0
 reportlab==5.1.2
 rsa==4.9.1
 six==1.17.0
