@@ -58,6 +58,11 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   `POST /api/chats/{id}/messages/{mid}/retry`,
   `GET /api/chats/{id}/messages/{mid}/stream?offset=0` (SSE resume). Message object:
   `{id, role, content, sources:[{act,article,part,edition_date,url,title}], model, tokens, rating, created_at}`.
+  Prompt-injection guard (IDEAS.md #29): a message that tries to override
+  the system prompt (ignore/forget instructions, reveal the system prompt,
+  developer/DAN mode, drop the filters) is rejected with 422 and a plain
+  message, is never persisted and does not consume the daily request quota;
+  only the message text is scanned, never attachment content.
   Lawyer-mode messages also carry `retrieval: {mode: "hybrid"|"hybrid_no_rerank"|"tfidf"|"unavailable",
   degraded: bool, embeddings: bool, reranker: bool, hyde: bool}` (on the POST JSON and on the SSE
   `done` event); UI should show a degraded indicator when `degraded` is true.
