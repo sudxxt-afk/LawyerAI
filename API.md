@@ -51,12 +51,14 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   иска там, где нужна, неверный плательщик → 422. Мобильного экрана
   нет — API готов для будущего экрана. Реализация: `backend/app/gosposhlina.py`
   + `backend/app/routers/gosposhlina.py`, страница `/app/gosposhlina`.
-- Chats: `GET/POST /api/chats?mode=general|lawyer`, `GET/PATCH/DELETE /api/chats/{id}`,
+- Chats: `GET/POST /api/chats?mode=general|lawyer&case_id=…`, `GET/PATCH/DELETE /api/chats/{id}`,
   `GET /api/chats/{id}/export-pdf` (whole consultation as PDF, owner only — IDEA #18),
   `POST /api/chats/{id}/pin`, `POST /api/chats/{id}/messages` (SSE stream),
   `GET /api/chats/{id}/messages?limit=20&before_id=…`, `POST /api/chats/{id}/messages/{mid}/rate`,
   `POST /api/chats/{id}/messages/{mid}/retry`,
-  `GET /api/chats/{id}/messages/{mid}/stream?offset=0` (SSE resume). Message object:
+  `GET /api/chats/{id}/messages/{mid}/stream?offset=0` (SSE resume). Chat object
+  carries `case_id` (null = no case, IDEAS.md #30); `POST /api/chats` accepts
+  an optional `case_id` to create the chat inside a case. Message object:
   `{id, role, content, sources:[{act,article,part,edition_date,url,title}], model, tokens, rating, created_at}`.
   Lawyer-mode messages also carry `retrieval: {mode: "hybrid"|"hybrid_no_rerank"|"tfidf"|"unavailable",
   degraded: bool, embeddings: bool, reranker: bool, hyde: bool}` (on the POST JSON and on the SSE
@@ -107,16 +109,28 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   if FTS5 is unavailable, kill-switch `LAWYERAI_DISABLE_FTS5=1`). Seed real texts: ГК ст. 309, 310, 421, 450.1, 782;
   ТК ст. 80, 81, 178; ЗоЗПП ст. 17, 25, 28, 32; ГПК ст. 29; КоАП ст. 5.27; НК/ЖК excerpts.
 - Contracts: `GET /api/templates` (500 templates), `GET /api/templates/{slug}`,
-  `POST /api/documents` {template_slug, answers}, `GET /api/documents`,
+  `POST /api/documents` {template_slug, answers, case_id?}, `GET /api/documents?case_id=…`,
   `GET /api/documents/{id}`, `PATCH /api/documents/{id}` (new version),
   `GET /api/documents/{id}/download?format=docx|pdf`, `DELETE /api/documents/{id}` (trash),
   `POST /api/documents/{id}/restore`, `POST /api/documents/{id}/duplicate`.
+  Document object carries `case_id` (null = no case, IDEAS.md #30).
   PATCH title-only contract: sending only `{"title": "..."}` renames the
   document without minting a new version, regenerating files, or consuming
   the docs limit. PATCH with answers keeps the old behavior (validate, new
   version, regenerate, limit check). PATCH with neither title nor answers → 400.
   Templates in `backend/templates/*.json`: `{slug, title, category, version, fields:[{key,label,type,required,placeholder,hint,validation}], clauses:[{id,title,text,condition?}], variables}`.
   DOCX via python-docx, PDF via reportlab.
+- Cases (folders, IDEAS.md #30): `GET/POST /api/cases` (create: `{title?, color?}` —
+  empty title becomes «Новое дело», `color` is `""` or a `#RRGGBB` hex code, else 422),
+  `GET/PATCH/DELETE /api/cases/{id}`, `POST /api/cases/{id}/chats/{chat_id}` and
+  `DELETE /api/cases/{id}/chats/{chat_id}` (bind/unbind a chat),
+  `POST /api/cases/{id}/documents/{doc_id}` and `DELETE /api/cases/{id}/documents/{doc_id}`
+  (bind/unbind a document). Case object: `{id, title, color, chats_count, documents_count,
+  created_at, updated_at}`. Deleting a case only unbinds its chats and documents
+  (`case_id` → null) — nothing inside is deleted. Lists filter by case:
+  `GET /api/chats?case_id=…`, `GET /api/documents?case_id=…`. Owner-only throughout:
+  a foreign case or object is 404. All case mutations are audit-logged
+  (`case.create/update/delete/bind_chat/unbind_chat/bind_document/unbind_document`).
   Russian sum-in-words: `backend/app/num2words_ru.py` with tests.
 - Review: `POST /api/review/upload` (docx/pdf/txt upload → text extract;
   Upload writes nothing to `backend/uploads/` anymore (parsed from memory); DOCX decompression
