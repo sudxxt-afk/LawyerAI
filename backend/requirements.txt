@@ -9,7 +9,7 @@ bcrypt>=5.0
 argon2-cffi>=25.1.0
 python-multipart>=0.0.34
 python-docx>=1.1
-reportlab>=4.2
+reportlab>=5.1.2
 # Rate limits + login lockout in Redis (IDEAS.md #3/#28); without a
 # server the app falls back to in-memory counters.
 redis>=8.2.0
