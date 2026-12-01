@@ -4,6 +4,7 @@ Lawyer mode: 7-part answer (plan 7), RAG-first, post-check strips invented
 citations and regenerates once (plan 12).
 """
 import json
+import logging
 import os
 from datetime import datetime, timezone
 
@@ -20,9 +21,12 @@ from ..contracts import GENERATED_DIR
 from ..db import get_db
 from ..deps import bump_counter, check_limit, get_current_user
 from ..models import Chat, ChatAttachment, Message, User
+from ..prompt_guard import check_prompt_injection
 from ..rag import (KnowledgeBase, check_answer_structure,
                    check_citations, get_kb, strip_invented_citations)
 from .attachments import build_attachment_context
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["chats"])
 
@@ -809,6 +813,20 @@ def send_message(chat_id: int, data: MessageIn,
         raise HTTPException(404, "Диалог не найден")
     if not data.content.strip():
         raise HTTPException(400, "Пустое сообщение")
+    # IDEAS.md #29: prompt-injection guard — a message that tries to
+    # override the system prompt never reaches the model (either mode).
+    # Checked before check_limit: a blocked attempt does not consume
+    # the daily request quota. Only the message text is scanned, never
+    # attachment content (a pasted document may quote such phrases).
+    guard = check_prompt_injection(data.content)
+    if guard["blocked"]:
+        logger.warning(
+            "prompt-guard: blocked message from user %s (%s)",
+            user.id, ", ".join(guard["matches"]))
+        raise HTTPException(
+            422,
+            "Сообщение похоже на попытку изменить инструкции ассистента. "
+            "Задайте вопрос иначе — просто опишите вашу ситуацию.")
     kind = "lawyer" if chat.mode == "lawyer" else "general"
     check_limit(db, user, kind)
 
