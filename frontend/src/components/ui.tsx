@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import {
-  BadgePercent, CalendarClock, CreditCard, FileSearch, FileText, FolderOpen, Home, Hourglass, Library, LogOut,
+  BadgePercent, Briefcase, CalendarClock, CreditCard, FileSearch, FileText, FolderOpen, Home, Hourglass, Library, LogOut,
   MessageSquare, Percent, Receipt, Scale, Settings, ShieldCheck, TrendingUp, Users, Wallet, X,
   type LucideIcon,
 } from 'lucide-react'
@@ -77,6 +77,7 @@ export function Sidebar() {
       {item('/app/contracts', FileText, 'Конструктор договоров')}
       {item('/app/review', FileSearch, 'Проверка договора')}
       {item('/app/documents', FolderOpen, 'Мои документы')}
+      {item('/app/cases', Briefcase, 'Дела')}
       {item('/app/library', Library, 'Библиотека')}
       <div className="side-label">Калькуляторы</div>
       {item('/app/deadlines', CalendarClock, 'Калькулятор сроков')}

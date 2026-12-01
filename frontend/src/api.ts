@@ -69,6 +69,8 @@ export interface Chat {
   title: string
   mode: 'general' | 'lawyer'
   pinned?: boolean
+  // Idea #36: папка-дело, к которому привязан диалог (null — без дела).
+  case_id?: number | null
   created_at?: string
   updated_at?: string
 }
@@ -146,6 +148,20 @@ export interface DocItem {
   updated_at?: string
   version: number
   status: string
+  // Idea #36: папка-дело, к которому привязан документ (null — без дела).
+  case_id?: number | null
+}
+
+/** Папка-дело (IDEAS.md #30): группа диалогов и документов по одному
+ *  вопросу. Счётчики — из ответа backend (GET /cases). */
+export interface CaseItem {
+  id: string
+  title: string
+  color: string
+  chats_count: number
+  documents_count: number
+  created_at?: string
+  updated_at?: string
 }
 
 export interface Tariff {
@@ -754,8 +770,13 @@ export const api = {
   deleteSession: (id: string) => req(`/auth/sessions/${id}`, { method: 'DELETE' }),
   logout: () => req('/auth/logout', { method: 'POST' }).catch(() => undefined),
 
-  listChats: (mode?: string) =>
-    req<Chat[]>(`/chats${mode ? `?mode=${mode}` : ''}`).then(withStringIds),
+  listChats: (mode?: string, caseId?: number) => {
+    const qs = new URLSearchParams()
+    if (mode) qs.set('mode', mode)
+    if (caseId !== undefined) qs.set('case_id', String(caseId))
+    const s = qs.toString()
+    return req<Chat[]>(`/chats${s ? `?${s}` : ''}`).then(withStringIds)
+  },
   // Idea #22: поиск по истории диалогов — по названиям и по тексту
   // сообщений. GET /chats?q= ищет только по названиям.
   searchChats: (q: string, mode?: string, limit = 20) => {
@@ -817,6 +838,42 @@ export const api = {
     URL.revokeObjectURL(url)
   },
 
+  // Cases (IDEAS.md #30 — API, #34 — экспорт дела в PDF, #36 — экран
+  // папок-дел в вебе): группировка диалогов и документов по вопросу.
+  // Удаление дела только отвязывает содержимое — диалоги и документы
+  // не удаляются; это гарантирует backend, страница лишь показывает
+  // подтверждение с этим текстом.
+  listCases: () => req<CaseItem[]>('/cases').then(withStringIds),
+  getCase: (id: string) => req<CaseItem>(`/cases/${id}`).then(withStringId),
+  createCase: (title: string, color?: string) =>
+    req<CaseItem>('/cases', { method: 'POST', body: JSON.stringify({ title, color: color ?? '' }) }).then(withStringId),
+  updateCase: (id: string, body: { title?: string; color?: string }) =>
+    req<CaseItem>(`/cases/${id}`, { method: 'PATCH', body: JSON.stringify(body) }).then(withStringId),
+  deleteCase: (id: string) => req(`/cases/${id}`, { method: 'DELETE' }),
+  bindChatToCase: (caseId: string, chatId: string) =>
+    req(`/cases/${caseId}/chats/${chatId}`, { method: 'POST' }),
+  unbindChatFromCase: (caseId: string, chatId: string) =>
+    req(`/cases/${caseId}/chats/${chatId}`, { method: 'DELETE' }),
+  bindDocumentToCase: (caseId: string, docId: string) =>
+    req(`/cases/${caseId}/documents/${docId}`, { method: 'POST' }),
+  unbindDocumentFromCase: (caseId: string, docId: string) =>
+    req(`/cases/${caseId}/documents/${docId}`, { method: 'DELETE' }),
+  // Case export to PDF (IDEAS.md #34): всё дело — консультации с
+  // источниками и список документов — одним PDF. Тот же blob-download
+  // паттерн, что у exportChatPdf.
+  exportCasePdf: async (id: string) => {
+    const res = await fetchWithAuth((headers) =>
+      fetch(`${API_BASE}/cases/${id}/export-pdf`, { method: 'GET', headers, credentials: 'include' }))
+    if (!res.ok) throw await rawError(res)
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `case_${id}_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.pdf`
+    document.body.appendChild(a); a.click(); a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  },
+
   listTemplates: (params?: { q?: string; category?: string; sort?: 'popular' | 'new' | 'name'; signal?: AbortSignal }) => {
     const qs = new URLSearchParams()
     if (params?.q) qs.set('q', params.q)
@@ -842,7 +899,8 @@ export const api = {
     req<DeadlineResult>('/deadlines/calculate', { method: 'POST', body: JSON.stringify({ kind, event_date }) }),
   createDocument: (template_slug: string, answers: Record<string, string>) =>
     req<DocItem>('/documents', { method: 'POST', body: JSON.stringify({ template_slug, answers }) }).then(withStringId),
-  listDocuments: () => req<DocItem[]>('/documents').then(withStringIds),
+  listDocuments: (caseId?: number) =>
+    req<DocItem[]>(caseId !== undefined ? `/documents?case_id=${caseId}` : '/documents').then(withStringIds),
   patchDocument: (id: string, body: Record<string, unknown>) =>
     req<DocItem>(`/documents/${id}`, { method: 'PATCH', body: JSON.stringify(body) }).then(withStringId),
   /** Переименование документа (H4): контракт с backend — PATCH

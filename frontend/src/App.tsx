@@ -12,6 +12,7 @@ const CategoryPage = lazy(() => import('./pages/Contracts').then((m) => ({ defau
 const Constructor = lazy(() => import('./pages/Constructor'))
 const Review = lazy(() => import('./pages/Review'))
 const Documents = lazy(() => import('./pages/Documents'))
+const Cases = lazy(() => import('./pages/Cases'))
 const Library = lazy(() => import('./pages/Library'))
 const Deadlines = lazy(() => import('./pages/Deadlines'))
 const Interest395 = lazy(() => import('./pages/Interest395'))
@@ -84,6 +85,7 @@ function App() {
           <Route path="/app/review" element={<Suspense fallback={<PageLoading />}><Review /></Suspense>} />
           <Route path="/app/gosposhlina" element={<Suspense fallback={<PageLoading />}><Gosposhlina /></Suspense>} />
           <Route path="/app/documents" element={<Suspense fallback={<PageLoading />}><Documents /></Suspense>} />
+          <Route path="/app/cases" element={<Suspense fallback={<PageLoading />}><Cases /></Suspense>} />
           <Route path="/app/library" element={<Suspense fallback={<PageLoading />}><Library /></Suspense>} />
           <Route path="/app/deadlines" element={<Suspense fallback={<PageLoading />}><Deadlines /></Suspense>} />
           <Route path="/app/interest-395" element={<Suspense fallback={<PageLoading />}><Interest395 /></Suspense>} />
