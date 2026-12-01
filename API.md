@@ -149,6 +149,10 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
 - Review: `POST /api/review/upload` (docx/pdf/txt upload → text extract;
   Upload writes nothing to `backend/uploads/` anymore (parsed from memory); DOCX decompression
   bounded (50 MB / 1000 entries); PDF page limit 200 enforced before parsing.
+  When ClamAV is enabled (IDEAS.md #32, `CLAMAV_ENABLED=true`), the upload is scanned
+  by clamd before parsing: infected → 422 with the signature name, dead daemon → 503
+  (fail-closed); the same gate covers chat attachments
+  (`POST /api/chats/{id}/attachments`). Disabled by default — no daemon needed.
   optional form field `template_slug` — reference template for clause-diff,
   see below), `GET /api/review/{id}` returns
   `{score, risks:[{clause, risk, level, norm:{act,article}, suggestion}],
