@@ -104,6 +104,26 @@ SMTP_USE_TLS = os.environ.get("SMTP_USE_TLS", "true").lower() == "true"
 # part after '@' (see rate_store._try_redis_store).
 REDIS_URL = os.environ.get("REDIS_URL", "")
 
+# ClamAV (IDEAS.md #4/#32): antivirus scan of uploads. Disabled by
+# default — uploads behave as before and no daemon is contacted.
+# Enable with CLAMAV_ENABLED=true and a running clamd: locally the
+# packaged daemon (TCP 127.0.0.1:3310 or its unix socket
+# /run/clamav/clamd.ctl), in docker-compose the `clamav` service
+# behind the `antivirus` profile (host `clamav`, port 3310).
+# CLAMAV_SOCKET, when set, wins over CLAMAV_HOST/CLAMAV_PORT.
+# When enabled but the daemon is down, uploads fail closed (503).
+CLAMAV_ENABLED = os.environ.get("CLAMAV_ENABLED", "false").lower() == "true"
+CLAMAV_HOST = os.environ.get("CLAMAV_HOST", "127.0.0.1")
+try:
+    CLAMAV_PORT = int(os.environ.get("CLAMAV_PORT", "3310") or 3310)
+except ValueError:
+    CLAMAV_PORT = 3310
+CLAMAV_SOCKET = os.environ.get("CLAMAV_SOCKET", "")
+try:
+    CLAMAV_TIMEOUT_S = float(os.environ.get("CLAMAV_TIMEOUT_S", "30") or 30)
+except ValueError:
+    CLAMAV_TIMEOUT_S = 30.0
+
 # IPs of reverse proxies allowed to set X-Forwarded-For (H-NEW-2).
 # Empty by default: X-Forwarded-For is then ignored entirely and the
 # direct TCP peer (request.client.host) is used for rate limits and
