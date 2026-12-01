@@ -13,6 +13,7 @@ from ..db import get_db
 from ..deps import check_and_bump, get_current_user
 from ..document_search import search_documents, tokenize_query
 from ..models import Document, DocumentVersion, Template, User
+from ..version_diff import diff_answers, diff_clauses, extract_docx_text
 from ..num2words_ru import sum_to_words
 from ..validation import (validate_date, validate_email, validate_inn,
                           validate_passport, validate_phone, validate_snils,
@@ -264,6 +265,45 @@ def get_document(doc_id: int, user: User = Depends(get_current_user),
     if versions:
         out["answers"] = json.loads(versions[-1].answers_json or "{}")
     return out
+
+
+@router.get("/documents/{doc_id}/versions/diff")
+def diff_document_versions(doc_id: int, from_v: int, to_v: int,
+                           user: User = Depends(get_current_user),
+                           db: Session = Depends(get_db)):
+    """Idea #35: what changed between two versions of one document.
+
+    Answers-level diff always works (stored as JSON); clause-level diff
+    of the rendered text needs both generated .docx files on disk — if
+    one is gone the endpoint still answers, with
+    text_diff_available=False. Someone else's document is 404 (IDOR,
+    same as the other document endpoints).
+    """
+    doc = db.query(Document).filter_by(id=doc_id, user_id=user.id).first()
+    if not doc:
+        raise HTTPException(404, "Документ не найден")
+    versions = {v.version: v for v in
+                db.query(DocumentVersion).filter_by(document_id=doc.id).all()}
+    if from_v not in versions or to_v not in versions:
+        raise HTTPException(404, "Версия не найдена")
+    old = json.loads(versions[from_v].answers_json or "{}")
+    new = json.loads(versions[to_v].answers_json or "{}")
+    answers = diff_answers(old, new)
+    old_text = extract_docx_text(versions[from_v].docx_path)
+    new_text = extract_docx_text(versions[to_v].docx_path)
+    available = bool(old_text and new_text)
+    # Clause titles come from the template: build_docx writes each
+    # title as its own Heading-2 paragraph, so the rendered text has no
+    # numbering to split on. Unknown template -> numbered fallback.
+    titles = None
+    template = _load_template(db, doc.template_slug)
+    if template:
+        titles = [c.get("title", "") for c in template.get("clauses", [])]
+    clauses = (diff_clauses(old_text, new_text, titles)
+               if available else None)
+    return {"document_id": doc.id, "from_version": from_v,
+            "to_version": to_v, "answers": answers,
+            "clauses": clauses, "text_diff_available": available}
 
 
 @router.patch("/documents/{doc_id}")
