@@ -191,8 +191,8 @@ export default function ChatPage({ mode }: Props) {
     setPending((prev) => prev.filter((a) => a.id !== att.id))
   }
 
-  const send = async () => {
-    const text = input.trim()
+  const send = async (textOverride?: string) => {
+    const text = (textOverride ?? input).trim()
     if (!text || streaming) return
     setError('')
     let id = chatId
@@ -349,7 +349,7 @@ export default function ChatPage({ mode }: Props) {
             )}
             {messages.map((m) => (
               <div key={m.id}>
-                <ChatMessageView msg={m} chatId={chatId || ''} />
+                <ChatMessageView msg={m} chatId={chatId || ''} onAsk={(t) => send(t)} />
                 {m.role === 'assistant' && m.content && (
                   <button className="btn btn-ghost btn-sm" style={{ marginTop: '0.25rem' }} onClick={() => retry(m.id)} disabled={streaming}><RotateCcw size={14} aria-hidden="true" /> Повторить ответ</button>
                 )}
@@ -401,7 +401,7 @@ export default function ChatPage({ mode }: Props) {
               {streaming ? (
                 <button className="btn btn-danger" onClick={() => abortRef.current?.abort()}><Square size={14} aria-hidden="true" /> Стоп</button>
               ) : (
-                <button className="btn" onClick={send} disabled={!input.trim()}><Send size={15} aria-hidden="true" /> Отправить</button>
+                <button className="btn" onClick={() => send()} disabled={!input.trim()}><Send size={15} aria-hidden="true" /> Отправить</button>
               )}
             </div>
             <p className="small muted" style={{ margin: '0.5rem 0 0' }}>

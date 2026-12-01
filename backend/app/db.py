@@ -67,7 +67,9 @@ def ensure_schema():
         for col, ddl in (
                 ("quality_status", "quality_status VARCHAR(20) DEFAULT ''"),
                 ("quality_note", "quality_note TEXT DEFAULT ''"),
-                ("quality_reviewed_at", "quality_reviewed_at TIMESTAMP NULL")):
+                ("quality_reviewed_at", "quality_reviewed_at TIMESTAMP NULL"),
+                # Idea #33: follow-up suggestions stored on the answer.
+                ("suggestions_json", "suggestions_json TEXT DEFAULT '[]'")):
             if col not in msg_cols:
                 with engine.begin() as conn:
                     conn.execute(text(f"ALTER TABLE messages ADD COLUMN {ddl}"))

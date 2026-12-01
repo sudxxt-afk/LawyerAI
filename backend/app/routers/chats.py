@@ -24,6 +24,7 @@ from ..models import Chat, ChatAttachment, Message, User
 from ..prompt_guard import check_prompt_injection
 from ..rag import (KnowledgeBase, check_answer_structure,
                    check_citations, get_kb, strip_invented_citations)
+from ..suggestions import follow_up_suggestions
 from .attachments import build_attachment_context
 
 logger = logging.getLogger(__name__)
@@ -82,9 +83,15 @@ def _msg_out(m: Message, attachments: list | None = None) -> dict:
         sources = json.loads(m.sources_json or "[]")
     except ValueError:
         sources = []
+    try:
+        suggestions = json.loads(m.suggestions_json or "[]")
+    except ValueError:
+        suggestions = []
+    if not isinstance(suggestions, list):
+        suggestions = []
     return {"id": m.id, "role": m.role, "content": m.content,
             "sources": sources, "model": m.model, "tokens": m.tokens,
-            "rating": m.rating,
+            "rating": m.rating, "suggestions": suggestions,
             "attachments": attachments or [],
             "created_at": m.created_at.isoformat() if m.created_at else None}
 
@@ -921,10 +928,15 @@ def send_message(chat_id: int, data: MessageIn,
             usage[key] = usage.get(key, 0) + title_usage.get(key, 0)
         cost = round(cost + title_cost, 6)
 
+    # Idea #33: follow-up suggestions, derived from the answer's own
+    # cited sources — no extra model call, same in mock and real mode.
+    suggestions = follow_up_suggestions(sources, kind)
     user_msg = Message(chat_id=chat.id, role="user", content=data.content,
                        client_msg_id=data.client_msg_id or "")
     assistant = Message(chat_id=chat.id, role="assistant", content=answer,
                         sources_json=json.dumps(sources, ensure_ascii=False),
+                        suggestions_json=json.dumps(suggestions,
+                                                    ensure_ascii=False),
                         model=model, tokens=usage.get("total_tokens", len(answer.split())))
     db.add(user_msg)
     db.flush()  # user_msg.id is needed to link the attachments below
@@ -1020,6 +1032,9 @@ def retry_message(chat_id: int, mid: int,
         cost = 0.0
     msg.content = answer
     msg.sources_json = json.dumps(sources, ensure_ascii=False)
+    # Idea #33: a retried answer gets fresh suggestions for its sources.
+    msg.suggestions_json = json.dumps(
+        follow_up_suggestions(sources, kind), ensure_ascii=False)
     msg.tokens = usage.get("total_tokens", len(answer.split()))
     db.commit()
     bump_counter(db, user.id, kind, tokens=msg.tokens, cost_usd=cost)

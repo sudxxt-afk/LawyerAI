@@ -59,7 +59,7 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   `GET /api/chats/{id}/messages/{mid}/stream?offset=0` (SSE resume). Chat object
   carries `case_id` (null = no case, IDEAS.md #30); `POST /api/chats` accepts
   an optional `case_id` to create the chat inside a case. Message object:
-  `{id, role, content, sources:[{act,article,part,edition_date,url,title}], model, tokens, rating, created_at}`.
+  `{id, role, content, sources:[{act,article,part,edition_date,url,title}], model, tokens, rating, suggestions:[...], created_at}`.
   Prompt-injection guard (IDEAS.md #29): a message that tries to override
   the system prompt (ignore/forget instructions, reveal the system prompt,
   developer/DAN mode, drop the filters) is rejected with 422 and a plain
@@ -331,7 +331,7 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   `/admin/*`, `/privacy`, `/terms`, `/offer`, `*` 404.
 - Design tokens in `src/theme.css` (colors above). Logo from `public/logo.webp`
   (copy from ../../assets/logo.webp). Chat UI: sources panel right (lawyer mode),
-  streaming, stop/retry, copy, rating. Constructor: steps + live A4 preview.
+  streaming, stop/retry, copy, rating, follow-up suggestion chips (#33).
 - API client `src/api.ts` hitting same endpoints above; auth via HttpOnly Secure
   SameSite=Lax cookie set by the backend (not localStorage). `COOKIE_SECURE`
   defaults to `true` when `ENV=prod`.
