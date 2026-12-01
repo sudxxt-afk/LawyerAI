@@ -53,6 +53,15 @@ def ensure_schema():
                     "ALTER TABLE messages ADD COLUMN "
                     "client_msg_id VARCHAR(64) DEFAULT ''"))
             logger.info("schema: added messages.client_msg_id")
+        # IDEAS.md #30: case_id on chats/documents — pre-existing DBs
+        # lack the columns, and every chat/document query would fail.
+        for table in ("chats", "documents"):
+            cols = {c["name"] for c in inspect(engine).get_columns(table)}
+            if "case_id" not in cols:
+                with engine.begin() as conn:
+                    conn.execute(text(
+                        f"ALTER TABLE {table} ADD COLUMN case_id INTEGER"))
+                logger.info(f"schema: added {table}.case_id")
         # Quality-queue moderation columns (stub-sweep): pre-existing
         # messages tables lack them, and every quality query would fail.
         for col, ddl in (

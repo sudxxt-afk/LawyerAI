@@ -24,6 +24,9 @@ class DocumentCreate(BaseModel):
     template_slug: str
     title: str = ""
     answers: dict = {}
+    # IDEAS.md #30: create the document already inside a case (own
+    # case only — a foreign case_id is 404).
+    case_id: int | None = None
 
 
 class DocumentPatch(BaseModel):
@@ -145,7 +148,7 @@ def _doc_out(d: Document, db: Session = None) -> dict:
             "name": d.title, "type": tpl_title or d.template_slug,
             "version": d.current_version,
             "status": d.status, "current_version": d.current_version,
-            "favorite": d.favorite,
+            "favorite": d.favorite, "case_id": d.case_id,
             "created_at": d.created_at.isoformat() if d.created_at else None,
             "updated_at": d.updated_at.isoformat() if d.updated_at else None}
 
@@ -160,7 +163,7 @@ def _generate_files(template: dict, answers: dict, doc_id: int, version: int):
 
 
 @router.get("/documents")
-def list_documents(status: str = "active", q: str = None,
+def list_documents(status: str = "active", q: str = None, case_id: int = None,
                    user: User = Depends(get_current_user),
                    db: Session = Depends(get_db)):
     # Trash retention (trash_days setting): trashed documents older than
@@ -178,6 +181,11 @@ def list_documents(status: str = "active", q: str = None,
         query = query.filter_by(status=status)
     if q:
         query = query.filter(Document.title.contains(q))
+    if case_id is not None:
+        # IDEAS.md #30: filter by case — a foreign case is 404.
+        from .cases import get_owned_case
+        get_owned_case(db, case_id, user)
+        query = query.filter_by(case_id=case_id)
     return [_doc_out(d, db) for d in query.order_by(Document.updated_at.desc()).all()]
 
 
@@ -186,13 +194,17 @@ def create_document(data: DocumentCreate, user: User = Depends(get_current_user)
                     db: Session = Depends(get_db)):
     template = _load_template(db, data.template_slug)
     _validate_answers(template, data.answers)
+    if data.case_id is not None:
+        from .cases import get_owned_case
+        get_owned_case(db, data.case_id, user)
     # H6: atomic reserve (check + bump in one UPDATE) instead of the
     # old check-then-bump, so concurrent creates cannot all pass a
     # 1-doc/month limit.
     check_and_bump(db, user, "docs")
     answers = _enrich_answers(template, data.answers)
     doc = Document(user_id=user.id, template_slug=data.template_slug,
-                   title=data.title or template.get("title", "Документ"))
+                   title=data.title or template.get("title", "Документ"),
+                   case_id=data.case_id)
     db.add(doc)
     db.commit()
     db.refresh(doc)

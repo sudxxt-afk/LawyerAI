@@ -39,6 +39,24 @@ class User(Base):
 
     chats = relationship("Chat", back_populates="user", cascade="all, delete-orphan")
     documents = relationship("Document", back_populates="user", cascade="all, delete-orphan")
+    cases = relationship("Case", back_populates="user", cascade="all, delete-orphan")
+
+
+class Case(Base):
+    """A folder (matter) grouping the user's chats and documents
+    (IDEAS.md #30). Deleting a case only unbinds its chats/documents
+    (sets their case_id to NULL) — nothing inside is deleted."""
+    __tablename__ = "cases"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    title = Column(String(255), default="Новое дело")
+    color = Column(String(20), default="")  # "" or hex "#RRGGBB" label
+    created_at = Column(DateTime, default=_now)
+    updated_at = Column(DateTime, default=_now)
+
+    user = relationship("User", back_populates="cases")
+    chats = relationship("Chat", back_populates="case")
+    documents = relationship("Document", back_populates="case")
 
 
 class Session(Base):
@@ -60,10 +78,13 @@ class Chat(Base):
     mode = Column(String(20), default="general")  # general|lawyer
     title = Column(String(255), default="Новый диалог")
     pinned = Column(Boolean, default=False)
+    # IDEAS.md #30: folder (case) the chat belongs to; NULL = no case.
+    case_id = Column(Integer, ForeignKey("cases.id"), nullable=True)
     created_at = Column(DateTime, default=_now)
     updated_at = Column(DateTime, default=_now)
 
     user = relationship("User", back_populates="chats")
+    case = relationship("Case", back_populates="chats")
     messages = relationship("Message", back_populates="chat", cascade="all, delete-orphan")
     attachments = relationship("ChatAttachment", back_populates="chat",
                                cascade="all, delete-orphan")
@@ -126,10 +147,13 @@ class Document(Base):
     status = Column(String(20), default="active")  # active|trash
     current_version = Column(Integer, default=1)
     favorite = Column(Boolean, default=False)
+    # IDEAS.md #30: folder (case) the document belongs to; NULL = no case.
+    case_id = Column(Integer, ForeignKey("cases.id"), nullable=True)
     created_at = Column(DateTime, default=_now)
     updated_at = Column(DateTime, default=_now)
 
     user = relationship("User", back_populates="documents")
+    case = relationship("Case", back_populates="documents")
     versions = relationship("DocumentVersion", back_populates="document",
                             cascade="all, delete-orphan")
 
