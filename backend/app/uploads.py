@@ -8,6 +8,8 @@ import zipfile
 
 from fastapi import HTTPException
 
+from .antivirus import scan_upload
+
 MAX_PAGES = 200
 MAX_CHARS = 500_000
 # M-S5: bound on DOCX decompression — a zip bomb (tiny file expanding
@@ -21,15 +23,15 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 
 def validate_upload(filename: str, data: bytes, max_bytes: int) -> str:
-    """Return the safe extension ('pdf'|'docx'|'txt') or raise 400/413."""
+    """Return the safe extension ('pdf'|'docx'|'txt') or raise 400/413/422/503."""
     if len(data) > max_bytes:
         raise HTTPException(413, "Файл превышает лимит тарифа")
     if not data:
         raise HTTPException(400, "Пустой файл")
     lower = (filename or "").lower()
     if data[:4] == b"%PDF":
-        return "pdf"
-    if data[:4] == b"PK\x03\x04":
+        ext = "pdf"
+    elif data[:4] == b"PK\x03\x04":
         # DOCX must contain word/document.xml inside the zip
         try:
             with zipfile.ZipFile(io.BytesIO(data)) as z:
@@ -47,14 +49,21 @@ def validate_upload(filename: str, data: bytes, max_bytes: int) -> str:
                         400, "Архив DOCX превышает лимит распаковки")
         except zipfile.BadZipFile:
             raise HTTPException(400, "Повреждённый архив DOCX")
-        return "docx"
-    if lower.endswith(".txt"):
+        ext = "docx"
+    elif lower.endswith(".txt"):
         try:
             data.decode("utf-8")
         except UnicodeDecodeError:
             raise HTTPException(400, "Текстовый файл должен быть в UTF-8")
-        return "txt"
-    raise HTTPException(400, "Недопустимый тип файла: принимаются PDF, DOCX, TXT")
+        ext = "txt"
+    else:
+        raise HTTPException(400, "Недопустимый тип файла: принимаются PDF, DOCX, TXT")
+    # IDEAS.md #32: antivirus scan AFTER the cheap format rejections
+    # and BEFORE the file is stored or parsed. Disabled by default
+    # (no-op); when enabled, an infected file is 422 and a dead
+    # daemon is 503 (fail-closed).
+    scan_upload(data)
+    return ext
 
 
 def safe_upload_path(ext: str) -> str:

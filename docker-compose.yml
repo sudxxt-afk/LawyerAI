@@ -32,6 +32,13 @@ services:
       # в Redis и переживают рестарт бэкенда. Если сервис недоступен,
       # бэкенд молча работает на счётчиках в памяти (как раньше).
       - REDIS_URL=redis://redis:6379/0
+      # Антивирус загружаемых файлов (IDEAS.md #32): по умолчанию
+      # выключен. Включить: CLAMAV_ENABLED=true docker compose
+      # --profile antivirus up -d — тогда бэкенд сканирует загрузки
+      # через сервис clamav ниже. Без профиля CLAMAV_ENABLED=true
+      # даст 503 на загрузках (fail-closed), пока демона нет.
+      - CLAMAV_ENABLED=${CLAMAV_ENABLED:-false}
+      - CLAMAV_HOST=clamav
     volumes:
       # Постоянное хранилище SQLite-БД (users, chats, documents).
       # Без этого volume `docker compose down` / пересборка образа
@@ -88,6 +95,24 @@ services:
       retries: 5
     restart: unless-stopped
 
+  # ClamAV для проверки загружаемых файлов (IDEAS.md #4/#32).
+  # Запуск: CLAMAV_ENABLED=true docker compose --profile antivirus up -d
+  # База сигнатур — в volume clamavdata, поэтому freshclam при каждом
+  # старте не качается заново. Демон грузит базы ~30-60 с после старта;
+  # пока он не поднялся, загрузки отвечают 503 (fail-closed).
+  # Память: демону нужно ~1 ГБ RAM на базы сигнатур.
+  # Порт 3310 опубликован ТОЛЬКО на localhost (для отладки с хоста).
+  clamav:
+    profiles:
+      - antivirus
+    image: clamav/clamav:stable
+    container_name: lawyerai-clamav
+    ports:
+      - "127.0.0.1:3310:3310"
+    volumes:
+      - clamavdata:/var/lib/clamav
+    restart: unless-stopped
+
   # Meilisearch для поиска по каталогу шаблонов (гибрид: база знаний
   # и /lawyer/search — только RAG, Meili их не касается).
   # Запуск: MEILI_MASTER_KEY=... docker compose --profile search up -d
@@ -141,3 +166,4 @@ volumes:
   meilidata:
   lawyerai_data:
   redisdata:
+  clamavdata:
