@@ -53,6 +53,7 @@ export interface ChatMessage {
   model?: string
   tokens?: number
   rating?: number | null
+  suggestions?: string[]
   attachments?: ChatAttachment[]
   created_at?: string
 }

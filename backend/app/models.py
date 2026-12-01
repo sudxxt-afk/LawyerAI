@@ -101,6 +101,9 @@ class Message(Base):
     tokens = Column(Integer, default=0)
     rating = Column(Integer, nullable=True)  # 1 | -1
     rating_reason = Column(String(500), default="")
+    # Idea #33: follow-up question suggestions stored with the answer
+    # (JSON list of strings); shown again when the history is re-read.
+    suggestions_json = Column(Text, default="[]")
     # M-A6: client idempotency key (scoped per chat) for POST /messages.
     client_msg_id = Column(String(64), default="")
     # Quality-queue moderation (admin/support): "" = not reviewed,

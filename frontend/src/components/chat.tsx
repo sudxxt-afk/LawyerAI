@@ -3,7 +3,7 @@ import { Check, Copy, Paperclip, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { api, type ChatMessage as Msg, type Source } from '../api'
 import { formatRuDate, sumToWords } from '../num2words'
 
-export function ChatMessageView({ msg, chatId, onRated }: { msg: Msg; chatId: string; onRated?: () => void }) {
+export function ChatMessageView({ msg, chatId, onRated, onAsk }: { msg: Msg; chatId: string; onRated?: () => void; onAsk?: (text: string) => void }) {
   const [copied, setCopied] = useState(false)
   const [rating, setRating] = useState<number | null>(msg.rating ?? null)
   const [dlError, setDlError] = useState('')
@@ -56,6 +56,13 @@ export function ChatMessageView({ msg, chatId, onRated }: { msg: Msg; chatId: st
                 : `недоступен${msg.web_search.reason ? ` — ${msg.web_search.reason}` : ''}`}
             </span>
           )}
+        </div>
+      )}
+      {msg.role === 'assistant' && msg.suggestions && msg.suggestions.length > 0 && onAsk && (
+        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
+          {msg.suggestions.map((s) => (
+            <button key={s} className="chip" title="Задать этот вопрос" onClick={() => onAsk(s)}>{s}</button>
+          ))}
         </div>
       )}
     </div>
