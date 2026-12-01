@@ -87,25 +87,19 @@ def _make_footer(font_name: str):
     return _footer
 
 
-def build_chat_pdf(chat, messages, path: str, attachments=None) -> str:
-    """Render the whole consultation (chronological) to a PDF file.
-
-    `chat` is a Chat row, `messages` its Message rows in order,
-    `attachments` optional ChatAttachment rows (grouped by message).
-    Returns the path. An empty chat still yields a valid PDF with a
-    note that there are no messages yet.
-    """
-    from reportlab.lib.pagesizes import A4
+def _styles():
+    """Shared Paragraph styles for the chat/case PDF exports."""
     from reportlab.lib.styles import ParagraphStyle
-    from reportlab.platypus import (Paragraph, SimpleDocTemplate, Spacer)
 
     fname, fname_b = _fonts()
-    styles = {
+    return {
         "title": ParagraphStyle("title", fontName=fname_b, fontSize=16,
                                 leading=20, alignment=1, spaceAfter=6),
         "meta": ParagraphStyle("meta", fontName=fname, fontSize=10,
                                leading=14, alignment=1, spaceAfter=12,
                                textColor="#555555"),
+        "section": ParagraphStyle("section", fontName=fname_b, fontSize=14,
+                                  leading=18, spaceBefore=14, spaceAfter=6),
         "role": ParagraphStyle("role", fontName=fname_b, fontSize=12,
                                leading=15, spaceBefore=10, spaceAfter=4),
         "body": ParagraphStyle("body", fontName=fname, fontSize=11,
@@ -113,23 +107,18 @@ def build_chat_pdf(chat, messages, path: str, attachments=None) -> str:
         "source": ParagraphStyle("source", fontName=fname, fontSize=10,
                                  leading=13, spaceAfter=2,
                                  textColor="#444444"),
-    }
-    is_lawyer = getattr(chat, "mode", "general") == "lawyer"
-    mode_label = "Чат с юристом" if is_lawyer else "Обычный чат"
-    assistant_label = "Юрист" if is_lawyer else "Ассистент"
+    }, fname
 
-    story = [
-        Paragraph(_esc(f"Консультация: {chat.title or 'Диалог'}"),
-                  styles["title"]),
-        Paragraph(_esc(f"{mode_label} · начат {_fmt_dt(chat.created_at)} · "
-                       f"сообщений: {len(messages)} · "
-                       f"экспортировано "
-                       f"{datetime.now().strftime('%d.%m.%Y %H:%M')}"),
-                  styles["meta"]),
-    ]
-    if not messages:
-        story.append(Paragraph("В диалоге пока нет сообщений.",
-                               styles["body"]))
+
+def _append_messages(story, messages, styles, assistant_label,
+                     attachments=None):
+    """Append chronological messages (with sources) to a story list.
+
+    Shared by build_chat_pdf (#18) and build_case_pdf (#34) so one
+    consultation renders identically in both exports.
+    """
+    from reportlab.platypus import Paragraph
+
     by_msg = {}
     for att in attachments or []:
         by_msg.setdefault(getattr(att, "message_id", None), []).append(att)
@@ -160,6 +149,38 @@ def build_chat_pdf(chat, messages, path: str, attachments=None) -> str:
             if getattr(msg, "model", ""):
                 story.append(Paragraph(
                     _esc(f"Модель: {msg.model}"), styles["source"]))
+
+
+def build_chat_pdf(chat, messages, path: str, attachments=None) -> str:
+    """Render the whole consultation (chronological) to a PDF file.
+
+    `chat` is a Chat row, `messages` its Message rows in order,
+    `attachments` optional ChatAttachment rows (grouped by message).
+    Returns the path. An empty chat still yields a valid PDF with a
+    note that there are no messages yet.
+    """
+    from reportlab.lib.pagesizes import A4
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+
+    styles, fname = _styles()
+    is_lawyer = getattr(chat, "mode", "general") == "lawyer"
+    mode_label = "Чат с юристом" if is_lawyer else "Обычный чат"
+    assistant_label = "Юрист" if is_lawyer else "Ассистент"
+
+    story = [
+        Paragraph(_esc(f"Консультация: {chat.title or 'Диалог'}"),
+                  styles["title"]),
+        Paragraph(_esc(f"{mode_label} · начат {_fmt_dt(chat.created_at)} · "
+                       f"сообщений: {len(messages)} · "
+                       f"экспортировано "
+                       f"{datetime.now().strftime('%d.%m.%Y %H:%M')}"),
+                  styles["meta"]),
+    ]
+    if not messages:
+        story.append(Paragraph("В диалоге пока нет сообщений.",
+                               styles["body"]))
+    _append_messages(story, messages, styles, assistant_label,
+                     attachments=attachments)
     SimpleDocTemplate(path, pagesize=A4, topMargin=50, bottomMargin=50,
                       leftMargin=60, rightMargin=60).build(
         story, onFirstPage=_make_footer(fname),

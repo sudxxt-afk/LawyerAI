@@ -139,7 +139,10 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   `GET/PATCH/DELETE /api/cases/{id}`, `POST /api/cases/{id}/chats/{chat_id}` and
   `DELETE /api/cases/{id}/chats/{chat_id}` (bind/unbind a chat),
   `POST /api/cases/{id}/documents/{doc_id}` and `DELETE /api/cases/{id}/documents/{doc_id}`
-  (bind/unbind a document). Case object: `{id, title, color, chats_count, documents_count,
+  (bind/unbind a document). `GET /api/cases/{id}/export-pdf` (IDEAS.md #34):
+  the whole case as one PDF — every consultation in the case (chronological,
+  with sources) plus the list of its documents; owner only (foreign case 404),
+  filename `case_<id>_<YYYYMMDD>.pdf`. Case object: `{id, title, color, chats_count, documents_count,
   created_at, updated_at}`. Deleting a case only unbinds its chats and documents
   (`case_id` → null) — nothing inside is deleted. Lists filter by case:
   `GET /api/chats?case_id=…`, `GET /api/documents?case_id=…`. Owner-only throughout:

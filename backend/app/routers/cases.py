@@ -7,16 +7,19 @@ the link — the chat/document itself is never deleted with the case.
 Every endpoint is owner-only: a foreign case or object is 404, never
 403, same as the chat/document endpoints. Mutations are audit-logged.
 """
+import os
 import re
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from ..case_export import GENERATED_DIR, build_case_pdf
 from ..db import get_db
 from ..deps import audit, get_current_user
-from ..models import Case, Chat, Document, User
+from ..models import (Case, Chat, ChatAttachment, Document, Message, User)
 
 router = APIRouter(tags=["cases"])
 
@@ -209,3 +212,40 @@ def unbind_document(case_id: int, doc_id: int,
           entity_id=case.id, before=before,
           after={"case_id": None, "document_id": doc.id})
     return {"ok": True, "document_id": doc.id, "case_id": None}
+
+
+@router.get("/cases/{case_id}/export-pdf")
+def export_case_pdf(case_id: int, user: User = Depends(get_current_user),
+                    db: Session = Depends(get_db)):
+    """Export the whole case to PDF (IDEAS.md #34).
+
+    Every consultation in the case (chronological, with sources) plus
+    the list of the case's documents — one file to hand to a lawyer,
+    keep in the archive, or attach to a filing. Owner only: a foreign
+    case is 404, same as the other case endpoints. The file is
+    generated on the fly into GENERATED_DIR and served with an
+    ASCII-only filename (Cyrillic in Content-Disposition breaks
+    latin-1), same as the chat export (#18).
+    """
+    case = get_owned_case(db, case_id, user)
+    chats = (db.query(Chat).filter_by(case_id=case.id, user_id=user.id)
+             .order_by(Chat.id).all())
+    documents = (db.query(Document).filter_by(case_id=case.id,
+                                              user_id=user.id)
+                 .order_by(Document.id).all())
+    bundled = []
+    for chat in chats:
+        messages = (db.query(Message).filter_by(chat_id=chat.id)
+                    .order_by(Message.id).all())
+        attachments = db.query(ChatAttachment).filter_by(
+            chat_id=chat.id).all()
+        bundled.append((chat, messages, attachments))
+    path = os.path.join(GENERATED_DIR, f"case_{case.id}.pdf")
+    build_case_pdf(case, bundled, documents, path)
+    safe_name = (f"case_{case.id}_"
+                 f"{datetime.now(timezone.utc).strftime('%Y%m%d')}.pdf")
+    return FileResponse(path, media_type="application/pdf",
+                        filename=safe_name,
+                        headers={"Content-Disposition":
+                                 f'attachment; filename="{safe_name}"',
+                                 "X-Content-Type-Options": "nosniff"})
