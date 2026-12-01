@@ -118,7 +118,16 @@ Platforms: website + cross-platform mobile app. NO Telegram. NOT Studstartup.
   `GET /api/documents/{id}`, `PATCH /api/documents/{id}` (new version),
   `GET /api/documents/{id}/download?format=docx|pdf`, `DELETE /api/documents/{id}` (trash),
   `POST /api/documents/{id}/restore`, `POST /api/documents/{id}/duplicate`.
+
   Document object carries `case_id` (null = no case, IDEAS.md #30).
+`GET /api/documents/search?q=&status=active|trash&limit=50` (idea #31):
+  full-text search over the user's own documents — title, template title
+  and the filled answers of the current version (counterparty, amount,
+  address...). AND semantics, case-insensitive, no stemming; each hit
+  carries up to 3 `matches: [{field, snippet}]` (±40 chars around the
+  hit). Short/empty query, bad status or limit out of 1..100 → 422;
+  other users' documents are never returned; no token → 401.
+
   PATCH title-only contract: sending only `{"title": "..."}` renames the
   document without minting a new version, regenerating files, or consuming
   the docs limit. PATCH with answers keeps the old behavior (validate, new

@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from ..contracts import GENERATED_DIR, build_docx, build_pdf, render_template, _select_options
 from ..db import get_db
 from ..deps import check_and_bump, get_current_user
+from ..document_search import search_documents, tokenize_query
 from ..models import Document, DocumentVersion, Template, User
 from ..num2words_ru import sum_to_words
 from ..validation import (validate_date, validate_email, validate_inn,
@@ -187,6 +188,37 @@ def list_documents(status: str = "active", q: str = None, case_id: int = None,
         get_owned_case(db, case_id, user)
         query = query.filter_by(case_id=case_id)
     return [_doc_out(d, db) for d in query.order_by(Document.updated_at.desc()).all()]
+
+
+@router.get("/documents/search")
+def search_documents_endpoint(q: str = "", status: str = "active",
+                              limit: int = 50,
+                              user: User = Depends(get_current_user),
+                              db: Session = Depends(get_db)):
+    """Full-text search across the user's own documents (idea #31).
+
+    Searches the title, the template title and the filled answers of the
+    current version — so a contract is found by counterparty, amount or
+    address, not only by its title. AND semantics: every token must
+    occur somewhere in the document. Each hit carries up to 3 snippets
+    (field label + excerpt) showing why it matched.
+
+    Must stay above ``GET /documents/{doc_id}``: otherwise FastAPI
+    would route \"search\" as a document id.
+    """
+    if not tokenize_query(q):
+        raise HTTPException(
+            422, "Запрос слишком короткий: укажите хотя бы одно слово "
+                 "из двух и более букв")
+    if status not in ("active", "trash"):
+        raise HTTPException(422, "status должен быть active или trash")
+    if limit < 1 or limit > 100:
+        raise HTTPException(422, "limit должен быть от 1 до 100")
+    hits = search_documents(db, user.id, q, status=status, limit=limit)
+    return {"query": q.strip(), "tokens": tokenize_query(q),
+            "count": len(hits),
+            "results": [{**_doc_out(hit["document"], db),
+                         "matches": hit["matches"]} for hit in hits]}
 
 
 @router.post("/documents", status_code=201)
