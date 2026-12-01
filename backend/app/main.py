@@ -22,7 +22,7 @@ from fastapi.responses import JSONResponse
 from .db import Base, SessionLocal, engine, ensure_schema
 from .logging_config import setup_logging
 from .metrics import metrics_middleware
-from .routers import (admin, alimony, attachments, auth, backups, billing, chats, deadlines,
+from .routers import (admin, alimony, attachments, auth, backups, billing, cases, chats, deadlines,
                       documents, export, gosposhlina, indexation208,
                       interest395, limitation, metrics, review, salary_delay,
                       search, settings, templates, zpp_penalty)
@@ -270,5 +270,5 @@ for router in (auth.router, chats.router, search.router, templates.router,
                export.router, gosposhlina.router, metrics.router,
                zpp_penalty.router, indexation208.router,
                attachments.router, limitation.router, salary_delay.router, alimony.router,
-               backups.router):
+               backups.router, cases.router):
     app.include_router(router, prefix="/api")

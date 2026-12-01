@@ -30,6 +30,9 @@ router = APIRouter(tags=["chats"])
 class ChatCreate(BaseModel):
     mode: str = "general"
     title: str = ""
+    # IDEAS.md #30: create the chat already inside a case (own case
+    # only — a foreign case_id is 404, same as the bind endpoint).
+    case_id: int | None = None
 
 
 class ChatPatch(BaseModel):
@@ -65,6 +68,7 @@ class RateIn(BaseModel):
 
 def _chat_out(c: Chat) -> dict:
     return {"id": c.id, "mode": c.mode, "title": c.title, "pinned": c.pinned,
+            "case_id": c.case_id,
             "created_at": c.created_at.isoformat() if c.created_at else None,
             "updated_at": c.updated_at.isoformat() if c.updated_at else None}
 
@@ -516,13 +520,19 @@ def _general_answer(query: str, history: list, user: User = None, db=None,
 
 
 @router.get("/chats")
-def list_chats(mode: str = None, q: str = None,
+def list_chats(mode: str = None, q: str = None, case_id: int = None,
                user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     query = db.query(Chat).filter_by(user_id=user.id)
     if mode in ("general", "lawyer"):
         query = query.filter_by(mode=mode)
     if q:
         query = query.filter(Chat.title.contains(q))
+    if case_id is not None:
+        # IDEAS.md #30: filter by case — a foreign case is 404, not
+        # an empty list (the id must never be confirmed to exist).
+        from .cases import get_owned_case
+        get_owned_case(db, case_id, user)
+        query = query.filter_by(case_id=case_id)
     rows = query.order_by(Chat.pinned.desc(), Chat.updated_at.desc()).all()
     return [_chat_out(c) for c in rows]
 
@@ -590,8 +600,12 @@ def search_chats(q: str = Query(..., min_length=1, max_length=200),
 def create_chat(data: ChatCreate, user: User = Depends(get_current_user),
                 db: Session = Depends(get_db)):
     mode = data.mode if data.mode in ("general", "lawyer") else "general"
+    if data.case_id is not None:
+        from .cases import get_owned_case
+        get_owned_case(db, data.case_id, user)
     chat = Chat(user_id=user.id, mode=mode,
-                title=data.title or "Новый диалог")
+                title=data.title or "Новый диалог",
+                case_id=data.case_id)
     db.add(chat)
     db.commit()
     db.refresh(chat)
