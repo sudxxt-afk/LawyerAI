@@ -148,6 +148,26 @@ export interface DocItem {
   status: string
 }
 
+/** Одно совпадение в поиске по документам (идея #31): подпись поля
+ *  из схемы шаблона + выдержка ±40 символов вокруг совпадения. */
+export interface DocSearchMatch {
+  field: string
+  snippet: string
+}
+
+/** Документ из поиска по содержимому: тот же DocItem + совпадения,
+ *  показывающие, почему документ подошёл под запрос. */
+export interface DocSearchResult extends DocItem {
+  matches: DocSearchMatch[]
+}
+
+export interface DocSearchResponse {
+  query: string
+  tokens: string[]
+  count: number
+  results: DocSearchResult[]
+}
+
 export interface Tariff {
   id: string
   name: string
@@ -843,6 +863,16 @@ export const api = {
   createDocument: (template_slug: string, answers: Record<string, string>) =>
     req<DocItem>('/documents', { method: 'POST', body: JSON.stringify({ template_slug, answers }) }).then(withStringId),
   listDocuments: () => req<DocItem[]>('/documents').then(withStringIds),
+  /** Поиск по содержимому документов (идея #31, экран — идея #37):
+   *  находит договор по фамилии контрагента, сумме или адресу внутри
+   *  него, а не только по названию. Возвращает совпадения со сниппетами. */
+  searchDocuments: (q: string, status: 'active' | 'trash' = 'active') => {
+    const qs = new URLSearchParams({ q, status })
+    return req<DocSearchResponse>(`/documents/search?${qs.toString()}`).then((r) => ({
+      ...r,
+      results: r.results.map(withStringId),
+    }))
+  },
   patchDocument: (id: string, body: Record<string, unknown>) =>
     req<DocItem>(`/documents/${id}`, { method: 'PATCH', body: JSON.stringify(body) }).then(withStringId),
   /** Переименование документа (H4): контракт с backend — PATCH
