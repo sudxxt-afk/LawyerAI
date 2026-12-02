@@ -261,9 +261,10 @@ cd frontend && npm run build             # фронт: tsc + vite build
 
 ## Версии зависимостей
 
-Проверено 2026-11-27: всё на последних стабильных версиях, совместимых между собой.
+Проверено 2026-12-02 (идея #39): всё на последних стабильных версиях, совместимых между собой.
 `requirements.txt` держит диапазоны `>=`, точные версии зафиксированы в
 `backend/requirements.lock`, `frontend/package-lock.json`, `mobile/package-lock.json`.
+`pip-audit -r backend/requirements.lock`: известных уязвимостей нет.
 
 | Компонент | Версия | Примечание |
 |---|---|---|
@@ -272,15 +273,17 @@ cd frontend && npm run build             # фронт: tsc + vite build
 | SQLAlchemy | 2.1.9 | стиль 2.0 (`Session.get`, без `Query.get`) |
 | Pydantic | 2.14.4 | |
 | argon2-cffi | 25.1.0 | пароли: argon2id (OWASP: t=2, m=19 МиБ, p=1). Старые хэши `$2b$` (bcrypt) проверяются и мигрируются в argon2id при входе |
-| bcrypt | 5.0.0 | только проверка старых хэшей `$2b$` напрямую, без passlib (проект заброшен); новые пароли — argon2id |
-| python-jose | 3.5.0 | JWT HS256 |
+| bcrypt | 5.1.0 | только проверка старых хэшей `$2b$` напрямую, без passlib (проект заброшен); новые пароли — argon2id |
+| PyJWT | 2.15.1 | JWT HS256. Заменил заброшенный python-jose (идея #39): у jose CVE без фикса, его транзитивный ecdsa — тоже |
+| uvicorn | 0.55.0 | |
+| cryptography | 51.0.0 | Fernet для шифрованных бэкапов БД и TOTP-секретов |
 | httpx | 0.29.0 | OpenRouter + фетчер |
-| reportlab / python-docx / pypdf | 5.1.2 / 1.2.0 / 7.2.0 | генерация DOCX/PDF, разбор PDF |
-| pytest | 9.2.0 | 865 тестов бэкенда проходят, 1 skipped (2026-11-29) |
+| reportlab / python-docx / pypdf | 5.1.3 / 1.2.0 / 7.2.0 | генерация DOCX/PDF, разбор PDF |
+| pytest | 9.2.0 | 1321 тест бэкенда проходит, 10 skipped (2026-12-02) |
 | Node.js | 24 | `docker-compose`: `node:24-alpine` |
 | React / React DOM | 19.3.1 | |
 | React Router | 7.18.7 | |
-| Vite / TypeScript | 8.4.0 / 7.0.2 | |
+| Vite / TypeScript | 8.4.1 / 7.0.2 | |
 | Expo SDK / React Native | 58.1.0 / 0.88.1 | |
 | AsyncStorage | 3.1.1 | только нечувствительные настройки; токен — только в SecureStore |
 | PostgreSQL | 18 | `docker-compose`: `postgres:18-alpine`. Внимание: существующий volume `pgdata` от PG16 на PG18 не поднимется — нужен dump/restore, для свежих установок не актуально |

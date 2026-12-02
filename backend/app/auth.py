@@ -25,7 +25,8 @@ from argon2.exceptions import (InvalidHashError, VerificationError,
 from cryptography.fernet import Fernet, InvalidToken
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
-from jose import JWTError, jwt
+import jwt
+from jwt import InvalidTokenError as JWTError
 import bcrypt
 import pyotp
 

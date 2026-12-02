@@ -1,7 +1,7 @@
 import uuid
 
 import pyotp
-from jose import jwt
+import jwt
 
 
 def _email():

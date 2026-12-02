@@ -6,7 +6,7 @@ logins -> pause + captcha (429/lockout), roles (admin/support/user).
 
 Two layers:
 1. RUNNABLE library tests — bcrypt + JWT round-trips with the exact
-   libraries from backend/requirements.txt (passlib, python-jose).
+   libraries from backend/requirements.txt (bcrypt, PyJWT).
 2. CONTRACT tests via FastAPI TestClient — SKIPPED until app.main exists.
 """
 import pytest
@@ -31,22 +31,24 @@ class TestPasswordHashing:
 
 class TestJWT:
     def test_jwt_round_trip(self):
-        pytest.importorskip("jose", reason="python-jose not installed")
-        from jose import jwt
+        pytest.importorskip("jwt", reason="PyJWT not installed")
+        import jwt
         token = jwt.encode({"sub": "user-1", "role": "user"}, "secret", algorithm="HS256")
         assert jwt.decode(token, "secret", algorithms=["HS256"])["sub"] == "user-1"
 
     def test_wrong_secret_rejected(self):
-        pytest.importorskip("jose", reason="python-jose not installed")
-        from jose import JWTError, jwt
+        pytest.importorskip("jwt", reason="PyJWT not installed")
+        import jwt
+        from jwt import InvalidTokenError
         token = jwt.encode({"sub": "user-1"}, "secret", algorithm="HS256")
-        with pytest.raises(JWTError):
+        with pytest.raises(InvalidTokenError):
             jwt.decode(token, "other-secret", algorithms=["HS256"])
 
     def test_expired_token_rejected(self):
-        pytest.importorskip("jose", reason="python-jose not installed")
+        pytest.importorskip("jwt", reason="PyJWT not installed")
         from datetime import datetime, timedelta, timezone
-        from jose import ExpiredSignatureError, jwt
+        import jwt
+        from jwt import ExpiredSignatureError
         past = datetime.now(timezone.utc) - timedelta(hours=1)
         token = jwt.encode({"sub": "user-1", "exp": past}, "secret", algorithm="HS256")
         with pytest.raises(ExpiredSignatureError):
