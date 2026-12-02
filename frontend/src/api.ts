@@ -148,6 +148,42 @@ export interface DocItem {
   status: string
 }
 
+/** Одна версия документа (идея #38): номер, дата, ответы той версии. */
+export interface DocVersion {
+  version: number
+  created_at: string | null
+  answers: Record<string, unknown>
+}
+
+/** Детальная карточка документа: список версий + ответы текущей. */
+export interface DocDetail extends DocItem {
+  versions: DocVersion[]
+  answers: Record<string, unknown>
+}
+
+/** Одна строка diff ответов (идея #35): поле, вид изменения, было/стало. */
+export interface VersionDiffAnswer {
+  field: string
+  change: 'added' | 'removed' | 'changed'
+  old: unknown
+  new: unknown
+}
+
+/** Diff двух версий документа (идея #35): ответы + пункты текста. */
+export interface VersionDiff {
+  document_id: number
+  from_version: number
+  to_version: number
+  answers: VersionDiffAnswer[]
+  clauses: {
+    added: string[]
+    removed: string[]
+    changed: { old: string; new: string }[]
+    unchanged: number
+  } | null
+  text_diff_available: boolean
+}
+
 export interface Tariff {
   id: string
   name: string
@@ -856,6 +892,12 @@ export const api = {
   deleteDocument: (id: string) => req(`/documents/${id}`, { method: 'DELETE' }),
   restoreDocument: (id: string) => req<DocItem>(`/documents/${id}/restore`, { method: 'POST' }).then((d) => withStringId(d)),
   duplicateDocument: (id: string) => req<DocItem>(`/documents/${id}/duplicate`, { method: 'POST' }).then(withStringId),
+  /** Детальная карточка документа со списком версий (идея #38). */
+  getDocument: (id: string) =>
+    req<DocDetail>(`/documents/${id}`).then(withStringId),
+  /** Сравнение двух версий документа (идея #35, UI — #38). */
+  diffDocumentVersions: (id: string, fromV: number, toV: number) =>
+    req<VersionDiff>(`/documents/${id}/versions/diff?from_v=${fromV}&to_v=${toV}`),
   // Signed download (C-07): the backend requires a signed URL, so the
   // link is fetched first from POST /documents/{id}/download-link.
   // The old direct /download URL returned 403 in the UI.
